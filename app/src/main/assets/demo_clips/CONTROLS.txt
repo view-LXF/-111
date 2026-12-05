@@ -1,0 +1,11 @@
+Clean controls generated on 2026-11-27 with Microsoft Huihui Desktop,
+System.Speech.Synthesis, rate 0, volume 100, PCM 16kHz / 16bit / mono.
+These are synthetic diagnostic fixtures, not field recordings.
+
+control_a38.wav: target A38, with the letter spoken as the Chinese sound Ai.
+control_a380.wav: longer identifier A380, must not trigger A38 automatically.
+control_b38.wav: wrong letter B38, must not trigger A38 automatically.
+control_38.wav: missing letter, may request human review, never an automatic A38.
+
+The original five noisy fixtures are retained. The current bundled model misses
+the original noisy A38 clip in the recorded Windows smoke test. See VALIDATION.

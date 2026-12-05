@@ -1,0 +1,15 @@
+* text=auto
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.kt text eol=lf
+*.cs text eol=crlf
+*.py text eol=lf
+*.md text eol=lf
+
+*.png binary
+*.wav binary
+*.ico binary
+*.tflite binary
+*.docx binary
+*.pptx binary
+*.jar binary

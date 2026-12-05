@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 极简纯白三柱对称圆角声波 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,44 A3,3 0 0,1 42,44 L42,64 A3,3 0 0,1 36,64 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51,33 A3,3 0 0,1 57,33 L57,75 A3,3 0 0,1 51,75 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M66,44 A3,3 0 0,1 72,44 L72,64 A3,3 0 0,1 66,64 Z" />
+</vector>

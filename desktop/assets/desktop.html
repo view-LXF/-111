@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听界</title>
+<style>
+:root{
+  --ink:#0f172a;
+  --muted:#475569;
+  --subtle:#64748b;
+  --base:#eef3f8;
+  --paper:#ffffff;
+  --paper-glass:rgba(255,255,255,.86);
+  --soft:#f6f9fc;
+  --soft-2:#edf4f9;
+  --line:#dbe6f0;
+  --line-strong:#bfd2e2;
+  --teal:#08808a;
+  --teal-2:#0ea5b0;
+  --teal-dark:#06646c;
+  --tint:#e1f4f6;
+  --amber:#b45309;
+  --amber-bg:#fef5e7;
+  --amber-line:#f3d299;
+  --emerald:#047857;
+  --emerald-bg:#e6f7f1;
+  --emerald-line:#a7e3ce;
+  --rose:#be123c;
+  --rose-bg:#fff1f3;
+  --indigo:#4338ca;
+  --indigo-bg:#eef2ff;
+  --shadow:0 4px 20px rgba(15,23,42,.045),0 1px 3px rgba(15,23,42,.03);
+  --shadow-lg:0 12px 32px rgba(8,128,138,.12),0 2px 8px rgba(15,23,42,.04);
+  --aura:radial-gradient(ellipse 85% 48% at 62% -10%, rgba(14,165,176,.14), transparent 72%),
+         radial-gradient(ellipse 50% 35% at 10% 10%, rgba(16,185,129,.08), transparent 65%);
+}
+body.dark{
+  --ink:#f1f5f9;
+  --muted:#94a3b8;
+  --subtle:#64748b;
+  --base:#070c14;
+  --paper:#0f1826;
+  --paper-glass:rgba(15,24,38,.88);
+  --soft:#152234;
+  --soft-2:#1a2b42;
+  --line:#1f3249;
+  --line-strong:#2c4666;
+  --teal:#22d3ee;
+  --teal-2:#38bdf8;
+  --teal-dark:#06b6d4;
+  --tint:rgba(34,211,238,.14);
+  --amber:#fbbf24;
+  --amber-bg:rgba(251,191,36,.12);
+  --amber-line:rgba(251,191,36,.36);
+  --emerald:#34d399;
+  --emerald-bg:rgba(52,211,153,.13);
+  --emerald-line:rgba(52,211,153,.34);
+  --rose:#fb7185;
+  --rose-bg:rgba(251,113,133,.14);
+  --indigo:#818cf8;
+  --indigo-bg:rgba(129,140,248,.14);
+  --shadow:0 6px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);
+  --shadow-lg:0 14px 36px rgba(0,0,0,.45),0 0 0 1px rgba(34,211,238,.12);
+  --aura:radial-gradient(ellipse 80% 50% at 65% -12%, rgba(34,211,238,.16), transparent 70%),
+         radial-gradient(ellipse 50% 35% at 15% 15%, rgba(52,211,153,.09), transparent 65%);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden;background:var(--base);background-image:var(--aura);background-attachment:fixed;color:var(--ink);font:14px/1.55 "Microsoft YaHei UI","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .22s,color .22s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:7px 13px;font-weight:500;transition:all .16s ease;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--teal);background:var(--soft-2);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0)}
+button:disabled{opacity:.42;cursor:default}
+.primary{background:linear-gradient(135deg,var(--teal),var(--teal-dark));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(8,128,138,.28)}
+body.dark .primary{color:#05222b;font-weight:700;box-shadow:0 4px 16px rgba(34,211,238,.25)}
+.primary:hover:not(:disabled){filter:brightness(1.06);border-color:transparent}
+.pill-btn{border-radius:999px;padding:7px 15px}
+.ghost-danger{color:var(--rose);border-color:rgba(225,29,72,.28);background:var(--rose-bg)}
+.ghost-danger:hover:not(:disabled){border-color:var(--rose)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2.5px solid var(--teal);outline-offset:2px}
+input[type=text],input[type=number],input:not([type]),select,textarea{border:1px solid var(--line-strong);border-radius:10px;padding:9px 11px;max-width:100%;background:var(--soft);color:var(--ink)}
+textarea{width:100%;resize:vertical}
+h1,h2,h3,p{margin:0}
+h1{font-size:21px;line-height:1.25;letter-spacing:-.3px}
+h2{font-size:16px;font-weight:700;line-height:1.35}
+h3{font-size:14.5px;font-weight:600}
+.muted,small{color:var(--muted)}
+small{font-size:12px}
+
+.app-shell{display:grid;grid-template-columns:202px minmax(0,1fr);min-height:100vh}
+aside{padding:16px 12px;border-right:1px solid var(--line);background:var(--paper-glass);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 6px}
+.mark{width:38px;height:38px;background:linear-gradient(135deg,var(--teal-2),var(--teal-dark));color:#fff;display:grid;place-items:center;border-radius:12px 12px 12px 4px;font-size:18px;font-weight:800;box-shadow:0 4px 12px rgba(8,128,138,.28);flex-shrink:0}
+body.dark .mark{color:#05222b}
+.brand-text strong{display:flex;align-items:center;gap:6px;font-size:17px;line-height:1.2;white-space:nowrap}
+.brand-text small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.ver-tag{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--tint);color:var(--teal);font-weight:700;border:1px solid rgba(8,128,138,.2)}
+
+nav{display:flex;flex-direction:column;gap:4px;flex:1}
+nav button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:1px solid transparent;padding:10px 12px;border-radius:12px;color:var(--muted);font-weight:500}
+nav button svg{width:17px;height:17px;flex-shrink:0;opacity:.82}
+nav button:hover{background:var(--soft-2);color:var(--ink);border-color:var(--line);transform:none}
+nav button[aria-current=page]{background:var(--tint);border-color:rgba(8,128,138,.26);color:var(--teal);font-weight:700;box-shadow:0 2px 10px rgba(8,128,138,.08)}
+nav button[aria-current=page] svg{opacity:1;color:var(--teal)}
+
+.side-meter{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:grid;gap:6px}
+.side-meter-top{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.side-meter strong{font-size:13px;color:var(--ink)}
+.meter-bar{height:4px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--emerald));transition:width .25s ease}
+
+.workspace{display:flex;flex-direction:column;min-width:0}
+header{height:58px;background:var(--paper-glass);backdrop-filter:blur(12px);display:flex;justify-content:space-between;align-items:center;padding:8px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;gap:12px}
+.header-left{display:flex;align-items:center;gap:8px;min-width:0}
+.privacy-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:var(--emerald-bg);border:1px solid var(--emerald-line);color:var(--emerald);font-size:11.5px;font-weight:600;white-space:nowrap}
+.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.status-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex-shrink:0}
+.status-dot.ready{background:var(--teal)}
+.status-dot.live{background:var(--emerald);box-shadow:0 0 0 4px rgba(16,185,129,.22);animation:pulseDot 1.6s infinite}
+@keyframes pulseDot{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.icon-pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 12px;font-size:12.5px}
+
+main{padding:18px 24px 28px;max-width:1280px;width:100%;margin:0 auto;min-width:0}
+.page{display:none;min-width:0;animation:fadeSlide .18s ease}
+.page.active{display:block}
+@keyframes fadeSlide{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.intro{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.intro h1{font-size:22px;font-weight:800}
+.intro p{color:var(--muted);font-size:13px}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr);gap:20px;align-items:center;padding:20px 24px;border-radius:22px;background:linear-gradient(135deg,var(--paper) 0%,var(--soft) 100%);box-shadow:var(--shadow-lg);border:1px solid var(--line-strong)}
+.hero h2{font-size:20px;font-weight:800;margin-bottom:4px;letter-spacing:-.2px}
+.hero-side{position:relative;background:var(--soft-2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;transition:all .25s ease}
+.hero-side.live{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,128,138,.12)}
+.db-badge{position:absolute;top:10px;right:12px;font:600 11px/1 "Consolas",monospace;padding:3px 7px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+#waveCanvas{width:100%;height:74px;display:block}
+.buf-track{height:5px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 5px}
+.buf-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--emerald));transition:width .25s ease}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:11px}
+.engine-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:11.5px;padding:4px 11px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.chip:hover:not(:disabled){color:var(--teal);border-color:var(--teal);background:var(--tint)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:14px;align-items:start}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--soft);color:var(--muted);border:1px solid var(--line);white-space:nowrap;flex-shrink:0}
+.badge.teal{background:var(--tint);color:var(--teal);border-color:rgba(8,128,138,.24)}
+.badge.emerald{background:var(--emerald-bg);color:var(--emerald);border-color:var(--emerald-line)}
+.badge.amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
+.badge.rose{background:var(--rose-bg);color:var(--rose);border-color:rgba(190,18,60,.28)}
+.badge.indigo{background:var(--indigo-bg);color:var(--indigo);border-color:rgba(67,56,202,.22)}
+
+.task{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:11px 13px;margin-top:8px;transition:border-color .15s,background-color .15s}
+.task:hover{border-color:var(--line-strong)}
+.task:first-child{margin-top:4px}
+.task-left{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.task-ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex-shrink:0}
+.task-ico.q{background:var(--tint);color:var(--teal)}
+.task-ico.s{background:var(--amber-bg);color:var(--amber)}
+.task-ico.n{background:var(--emerald-bg);color:var(--emerald)}
+.task-ico.c{background:var(--indigo-bg);color:var(--indigo)}
+.task-ico svg{width:18px;height:18px}
+.task-meta{min-width:0}
+.task strong{display:block;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:.2px;overflow-wrap:anywhere}
+.task.off{opacity:.55}
+.task .actions{margin:0;flex-shrink:0}
+.task button{font-size:12px;padding:5px 10px;border-radius:999px}
+
+.event{position:relative;border:1px solid var(--emerald-line);border-left:4px solid var(--emerald);background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:9px}
+.event:first-child{margin-top:2px}
+.event.fuzzy{background:var(--amber-bg);border-color:var(--amber-line);border-left-color:var(--amber)}
+.event-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.event-title-wrap{display:flex;align-items:center;gap:7px;min-width:0}
+.level-dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);flex-shrink:0}
+.event.fuzzy .level-dot{background:var(--amber)}
+.event strong{color:var(--emerald);font-size:14px;overflow-wrap:anywhere}
+.event.fuzzy strong{color:var(--amber)}
+.event p{margin:4px 0 6px;overflow-wrap:anywhere;color:var(--ink)}
+.event .actions{margin-top:8px}
+.event button{font-size:12px;padding:5px 10px;border-radius:999px}
+
+.snap-box{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:8px 11px;margin:7px 0}
+.snap-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:11.5px;color:var(--muted)}
+.mini-wave{height:22px;display:flex;align-items:center;gap:2.5px}
+.mini-wave i{flex:1;min-width:2px;height:20%;border-radius:99px;background:var(--teal-2);opacity:.6;transition:height .15s,opacity .2s}
+.mini-wave.playing i{opacity:1;animation:pulsebar .75s infinite ease-in-out alternate}
+.mini-wave.playing i:nth-child(odd){animation-delay:.18s}
+@keyframes pulsebar{from{opacity:.65}to{opacity:1;transform:scaleY(1.12)}}
+.ttl-track{height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.ttl-fill{height:100%;background:linear-gradient(90deg,var(--emerald),var(--teal));border-radius:99px;transition:width .25s linear}
+.event.fuzzy .ttl-fill{background:linear-gradient(90deg,#f59e0b,var(--amber))}
+
+.empty-state{text-align:center;padding:20px 10px;color:var(--muted);display:grid;place-items:center;gap:8px}
+.empty-state svg{width:40px;height:40px;color:var(--teal);opacity:.55}
+
+.subtitles{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:10px 12px;min-height:54px;margin:4px 0;display:grid;gap:7px}
+.sub-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 9px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.sub-row.dialect{border-color:var(--amber-line);background:var(--amber-bg)}
+.sub-row.live-part{border-color:rgba(8,128,138,.35);background:var(--tint)}
+.sub-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap}
+.sub-text{font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+.sub-pin{font-size:11px;padding:3px 9px;border-radius:999px;flex-shrink:0}
+
+.banner{background:var(--tint);border:1px solid rgba(8,128,138,.3);border-left:5px solid var(--teal);padding:13px 16px;border-radius:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.banner.fuzzy{background:var(--amber-bg);border-color:var(--amber-line);border-left-color:var(--amber)}
+#error{background:var(--rose-bg);color:var(--rose);border:1px solid rgba(190,18,60,.3);padding:10px 16px;margin:10px 24px 0;border-radius:12px;display:flex;gap:12px;justify-content:space-between;align-items:center}
+[hidden]{display:none!important}
+
+.topo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px;flex-wrap:wrap}
+.topo-node{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.topo-line{flex:1;min-width:40px;height:2px;background:linear-gradient(90deg,var(--teal),var(--emerald));border-radius:99px;position:relative}
+.code-vault{background:linear-gradient(135deg,#0d1b2a,#152a3e);border:1px solid rgba(34,211,238,.28);border-radius:16px;padding:16px 20px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.vault-main{display:grid;gap:10px;min-width:220px;flex:1}
+.vault-main .actions{margin:0}
+.vault-main button{background:rgba(255,255,255,.1);color:#f1f5f9;border-color:rgba(255,255,255,.22)}
+.vault-main button:hover:not(:disabled){background:rgba(34,211,238,.22);border-color:rgba(34,211,238,.5);color:#fff}
+.code{font-size:22px;font-weight:800;font-family:"Consolas","Cascadia Mono",monospace;letter-spacing:2.5px;user-select:all;color:#38bdf8}
+.qr-card{background:#fff;border-radius:14px;padding:10px;display:grid;place-items:center;gap:4px;box-shadow:0 8px 20px rgba(0,0,0,.25);flex-shrink:0}
+.qr-card canvas{width:132px;height:132px;display:block;image-rendering:pixelated}
+.qr-card small{font-size:11px;color:#475569;font-weight:600}
+
+.pipeline-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.pipe-step{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.pipe-step small{color:var(--teal);font-weight:700;font-size:11px}
+
+.setting{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:13px 0}
+.setting:last-child{border-bottom:0;padding-bottom:2px}
+.setting:first-child{padding-top:2px}
+.setting p{color:var(--muted);font-size:12px;max-width:64ch;margin-top:3px}
+.switch{position:relative;display:inline-block;width:46px;height:26px;flex-shrink:0}
+.switch input{opacity:0;width:46px;height:26px;margin:0;position:absolute;inset:0;cursor:pointer;z-index:2}
+.slider{position:absolute;inset:0;background:#94a3b8;opacity:.55;border-radius:999px;transition:all .2s}
+.slider::before{content:"";position:absolute;height:20px;width:20px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(15,23,42,.25);transition:transform .2s}
+.switch input:checked + .slider{background:var(--teal);opacity:1}
+.switch input:checked + .slider::before{transform:translateX(20px)}
+.switch input:focus-visible + .slider{outline:2.5px solid var(--teal);outline-offset:2px}
+
+.range-wrap{display:flex;align-items:center;gap:10px;min-width:200px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:170px;height:6px;border-radius:99px;background:var(--line-strong);border:0;padding:0;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--teal);border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.28);cursor:pointer}
+.preset-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.preset-btn{font-size:11.5px;padding:6px 10px;border-radius:999px;text-align:center;background:var(--soft);color:var(--muted)}
+.preset-btn.active{background:var(--tint);border-color:var(--teal);color:var(--teal);font-weight:700}
+.stat-strip{display:flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 11px;font-size:12px;color:var(--muted);margin:2px 0 10px}
+
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--teal);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.65 inherit;color:var(--ink)}
+#logs{white-space:pre-wrap;max-height:260px;overflow:auto;font:12.5px/1.65 "Consolas","Microsoft YaHei UI",monospace;background:#09111b;color:#cbe7f5;border:1px solid #1e3148;border-radius:12px;padding:13px 15px}
+.diag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:10px 0}
+.diag-card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.diag-card span{display:block;font-size:11.5px;color:var(--muted)}
+.diag-card strong{display:block;font-size:17px;color:var(--ink);margin-top:2px}
+
+dialog{max-width:460px;width:calc(100vw - 36px);background:var(--paper);border:1px solid var(--line-strong);border-radius:20px;padding:24px;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.28)}
+dialog::backdrop{background:rgba(7,12,20,.55);backdrop-filter:blur(4px)}
+dialog form{display:grid;gap:13px}
+dialog label{display:grid;gap:5px;font-weight:600;font-size:13px}
+
+/* 无边框圆角可拖拽灵动声学岛小窗 */
+.mini .app-shell{display:none}
+#mini{display:none;padding:10px 14px;gap:10px;align-items:center;background:linear-gradient(135deg,#0c1724,#13263a);color:#f1f5f9;height:100vh;border:1px solid rgba(34,211,238,.28);cursor:grab;user-select:none}
+#mini:active{cursor:grabbing}
+.mini #mini{display:flex}
+#miniWave{width:64px;height:36px;flex-shrink:0}
+#miniText{flex:1;min-width:0;overflow:hidden}
+#miniText strong{display:block;font-size:13.5px;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#miniText p{font-size:12px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini button{padding:5px 10px;font-size:12px;border-radius:999px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#f8fafc}
+#mini button.primary{background:linear-gradient(135deg,#22d3ee,#0ea5b0);color:#05222b;border-color:transparent;font-weight:700}
+
+@media(max-width:980px),(max-height:700px){
+  .app-shell{grid-template-columns:144px minmax(0,1fr)}
+  aside{padding:10px 8px;gap:8px}
+  .brand-text small,.side-meter,.ver-tag{display:none}
+  .mark{width:30px;height:30px;font-size:15px}
+  nav button{padding:8px 9px;font-size:12.5px;gap:7px}
+  header{height:48px;padding:6px 12px}
+  .privacy-tag{display:none}
+  main{padding:12px 14px 16px}
+  .intro{display:none}
+  .panel{padding:12px 14px;margin-bottom:10px;border-radius:14px}
+  .hero{grid-template-columns:minmax(0,1fr) 190px;padding:13px 15px;gap:12px}
+  .hero h2{font-size:16.5px}
+  #waveCanvas{height:52px}
+  .columns{grid-template-columns:minmax(0,1.08fr) minmax(210px,.92fr);gap:10px}
+  .task{padding:8px 10px;gap:8px;flex-wrap:wrap}
+  .task strong{font-size:16px}
+  .pipeline-grid{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+  .columns,.hero{grid-template-columns:1fr}
+  .range-wrap{min-width:0}
+  input[type=range]{width:130px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">听</div>
+      <div class="brand-text">
+        <strong>听界 <span class="ver-tag">V2.6</span></strong>
+        <small>离线方言声学座舱</small>
+      </div>
+    </div>
+
+    <nav aria-label="主导航">
+      <button data-tab="listen" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span>声音监听</span>
+      </button>
+      <button data-tab="lab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg>
+        <span>音频实验室</span>
+      </button>
+      <button data-tab="devices">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="3"/><path d="M9 4V2h6v2"/><path d="M9 20v2h6v-2"/></svg>
+        <span>连接手表</span>
+      </button>
+      <button data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.44 1.07H21a2 2 0 1 1 0 4h-.09c-.65.07-1.18.47-1.51 1Z"/></svg>
+        <span>设置与隐私</span>
+      </button>
+    </nav>
+
+    <div class="side-meter">
+      <div class="side-meter-top">
+        <span>门控静默比</span>
+        <strong id="sideSleep">0.0%</strong>
+      </div>
+      <div class="meter-bar"><div class="meter-fill" id="sideSleepBar"></div></div>
+      <small id="sideDialectSummary">Dolphin 方言待命</small>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header>
+      <div class="header-left">
+        <span class="privacy-tag">100% 本地离线 · 内存 15 秒即焚</span>
+        <span class="status-pill"><i class="status-dot" id="modelDot" aria-hidden="true"></i><small id="modelState">正在加载识别</small></span>
+      </div>
+      <div class="header-right">
+        <button id="themeButton" class="icon-pill" title="切换深浅色主题 (Alt+D)">深色主题</button>
+        <button id="miniButton" class="icon-pill">灵动小窗</button>
+      </div>
+    </header>
+
+    <div id="error" role="alert" hidden>
+      <span id="errorText"></span>
+      <button id="clearError">知道了</button>
+    </div>
+
+    <main>
+      <section id="listen" class="page active">
+        <div class="intro">
+          <h1>把注意力留给自己</h1>
+          <p>戴耳机等餐或候车时，只把你关心的叫号、检票口变动与原声回溯带到耳边。</p>
+        </div>
+
+        <div id="banner" class="banner" hidden>
+          <div class="row">
+            <strong id="bannerTitle"></strong>
+            <button id="dismiss">收起</button>
+          </div>
+          <p id="bannerText" hidden></p>
+          <small id="bannerSource" hidden></small>
+        </div>
+
+        <div class="panel hero">
+          <div>
+            <h2 id="monitorTitle">准备好后，开启声音监听</h2>
+            <p id="monitorDetail" class="muted">添加监听词后开启麦克风，声音只在内存中短暂保留。</p>
+            <div class="actions">
+              <button class="primary pill-btn" id="toggleMic" disabled title="快捷键 Alt+M">开始监听</button>
+              <button id="replay5" class="pill-btn" disabled title="快捷键 Alt+R">重听刚才 5 秒</button>
+            </div>
+            <div class="engine-row">
+              <span class="badge" id="voskBadge">Vosk 流式加载中</span>
+              <span class="badge" id="dialectBadge">Dolphin 方言准备中</span>
+            </div>
+          </div>
+          <div class="hero-side" id="heroSide">
+            <span class="db-badge" id="heroDb">待机</span>
+            <canvas id="waveCanvas" aria-label="实时声音波形"></canvas>
+            <div class="buf-track" aria-hidden="true"><div class="buf-fill" id="bufBar"></div></div>
+            <small id="bufferText">尚无声音缓存</small>
+          </div>
+        </div>
+
+        <div class="columns">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>我的监听词</h2>
+              <button id="addTask" class="pill-btn">手动添加</button>
+            </div>
+            <div class="actions" style="margin-top:0">
+              <button id="openImage" class="primary pill-btn">导入票据图片</button>
+              <button id="showPaste" class="pill-btn">粘贴文字</button>
+            </div>
+            <div class="chip-row" aria-label="快捷添加常见场景">
+              <button class="chip" data-quick-kw="A38" data-quick-cat="QUEUE_NUMBER">+ 取餐 A38</button>
+              <button class="chip" data-quick-kw="F12" data-quick-cat="QUEUE_NUMBER">+ 取茶 F12</button>
+              <button class="chip" data-quick-kw="208" data-quick-cat="QUEUE_NUMBER">+ 取药 208</button>
+              <button class="chip" data-quick-kw="12B检票口" data-quick-cat="STATION_GATE">+ 12B检票口</button>
+            </div>
+            <div id="paste" hidden style="margin-top:10px">
+              <label for="sharedText" style="display:block;font-weight:600;margin-bottom:4px">粘贴排号或行程文字</label>
+              <textarea id="sharedText" rows="3" maxlength="8000" placeholder="例如：取餐号 A38 / 取药号 208 / 12B检票口"></textarea>
+              <div class="actions"><button id="parseText" class="primary pill-btn">提取监听词</button></div>
+            </div>
+            <div id="ocr" hidden style="margin-top:10px;padding:11px;background:var(--soft);border:1px solid var(--line);border-radius:12px">
+              <p id="ocrStatus" style="font-weight:600"></p>
+              <div class="actions" id="candidates"></div>
+              <details><summary>查看识别原文</summary><pre id="ocrRaw"></pre></details>
+              <div class="actions"><button id="clearOcr">完成核对</button></div>
+            </div>
+            <div id="tasks" style="margin-top:10px"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>最近提醒</h2>
+              <span class="badge teal">原声保留 15 秒</span>
+            </div>
+            <div id="events"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>刚才听到了</h2>
+            <small>支持点击「+ 盯住」一键加入监听，重要通知请结合原声回放</small>
+          </div>
+          <div class="subtitles" id="captions"></div>
+        </div>
+      </section>
+
+      <section id="lab" class="page">
+        <div class="intro">
+          <h1>音频实验室 · 看清每一次识别</h1>
+          <p>清晰、带噪与方言语音逐帧送入真实离线识别器；使用独立缓存，失败如实显示不补填预设字幕。</p>
+        </div>
+
+        <div class="pipeline-grid">
+          <div class="pipe-step">
+            <small>STAGE 01 · 前级增强与门控</small>
+            <strong>FarField + 两级 VAD</strong>
+            <p class="muted">平稳底噪追踪，仅弱声信号线性增益，保留原始波形。</p>
+          </div>
+          <div class="pipe-step">
+            <small>STAGE 02 · 流式边界锁定</small>
+            <strong>Vosk + QueueNumberMatcher</strong>
+            <p class="muted">流式结果修订撤回，严格拦截 A380/B38 等越界邻号。</p>
+          </div>
+          <div class="pipe-step">
+            <small>STAGE 03 · 句尾双路辅诊</small>
+            <strong>Dolphin 方言 + Wiener 谱减</strong>
+            <p class="muted">仅输出 FUZZY_SUSPECT 人工核对，绝不自动打断音乐。</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>叫号、广播与方言双引擎演练</h2>
+          <div class="actions">
+            <button data-demo="run_pitch_1" class="pill-btn">测试清晰与带噪叫号</button>
+            <button data-demo="run_pitch_2" class="pill-btn">测试近似号码 A30</button>
+            <button data-demo="run_pitch_station" class="pill-btn">测试南京南站广播</button>
+            <button data-demo="run_pitch_dialect" class="primary pill-btn">测试方言辅助双引擎 (F12 / 208)</button>
+          </div>
+          <small id="demoStatus" style="display:block;margin-top:8px"></small>
+        </div>
+
+        <div class="panel">
+          <h2>票据图片识别（Windows 本机离线 OCR）</h2>
+          <p class="muted">生成示例票据图片，由本机 OCR 引擎实际读取并提取候选监听词。</p>
+          <div class="actions">
+            <button data-sample="TEA" class="pill-btn">取餐样票</button>
+            <button data-sample="TRAIN" class="pill-btn">车票样图</button>
+            <button data-sample="HOSP" class="pill-btn">候诊样票</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>播放与声道测试</h2>
+          <p class="muted">手动验证双耳声道播报与后台音乐音量降低，不代表检测到真实警报或来车方位判断。</p>
+          <div class="actions">
+            <button data-sound="LEFT" class="pill-btn">左声道</button>
+            <button data-sound="RIGHT" class="pill-btn">右声道</button>
+            <button id="testTone" class="pill-btn">播放测试音</button>
+          </div>
+          <small id="duckStatus" style="display:block;margin-top:8px"></small>
+        </div>
+
+        <div class="panel">
+          <h2>实际运行记录</h2>
+          <div id="logs"></div>
+        </div>
+      </section>
+
+      <section id="devices" class="page">
+        <div class="intro">
+          <h1>抬腕，就能看到提醒</h1>
+          <p>将手表或第二台安卓设备接入同一 Wi-Fi / 热点，输入下方地址与 16 位加密连接码即可联动。</p>
+        </div>
+
+        <div class="topo-bar">
+          <div class="topo-node"><span class="status-dot ready"></span><span>听界桌面主端</span></div>
+          <div class="topo-line" aria-hidden="true"></div>
+          <span class="badge teal">AES-256-CBC + HMAC-SHA256</span>
+          <div class="topo-line" aria-hidden="true"></div>
+          <div class="topo-node"><span class="status-dot" id="topoWearDot"></span><span>WearOS / 伴侣屏</span></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 id="wearStatus">等待手表连接</h2>
+            <span class="badge" id="lanBadge">局域网加密同步</span>
+          </div>
+          <p id="lanIp" class="muted"></p>
+          <div class="code-vault">
+            <div class="vault-main">
+              <div>
+                <small style="color:#94a3b8;display:block;margin-bottom:2px">16 位局域网配对连接码</small>
+                <div class="code" id="pairing"></div>
+              </div>
+              <div class="actions">
+                <button id="copyCode" class="pill-btn">复制连接码</button>
+                <button id="copyEndpoint" class="pill-btn">复制地址+连接码</button>
+              </div>
+            </div>
+            <div class="qr-card">
+              <canvas id="pairQr" width="132" height="132" aria-label="局域网离线配对二维码"></canvas>
+              <small>离线配对二维码</small>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="rotateCode" class="pill-btn">更换连接码</button>
+            <button id="toggleLan" class="primary pill-btn">允许手表连接</button>
+          </div>
+          <p class="muted" style="margin-top:10px">连接默认关闭。提醒与重听指令采用基于连接码派生的 AES-256 与 HMAC-SHA256 校验，更换连接码后旧设备需重新配对。</p>
+        </div>
+
+        <div class="panel">
+          <h2>连接步骤</h2>
+          <ol style="padding-left:18px;margin:8px 0">
+            <li>在手表或备用安卓手机安装听界伴侣应用。</li>
+            <li>确认两端处于同一 Wi-Fi / 手机热点，在伴侣端输入上方地址与连接码。</li>
+            <li>收到提醒后，手表显示字幕并震动，也可以一键遥控电脑重听刚才的原声。</li>
+          </ol>
+          <small>校园网等 AP 隔离环境可能阻止设备互访，可改用手机热点；电脑防火墙需允许本程序在私有网络通信。</small>
+        </div>
+      </section>
+
+      <section id="settings" class="page">
+        <div class="intro">
+          <h1>设置与隐私</h1>
+          <p>你决定何时监听、保留什么，以及如何收到提醒。</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>声音的内存保留方式</h2>
+            <span class="badge emerald">零本地音频文件落盘</span>
+          </div>
+          <p class="muted">声音仅在内存环形缓冲区流转。循环缓存保留最近 15 秒；提醒音频最多保留 5 条，每条 15 秒后归零擦除。暂停监听立即清空。</p>
+          <div class="actions">
+            <button id="clearBuffer" class="ghost-danger pill-btn">立即清空声音与提醒</button>
+            <button data-tab="lab" class="pill-btn">前往音频实验室</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="setting">
+            <div>
+              <h3>远场高灵敏唤醒</h3>
+              <p>增强远处的小声广播，正常幅度保持波形，仅在接近满幅时限制峰值。效果取决于机身麦克风和环境噪声。</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="farField" aria-label="启用远场高灵敏唤醒">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting">
+            <div>
+              <h3>低频过滤</h3>
+              <p>手动启用 200Hz 高通滤波，削弱部分低频背景与风声（电脑无手机的贴身传感器）。</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="pocket" aria-label="启用低频过滤">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting">
+            <div>
+              <div class="row" style="justify-content:flex-start;gap:8px">
+                <h3>监听灵敏度</h3>
+                <span class="badge teal" id="vadVal">-52 dBFS</span>
+              </div>
+              <p>向左更灵敏（远场微弱广播推荐 -52 或更低），向右减少安静背景处理。</p>
+            </div>
+            <div class="range-wrap">
+              <input type="range" id="vad" min="-62" max="-25" value="-52" aria-label="监听灵敏度">
+            </div>
+          </div>
+          <div class="preset-row" aria-label="监听灵敏度预设">
+            <button type="button" class="preset-btn" data-vad-preset="-55">远场弱广播 (-55)</button>
+            <button type="button" class="preset-btn" data-vad-preset="-48">日常均衡 (-48)</button>
+            <button type="button" class="preset-btn" data-vad-preset="-36">安静近场 (-36)</button>
+          </div>
+          <div class="setting">
+            <div>
+              <h3>方言与口音辅助识别</h3>
+              <p>内置 Dolphin 离线方言模型，句尾补充识别川渝、南方等口音叫号与站名；仅提示人工核对，绝不自动打断音乐。</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="dialectReview" aria-label="方言与口音辅助识别">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="stat-strip" id="dialectReviewStatus">正在初始化 Dolphin 方言模型</div>
+          <div class="setting">
+            <div>
+              <h3>语句结束后降噪复核</h3>
+              <p>首遍未命中时对句尾做一次 Wiener 降噪再识别，结果只提示人工核对。会增加推理开销，可随时关闭。</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="noiseReview" aria-label="语句结束后降噪复核">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="stat-strip" id="noiseReviewStatus">降噪复核就绪</div>
+        </div>
+
+        <div class="panel">
+          <h2>运行遥测与快捷键</h2>
+          <div class="diag-grid">
+            <div class="diag-card"><span>门控静默帧占比</span><strong id="diagSleep">0.0%</strong></div>
+            <div class="diag-card"><span>处理队列丢帧</span><strong id="diagDrop">0</strong></div>
+            <div class="diag-card"><span>当前输入声压</span><strong id="diagDb">待机</strong></div>
+          </div>
+          <p id="diagnostics" class="muted" style="font-size:12px"></p>
+          <p style="margin-top:6px"><small>快捷键：Alt+M 开始/暂停监听 · Alt+R 重听最近 5 秒 · Alt+D 切换深浅主题。</small></p>
+          <p style="margin-top:4px"><small>静默帧占比是门控休眠统计，不是整机耗电节省率；匹配分表示文本与同音相似程度，不能视作识别正确概率。</small></p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="mini">
+  <i class="status-dot" id="miniDot" aria-hidden="true"></i>
+  <canvas id="miniWave" aria-hidden="true"></canvas>
+  <div id="miniText"><strong>听界</strong><p>等待声音提醒</p></div>
+  <button id="miniToggleMic" disabled>监听</button>
+  <button id="miniReplay">重听 5 秒</button>
+  <button id="miniExit" class="primary">展开</button>
+</div>
+
+<dialog id="editor">
+  <form id="taskForm">
+    <h2 id="editorTitle">添加监听词</h2>
+    <label>排号、车站或姓名<input id="keyword" maxlength="40" required autocomplete="off" placeholder="如：A38、8A检票口、张明"></label>
+    <label>类型
+      <select id="category">
+        <option value="QUEUE_NUMBER">排号 / 取餐 / 取药</option>
+        <option value="STATION_GATE">车站 / 检票口</option>
+        <option value="PERSONAL_NAME">姓名</option>
+        <option value="CUSTOM">自定义</option>
+      </select>
+    </label>
+    <label id="ttlLabel">多少分钟后结束<input id="ttl" type="number" min="1" max="1440" value="60" required></label>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" id="cancelEditor" class="pill-btn">取消</button>
+      <button type="submit" class="primary pill-btn">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+'use strict';
+const el=id=>document.getElementById(id),
+      send=(cmd,data={})=>chrome.webview.postMessage(JSON.stringify(Object.assign({cmd:cmd},data)));
+let st={},tel={},editing='',token=0,ctx=null,source=null,tone=null,toneGain=null,toneBusy=false;
+let serverSkewMs=0;
+const signatures={};
+const IDLE_WAVE=[.22,.34,.28,.45,.62,.40,.25,.52,.78,.48,.30,.64,.88,.55,.35,.72,.92,.60,.36,.70,.86,.52,.32,.60,.74,.44,.26,.48,.60,.38,.24,.40,.50,.32,.26,.20];
+const smoothBars=new Array(36).fill(0.18);
+
+function node(tag,value,cls=''){const n=document.createElement(tag);if(value!==undefined&&value!==null)n.textContent=value;if(cls)n.className=cls;return n;}
+function btn(label,fn,cls=''){const n=node('button',label,cls);n.onclick=fn;return n;}
+function changed(key,value,render){const sig=JSON.stringify(value);if(signatures[key]!==sig){signatures[key]=sig;render();}}
+function svgEl(pathHtml,cls=''){
+  const wrap=document.createElement('div');
+  wrap.className=cls;
+  wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+pathHtml+'</svg>';
+  return wrap;
+}
+function taskIcon(cat){
+  if(cat==='STATION_GATE')return svgEl('<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16"/><circle cx="8.5" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/><path d="M8 17l-2 4M16 17l2 4"/>','task-ico s');
+  if(cat==='PERSONAL_NAME')return svgEl('<circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.5 4.8-5 8-5s6.4 1.5 8 5"/>','task-ico n');
+  if(cat==='CUSTOM')return svgEl('<polygon points="12 3 15 9 21 10 16.5 14.5 17.5 21 12 18 6.5 21 7.5 14.5 3 10 9 9 12 3"/>','task-ico c');
+  return svgEl('<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/><path d="M9 9h6M9 13h4"/>','task-ico q');
+}
+function tab(id){
+  document.querySelectorAll('.page').forEach(n=>n.classList.toggle('active',n.id===id));
+  document.querySelectorAll('nav [data-tab]').forEach(n=>{if(n.dataset.tab===id)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
+}
+document.querySelectorAll('[data-tab]').forEach(n=>n.onclick=()=>tab(n.dataset.tab));
+
+function category(){const name=el('category').value==='PERSONAL_NAME';el('ttlLabel').hidden=name;el('ttl').required=!name;}
+function edit(task,prefill=''){
+  editing=task?task.id:'';
+  el('keyword').value=task?task.keyword:prefill;
+  el('category').value=task?task.category:'QUEUE_NUMBER';
+  el('ttl').value=task&&task.minutes?Math.max(1,task.minutes):60;
+  el('editorTitle').textContent=task?'修改监听词':'添加监听词';
+  category();
+  el('editor').showModal();
+  el('keyword').focus();
+}
+el('category').onchange=category;
+el('addTask').onclick=()=>edit(null);
+el('cancelEditor').onclick=()=>el('editor').close();
+el('taskForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!el('taskForm').reportValidity())return;
+  send('add_task',{id:editing,keyword:el('keyword').value.trim(),category:el('category').value,ttl:Number(el('ttl').value)});
+  el('editor').close();
+};
+
+const commands={
+  toggleMic:'toggle_mic',miniToggleMic:'toggle_mic',replay5:'replay_5s',miniReplay:'replay_5s',
+  miniExit:'toggle_mini_capsule',miniButton:'toggle_mini_capsule',themeButton:'toggle_theme',
+  openImage:'open_ticket_image',clearError:'clear_error',clearOcr:'clear_ocr',
+  dismiss:'dismiss',clearBuffer:'clear_buffer',copyCode:'copy_pairing',copyEndpoint:'copy_full_endpoint',
+  rotateCode:'rotate_pairing',toggleLan:'toggle_lan'
+};
+Object.keys(commands).forEach(id=>el(id).onclick=()=>send(commands[id]));
+el('showPaste').onclick=()=>{el('paste').hidden=!el('paste').hidden;if(!el('paste').hidden)el('sharedText').focus();};
+el('parseText').onclick=()=>send('parse_text',{text:el('sharedText').value});
+el('pocket').onchange=()=>send('toggle_pocket');
+el('farField').onchange=()=>send('toggle_far_field');
+el('dialectReview').onchange=()=>send('toggle_dialect_review');
+el('noiseReview').onchange=()=>send('toggle_noise_review');
+function updateVadPresets(val){
+  const v=Math.round(Number(val));
+  document.querySelectorAll('[data-vad-preset]').forEach(b=>b.classList.toggle('active',Math.abs(Number(b.dataset.vadPreset)-v)<=2));
+}
+el('vad').oninput=()=>{el('vadVal').textContent=el('vad').value+' dBFS';updateVadPresets(el('vad').value);};
+el('vad').onchange=()=>send('set_vad',{db:Number(el('vad').value)});
+document.querySelectorAll('[data-vad-preset]').forEach(n=>n.onclick=()=>{
+  const v=Number(n.dataset.vadPreset);
+  el('vad').value=v;el('vadVal').textContent=v+' dBFS';updateVadPresets(v);send('set_vad',{db:v});
+});
+document.querySelectorAll('[data-quick-kw]').forEach(n=>n.onclick=()=>send('add_task',{id:'',keyword:n.dataset.quickKw,category:n.dataset.quickCat,ttl:n.dataset.quickCat==='STATION_GATE'?180:60}));
+document.querySelectorAll('[data-demo]').forEach(n=>n.onclick=()=>send(n.dataset.demo));
+document.querySelectorAll('[data-sample]').forEach(n=>n.onclick=()=>{tab('listen');send('sample_ocr',{type:n.dataset.sample});});
+document.querySelectorAll('[data-sound]').forEach(n=>n.onclick=()=>send('run_hazard',{direction:n.dataset.sound}));
+el('mini').addEventListener('mousedown',e=>{if(e.button===0&&!e.target.closest('button'))send('drag_window');});
+document.addEventListener('keydown',e=>{
+  if(!e.altKey)return;
+  const tag=(e.target&&e.target.tagName)||'';
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+  const k=e.key.toLowerCase();
+  if(k==='m'&&!el('toggleMic').disabled){e.preventDefault();el('toggleMic').click();}
+  else if(k==='r'&&!el('replay5').disabled){e.preventDefault();el('replay5').click();}
+  else if(k==='d'){e.preventDefault();el('themeButton').click();}
+});
+
+function captions(){
+  const box=el('captions');
+  const sig=JSON.stringify([tel.partial||'',st.subtitles||[]]);
+  if(signatures.captions===sig)return;
+  signatures.captions=sig;
+  box.replaceChildren();
+  const hasAny=(tel.partial&&tel.partial.trim())||(st.subtitles&&st.subtitles.length);
+  if(!hasAny){
+    box.append(node('small','开启监听后，这里实时流式显示听到的语音片段与方言参考字幕。','muted'));
+    return;
+  }
+  if(tel.partial){
+    const row=node('div','','sub-row live-part');
+    const main=node('div','','sub-main');
+    main.append(node('span','实时捕捉','badge teal'),node('span',tel.partial,'sub-text'));
+    row.append(main);
+    box.append(row);
+  }
+  (st.subtitles||[]).slice(0,5).forEach(s=>{
+    const isDialect=(s.text||'').startsWith('方言参考：');
+    const cleanText=isDialect?s.text.slice(5):s.text;
+    const row=node('div','','sub-row'+(isDialect?' dialect':''));
+    const main=node('div','','sub-main');
+    main.append(node('span',isDialect?'Dolphin 方言参考':(s.prov||'本地识别'),'badge '+(isDialect?'amber':'')),node('span',cleanText,'sub-text'));
+    const pin=btn('+ 盯住',()=>edit(null,(cleanText||'').slice(0,24)),'sub-pin');
+    row.append(main,pin);
+    box.append(row);
+  });
+}
+
+function approxServerNow(){return Date.now()+serverSkewMs;}
+
+function refreshEventCountdowns(){
+  const now=approxServerNow();
+  const playingId=tel.playingEventId||'';
+  document.querySelectorAll('#events .event').forEach(card=>{
+    const id=card.dataset.eventId||'', ts=Number(card.dataset.ts||0), cached=card.dataset.cached==='1';
+    const mw=card.querySelector('.mini-wave');
+    const playTag=card.querySelector('.play-tag');
+    if(mw)mw.classList.toggle('playing',cached && playingId===id);
+    if(playTag){
+      playTag.textContent=(cached && playingId===id)?'正在回放':'原声快照';
+      playTag.className='play-tag badge'+(cached && playingId===id?' teal':'');
+    }
+    const fill=card.querySelector('.ttl-fill'), txt=card.querySelector('.ttl-text');
+    if(!fill || !txt)return;
+    if(!cached){fill.style.width='0%';txt.textContent='内存音频已归零擦除';return;}
+    const leftMs=Math.max(0,15000-(now-ts));
+    const sec=Math.ceil(leftMs/1000);
+    fill.style.width=Math.max(0,Math.min(100,(leftMs/15000)*100)).toFixed(1)+'%';
+    txt.textContent=leftMs>0?('15 秒即焚 · '+sec+'s 后擦除'):'即将归零擦除';
+  });
+}
+
+function state(data){
+  st=data;
+  if(typeof st.serverNow==='number')serverSkewMs=st.serverNow-Date.now();
+  el('error').hidden=!st.error;
+  el('errorText').textContent=st.error||'';
+
+  changed('tasks',st.tasks,()=>{
+    el('tasks').replaceChildren();
+    if(!st.tasks.length){
+      const empty=node('div','','empty-state');
+      empty.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h3l3-6 4 12 3-6h5"/></svg>';
+      empty.append(node('p','还没有监听词。导入票据图片或点选上方快捷场景，让听界知道你在等什么。','muted'));
+      el('tasks').append(empty);
+      return;
+    }
+    st.tasks.forEach(t=>{
+      const row=node('div','','task'+(t.active?'':' off'));
+      const left=node('div','','task-left');
+      left.append(taskIcon(t.category));
+      const info=node('div','','task-meta');
+      const ttlText=t.catLabel+(t.minutes===null?' · 手动结束':' · '+t.minutes+' 分钟后结束');
+      info.append(node('strong',t.keyword),node('small',ttlText));
+      left.append(info);
+      const actions=node('div','','actions');
+      actions.append(
+        btn(t.active?'暂停':'继续',()=>send('toggle_task',{id:t.id})),
+        btn('修改',()=>edit(t)),
+        btn(t.category==='QUEUE_NUMBER'?'已取餐':'结束',()=>send('remove_task',{id:t.id}))
+      );
+      if(t.manualReview)actions.append(btn('恢复自动',()=>send('reset_task_review',{id:t.id})));
+      row.append(left,actions);
+      el('tasks').append(row);
+    });
+  });
+
+  changed('events',st.events,()=>{
+    el('events').replaceChildren();
+    if(!st.events.length){
+      const empty=node('div','','empty-state');
+      empty.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 12h2l2-4 2 8 2-4h2"/></svg>';
+      empty.append(node('p','监听触发的叫号通知与 15 秒内存快照会显示在这里。','muted'));
+      el('events').append(empty);
+      return;
+    }
+    st.events.forEach(e=>{
+      const row=node('div','','event'+(e.level==='FUZZY_SUSPECT'?' fuzzy':''));
+      row.dataset.eventId=e.id;
+      row.dataset.ts=String(e.timestamp||0);
+      row.dataset.cached=e.cached?'1':'0';
+
+      const head=node('div','','event-head');
+      const titleWrap=node('div','','event-title-wrap');
+      titleWrap.append(node('i','','level-dot'),node('strong',e.title));
+      const durBadge=node('span',(e.cached && e.durSec>0)?(Number(e.durSec).toFixed(1)+'s 快照'):(e.cached?'有快照':'已擦除'),'badge '+(e.cached?'teal':''));
+      head.append(titleWrap,durBadge);
+
+      const p=node('p',e.transcript);
+      const src=node('small',e.prov+(e.processing?' · '+e.processing:''));
+
+      const snapBox=node('div','','snap-box');
+      const snapTop=node('div','','snap-top');
+      snapTop.append(node('span',e.cached?'原声快照':'音频已过期','play-tag badge'),node('span','','ttl-text'));
+      snapBox.append(snapTop);
+      if(e.cached){
+        const mw=node('div','','mini-wave');
+        const env=Array.isArray(e.env)&&e.env.length?e.env:IDLE_WAVE.slice(0,20);
+        for(let i=0;i<20;i++){
+          const bar=document.createElement('i');
+          const amp=env[i]!==undefined?env[i]:0.2;
+          bar.style.height=Math.max(16,Math.round(amp*100))+'%';
+          mw.append(bar);
+        }
+        const ttlTrack=node('div','','ttl-track'), ttlFill=node('div','','ttl-fill');
+        ttlTrack.append(ttlFill);
+        snapBox.append(mw,ttlTrack);
+      }
+
+      const actions=node('div','','actions');
+      const enhanced=btn('听增强版',()=>send('replay_event',{id:e.id,enhanced:true}));
+      const raw=btn('听原声',()=>send('replay_event',{id:e.id,enhanced:false}));
+      enhanced.disabled=raw.disabled=!e.cached;
+      actions.append(enhanced,raw);
+      if(e.suggestedKw&&!e.feedback){
+        const chg=btn('改绑 '+e.suggestedKw,()=>send('apply_change',{id:e.id}),'primary');
+        actions.append(chg);
+      }
+      if(e.feedback)actions.append(node('span',e.feedback,'badge emerald'));
+      else actions.append(btn('准确',()=>send('feedback',{id:e.id,accurate:true})),btn('误报',()=>send('feedback',{id:e.id,accurate:false})));
+
+      row.append(head,p,src,snapBox,actions);
+      el('events').append(row);
+    });
+    refreshEventCountdowns();
+  });
+
+  const latest=st.events[0];
+  el('banner').hidden=!latest||st.hideBanner||approxServerNow()-latest.timestamp>12000;
+  if(latest){
+    el('bannerTitle').textContent=latest.title;
+    el('bannerText').textContent=latest.transcript;
+    el('bannerSource').textContent=latest.prov;
+    el('banner').classList.toggle('fuzzy',latest.level==='FUZZY_SUSPECT');
+    el('miniText').replaceChildren(node('strong',latest.title),node('p',latest.transcript));
+  }else{
+    el('miniText').replaceChildren(node('strong','听界 · 声学岛'),node('p',tel.isMonitoring?'正在留意环境声音':'监听待命中'));
+  }
+
+  changed('ocr',[st.ocrBusy,st.ocrText,st.ocrCands],()=>{
+    el('ocr').hidden=!st.ocrBusy&&!st.ocrText;
+    el('ocrStatus').textContent=st.ocrBusy?'正在读取图片，请稍候':st.ocrCands.length?'核对票据上的号码后，点击加入监听':'未找到排号，可以手动添加';
+    el('ocrRaw').textContent=st.ocrText;
+    el('candidates').replaceChildren();
+    st.ocrCands.forEach(c=>el('candidates').append(btn('监听 '+c.kw,()=>send('confirm_cand',c),'primary pill-btn')));
+  });
+
+  el('openImage').disabled=st.ocrBusy;
+  document.querySelectorAll('[data-sample]').forEach(n=>n.disabled=st.ocrBusy);
+  el('wearStatus').textContent=st.wearIp?'已连接手表 '+st.wearIp:'等待已配对的手表';
+  el('lanBadge').textContent=st.lanEnabled?(st.wearIp?'已联动':'待配对'):'已关闭';
+  el('lanBadge').className='badge'+(st.wearIp?' emerald':st.lanEnabled?' teal':'');
+  el('topoWearDot').className='status-dot'+(st.wearIp?' live':st.lanEnabled?' ready':'');
+  el('lanIp').textContent='电脑地址：'+st.lanIp;
+  el('pairing').textContent=st.pairingCode;
+  renderPairQr(st.lanIp,st.pairingCode);
+  el('toggleLan').textContent=st.lanEnabled?'断开手表连接':'允许手表连接';
+  el('pocket').checked=st.isPocket;
+  el('farField').checked=st.farFieldBoost!==false;
+  document.body.classList.toggle('dark',Boolean(st.darkTheme));
+  el('themeButton').textContent=st.darkTheme?'浅色主题':'深色主题';
+  el('dialectReview').checked=st.dialectReviewEnabled!==false;
+  el('dialectReviewStatus').textContent=(st.dialectReady?'Dolphin 方言模型已就绪 · ':'方言模型初始化中或暂不可用 · ')+'累计辅诊 '+(st.dialectAttempts||0)+' 次，命中待核对 '+(st.dialectMatches||0)+' 条';
+  el('sideDialectSummary').textContent=(st.dialectReviewEnabled===false)?'方言辅诊已关闭':(st.dialectReady?'Dolphin 方言在线':'Dolphin 准备中');
+  el('noiseReview').checked=st.noiseReviewEnabled;
+  el('noiseReviewStatus').textContent=(st.noiseReviewBusy?'正在复核 · ':'')+'共复核 '+(st.noiseReviewAttempts||0)+' 次，找到 '+(st.noiseReviewMatches||0)+' 条待核对结果';
+  if(document.activeElement!==el('vad')&&st.vad!==undefined){
+    el('vad').value=st.vad;
+    el('vadVal').textContent=Math.round(st.vad)+' dBFS';
+    updateVadPresets(st.vad);
+  }
+  el('voskBadge').textContent=tel.ready?'Vosk 流式就绪':'Vosk 加载中';
+  el('voskBadge').className='badge'+(tel.ready?' teal':'');
+  el('dialectBadge').textContent=(st.dialectReviewEnabled===false)?'Dolphin 方言已关':(st.dialectReady?'Dolphin 方言就绪':'Dolphin 准备中');
+  el('dialectBadge').className='badge'+(st.dialectReady&&st.dialectReviewEnabled!==false?' emerald':'');
+  el('demoStatus').textContent=st.demoBusy?'正在逐帧识别，请等待测试结束':'';
+  document.querySelectorAll('[data-demo]').forEach(n=>n.disabled=st.demoBusy||!tel.ready);
+  el('logs').textContent=st.logs.length?st.logs.join('\n'):'运行上方演练或样本后，在此查看逐帧识别输出。';
+  el('duckStatus').textContent=st.duckStatus||'';
+  captions();
+}
+
+function telemetry(data){
+  tel=data;
+  if(typeof tel.serverNow==='number')serverSkewMs=tel.serverNow-Date.now();
+  el('modelState').textContent=tel.modelMsg;
+  const dot=el('modelDot');
+  dot.className='status-dot'+(tel.isMonitoring?' live':tel.ready?' ready':'');
+  el('miniDot').className=dot.className;
+  el('heroSide').classList.toggle('live',Boolean(tel.isMonitoring));
+  el('toggleMic').disabled=!tel.ready;
+  el('miniToggleMic').disabled=!tel.ready;
+  el('toggleMic').textContent=tel.isMonitoring?'暂停监听':'开始监听';
+  el('miniToggleMic').textContent=tel.isMonitoring?'暂停':'监听';
+  el('voskBadge').textContent=tel.ready?'Vosk 流式就绪':'Vosk 加载中';
+  el('voskBadge').className='badge'+(tel.ready?' teal':'');
+  el('monitorTitle').textContent=tel.isMonitoring?'正在听，放心做自己的事':'准备好后，开启声音监听';
+  el('monitorDetail').textContent=tel.isMonitoring?'正在使用电脑麦克风，提醒通过当前系统音频设备播放。':'添加监听词后开启麦克风，声音只在内存中短暂保留。';
+  el('replay5').disabled=tel.bufSec<=0;
+  el('bufferText').textContent=tel.bufSec>0?'最近 '+tel.bufSec.toFixed(1)+' 秒声音可供重听':'尚无声音缓存';
+  el('bufBar').style.width=Math.min(100,Math.max(0,(tel.bufSec||0)/15*100)).toFixed(1)+'%';
+
+  el('heroDb').textContent=tel.rmsDb===null?'待机':(tel.rmsDb.toFixed(0)+' dBFS');
+  el('diagSleep').textContent=tel.sleepPct.toFixed(1)+'%';
+  el('sideSleep').textContent=tel.sleepPct.toFixed(1)+'%';
+  el('sideSleepBar').style.width=Math.min(100,Math.max(0,tel.sleepPct)).toFixed(1)+'%';
+  el('diagDrop').textContent=String(tel.dropped);
+  el('diagDb').textContent=tel.rmsDb===null?'待机':(tel.rmsDb.toFixed(1)+' dBFS');
+  el('diagnostics').textContent='静默帧 '+tel.sleepPct.toFixed(1)+'% · 处理丢帧 '+tel.dropped+(tel.rmsDb===null?'':' · 输入 '+tel.rmsDb.toFixed(1)+' dBFS');
+  captions();
+  refreshEventCountdowns();
+}
+
+/* 纯本地零依赖 ISO/IEC 18004 QR Code (Byte Mode, EC-L, Ver 1..5) 生成与 Canvas 渲染 */
+const QR_GF_EXP=new Int32Array(512),QR_GF_LOG=new Int32Array(256);
+(()=>{let x=1;for(let i=0;i<255;i++){QR_GF_EXP[i]=x;QR_GF_LOG[x]=i;x<<=1;if(x>=256)x^=0x11D;}for(let i=255;i<512;i++)QR_GF_EXP[i]=QR_GF_EXP[i-255];})();
+function qrMul(a,b){return(a===0||b===0)?0:QR_GF_EXP[QR_GF_LOG[a]+QR_GF_LOG[b]];}
+function qrRsEc(data,ecLen){
+  let gen=[1];
+  for(let i=0;i<ecLen;i++){
+    const nxt=new Array(gen.length+1).fill(0),rt=QR_GF_EXP[i];
+    for(let j=0;j<gen.length;j++){nxt[j]^=gen[j];nxt[j+1]^=qrMul(gen[j],rt);}
+    gen=nxt;
+  }
+  const rem=new Array(data.length+ecLen).fill(0);
+  for(let i=0;i<data.length;i++)rem[i]=data[i];
+  for(let i=0;i<data.length;i++){
+    const f=rem[i];
+    if(f!==0)for(let j=1;j<gen.length;j++)rem[i+j]^=qrMul(gen[j],f);
+  }
+  return rem.slice(data.length);
+}
+function qrFormat(grid,n,maskId){
+  const data=(0b01<<3)|maskId;
+  let rem=data<<10;
+  for(let i=4;i>=0;i--)if(rem&(1<<(i+10)))rem^=(0x537<<i);
+  const fmt=((data<<10)|rem)^0x5412;
+  const bit=p=>Boolean((fmt>>>p)&1);
+  for(let i=0;i<=5;i++)grid[8][i]=bit(14-i);
+  grid[8][7]=bit(8);grid[8][8]=bit(7);grid[7][8]=bit(6);
+  for(let i=0;i<=5;i++)grid[5-i][8]=bit(5-i);
+  for(let i=0;i<=6;i++)grid[n-1-i][8]=bit(14-i);
+  for(let i=0;i<=7;i++)grid[8][n-8+i]=bit(7-i);
+}
+function qrPenalty(g,n){
+  let s=0;
+  for(let r=0;r<n;r++){let len=1,prev=g[r][0];for(let c=1;c<n;c++){if(g[r][c]===prev)len++;else{if(len>=5)s+=3+(len-5);prev=g[r][c];len=1;}}if(len>=5)s+=3+(len-5);}
+  for(let c=0;c<n;c++){let len=1,prev=g[0][c];for(let r=1;r<n;r++){if(g[r][c]===prev)len++;else{if(len>=5)s+=3+(len-5);prev=g[r][c];len=1;}}if(len>=5)s+=3+(len-5);}
+  for(let r=0;r<n-1;r++)for(let c=0;c<n-1;c++){const b=g[r][c];if(g[r][c+1]===b&&g[r+1][c]===b&&g[r+1][c+1]===b)s+=3;}
+  let dark=0;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(g[r][c])dark++;
+  s+=Math.floor(Math.abs(Math.floor(dark*100/(n*n))-50)/5)*10;
+  return s;
+}
+function encodeQrMatrix(text){
+  const utf8=new TextEncoder().encode(text);
+  const specs=[
+    {v:1,n:21,d:19,ec:7,a:[]},{v:2,n:25,d:34,ec:10,a:[6,18]},
+    {v:3,n:29,d:55,ec:15,a:[6,22]},{v:4,n:33,d:80,ec:20,a:[6,26]},
+    {v:5,n:37,d:108,ec:26,a:[6,30]}
+  ];
+  const sp=specs.find(x=>4+8+utf8.length*8<=x.d*8)||specs[specs.length-1];
+  const maxB=Math.min(utf8.length,sp.d-2),bits=[];
+  const push=(v,cnt)=>{for(let s=cnt-1;s>=0;s--)bits.push((v>>>s)&1);};
+  push(0b0100,4);push(maxB,8);
+  for(let i=0;i<maxB;i++)push(utf8[i],8);
+  const cap=sp.d*8,term=Math.min(4,cap-bits.length);
+  for(let i=0;i<term;i++)bits.push(0);
+  while(bits.length%8!==0)bits.push(0);
+  const data=new Array(sp.d);let bi=0;
+  while(bi*8<bits.length){let v=0;for(let b=0;b<8;b++)v=(v<<1)|bits[bi*8+b];data[bi++]=v;}
+  let pad=false;while(bi<sp.d){data[bi++]=pad?0x11:0xEC;pad=!pad;}
+  const all=data.concat(qrRsEc(data,sp.ec)),n=sp.n;
+  const base=Array.from({length:n},()=>new Array(n).fill(false));
+  const fn=Array.from({length:n},()=>new Array(n).fill(false));
+  const setFn=(r,c,v)=>{if(r>=0&&r<n&&c>=0&&c<n){base[r][c]=v;fn[r][c]=true;}};
+  const finder=(t,l)=>{for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){const r=t+dr,c=l+dc;if(r<0||r>=n||c<0||c>=n)continue;const dk=dr>=0&&dr<=6&&dc>=0&&dc<=6&&(dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4));setFn(r,c,dk);}};
+  finder(0,0);finder(0,n-7);finder(n-7,0);
+  for(const ar of sp.a)for(const ac of sp.a){
+    if((ar<=8&&ac<=8)||(ar<=8&&ac>=n-9)||(ar>=n-9&&ac<=8))continue;
+    for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)setFn(ar+dr,ac+dc,dr===-2||dr===2||dc===-2||dc===2||(dr===0&&dc===0));
+  }
+  for(let i=8;i<n-8;i++){if(!fn[6][i])setFn(6,i,i%2===0);if(!fn[i][6])setFn(i,6,i%2===0);}
+  setFn(4*sp.v+9,8,true);
+  for(let i=0;i<=8;i++)if(i!==6){fn[8][i]=true;fn[i][8]=true;}
+  for(let i=0;i<8;i++)fn[8][n-1-i]=true;
+  for(let i=0;i<7;i++)fn[n-1-i][8]=true;
+  let bp=0,tb=all.length*8,col=n-1,up=true;
+  while(col>0){
+    if(col===6)col--;
+    for(let step=0;step<n;step++){
+      const r=up?(n-1-step):step;
+      for(let dc=0;dc<=1;dc++){const c=col-dc;if(!fn[r][c]){base[r][c]=bp<tb?Boolean((all[bp>>>3]>>>(7-(bp&7)))&1):false;bp++;}}
+    }
+    up=!up;col-=2;
+  }
+  const maskFns=[
+    (r,c)=>(r+c)%2===0,(r,c)=>r%2===0,(r,c)=>c%3===0,(r,c)=>(r+c)%3===0,
+    (r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,(r,c)=>(r*c)%2+(r*c)%3===0,
+    (r,c)=>((r*c)%2+(r*c)%3)%2===0,(r,c)=>((r+c)%2+(r*c)%3)%2===0
+  ];
+  let bestM=0,bestP=1e9,bestG=base;
+  for(let m=0;m<8;m++){
+    const g=base.map(row=>row.slice());
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!fn[r][c]&&maskFns[m](r,c))g[r][c]=!g[r][c];
+    qrFormat(g,n,m);
+    const p=qrPenalty(g,n);
+    if(p<bestP){bestP=p;bestM=m;bestG=g;}
+  }
+  qrFormat(bestG,n,bestM);
+  return bestG;
+}
+function renderPairQr(ip,code){
+  const canvas=el('pairQr');
+  if(!canvas||!code)return;
+  const uri='EGPAIR://'+(ip||'127.0.0.1')+':45820?code='+code;
+  if(signatures.pairQr===uri)return;
+  signatures.pairQr=uri;
+  const grid=encodeQrMatrix(uri),n=grid.length,quiet=2;
+  const ctx2d=canvas.getContext('2d'),cw=canvas.width,ch=canvas.height;
+  ctx2d.fillStyle='#ffffff';
+  ctx2d.fillRect(0,0,cw,ch);
+  const cell=cw/(n+quiet*2);
+  ctx2d.fillStyle='#09111b';
+  for(let r=0;r<n;r++){
+    for(let c=0;c<n;c++){
+      if(grid[r][c]){
+        ctx2d.fillRect(Math.floor((c+quiet)*cell),Math.floor((r+quiet)*cell),Math.ceil(cell),Math.ceil(cell));
+      }
+    }
+  }
+}
+
+/* 60fps 高分屏自适应流体声波绘制（主舞台 + 迷你灵动小窗） */
+function drawBars(canvas,bars,live,isMini){
+  if(!canvas)return;
+  const rect=canvas.getBoundingClientRect();
+  if(rect.width<10||rect.height<10)return;
+  const dpr=window.devicePixelRatio||1;
+  const w=Math.round(rect.width*dpr), h=Math.round(rect.height*dpr);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  const c=canvas.getContext('2d');
+  c.setTransform(dpr,0,0,dpr,0,0);
+  const cw=rect.width, ch=rect.height;
+  c.clearRect(0,0,cw,ch);
+
+  const count=isMini?14:36;
+  const dark=document.body.classList.contains('dark')||isMini;
+  const grad=c.createLinearGradient(0,0,cw,0);
+  if(live){
+    grad.addColorStop(0,dark?'#22d3ee':'#08808a');
+    grad.addColorStop(0.5,dark?'#38bdf8':'#0ea5b0');
+    grad.addColorStop(1,dark?'#34d399':'#059669');
+  }else{
+    grad.addColorStop(0,dark?'rgba(148,163,184,.35)':'rgba(100,116,139,.28)');
+    grad.addColorStop(1,dark?'rgba(56,189,248,.28)':'rgba(8,128,138,.25)');
+  }
+  c.fillStyle=grad;
+  const gap=cw/count, barW=Math.max(2.5,Math.min(isMini?3:4.5,gap*0.56));
+  const mid=ch/2;
+  for(let i=0;i<count;i++){
+    const idx=isMini?Math.floor(i*36/count):i;
+    const amp=Math.max(0.10,Math.min(1.0,bars[idx]||0.15));
+    const bh=Math.max(4,amp*(ch*0.82));
+    const x=i*gap+(gap-barW)/2, y=mid-bh/2, r=barW/2;
+    c.beginPath();
+    c.roundRect(x,y,barW,bh,r);
+    c.fill();
+  }
+}
+
+let animTick=0;
+function animateWaves(){
+  animTick+=0.045;
+  const live=Boolean(tel.isMonitoring);
+  const src=(live&&Array.isArray(tel.bars)&&tel.bars.length)?tel.bars:IDLE_WAVE;
+  for(let i=0;i<36;i++){
+    const target=live?(src[i]||0.12):(IDLE_WAVE[i]*(0.46+0.14*Math.sin(animTick+i*0.32)));
+    smoothBars[i]+=(target-smoothBars[i])*0.28;
+  }
+  if(document.body.classList.contains('mini')){
+    drawBars(el('miniWave'),smoothBars,live,true);
+  }else if(el('listen').classList.contains('active')){
+    drawBars(el('waveCanvas'),smoothBars,live,false);
+  }
+  requestAnimationFrame(animateWaves);
+}
+requestAnimationFrame(animateWaves);
+
+function audio(){if(!ctx)ctx=new AudioContext();return ctx;}
+function stop(){token++;if(source){try{source.stop();}catch{}source=null;}if(toneGain&&ctx)toneGain.gain.setValueAtTime(.015,ctx.currentTime);}
+async function wakeChime(m){
+  try{
+    el('banner').hidden=false;
+    el('banner').classList.remove('fuzzy');
+    el('bannerTitle').textContent='秒级唤醒【'+(m.keyword||'')+'】· 正在截取整句原声';
+    el('bannerText').textContent=m.transcript||'已捕捉到目标唤醒词';
+    el('bannerSource').textContent='实时先导唤醒';
+    el('miniText').replaceChildren(node('strong','秒级唤醒【'+(m.keyword||'')+'】'),node('p',m.transcript||'正在截取整句原声'));
+    const context=audio();
+    await context.resume();
+    const now=context.currentTime;
+    const osc=context.createOscillator(), g=context.createGain();
+    osc.type='sine';
+    osc.frequency.setValueAtTime(784,now);
+    osc.frequency.setValueAtTime(1175,now+0.06);
+    g.gain.setValueAtTime(0.001,now);
+    g.gain.linearRampToValueAtTime(0.22,now+0.015);
+    g.gain.linearRampToValueAtTime(0.24,now+0.085);
+    g.gain.exponentialRampToValueAtTime(0.001,now+0.145);
+    osc.connect(g).connect(context.destination);
+    osc.start(now);
+    osc.stop(now+0.15);
+  }catch{}
+}
+async function play(m){
+  stop();
+  const current=token;
+  try{
+    const context=audio();
+    await context.resume();
+    const bytes=Uint8Array.from(atob(m.wavB64),c=>c.charCodeAt(0));
+    const buffer=await context.decodeAudioData(bytes.buffer);
+    if(current!==token)return;
+    source=context.createBufferSource();
+    source.buffer=buffer;
+    const pan=context.createStereoPanner();
+    pan.pan.value=m.pan||0;
+    source.connect(pan).connect(context.destination);
+    if(toneGain&&m.duck)toneGain.gain.setValueAtTime(.003,context.currentTime);
+    source.onended=()=>{
+      if(current!==token)return;
+      source=null;
+      if(toneGain)toneGain.gain.setValueAtTime(.015,context.currentTime);
+      send('audio_finished',{id:m.id,error:''});
+    };
+    source.start();
+  }catch(e){
+    if(current===token)send('audio_finished',{id:m.id,error:e.message});
+  }
+}
+
+el('testTone').onclick=async()=>{
+  if(toneBusy)return;
+  toneBusy=true;
+  try{
+    if(tone){try{tone.stop();}catch{}tone=null;toneGain=null;el('testTone').textContent='播放测试音';return;}
+    const context=audio();
+    await context.resume();
+    if(tone){try{tone.stop();}catch{}}
+    tone=context.createOscillator();
+    tone.frequency.value=220;
+    toneGain=context.createGain();
+    toneGain.gain.value=.015;
+    tone.connect(toneGain).connect(context.destination);
+    tone.start();
+    el('testTone').textContent='停止测试音';
+  }finally{toneBusy=false;}
+};
+
+setInterval(refreshEventCountdowns,500);
+chrome.webview.addEventListener('message',event=>{
+  const m=event.data;
+  if(m.type==='STATE')state(m);
+  else if(m.type==='TELEMETRY')telemetry(m);
+  else if(m.type==='WAKE_CHIME')wakeChime(m);
+  else if(m.type==='PLAY_AUDIO')play(m);
+  else if(m.type==='STOP_AUDIO')stop();
+  else if(m.type==='MINI_MODE')document.body.classList.toggle('mini',m.mini);
+});
+window.addEventListener('error',event=>send('ui_error',{message:event.message}));
+send('ui_ready');
+</script>
+</body>
+</html>

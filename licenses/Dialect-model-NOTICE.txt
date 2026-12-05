@@ -1,0 +1,11 @@
+EchoGuard 方言辅助语音识别
+
+The application uses Dolphin (Dataocean AI and Tsinghua University), converted
+to ONNX and distributed by the sherpa-onnx project. Dolphin code and model
+weights and sherpa-onnx are distributed under the Apache License 2.0. The model
+is used unmodified; the application integrates the pre-existing CTC export.
+
+Dolphin: https://github.com/DataoceanAI/Dolphin
+Model: https://huggingface.co/csukuangfj/sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02
+Runtime: https://github.com/k2-fsa/sherpa-onnx
+License: Apache-2.0.txt in this directory.

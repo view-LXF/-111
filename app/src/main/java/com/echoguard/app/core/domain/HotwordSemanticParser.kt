@@ -1,0 +1,171 @@
+package com.echoguard.app.core.domain
+
+/**
+ * 端侧票据与车票文本语义提取器。
+ *
+ * 将 Google ML Kit 离线中文 OCR 识别出的原始杂乱多行文本，
+ * 通过结构化上下文规则自动提炼为高价值的“动态监听热词 + 分类 + 办完即焚有效期”。
+ */
+object HotwordSemanticParser {
+
+    // 匹配常见字母+数字取餐号/诊号（例如 A38、B106、C09、F-21）
+    private val alphaNumericQueueRegex = Regex("""(?<![A-Za-z0-9])([A-Za-z])[- ]?(\d{1,4})(?![A-Za-z0-9])""")
+
+    // 匹配纯数字/字母排号、取件码与预约办理号上下文（例如“取餐码：8056”、“办理号 A056”、“取件码 3082”）
+    private val contextualNumberRegex = Regex("""(?:取餐码|取餐号|取茶码|取茶号|取药号|领药号|抽血号|缴费号|桌号|牌号|排号|排队号|叫号|号牌|单号|就诊号|诊室号|预约号|办理号|取件码)[:：\s]*([A-Za-z]{0,2}\d{2,5})""")
+
+    // 匹配高铁/火车站名（例如“南京南站”、“上海虹桥站”、“北京西”）
+    private val stationRegex = Regex("""([\u4e00-\u9fa5]{2,6}(?:东站|南站|西站|北站|虹桥站|机场|站))""")
+
+    // 匹配检票口/登机口（例如“检票口 12B”、“12B检票口”、“登机口 B08”、“B08登机口”）
+    private val gateRegex = Regex("""(?:(检票口|登机口|候车室)[:：\s]*([A-Za-z0-9]{1,5})|([A-Za-z]?\d{1,3}[A-Za-z]?)\s*(检票口|登机口))""")
+
+    // 匹配动车/高铁车次（例如 G7012、D312、C2014）与航班号（例如 MU5101、CA1234）
+    private val trainCodeRegex = Regex("""\b([GDCTZK]\d{1,4})\b""")
+    private val flightCodeRegex = Regex("""\b([A-Za-z]{2}\d{3,4})\b""")
+
+    /**
+     * 解析离线 OCR 文本，返回去重且按重要度排序的候选监听任务列表。
+     */
+    fun parse(ocrText: String): List<ExtractedTaskCandidate> {
+        if (ocrText.isBlank()) return emptyList()
+
+        val normalized = ocrText
+            .replace('：', ':')
+            .replace("\r\n", "\n")
+            .trim()
+
+        val results = LinkedHashMap<String, ExtractedTaskCandidate>()
+
+        val isFlight = normalized.contains("航班") ||
+            normalized.contains("登机") ||
+            normalized.contains("机场") ||
+            normalized.contains("航站楼")
+
+        val isRailwayOrFlight = normalized.contains("高铁") ||
+            normalized.contains("火车") ||
+            normalized.contains("检票口") ||
+            normalized.contains("铁路") ||
+            isFlight ||
+            trainCodeRegex.containsMatchIn(normalized)
+
+        // 1. 提取车次号与航班号（优先于普通排号，防止 G7012 / MU5101 被误判为排号）
+        val trainCodes = mutableSetOf<String>()
+        trainCodeRegex.findAll(normalized).forEach { match ->
+            val code = match.groupValues[1].uppercase()
+            trainCodes.add(code)
+        }
+        val flightCodes = mutableSetOf<String>()
+        if (isFlight) {
+            flightCodeRegex.findAll(normalized).forEach { match ->
+                flightCodes.add(match.groupValues[1].uppercase())
+            }
+        }
+
+        // 2. 提取车站名
+        stationRegex.findAll(normalized).forEach { match ->
+            val station = match.groupValues[1].trim()
+            if (station.length >= 3 && !station.endsWith("网站") && !station.endsWith("车站")) {
+                results.putIfAbsent(
+                    station,
+                    ExtractedTaskCandidate(
+                        keyword = station,
+                        category = TaskCategory.STATION_GATE,
+                        suggestedTtlMinutes = 180,
+                        reason = "检测到车站/航站播报词"
+                    )
+                )
+            }
+        }
+
+        // 3. 提取检票口 / 登机口
+        gateRegex.findAll(normalized).forEach { match ->
+            val postfixVal = match.groupValues[2].uppercase().trim()
+            val (rawGate, suffix) = if (postfixVal.isNotBlank()) {
+                val label = match.groupValues[1]
+                postfixVal to if (label == "登机口") "登机口" else "检票口"
+            } else {
+                match.groupValues[3].uppercase().trim() to match.groupValues[4]
+            }
+            if (rawGate.isNotBlank()) {
+                val gatePhrase = "$rawGate$suffix"
+                results.putIfAbsent(
+                    gatePhrase,
+                    ExtractedTaskCandidate(
+                        keyword = gatePhrase,
+                        category = TaskCategory.STATION_GATE,
+                        suggestedTtlMinutes = 180,
+                        reason = "检测到检票/登机变更监听词"
+                    )
+                )
+            }
+        }
+
+        // 4. 提取显式上下文叫号/预约办理词（如“取餐码: A38”、“办理号 A056”）
+        contextualNumberRegex.findAll(normalized).forEach { match ->
+            val code = match.groupValues[1].uppercase().trim()
+            if (code !in trainCodes && code !in flightCodes && code.length in 2..5) {
+                results.putIfAbsent(
+                    code,
+                    ExtractedTaskCandidate(
+                        keyword = code,
+                        category = TaskCategory.QUEUE_NUMBER,
+                        suggestedTtlMinutes = 60,
+                        reason = "从排号/取餐/预约标签上下文提取"
+                    )
+                )
+            }
+        }
+
+        // 5. 提取字母+数字组合取餐号（如 A38、B106），排除车次号、航班号与已知检票口/登机口前缀
+        alphaNumericQueueRegex.findAll(normalized).forEach { match ->
+            val letter = match.groupValues[1].uppercase()
+            val digits = match.groupValues[2]
+            val combined = "$letter$digits"
+            val isGate = results.keys.any { it.startsWith(combined) }
+            // 非铁路/航班票据或短号（如 A38、B106）作为高优先排号候选
+            val looksLikeQueue = !isRailwayOrFlight || digits.length <= 3
+            if (combined !in trainCodes && combined !in flightCodes && !isGate && looksLikeQueue) {
+                results.putIfAbsent(
+                    combined,
+                    ExtractedTaskCandidate(
+                        keyword = combined,
+                        category = TaskCategory.QUEUE_NUMBER,
+                        suggestedTtlMinutes = 60,
+                        reason = "识别到排号编码（自动生成 60 分钟办完即焚任务）"
+                    )
+                )
+            }
+        }
+
+        // 将提取到的高铁车次及航班号加入站点/出行监听候选
+        if (isRailwayOrFlight) {
+            trainCodes.forEach { code ->
+                results.putIfAbsent(
+                    code,
+                    ExtractedTaskCandidate(
+                        keyword = code,
+                        category = TaskCategory.STATION_GATE,
+                        suggestedTtlMinutes = 180,
+                        reason = "检测到车次播报号"
+                    )
+                )
+            }
+            flightCodes.forEach { code ->
+                if (results.keys.none { it.startsWith(code) }) {
+                    results.putIfAbsent(
+                        code,
+                        ExtractedTaskCandidate(
+                            keyword = code,
+                            category = TaskCategory.STATION_GATE,
+                            suggestedTtlMinutes = 180,
+                            reason = "检测到航班播报号"
+                        )
+                    )
+                }
+            }
+        }
+
+        return results.values.toList()
+    }
+}

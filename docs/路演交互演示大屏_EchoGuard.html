@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>听界（EchoGuard）V2.6.0 — 交互演示与工程实证看板</title>
+  <style>
+    :root {
+      --bg: #050911; --card: rgba(16, 26, 44, 0.86); --card-elev: rgba(23, 37, 62, 0.94); --border: rgba(56, 189, 248, 0.18);
+      --cyan: #22d3ee; --sky: #38bdf8; --emerald: #34d399; --amber: #fbbf24; --rose: #fb7185;
+      --text: #f1f5f9; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 75% 45% at 22% -5%, rgba(34, 211, 238, 0.17), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 85% 15%, rgba(52, 211, 153, 0.11), transparent 65%),
+        var(--bg);
+      color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 14px 28px; border-bottom: 1px solid var(--border);
+      background: rgba(7, 12, 22, 0.82); backdrop-filter: blur(14px); position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px 10px 10px 4px;
+      background: linear-gradient(135deg, var(--cyan), #0891b2); color: #05222b;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
+    .brand h1 { font-size: 17.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span { font-size: 11.5px; color: var(--cyan); background: rgba(34,211,238,0.12); padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(34,211,238,0.3); }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav button {
+      background: var(--card); color: var(--muted); border: 1px solid rgba(148,163,184,0.2);
+      padding: 8px 15px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .18s ease;
+    }
+    nav button:hover { color: var(--text); border-color: var(--cyan); }
+    nav button.active { background: rgba(34,211,238,0.16); color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 16px rgba(34,211,238,0.18); }
+
+    main { flex: 1; max-width: 1220px; width: 100%; margin: 0 auto; padding: 26px 22px 44px; }
+    .slide { display: none; animation: fadeIn .22s ease; }
+    .slide.active { display: block; }
+    @keyframes fadeIn { from { opacity: .4; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    .hero-title { font-size: 28px; font-weight: 800; line-height: 1.3; margin-bottom: 10px; letter-spacing: -0.4px; }
+    .hero-sub { font-size: 14.5px; color: var(--muted); margin-bottom: 20px; line-height: 1.7; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi {
+      background: linear-gradient(145deg, var(--card-elev), var(--card));
+      border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+    .kpi span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi strong { font-size: 24px; font-weight: 800; color: var(--cyan); display: block; }
+    .kpi small { font-size: 11.5px; color: var(--emerald); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid rgba(148,163,184,0.18); border-radius: 18px; padding: 20px;
+      backdrop-filter: blur(10px); box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+    }
+    .card h3 { font-size: 15.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .card p { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+    .tag { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 700; }
+    .tag-cyan { background: rgba(34,211,238,0.16); color: var(--cyan); }
+    .tag-emerald { background: rgba(52,211,153,0.16); color: var(--emerald); }
+    .tag-amber { background: rgba(251,191,36,0.16); color: var(--amber); }
+    .tag-rose { background: rgba(251,113,133,0.16); color: var(--rose); }
+
+    .capsule {
+      background: linear-gradient(135deg, rgba(23,37,62,.95), rgba(14,24,42,.95));
+      border: 1.5px solid var(--border); border-radius: 18px; padding: 16px 20px; margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35); transition: border-color .2s;
+    }
+    .capsule-title { font-weight: 700; font-size: 16px; margin-bottom: 5px; }
+    .capsule-sub { font-size: 13px; color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.25);
+      background: var(--card-elev); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600; transition: all .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .btn-cyan { border-color: rgba(34,211,238,0.6); color: var(--cyan); background: rgba(34,211,238,0.14); }
+    .btn-emerald { border-color: rgba(52,211,153,0.6); color: var(--emerald); background: rgba(52,211,153,0.14); }
+    .btn-amber { border-color: rgba(251,191,36,0.6); color: var(--amber); background: rgba(251,191,36,0.14); }
+    .btn-rose { border-color: rgba(251,113,133,0.6); color: var(--rose); background: rgba(251,113,133,0.14); }
+
+    canvas { width: 100%; height: 150px; background: #04070e; border-radius: 14px; border: 1px solid rgba(56,189,248,0.2); display: block; }
+    .log-box { background: #04070e; border: 1px solid rgba(148,163,184,0.2); border-radius: 14px; padding: 14px; margin-top: 14px; font-family: Consolas, monospace; font-size: 12px; max-height: 180px; overflow-y: auto; line-height: 1.65; color: #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid rgba(148,163,184,0.18); padding: 10px 12px; text-align: left; line-height: 1.5; }
+    th { background: rgba(30,45,74,0.8); color: var(--cyan); font-weight: 700; }
+    footer { text-align: center; padding: 14px; font-size: 12px; color: var(--muted); border-top: 1px solid rgba(148,163,184,0.14); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">听</div>
+      <div>
+        <h1>听界 EchoGuard V2.6.0（方言增强版）</h1>
+      </div>
+      <span>双端离线声学座舱 · 任务感知叫号提醒与原声回溯</span>
+    </div>
+    <nav id="navTabs">
+      <button class="active" data-tab="0">1. 场景定位与指标</button>
+      <button data-tab="1">2. 49 条消融实证</button>
+      <button data-tab="2">3. 交互仿真沙盒</button>
+      <button data-tab="3">4. 验证收据与边界</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="slide active">
+      <div class="hero-title">把“小票临时排号上下文”与“整句原声倒带核对”带给普通耳机佩戴者</div>
+      <p class="hero-sub">
+        聚焦食堂等餐、药房候诊与高铁候车高频痛点：Vosk 流式主引擎结合 Dolphin 离线方言辅助识别（<code>sherpa-onnx 2.0.2</code>），兼顾边界精度、音系方言容差与 15 秒内存原声回放。
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi"><span>双端离线引擎架构</span><strong>Vosk + Dolphin</strong><small>100% 本地推理 · 内存 15 秒即焚</small></div>
+        <div class="kpi"><span>真机 APK 体积瘦身</span><strong>156.68 MB</strong><small>arm64-v8a 含流式 Dolphin 模型</small></div>
+        <div class="kpi"><span>负样本误打断控制</span><strong>0 / 16</strong><small>49 条跨声线策略消融实测</small></div>
+        <div class="kpi"><span>自动化验证全覆盖</span><strong>111 + 74 项</strong><small>Android + Windows + 16 UI</small></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3><span class="tag tag-cyan">定位 1</span> 临时任务抽取与有效期</h3>
+          <p>支持相机/相册 OCR 与跨应用文本提取排号、取药号及检票口，人工确认挂载、办完即销或超期自动焚毁。</p>
+        </div>
+        <div class="card">
+          <h3><span class="tag tag-amber">定位 2</span> 严格边界与方言容差</h3>
+          <p><code>QueueNumberMatcher</code> 与音系引擎覆盖 <code>n/l</code>、<code>hu/fu</code>、撮口呼展唇化及数字夹心，并严格拦截 <code>A380/B38</code> 与日常口语误报。</p>
+        </div>
+        <div class="card">
+          <h3><span class="tag tag-emerald">定位 3</span> 原声倒带与自适应裁剪</h3>
+          <p>15s 内存环回（468.75 KB，零写盘）按绝对采样切片重播，结合句首有效语音锚点将代表性句前无声冗余从 1055~1276ms 减至 0~176ms。</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3>与代表性现有能力边界对比矩阵</h3>
+        <table>
+          <tr><th>对比维度</th><th>官方耳机免摘 / 自适应音频（AirPods 等）</th><th>系统转写工具（Google Live Transcribe 等）</th><th>《听界 EchoGuard》V2.6.0（方言增强版）</th></tr>
+          <tr><td>触发机制</td><td>主要依赖佩戴者本人开口对话或环境声混音</td><td>支持全量转写与指定词/姓名振动提示</td><td><b>仅盯确认任务；同音排号与长度边界防止邻号误打断</b></td></tr>
+          <tr><td>任务与期限感知</td><td>无（不理解取餐小票与车次检票口）</td><td>静态指定词，无票据抓取与自动过期</td><td><b>离线 OCR/分享抽词 + 广播变更接力一键改绑</b></td></tr>
+          <tr><td>回溯核对与方言</td><td>仅当前实时通透，漏听前半句无法重播</td><td>提供历史文字记录，缺乏事件音切段与原声比对</td><td><b>15s RAM 环回 + STFT 增强与原声对照 + 双端 Dolphin 离线方言辅诊（仅人工核对）+ 句尾 Wiener 复核</b></td></tr>
+          <tr><td>跨端与蓝牙说明</td><td>高度绑定同品牌软硬件生态</td><td>主端单机辅助界面</td><td><b>手机/Windows 主端 + 同一局域网 UDP 加密伴侣屏（非蓝牙直连）</b></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="hero-title">49 条跨声线（Huihui / Kangkang / Yaoyao）策略消融实测</div>
+      <p class="hero-sub">严格分列 AUTO（自动提醒）、REVIEW（人工核对）、MISS（完全漏检）与 FALSE_AUTO（误打断），绝不混合包装。详见 <code>evidence/speech-ablation-evaluation.json</code>。</p>
+      <div class="card">
+        <table>
+          <tr>
+            <th>消融对照版本</th>
+            <th>Diag8 清晰 (8)<br>AUTO / REV / MISS</th>
+            <th>保留集清晰 (16)<br>AUTO / REV / MISS</th>
+            <th>+8dB 与内置噪 (9)<br>AUTO / REV / MISS</th>
+            <th>16 条负样本<br>误打断 / 误核对 / 拒绝</th>
+          </tr>
+          <tr><td>S1 子串基线</td><td>8 / 0 / 0</td><td>12 / 0 / 4</td><td>4 / 0 / 5</td><td>9 / 0 / 7</td></tr>
+          <tr><td>S2 边界与撤回</td><td>6 / 1 / 1</td><td>4 / 6 / 6</td><td>1 / 2 / 6</td><td>0 / 2 / 14</td></tr>
+          <tr><td>S3 偏置与先导</td><td>6 / 1 / 1</td><td>4 / 6 / 6</td><td>1 / 2 / 6</td><td>0 / 2 / 14</td></tr>
+          <tr><td>S4 句尾复核</td><td>6 / 1 / 1</td><td>4 / 6 / 6</td><td>1 / 2 / 6</td><td>0 / 2 / 14</td></tr>
+        </table>
+        <p style="margin-top:14px;">
+          <b>本轮结果与范围</b>：本轮 33 条正样本：11 自动提醒、9 人工核对、13 漏检。16 条负样本误打断 0 次、误核对 2 次，统计包含已发出的先导音。评测使用 50ms 帧、远场增强与 300ms 预卷；先导音后续被撤回仍计入打断。这些固定合成样本用于开发回归，不能替代真人现场识别率，也不能证明音箱级远场能力。
+        </p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="hero-title">交互流程演示沙盒（Web Audio API 交互模拟，非现场 ASR 验证）</div>
+      <p class="hero-sub">
+        <span class="tag tag-amber">重要声明</span> 本页通过按钮触发预设浏览器交互流程用于辅助路演讲解；<b>不能用于证明现场麦克风或离线 ASR 真实准确率</b>，真实识别结果请运行软件内“音频实验室”或查阅 <code>speech-ablation-evaluation.json</code>。
+      </p>
+
+      <div class="capsule" id="simCapsule">
+        <div class="capsule-title" id="capTitle">模拟状态看板待命 · 当前模拟任务：【A38】、【G7012 → 8A检票口】</div>
+        <div class="capsule-sub" id="capSub">点击下方按钮试听模拟交互音效与闪避过渡效果。</div>
+      </div>
+      <canvas id="waveCanvas" width="1100" height="150"></canvas>
+      <div class="btn-row">
+        <button class="btn btn-cyan" id="btnMusic">1. 播放模拟背景音</button>
+        <button class="btn" id="btnB24">2. 模拟拦截「A380 / B24」</button>
+        <button class="btn btn-emerald" id="btnA38">3. 模拟「A38」高把握提醒</button>
+        <button class="btn btn-amber" id="btnA30">4. 模拟「A30 / Wiener 复核」核对</button>
+        <button class="btn btn-amber" id="btnDialect">5. 模拟「Dolphin 方言辅助」核对</button>
+        <button class="btn btn-rose" id="btnGateRelay">6. 模拟「G7012 → 8A检票口」改绑交互</button>
+      </div>
+      <div class="log-box" id="simLog">[就绪] 演示沙盒仅作 WebAudio 交互流程模拟，不发生真实麦克风识别。</div>
+    </section>
+
+    <section class="slide">
+      <div class="hero-title">本机验证收据汇总与实体机待测边界</div>
+      <p class="hero-sub">当前所有本地源码与二进制包均受 <code>scripts/release.py</code> SHA256 哈希绑定；真机未测项目全部诚实留白。</p>
+      <div class="card">
+        <table>
+          <tr><th style="width:22%;">验证维度</th><th>当前状态与精确数据</th></tr>
+          <tr><td><b>本机双端自动化验证</b></td><td>本轮自动化验证：111 项 Android 单元测试、74 项 Windows 核心/OCR/Vosk 测试、16 项 UI 检查通过；5 个 APK 已校验，双向加密互通、本机音量恢复与麦克风启停通过。实体手机/手表、现场准确率、续航与端到端延迟未测。</td></tr>
+          <tr><td><b>模型与性能探针</b></td><td>Windows 常驻 OCR 冷启 402.6ms / 热态 <b>26.9ms</b>；进程内 2000 次文本匹配 P95 为 0.0154ms（号码）与 0.124ms（短姓名），3s STFT 增强 P50 3.19ms（均不含手机系统调度、麦克风与蓝牙传输开销）。</td></tr>
+          <tr><td><b>实机与现场未测项（false）</b></td><td>本机无物理 Android 手机/WearOS 手表 ADB 连接：<b>安卓真机运行、穿戴真机联动、真实喧哗食堂准确率、2 小时整机续航与三段实机延迟均保持 false 未测</b>；校园实测模板 0 行留空待采集。</td></tr>
+          <tr><td><b>隐私与安全防线</b></td><td>15s 内存环回零落盘，事件切片 15s 后覆写擦除；局域网同步默认关闭且只走本地私网加密 UDP（无网络时不联动），所有候选词需人工点击确认。</td></tr>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>听界（EchoGuard）V2.6.0 方言增强版 · 工程与交互展示看板（数据边界严格同步验证收据）</footer>
+
+  <script>
+    const buttons = document.querySelectorAll('#navTabs button');
+    const slides = document.querySelectorAll('.slide');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.tab);
+        buttons.forEach(b => b.classList.remove('active'));
+        slides.forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        slides[idx].classList.add('active');
+      });
+    });
+
+    let audioCtx = null, musicPlaying = false, musicGain = null, chordTimer = null, currentVolumeRatio = 0;
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = 0.25;
+        musicGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playChordNote(freq, start, dur) {
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = 'triangle'; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.001, start); g.gain.exponentialRampToValueAtTime(0.22, start + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+      osc.connect(g); g.connect(musicGain); osc.start(start); osc.stop(start + dur);
+    }
+    function toggleMusic() {
+      ensureAudio();
+      const btn = document.getElementById('btnMusic');
+      if (!musicPlaying) {
+        musicPlaying = true;
+        musicGain.gain.setTargetAtTime(0.28, audioCtx.currentTime, 0.05);
+        btn.textContent = '1. 停止模拟背景音';
+        const chords = [[261.6,329.6,392.0],[220.0,261.6,329.6],[174.6,220.0,261.6],[196.0,246.9,293.7]];
+        let step = 0;
+        const tick = () => { if (!musicPlaying) return; const now = audioCtx.currentTime; chords[step++ % 4].forEach(f => playChordNote(f, now, 0.95)); currentVolumeRatio = 0.55; };
+        tick(); chordTimer = setInterval(tick, 950);
+        log('[交互模拟] 已启动模拟背景音乐');
+      } else {
+        musicPlaying = false; clearInterval(chordTimer);
+        btn.textContent = '1. 播放模拟背景音'; currentVolumeRatio = 0.08;
+        log('[交互模拟] 已停止模拟背景音乐');
+      }
+    }
+    function duckMusic(durationMs) {
+      if (!audioCtx || !musicPlaying) return;
+      const now = audioCtx.currentTime;
+      musicGain.gain.cancelScheduledValues(now);
+      musicGain.gain.setTargetAtTime(0.05, now, 0.05);
+      setTimeout(() => { if (musicPlaying && audioCtx) musicGain.gain.setTargetAtTime(0.28, audioCtx.currentTime, 0.15); }, durationMs);
+    }
+    function playVoiceTone(freqs) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.value = f;
+        const t0 = now + idx * 0.2;
+        g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.3, t0 + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+        osc.connect(g); g.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + 0.19);
+      });
+      currentVolumeRatio = 0.96;
+    }
+    function setCapsule(t, s, c) {
+      const cap = document.getElementById('simCapsule');
+      cap.style.borderColor = c;
+      document.getElementById('capTitle').textContent = t;
+      document.getElementById('capSub').textContent = s;
+    }
+    function log(text) {
+      const box = document.getElementById('simLog');
+      box.innerHTML = `[${new Date().toLocaleTimeString('zh-CN',{hour12:false})}] ${text}<br>` + box.innerHTML;
+    }
+    document.getElementById('btnMusic').addEventListener('click', toggleMusic);
+    document.getElementById('btnB24').addEventListener('click', () => {
+      setCapsule('[交互模拟] 干扰号边界拦截：A380 / B24', 'QueueNumberMatcher 边界规则过滤较长号码与异前缀，媒体音量不中断', '#34d399');
+      log('[模拟拦截] A380 / B24 已被静默忽略。');
+    });
+    document.getElementById('btnA38').addEventListener('click', () => {
+      duckMusic(1700); playVoiceTone([440, 523.25, 659.25]);
+      setCapsule('[交互模拟] 匹配 A38 · 请求压低媒体并播放截取整句', '结合句首自适应裁剪重播原句（实机压低幅度取决于目标设备与应用焦点响应）', '#34d399');
+      log('[模拟提醒] 触发高把握提醒，示范闪避后重播整句。');
+    });
+    document.getElementById('btnA30').addEventListener('click', () => {
+      setCapsule('[交互模拟] 疑似或 Wiener 复核结果 · 仅推送人工核对', '绝不申请焦点打断音乐，仅推送弹窗与 15s 原声试听入口供用户确认', '#fbbf24');
+      log('[模拟核对] 疑似近音/复核结果限制为静态核对，不打断听歌。');
+    });
+    document.getElementById('btnDialect').addEventListener('click', () => {
+      setCapsule('[交互模拟] Dolphin 离线方言辅助识别 · 仅推送人工核对', 'Dolphin 离线方言辅助识别仅产出 FUZZY_SUSPECT 人工核对提醒与参考字幕，不自动打断媒体播放', '#fbbf24');
+      log('[模拟方言] 句尾触发 Dolphin 方言补充识别，生成参考字幕并供用户核对原声。');
+    });
+    document.getElementById('btnGateRelay').addEventListener('click', () => {
+      duckMusic(1500); playVoiceTone([523.25, 659.25, 783.99]);
+      setCapsule('[交互模拟] 广播识别 G7012 检票口变更 → 建议改绑「8A检票口」', '确认改绑后自动暂停 G7012 并切入 8A检票口 监听（真实 TTS 接力已在 CoreRegressionTests 通过）', '#22d3ee');
+      log('[模拟接力] 展示用户一键确认改绑新检票口交互闭环。');
+    });
+
+    const canvas = document.getElementById('waveCanvas'), ctx = canvas.getContext('2d'), bars = Array(64).fill(0.10);
+    function renderWave() {
+      bars.shift();
+      const target = musicPlaying ? Math.max(0.28, currentVolumeRatio) : currentVolumeRatio;
+      bars.push(Math.max(0.08, Math.min(1.0, target * (0.65 + Math.random() * 0.45))));
+      currentVolumeRatio *= 0.92;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+      grad.addColorStop(0, '#22d3ee'); grad.addColorStop(0.5, '#38bdf8'); grad.addColorStop(1, '#34d399');
+      ctx.fillStyle = grad;
+      const bw = canvas.width / bars.length, mid = canvas.height / 2;
+      bars.forEach((v, i) => {
+        const h = Math.max(6, v * (canvas.height * 0.82)), x = i * bw + 4, y = mid - h / 2, w = Math.max(5, bw - 8);
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, w / 2); ctx.fill();
+      });
+      requestAnimationFrame(renderWave);
+    }
+    renderWave();
+  </script>
+</body>
+</html>

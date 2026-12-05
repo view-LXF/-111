@@ -1,0 +1,35 @@
+.gradle/
+**/build/
+artifacts/
+local.properties
+*.jks
+*.keystore
+.idea/
+*.iml
+__pycache__/
+*.pyc
+
+# Release binaries (preserve directory placeholder)
+release/*
+!release/.gitkeep
+
+# Large offline models & native libraries restored via scripts/restore-models.ps1 (preserve README placeholders)
+app/src/main/assets/dolphin-dialect/**
+!app/src/main/assets/dolphin-dialect/
+!app/src/main/assets/dolphin-dialect/README.md
+
+app/src/main/assets/vosk-model-cn/**
+!app/src/main/assets/vosk-model-cn/
+!app/src/main/assets/vosk-model-cn/README.md
+
+app/libs/**
+!app/libs/
+!app/libs/README.md
+
+desktop/dependencies/**
+!desktop/dependencies/
+!desktop/dependencies/README.md
+
+desktop/assets/dialect_bundle.zip
+desktop/assets/runtime_bundle.zip
+EchoGuard-Offline-Models-*.zip

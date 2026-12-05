@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only included in debug builds; runs bundled public speech samples without a microphone. -->
+    <instrumentation
+        android:name="com.echoguard.app.testing.DialectProbeInstrumentation"
+        android:targetPackage="com.echoguard.app"
+        android:label="Offline speech probe" />
+</manifest>
