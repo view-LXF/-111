@@ -1,0 +1,87 @@
+{
+  "testedSourcesIncludedInPr": false,
+  "testedSourceRevision": null,
+  "testedSourceDescription": "独立本地候选工程，当时未纳入Git；本PR只提交数据，不能从仓库v2.6.0源码直接重建这些候选APK。",
+  "applicationCodeChangedByThisPr": false,
+  "candidateApksIncluded": false,
+  "modelWeightsIncluded": false,
+  "nativeRuntimeBinariesIncluded": false,
+  "verificationScope": "122项单元测试与构建结果属于本地候选构建，不是本PR仓库源码CI结果。",
+  "rc1UnitTests": {
+    "tests": 122,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "rc2UnitTests": {
+    "tests": 122,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "nativeUpgradeReceipt": {
+    "kind": "native dependency upgrade receipt; application model weights unchanged",
+    "buildVerification": {
+      "unitTests": 122,
+      "failures": 0,
+      "lintDebug": "passed",
+      "releaseBuild": "passed"
+    },
+    "oldNativeDependencies": {
+      "vosk": "0.3.47",
+      "jna": "5.13.0"
+    },
+    "newNativeDependencies": {
+      "vosk": "0.3.75",
+      "jna": "5.18.1"
+    },
+    "artifacts": {
+      "rc1": {
+        "apkSha256": "b2c9016f5f78aa8fc336d85a5d463724c673f0e75109667e6ee1fde595305146",
+        "entries": {
+          "lib/arm64-v8a/libvosk.so": "29ddc0282af7e44c790f2a7dfbcf7ed9e557361dc1acf609142c89b792d714e1",
+          "lib/arm64-v8a/libjnidispatch.so": "95fd6129757ceae73472b014c0c7e23a27a193adc4c355693706998aa4757be8",
+          "assets/queue-sensevoice-nano/model.int8.onnx": "9dc6e72aa8bc6f5966cf2857a0ce3a425b1d72e91500e147d66329f407c017a1",
+          "assets/vosk-model-cn/am/final.mdl": "91eda2c04c4f599361cb92b0e5298ccdf6b3c7a1fa52bfcefcd2c4e07aa1c131",
+          "assets/vosk-model-cn/ivector/final.ie": "c39d46fbff04efb7baa9660ae7a728b0e2f35a4a1250b56ed3a599e26956df86"
+        }
+      },
+      "rc2": {
+        "apkSha256": "8eb6172b1ae7fcd14894234c47ee2fe07e55416848a92d119019e09318851b96",
+        "entries": {
+          "lib/arm64-v8a/libvosk.so": "06965ebb4e5eb3a9e4a815755e178d9553392e3fe8d3d368ac46952ad3694173",
+          "lib/arm64-v8a/libjnidispatch.so": "abc26e994517bcaa3309acdb0a27373864086c7569c89d3087b8626fada9ef06",
+          "assets/queue-sensevoice-nano/model.int8.onnx": "9dc6e72aa8bc6f5966cf2857a0ce3a425b1d72e91500e147d66329f407c017a1",
+          "assets/vosk-model-cn/am/final.mdl": "91eda2c04c4f599361cb92b0e5298ccdf6b3c7a1fa52bfcefcd2c4e07aa1c131",
+          "assets/vosk-model-cn/ivector/final.ie": "c39d46fbff04efb7baa9660ae7a728b0e2f35a4a1250b56ed3a599e26956df86"
+        }
+      }
+    },
+    "entryChanged": {
+      "lib/arm64-v8a/libvosk.so": true,
+      "lib/arm64-v8a/libjnidispatch.so": true,
+      "assets/queue-sensevoice-nano/model.int8.onnx": false,
+      "assets/vosk-model-cn/am/final.mdl": false,
+      "assets/vosk-model-cn/ivector/final.ie": false
+    },
+    "crashFixEstablished": false
+  },
+  "modelsSelfTrainedThisSession": false,
+  "candidateRecognition": {
+    "primaryModel": {
+      "name": "vosk-model-small-cn-0.22",
+      "source": "https://alphacephei.com/vosk/models"
+    },
+    "independentModel": {
+      "name": "Fun-ASR-Nano CTC, sherpa-onnx 2025-12-17 conversion",
+      "modelSha256": "9dc6e72aa8bc6f5966cf2857a0ce3a425b1d72e91500e147d66329f407c017a1",
+      "tokensSha256": "2db4bb25d046e8849e336c9465e248e1694914d996c58c71bdeca18cfb722992",
+      "source": "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-funasr-nano-int8-2025-12-17",
+      "taskTextSuppliedToIndependentDecoder": false
+    },
+    "runtime": {
+      "sherpaOnnx": "2.0.2"
+    },
+    "policy": "完整号码、封闭右边界且无明确主识别冲突才允许独立结果自动确认；缺前缀、近音和姓名辅助结果保留人工核对。此描述属于本地候选构建。"
+  }
+}

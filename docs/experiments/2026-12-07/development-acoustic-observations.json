@@ -1,0 +1,768 @@
+{
+  "kind": "earlier development diagnosis, not held-out or field-accuracy scoring",
+  "distanceAndBackgroundControlled": false,
+  "cases": [
+    {
+      "caseId": "candidate-a38-35-delivery-01",
+      "apkVersion": "2.7.0-rc1-diagnostic",
+      "stimulusSha256": "EB741106FAEB4FE6F3B87A724A3127AC002E1D22E47DE40292ACD3EF19D8C081",
+      "speakerVolume": 0.35,
+      "tabletMediaVolume": 5,
+      "playbackStartMs": 2741,
+      "playbackEndMs": 7529,
+      "delivery": {
+        "note": "At least 6 dB rise in app-reported digital level; not calibrated SPL or a speech ground-truth recording",
+        "duringPeakDbfs": -28.0,
+        "baselineDbfs": -34,
+        "screen": "LEVEL_RISE_OBSERVED"
+      },
+      "phaseMetadataRecorded": true,
+      "observations": [
+        {
+          "elapsedMs": 2662,
+          "phase": "before",
+          "rmsDbfs": -34,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 4914,
+          "phase": "playback",
+          "rmsDbfs": -28,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 7326,
+          "phase": "playback",
+          "rmsDbfs": -37,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 9693,
+          "phase": "after",
+          "rmsDbfs": -74,
+          "automaticTargetAlert": true,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 12867,
+          "phase": "after",
+          "rmsDbfs": -36,
+          "automaticTargetAlert": true,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 16024,
+          "phase": "after",
+          "rmsDbfs": -48,
+          "automaticTargetAlert": true,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 19205,
+          "phase": "after",
+          "rmsDbfs": -65,
+          "automaticTargetAlert": true,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 22364,
+          "phase": "after",
+          "rmsDbfs": -71,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 25541,
+          "phase": "after",
+          "rmsDbfs": -41,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 28726,
+          "phase": "after",
+          "rmsDbfs": -76,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        }
+      ],
+      "observed": "AUTO"
+    },
+    {
+      "caseId": "candidate-a38-boostoff-01",
+      "apkVersion": "2.7.0-rc1-diagnostic",
+      "stimulusSha256": "EB741106FAEB4FE6F3B87A724A3127AC002E1D22E47DE40292ACD3EF19D8C081",
+      "speakerVolume": 0.55,
+      "tabletMediaVolume": 5,
+      "playbackStartMs": 4846,
+      "playbackEndMs": 8805,
+      "delivery": {
+        "screen": "UNRECORDED",
+        "baselineDbfs": null,
+        "duringPeakDbfs": null
+      },
+      "phaseMetadataRecorded": false,
+      "observations": [
+        {
+          "elapsedMs": 4827,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 11051,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 14266,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 17493,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 20698,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 23882,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 27103,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 30238,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 33432,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        }
+      ],
+      "observed": "UNSCORED"
+    },
+    {
+      "caseId": "candidate-a38-booston-01",
+      "apkVersion": "2.7.0-rc1-diagnostic",
+      "stimulusSha256": "EB741106FAEB4FE6F3B87A724A3127AC002E1D22E47DE40292ACD3EF19D8C081",
+      "speakerVolume": 0.55,
+      "tabletMediaVolume": 5,
+      "playbackStartMs": 2792,
+      "playbackEndMs": 6821,
+      "delivery": {
+        "screen": "UNRECORDED",
+        "baselineDbfs": null,
+        "duringPeakDbfs": null
+      },
+      "phaseMetadataRecorded": false,
+      "observations": [
+        {
+          "elapsedMs": 2718,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 9595,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": true,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 12743,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": true,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 15913,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": true,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 19048,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": true,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 22247,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 25378,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 28489,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 31644,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        }
+      ],
+      "observed": "UNSCORED"
+    },
+    {
+      "caseId": "candidate-a380-booston-01",
+      "apkVersion": "2.7.0-rc1-diagnostic",
+      "stimulusSha256": "5C9097FBE62608663A6A011AF2D26FEF04BBBA4F734015126C18AC4B65C07B59",
+      "speakerVolume": 0.55,
+      "tabletMediaVolume": 5,
+      "playbackStartMs": 2583,
+      "playbackEndMs": 6864,
+      "delivery": {
+        "screen": "UNRECORDED",
+        "baselineDbfs": null,
+        "duringPeakDbfs": null
+      },
+      "phaseMetadataRecorded": false,
+      "observations": [
+        {
+          "elapsedMs": 2580,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 8990,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 12169,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 15367,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 18548,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 22034,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 25839,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 29047,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 32250,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        }
+      ],
+      "observed": "UNSCORED"
+    },
+    {
+      "caseId": "candidate-b38-booston-01",
+      "apkVersion": "2.7.0-rc1-diagnostic",
+      "stimulusSha256": "676E055DE57EA263254AC2630B4E74FB79B2FD84A17124204B5D872643C0EA4C",
+      "speakerVolume": 0.55,
+      "tabletMediaVolume": 5,
+      "playbackStartMs": 2604,
+      "playbackEndMs": 6639,
+      "delivery": {
+        "screen": "UNRECORDED",
+        "baselineDbfs": null,
+        "duringPeakDbfs": null
+      },
+      "phaseMetadataRecorded": false,
+      "observations": [
+        {
+          "elapsedMs": 2601,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 8766,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 11953,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 15092,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 18414,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 21580,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 24693,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 27861,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 31051,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        }
+      ],
+      "observed": "UNSCORED"
+    },
+    {
+      "caseId": "diagnostic-a38-01",
+      "apkVersion": "2.6.0-diagnostic",
+      "stimulusSha256": "EB741106FAEB4FE6F3B87A724A3127AC002E1D22E47DE40292ACD3EF19D8C081",
+      "speakerVolume": 0.55,
+      "tabletMediaVolume": 5,
+      "playbackStartMs": 2728,
+      "playbackEndMs": 6759,
+      "delivery": {
+        "screen": "UNRECORDED",
+        "baselineDbfs": null,
+        "duringPeakDbfs": null
+      },
+      "phaseMetadataRecorded": false,
+      "observations": [
+        {
+          "elapsedMs": 2680,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 8904,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 12077,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 15194,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 18336,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 21521,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 24700,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 27868,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 31063,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        }
+      ],
+      "observed": "UNSCORED"
+    },
+    {
+      "caseId": "release-a38-smoke-01",
+      "apkVersion": "2.7.0-rc1",
+      "stimulusSha256": "EB741106FAEB4FE6F3B87A724A3127AC002E1D22E47DE40292ACD3EF19D8C081",
+      "speakerVolume": 0.35,
+      "tabletMediaVolume": 5,
+      "playbackStartMs": 2305,
+      "playbackEndMs": 6998,
+      "delivery": {
+        "note": "At least 6 dB rise in app-reported digital level; not calibrated SPL or a speech ground-truth recording",
+        "duringPeakDbfs": -29.0,
+        "baselineDbfs": -70,
+        "screen": "LEVEL_RISE_OBSERVED"
+      },
+      "phaseMetadataRecorded": true,
+      "observations": [
+        {
+          "elapsedMs": 2290,
+          "phase": "before",
+          "rmsDbfs": -70,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 4469,
+          "phase": "playback",
+          "rmsDbfs": -29,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 6791,
+          "phase": "playback",
+          "rmsDbfs": -30,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 9111,
+          "phase": "after",
+          "rmsDbfs": -47,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 12202,
+          "phase": "after",
+          "rmsDbfs": -66,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 15320,
+          "phase": "after",
+          "rmsDbfs": -57,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 18457,
+          "phase": "after",
+          "rmsDbfs": -51,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 21651,
+          "phase": "after",
+          "rmsDbfs": -35,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 24743,
+          "phase": "after",
+          "rmsDbfs": -51,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 27844,
+          "phase": "after",
+          "rmsDbfs": -36,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        }
+      ],
+      "observed": "REVIEW"
+    },
+    {
+      "caseId": "release-a380-smoke-01",
+      "apkVersion": "2.7.0-rc1",
+      "stimulusSha256": "5C9097FBE62608663A6A011AF2D26FEF04BBBA4F734015126C18AC4B65C07B59",
+      "speakerVolume": 0.35,
+      "tabletMediaVolume": 5,
+      "playbackStartMs": 2147,
+      "playbackEndMs": 9080,
+      "delivery": {
+        "note": "At least 6 dB rise in app-reported digital level; not calibrated SPL or a speech ground-truth recording",
+        "duringPeakDbfs": -26.0,
+        "baselineDbfs": -52,
+        "screen": "LEVEL_RISE_OBSERVED"
+      },
+      "phaseMetadataRecorded": true,
+      "observations": [
+        {
+          "elapsedMs": 2143,
+          "phase": "before",
+          "rmsDbfs": -52,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 4254,
+          "phase": "playback",
+          "rmsDbfs": -26,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 6551,
+          "phase": "playback",
+          "rmsDbfs": -33,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 8866,
+          "phase": "playback",
+          "rmsDbfs": -46,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 11236,
+          "phase": "after",
+          "rmsDbfs": -61,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 14378,
+          "phase": "after",
+          "rmsDbfs": -44,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 17528,
+          "phase": "after",
+          "rmsDbfs": -47,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 20719,
+          "phase": "after",
+          "rmsDbfs": -53,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 23871,
+          "phase": "after",
+          "rmsDbfs": -59,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 26967,
+          "phase": "after",
+          "rmsDbfs": -65,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 30116,
+          "phase": "after",
+          "rmsDbfs": -54,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        }
+      ],
+      "observed": "NO_ALERT"
+    },
+    {
+      "caseId": "v260-a38-regression-01",
+      "apkVersion": "2.6.0",
+      "stimulusSha256": "EB741106FAEB4FE6F3B87A724A3127AC002E1D22E47DE40292ACD3EF19D8C081",
+      "speakerVolume": 0.55,
+      "tabletMediaVolume": 5,
+      "playbackStartMs": 2225,
+      "playbackEndMs": 6296,
+      "delivery": {
+        "screen": "UNRECORDED",
+        "baselineDbfs": null,
+        "duringPeakDbfs": null
+      },
+      "phaseMetadataRecorded": false,
+      "observations": [
+        {
+          "elapsedMs": 2145,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 8536,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 11647,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 14785,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 17939,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": true
+        },
+        {
+          "elapsedMs": 21147,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 24319,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 27515,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        },
+        {
+          "elapsedMs": 30625,
+          "phase": "unrecorded",
+          "rmsDbfs": null,
+          "automaticTargetAlert": false,
+          "reviewTargetAlert": false
+        }
+      ],
+      "observed": "UNSCORED"
+    }
+  ],
+  "stimulusWavsIncluded": false,
+  "originalMicrophoneTranscriptsIncluded": false
+}

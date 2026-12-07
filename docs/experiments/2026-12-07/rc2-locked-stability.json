@@ -1,0 +1,325 @@
+{
+  "status": "COMPLETED",
+  "startedAt": "2026-12-07T18:46:16.5345222+08:00",
+  "endedAt": "2026-12-07T18:56:21.6029885+08:00",
+  "apkVersion": "2.7.0-rc2",
+  "apkSha256": "8EB6172B1AE7FCD14894234C47EE2FE07E55416848A92D119019E09318851B96",
+  "requestedDurationSeconds": 600,
+  "observedDurationSeconds": 605,
+  "requestedLockScreen": true,
+  "headphonesTested": false,
+  "batteryConsumptionMeasured": false,
+  "historicalCrashProvenFixed": false,
+  "kind": "short process/service stability test, not recognition scoring",
+  "sameProcessAtEnd": true,
+  "checks": [
+    {
+      "elapsedSeconds": 0,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Dozing",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 35,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 64,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 95,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 124,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 154,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 183,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 214,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 243,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 273,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 302,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 333,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 362,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 392,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 421,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 451,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 481,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 511,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 545,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    },
+    {
+      "elapsedSeconds": 570,
+      "sameProcessAsStart": true,
+      "microphoneServicePresent": true,
+      "foregroundService": true,
+      "wakefulness": "mWakefulness=Asleep",
+      "activeMicrophoneNotSilenced": true,
+      "sampleRate": 16000,
+      "channels": 1
+    }
+  ],
+  "playbacks": [
+    {
+      "elapsedSeconds": 14,
+      "sample": "clip01.wav",
+      "sha256": "6C02D5273F382ED38D2C632CEC31F1EE5617D4CAB9F94685C0216FE1B5826B17",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 54,
+      "sample": "clip14.wav",
+      "sha256": "BEF99AE212D1E6D32A2C489279768D040924807217688D64B4D336234FA0B281",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 99,
+      "sample": "clip15.wav",
+      "sha256": "3EE69AD0905968049C53A4595B48F814BF170D6776E9A4E2CEFB224454410EF7",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 138,
+      "sample": "clip01.wav",
+      "sha256": "6C02D5273F382ED38D2C632CEC31F1EE5617D4CAB9F94685C0216FE1B5826B17",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 178,
+      "sample": "clip14.wav",
+      "sha256": "BEF99AE212D1E6D32A2C489279768D040924807217688D64B4D336234FA0B281",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 218,
+      "sample": "clip15.wav",
+      "sha256": "3EE69AD0905968049C53A4595B48F814BF170D6776E9A4E2CEFB224454410EF7",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 257,
+      "sample": "clip01.wav",
+      "sha256": "6C02D5273F382ED38D2C632CEC31F1EE5617D4CAB9F94685C0216FE1B5826B17",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 297,
+      "sample": "clip14.wav",
+      "sha256": "BEF99AE212D1E6D32A2C489279768D040924807217688D64B4D336234FA0B281",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 337,
+      "sample": "clip15.wav",
+      "sha256": "3EE69AD0905968049C53A4595B48F814BF170D6776E9A4E2CEFB224454410EF7",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 376,
+      "sample": "clip01.wav",
+      "sha256": "6C02D5273F382ED38D2C632CEC31F1EE5617D4CAB9F94685C0216FE1B5826B17",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 416,
+      "sample": "clip14.wav",
+      "sha256": "BEF99AE212D1E6D32A2C489279768D040924807217688D64B4D336234FA0B281",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 456,
+      "sample": "clip15.wav",
+      "sha256": "3EE69AD0905968049C53A4595B48F814BF170D6776E9A4E2CEFB224454410EF7",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 495,
+      "sample": "clip01.wav",
+      "sha256": "6C02D5273F382ED38D2C632CEC31F1EE5617D4CAB9F94685C0216FE1B5826B17",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 534,
+      "sample": "clip14.wav",
+      "sha256": "BEF99AE212D1E6D32A2C489279768D040924807217688D64B4D336234FA0B281",
+      "volume": 0.35,
+      "completed": true
+    },
+    {
+      "elapsedSeconds": 574,
+      "sample": "clip15.wav",
+      "sha256": "3EE69AD0905968049C53A4595B48F814BF170D6776E9A4E2CEFB224454410EF7",
+      "volume": 0.35,
+      "completed": true
+    }
+  ],
+  "microphoneAudioPersisted": false
+}

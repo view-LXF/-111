@@ -1,0 +1,25 @@
+rc1 native crash: sanitized original excerpt
+Only timestamps, uptime, signal, assertion and relevant call symbols retained.
+Device identifiers, process/user numbers, addresses and filesystem paths removed.
+
+Timestamp: 2026-12-07 18:30:58.556150843+0800
+Process uptime: 108s
+signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+Abort message: 'SymPosSemiDefEig():sp-matrix.cc:62) Assertion failed: (-min <= tolerance * max)'
+#01 libvosk.so (kaldi::KaldiAssertFailure_(char const*, char const*, int, char const*)+348)
+#02 libvosk.so (double kaldi::SolveQuadraticProblem<double>(kaldi::SpMatrix<double> const&, kaldi::VectorBase<double> const&, kaldi::SolverOptions const&, kaldi::VectorBase<double>*)+2896)
+#03 libvosk.so (int kaldi::LinearCgd<double>(kaldi::LinearCgdOptions const&, kaldi::SpMatrix<double> const&, kaldi::VectorBase<double> const&, kaldi::VectorBase<double>*)+1768)
+#04 libvosk.so (kaldi::OnlineIvectorEstimationStats::GetIvector(int, kaldi::VectorBase<double>*) const+120)
+#05 libvosk.so (kaldi::OnlineIvectorFeature::UpdateStatsUntilFrameWeighted(int)+588)
+#06 libvosk.so (kaldi::OnlineIvectorFeature::GetFrame(int, kaldi::VectorBase<float>*)+80)
+#07 libvosk.so (kaldi::nnet3::DecodableNnetLoopedOnlineBase::AdvanceChunk()+548)
+#08 libvosk.so (kaldi::nnet3::DecodableAmNnetLoopedOnline::LogLikelihood(int, int)+64)
+#09 libvosk.so (kaldi::LatticeIncrementalDecoderTpl<fst::Fst<fst::ArcTpl<fst::TropicalWeightTpl<float>>>, kaldi::decoder::BackpointerToken>::ProcessEmitting(kaldi::DecodableInterface*)+748)
+#10 libvosk.so (kaldi::LatticeIncrementalDecoderTpl<fst::Fst<fst::ArcTpl<fst::TropicalWeightTpl<float>>>, kaldi::decoder::BackpointerToken>::AdvanceDecoding(kaldi::DecodableInterface*, int)+264)
+#11 libvosk.so (Recognizer::AcceptWaveform(kaldi::Vector<float>&)+196)
+#12 libvosk.so (Recognizer::AcceptWaveform(short const*, int)+192)
+#13 libvosk.so (vosk_recognizer_accept_waveform_s+8)
+app frame (com.echoguard.app.core.ai.OfflineSpeechEngine.processAudioFrame+508)
+app frame (com.echoguard.app.state.EchoGuardRepository.processCapturedFrameInternal+4176)
+app frame (com.echoguard.app.state.EchoGuardRepository.processCapturedFrame+16)
+app frame (com.echoguard.app.service.EchoGuardAudioService$startAudioCaptureLoop$1.invokeSuspend+808)
