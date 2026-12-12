@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "2026-12-12.v1",
+  "experimentDate": "2026-12-12",
+  "timezone": "Asia/Shanghai",
+  "testedSource": {
+    "prNumber": 2,
+    "localTestedCommit": "d1299e8dbf9e4e6736cf59f8c6ada54e4cead3f7",
+    "remotePr2HeadCommit": "2ad158e732edbdf56a2dc8be5811bda4344e1879",
+    "mainBaseCommitBeforeExperimentArchive": "f48016171b94d03a38b284d8af91cb19209f5647",
+    "labApplicationId": "com.echoguard.app.lab",
+    "apkBytes": 189039278,
+    "apkSha256": "11E3B25E61E93679E6C63161D40173DE503175B386963F3E9ECD8F765312747B",
+    "publishedBinaries": false
+  },
+  "device": {
+    "model": "V2408A",
+    "marketingName": "iQOO 13",
+    "androidRelease": "16",
+    "sdkInt": 36,
+    "abi": "arm64-v8a"
+  },
+  "verifiedAndroidBuildSourcesCount": 18,
+  "verifiedAndroidBuildSources": [
+    {
+      "path": "app/libs/sherpa-onnx-2.0.2.aar",
+      "sha256": "6420CFB86C2EF8462DADD77B2202B7430487BDFB2BC715E9CE2864871209A80E"
+    },
+    {
+      "path": "app/src/main/assets/dolphin-dialect/model.int8.onnx",
+      "sha256": "A3AA46C97F3F60F135FF949793CB05FABE7A0B3C484DC2E3CC699D354EE11B76"
+    },
+    {
+      "path": "app/src/main/assets/dolphin-dialect/tokens.txt",
+      "sha256": "C3788261A51DF1899EA4B210B552CD42139204DE72C0AD60F6CEBB199078872E"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/README",
+      "sha256": "7362BE411C609F2A1C9D2DFE22C2D72555C15EB90BFE47C41772F49EF94840CE"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/am/final.mdl",
+      "sha256": "91EDA2C04C4F599361CB92B0E5298CCDF6B3C7A1FA52BFCEFCD2C4E07AA1C131"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/conf/mfcc.conf",
+      "sha256": "6C326FEA5741C2D78BE12F76EB1B36EA2ACE040DA9E355E4CFE6BB80E5F7D5AB"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/conf/model.conf",
+      "sha256": "468A8125C07530F96ADCC219A0A5F993E8E0721CCF18ACBD3169B77FC685FB9B"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/graph/Gr.fst",
+      "sha256": "46D41A9B1723ABCCDCB354D731A5B58D87C060100D88ADA1A3E31220F52B0434"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/graph/HCLr.fst",
+      "sha256": "798AF0D9BA6F2D727747F58E1E7B2305F8618BC8EA7F6C51BEECD8A2C965B965"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/graph/disambig_tid.int",
+      "sha256": "C9200318C2A265549EBFBEA7E0176FA62E131E953ABD140C9B0B39FE61E24015"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/graph/phones/word_boundary.int",
+      "sha256": "11CA784B99F03188B451FB54714C2DE3DD694E662A5F88E82DF435C2789B9AEC"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/ivector/final.dubm",
+      "sha256": "E33276CBD548C0A03AE5812C98115940614997DFF23A6D59968AF6EAF7630FF8"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/ivector/final.ie",
+      "sha256": "C39D46FBFF04EFB7BAA9660AE7A728B0E2F35A4A1250B56ED3A599E26956DF86"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/ivector/final.mat",
+      "sha256": "42706D88818070EA0D0182B4D11367BA52A13B9A2BE45630F60858A422109ADA"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/ivector/global_cmvn.stats",
+      "sha256": "B267DC89C1556FDD5BC358F0A480929DA1743EECCFA06A67DAF8DB629CA336BB"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/ivector/online_cmvn.conf",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/ivector/splice.conf",
+      "sha256": "9F0C5F7C82D18EAF25D8BCE470EFA9F7741F88411FE428774BC0A9BB69A24756"
+    },
+    {
+      "path": "app/src/main/assets/vosk-model-cn/model_version.txt",
+      "sha256": "D24EB917E1FD98B3B107EDD499297049C212E5C81C014A51553823C287C5C0FE"
+    }
+  ],
+  "offline49InputSummary": {
+    "totalCases": 49,
+    "uniqueAudioSha256Count": 42,
+    "duplicateGroupCount": 7,
+    "duplicateGroups": [
+      {
+        "audioSha256": "088B07C94514B9C647885242DD9F70E1670A2D0BE22D545A054D69381D90977B",
+        "caseIds": [
+          "ho_k_d05",
+          "hn_k_d05"
+        ]
+      },
+      {
+        "audioSha256": "FE24694BE45CA62F2ED8DA99071E25F6DCBDF8C5CB83DC3ED18136A32269EBC8",
+        "caseIds": [
+          "ho_k_a309",
+          "hn_k_a309"
+        ]
+      },
+      {
+        "audioSha256": "7AD9D866C7697535145C2416FBAF164EF13B3DEA4AF19365EDC56924EB6876D4",
+        "caseIds": [
+          "ho_k_6048",
+          "hn_k_6048"
+        ]
+      },
+      {
+        "audioSha256": "ED4722B01A94AEC611B8DF18413D4856EA6A8D462F9D30A19784277005631E1F",
+        "caseIds": [
+          "ho_y_e47",
+          "hn_y_e47"
+        ]
+      },
+      {
+        "audioSha256": "9158329941B0C16B34F7296B8AF32B0FC4A512896772F9BAED7CC0CD8BFC7588",
+        "caseIds": [
+          "ho_y_k83",
+          "hn_y_k83"
+        ]
+      },
+      {
+        "audioSha256": "469FA9AD7B547C51739EA132108AC6C6BE5AD9BA2E091060E753128C34686574",
+        "caseIds": [
+          "ho_y_b205",
+          "hn_y_b205"
+        ]
+      },
+      {
+        "audioSha256": "1BC62CDCDBE7E98FA6884EB5FA74414334377FCAD2B5CAC8B5A2CEA08AF2D4F5",
+        "caseIds": [
+          "ho_y_5074",
+          "hn_y_5074"
+        ]
+      }
+    ],
+    "alreadyConsumedForDevelopment": true,
+    "audioFormat": "16kHz 16-bit mono PCM"
+  },
+  "nearfield10Stimuli": [
+    {
+      "clip": "control_a38",
+      "repoPath": "app/src/main/assets/demo_clips/control_a38.wav",
+      "expectedCategory": "TARGET_A38_CLEAN",
+      "target": "A38",
+      "bytes": 123246,
+      "sha256": "EB741106FAEB4FE6F3B87A724A3127AC002E1D22E47DE40292ACD3EF19D8C081",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 61600
+    },
+    {
+      "clip": "a38_noisy",
+      "repoPath": "app/src/main/assets/demo_clips/a38_noisy.wav",
+      "expectedCategory": "TARGET_A38_NOISY",
+      "target": "A38",
+      "bytes": 145324,
+      "sha256": "E3286B984428BFA610AFE76F3793A44AB83E735F9FB48DB3C6115316724E81C7",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 72640
+    },
+    {
+      "clip": "control_a380",
+      "repoPath": "app/src/main/assets/demo_clips/control_a380.wav",
+      "expectedCategory": "CONFUSER_LONGER_A380",
+      "target": "A38",
+      "bytes": 130286,
+      "sha256": "5C9097FBE62608663A6A011AF2D26FEF04BBBA4F734015126C18AC4B65C07B59",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 65120
+    },
+    {
+      "clip": "control_b38",
+      "repoPath": "app/src/main/assets/demo_clips/control_b38.wav",
+      "expectedCategory": "CONFUSER_LETTER_B38",
+      "target": "A38",
+      "bytes": 122926,
+      "sha256": "676E055DE57EA263254AC2630B4E74FB79B2FD84A17124204B5D872643C0EA4C",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 61440
+    },
+    {
+      "clip": "control_38",
+      "repoPath": "app/src/main/assets/demo_clips/control_38.wav",
+      "expectedCategory": "MISSING_PREFIX_38",
+      "target": "A38",
+      "bytes": 116526,
+      "sha256": "57D427B8E1C3E4A74F7355AB4C6EC1DB6A57E0583CEC6B6DBF7940B9ADCE1FA1",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 58240
+    }
+  ]
+}

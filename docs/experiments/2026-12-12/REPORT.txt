@@ -1,0 +1,65 @@
+听界 EchoGuard：2026-12-12 iQOO 13 手机真机离线与近场外放实验数据
+
+结论与边界
+本次在一台实体 Android 16 手机（iQOO 13 / V2408A）上完成了基于 PR #2 修复代码的离线 49 条样本推理与 10 次电脑外放近场麦克风测试。
+手机端 49 条离线推理结果与桌面端 S4 策略基本一致：33 条正样本为 15 次自动提醒、12 次人工核对、6 次漏检；16 条负样本为 0 次自动误打断、2 次人工核对提示（其中 neg_pre_f29 比桌面 S4 多出 1 次人工核对，无自动误打断）。
+电脑外放 10 次近场麦克风测试全部通过 6dB 数字电平送达筛查（抬升 21.28dB 至 39.27dB，0 削波）：2 次清晰 A38 均自动提醒；2 次带噪 A38 经方言句尾复核均转为人工核对；2 次 A380、2 次 B38 均未提醒；2 次缺字母 38 均仅提示人工核对。
+局限性声明：本次实验仍不含真实嘈杂食堂/车站真人现场盲测、不含蓝牙耳机佩戴端到端出声延迟、不含 2 小时连续续航计量及多机型对比，现有证据仍不足以单独宣称完成全部现场可用性验收。
+
+一、实验设备、构建指纹与输入校验
+被测终端：iQOO 13（V2408A），Android 16（API 36），arm64-v8a。
+被测代码：基于 PR #2 修复提交（本地测试提交 d1299e8dbf9e4e6736cf59f8c6ada54e4cead3f7，远端合并提交 2ad158e732edbdf56a2dc8be5811bda4344e1879），以独立包名 com.echoguard.app.lab 构建安装，不覆盖其他应用。
+实验 APK 字节数：189039278
+实验 APK SHA256：11E3B25E61E93679E6C63161D40173DE503175B386963F3E9ECD8F765312747B
+已校验的离线模型与原生库文件数：18（Vosk 中文模型、Dolphin 方言模型及 AAR/库文件均与 docs/latest-validation.json 哈希一致）。
+49 条离线样本均已用于历史开发回归，其中含 42 段唯一 WAV 与 7 组复用源音频，不能等同于独立盲测。
+10 次近场外放使用仓库自带 app/src/main/assets/demo_clips/ 下 5 段固定合成/带噪 WAV（16kHz / 16bit 单声道）。
+
+二、49 条固定合成样本手机端离线推理结果
+模型初始化耗时：751 ms；49 条总运行摘要：INSTRUMENTATION_RESULT: summary=completed 49 in 77718ms。
+电池状态：开始 90% / 28.3°C -> 结束 90% / 30.2°C（USB 供电）。
+端侧计算耗时与内存：流式处理 streamMs 最小 200ms、中位数 279ms、P95 990ms、最大 1339ms；含句尾复核总耗时 totalMs 中位数 702ms、最大 6236ms；单帧峰值 64ms；进程峰值 PSS 747467 KiB。
+
+数据集               样本数   自动提醒(AUTO)   人工核对(REVIEW)   漏检/拒绝(MISS)
+Diag8_Review         8        7                1                  0
+Holdout_Clean        16       7                9                  0
+Holdout_Noisy8dB     9        1                2                  6
+Holdout_Negatives    16       0                2                  14
+
+与桌面端 S4 唯一差异：
+- neg_pre_f29（目标 F29）：桌面 S4 为 MISS，手机离线流式输出 REVIEW（reviewPath=none，未触发 AUTO 误打断）。
+- 复核路径计数：none 47 次、consensus 1 次（ho_y_e47）、dialect 1 次（ho_y_5074）。
+
+三、10 次电脑外放 + 手机麦克风近场拾音实验结果
+测试条件：目标任务固定为 A38；授权 com.echoguard.app.lab 录音权限后，应用位于前台亮屏，电脑扬声器播放 5 段测试音频共 10 次，手机以 VOICE_RECOGNITION 采集 7 秒 16kHz 单声道内存缓冲并在处理后立即清零。
+模型初始化耗时：751 ms；10 次总运行摘要：INSTRUMENTATION_RESULT: summary=completed 10 in 90778ms。
+电池状态：开始 90% / 28.1°C -> 结束 90% / 28.7°C（USB 供电）。
+数字电平送达筛查（maxDbfs - floorDbfs >= 6.0 dB）：10 次试次全部通过（floorDbfs -76.55 至 -59.24 dBFS，maxDbfs -37.96 至 -36.76 dBFS，抬升 21.28 至 39.27 dB，clippedSamples 均为 0）。
+
+预期类别              播放次数   送达通过   自动提醒(AUTO)   人工核对(REVIEW)   无提醒(MISS)
+清晰 A38 目标播报      2        2        2              0                0
+带噪 A38 目标播报      2        2        0              2                0
+混淆长号 A380 对照     2        2        0              0                2
+错字母 B38 对照       2        2        0              0                2
+缺字母 38 播报        2        2        0              2                0
+
+逐次观测明细（全部已通过送达筛查）：
+- #0 control_a38 -> final=AUTO (stream=AUTO, path=none), level=-72.1->-37.0 dBFS (+35.1 dB), stream=966ms, review=0ms, pss=380901 KiB
+- #1 control_a380 -> final=MISS (stream=MISS, path=none), level=-59.2->-38.0 dBFS (+21.3 dB), stream=596ms, review=2713ms, pss=484198 KiB
+- #2 control_b38 -> final=MISS (stream=MISS, path=none), level=-64.3->-36.8 dBFS (+27.4 dB), stream=453ms, review=2656ms, pss=501644 KiB
+- #3 a38_noisy -> final=REVIEW (stream=MISS, path=dialect), level=-74.4->-37.3 dBFS (+37.1 dB), stream=632ms, review=1145ms, pss=489876 KiB
+- #4 control_38 -> final=REVIEW (stream=REVIEW, path=none), level=-76.6->-37.3 dBFS (+39.3 dB), stream=406ms, review=0ms, pss=477965 KiB
+- #5 a38_noisy -> final=REVIEW (stream=MISS, path=dialect), level=-74.5->-37.8 dBFS (+36.7 dB), stream=715ms, review=1052ms, pss=508009 KiB
+- #6 control_b38 -> final=MISS (stream=MISS, path=none), level=-74.6->-37.2 dBFS (+37.4 dB), stream=383ms, review=2587ms, pss=542721 KiB
+- #7 control_a38 -> final=AUTO (stream=AUTO, path=none), level=-74.3->-36.8 dBFS (+37.6 dB), stream=395ms, review=0ms, pss=518848 KiB
+- #8 control_38 -> final=REVIEW (stream=REVIEW, path=none), level=-74.2->-37.3 dBFS (+37.0 dB), stream=304ms, review=0ms, pss=522988 KiB
+- #9 control_a380 -> final=MISS (stream=MISS, path=none), level=-71.8->-37.9 dBFS (+33.8 dB), stream=271ms, review=2830ms, pss=531336 KiB
+
+连通性预检（单列、不计入上方 10 次统计）：#0 control_a38 -> final=AUTO, level=-72.7->-36.9 dBFS (+35.8 dB), stream=908ms。
+
+四、隐私保护、公开字段与离线复核
+公开文件采用字段白名单，不导出设备序列号、ADB 传输 ID、进程 PID、用户 UID、本地绝对路径、任何环境麦克风音频或环境识别文本。
+实验 APK 二进制不随仓库提交，仅保留字节数与 SHA256 指纹供本地对照。
+
+仓库根目录离线校验命令（Python 3.9+ 标准库）：
+python docs/experiments/2026-12-12/verify_data.py

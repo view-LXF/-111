@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "2026-12-12.v1",
+  "files": {
+    "REPORT.txt": {
+      "bytes": 6466,
+      "sha256": "80052935B688F73937FA791ED31102D54CD41EE98C9B3D0AEC85A9392408FD6C"
+    },
+    "build-and-inputs.json": {
+      "bytes": 7231,
+      "sha256": "EE5A4FCA82E334771FBEC51EE7BE19BDBDE21301B8F9841D991D7ED97BE7B400"
+    },
+    "phone-nearfield-10.json": {
+      "bytes": 12566,
+      "sha256": "E4CC3F1FEFF9E91A21D0AB764E6D56BF30AD5BA44F4EF23250837B1A79C53197"
+    },
+    "phone-offline-49.json": {
+      "bytes": 41231,
+      "sha256": "51EA9D48F7A3802532D2B4238A6311182B009A2D6F1F23B7C16910501E823193"
+    },
+    "verify_data.py": {
+      "bytes": 8292,
+      "sha256": "DE4465FEDFEC92129C62FADEF37F1B3D40F51520D6EE5EE370F09B11247AEA0A"
+    }
+  }
+}
