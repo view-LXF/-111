@@ -37,18 +37,34 @@ try {
 
 $required = @(
     'app\src\main\assets\dolphin-dialect\model.int8.onnx',
+    'app\src\main\assets\dolphin-dialect\tokens.txt',
+    'app\src\main\assets\vosk-model-cn\model_version.txt',
     'app\src\main\assets\vosk-model-cn\am\final.mdl',
+    'app\src\main\assets\vosk-model-cn\graph\HCLr.fst',
+    'app\src\main\assets\vosk-model-cn\graph\Gr.fst',
+    'app\src\main\assets\vosk-model-cn\ivector\final.ie',
     'app\libs\sherpa-onnx-2.0.2.aar',
     'desktop\assets\dialect_bundle.zip',
     'desktop\assets\runtime_bundle.zip',
-    'desktop\dependencies\onnxruntime.dll'
+    'desktop\dependencies\onnxruntime.dll',
+    'desktop\dependencies\sherpa-onnx.dll',
+    'desktop\dependencies\sherpa-onnx-c-api.dll'
 )
+
+# desktop/build.ps1 can also extract these three files from the legacy executable.
+if (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'release\EchoGuard-Desktop-v2.0.1.exe') -PathType Leaf)) {
+    $required += @(
+        'desktop\dependencies\Microsoft.Web.WebView2.Core.dll',
+        'desktop\dependencies\Microsoft.Web.WebView2.WinForms.dll',
+        'desktop\dependencies\WebView2Loader.dll'
+    )
+}
 
 foreach ($rel in $required) {
     $full = Join-Path $repoRoot $rel
-    if (-not (Test-Path -LiteralPath $full)) {
-        throw "模型还原不完整，缺少关键文件：$rel"
+    if (-not (Test-Path -LiteralPath $full -PathType Leaf) -or (Get-Item -LiteralPath $full).Length -eq 0) {
+        throw "模型还原不完整，关键文件缺失或为空：$rel"
     }
 }
 
-Write-Host "MODELS_RESTORED_OK: 全部 6 项离线模型与原生依赖已就绪，现在可以执行 .\scripts\verify.ps1 进行构建与验证。"
+Write-Host "MODELS_RESTORED_OK: 已检查 $($required.Count) 个关键文件存在且非空。请运行 .\scripts\verify.ps1 -SpeechTest 验证实际推理。"
