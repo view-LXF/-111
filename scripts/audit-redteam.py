@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-EchoGuard V2.1.0 工程约束、跨端一致性与回归自检平台。
+EchoGuard 工程约束、跨端一致性与回归自检平台。
 
 用法：
     python scripts/audit-redteam.py [--skip-build] [--verification PATH]
@@ -392,7 +392,7 @@ def write_report(findings):
     passed_cnt = sum(1 for f in findings if f.passed)
     total_cnt = len(findings)
     lines = [
-        "# 听界（EchoGuard）V2.1.0 工程约束、跨端一致性与回归自检报告",
+        "# 听界（EchoGuard）工程约束、跨端一致性与回归自检报告",
         "",
         f"- **自检时间**：{now_str}",
         f"- **自检引擎**：`scripts/audit-redteam.py`（静态边界合规 + 跨端对齐 + 完整验证收据与消融实验核验）",

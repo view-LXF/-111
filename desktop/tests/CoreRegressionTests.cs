@@ -114,6 +114,26 @@ namespace EchoGuardDesktop
                 tracker.Offer(Match("请A38"),64000);tracker.ReconcilePrimaryText("请A38到二号窗口",true);
                 Check(tracker.Advance(72000,false,true)[0].Match.Level==MatchLevel.HIGH_CONFIDENCE,"destination number erased valid identifier");
             });
+            Test("final text without a target cancels pending alerts only", delegate {
+                foreach (var finalText in new[] { "请稍候", " ", "请" }) {
+                    var tracker = new SpeechEventTracker();
+                    var name = new WatchTask { Id = "wang", Keyword = "王建国", Category = TaskCategory.PERSONAL_NAME };
+                    tracker.Offer(Match("请A38"), 16000);
+                    tracker.Offer(PinyinFuzzyMatcher.MatchBest("请王建国", new List<WatchTask> { name }), 16000);
+                    tracker.ReconcilePrimaryText("请", false);
+                    Check(tracker.PeekPendingKeyword() != "", "short partial lost the pending match");
+                    tracker.ReconcilePrimaryText(finalText, true);
+                    Check(tracker.Advance(20000, false, true).Count == 0, "stale alert: " + finalText);
+                    Check(!tracker.TakeUtteranceNotificationState(), "retraction counted as an alert");
+                    Check(tracker.ClaimSupplementary(Target.Id, 20000), "retraction blocked review");
+                }
+                var sent = new SpeechEventTracker();
+                sent.Offer(Match("请A38号取餐"), 16000);
+                Check(sent.PollInstantWake(16000).Count == 1, "missing cue");
+                sent.ReconcilePrimaryText("", true);
+                Check(sent.Advance(20000, false, true).Count == 0, "stale replay");
+                Check(sent.TakeUtteranceNotificationTaskIds().Contains(Target.Id), "lost sent cue");
+            });
             Test("stream upgrade and post-roll",delegate{
                 var tracker=new SpeechEventTracker();tracker.Offer(Match("请诶三十号"),25600);tracker.Advance(25600,true,false);
                 tracker.Offer(Match("请诶三十八号到二号窗口"),30400);tracker.Advance(40000,true,false);
@@ -732,7 +752,7 @@ namespace EchoGuardDesktop
                 for (int i = 0; i < longSignal.Length; i++) longSignal[i] = 1200;
                 Check(DialectSpeechEngine.TrimSilenceAndCapWindow(longSignal).Length == 160000, "window not capped at 10s");
             });
-            Test("Dolphin offline dialect model actual inference", delegate {
+            if (Array.IndexOf(args, "--speech") >= 0) Test("Dolphin offline dialect model actual inference", delegate {
                 string modelDir = Path.Combine(root, "app", "src", "main", "assets", "dolphin-dialect");
                 string depsDir = Path.Combine(root, "desktop", "dependencies");
                 string wavPath = Path.Combine(root, "app", "src", "main", "assets", "demo_clips", "control_a38.wav");

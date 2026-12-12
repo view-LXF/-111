@@ -1,3 +1,3 @@
 # sherpa-onnx AAR 依赖目录
 
-请从 GitHub Releases 下载 `EchoGuard-Offline-Models-v2.6.0.zip` 后运行 `.\scripts\restore-models.ps1` 还原 `sherpa-onnx-2.0.2.aar`。
+按[源码构建说明](../../README.md)取得离线模型包后，在仓库根目录运行 `.\scripts\restore-models.ps1` 还原 `sherpa-onnx-2.0.2.aar`。

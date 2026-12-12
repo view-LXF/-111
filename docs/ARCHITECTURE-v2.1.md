@@ -40,7 +40,7 @@ Android：JDK 17 或 21、Android SDK 35、Gradle Wrapper 8.9、AGP 8.7.3。在 
 .\gradlew.bat :app:testDebugUnitTest :app:lintDebug :wear:lintWatchDebug :wear:lintCompanionDebug :app:assembleRelease :wear:assembleRelease --no-daemon
 ```
 
-Windows：使用 Windows 上的 .NET Framework C# 编译器；源码包已附 WebView2 SDK DLL。运行：
+Windows 端使用 .NET Framework C# 编译器。请先按[源码构建说明](../README.md)还原 WebView2 SDK、ONNX Runtime 和 sherpa-onnx 依赖，再执行以下命令。
 
 ```powershell
 .\desktop\build.ps1 -OutputDirectory .\artifacts\desktop -RunTests -OcrTest

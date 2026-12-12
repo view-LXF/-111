@@ -1500,17 +1500,17 @@ namespace EchoGuardDesktop
                 string biasedText = biasTask != null ? biasTask.GetAwaiter().GetResult() : "";
 
                 string display = !string.IsNullOrEmpty(mainText) ? mainText : biasedText;
-                if (string.IsNullOrEmpty(display)) { LastMatches = new List<PinyinFuzzyMatcher.MatchResult>(); return null; }
+                if (string.IsNullOrEmpty(display)) {
+                    if (isFinal) _lastPartial = "";
+                    LastMatches = new List<PinyinFuzzyMatcher.MatchResult>();
+                    return null;
+                }
                 string signature=mainText+"|"+biasedText;
                 if (!isFinal && signature == _lastPartial) { LastMatches = new List<PinyinFuzzyMatcher.MatchResult>(); return null; }
                 _lastPartial = isFinal ? "" : signature;
 
                 LastMatches = PickAllMatches(mainText, biasedText, tasks);
                 match = LastMatches.Count > 0 ? LastMatches[0] : null;
-                if (match != null && match.Level == MatchLevel.HIGH_CONFIDENCE && !string.IsNullOrEmpty(biasedText))
-                {
-                    display = biasedText;
-                }
                 return display;
             }
         }
@@ -1554,8 +1554,7 @@ namespace EchoGuardDesktop
 
                 LastMatches = PickAllMatches(mainText, biasText, tasks);
                 match = LastMatches.Count > 0 ? LastMatches[0] : null;
-                if (!string.IsNullOrEmpty(biasText)) return biasText;
-                return mainText;
+                return !string.IsNullOrEmpty(mainText) ? mainText : biasText;
             }
             finally
             {
@@ -1810,10 +1809,6 @@ namespace EchoGuardDesktop
                 if (string.IsNullOrEmpty(display)) { LastMatches = new List<PinyinFuzzyMatcher.MatchResult>(); return null; }
                 LastMatches = PickAllMatches(mainText, biasedText, tasks);
                 match = LastMatches.Count > 0 ? LastMatches[0] : null;
-                if (match != null && match.Level == MatchLevel.HIGH_CONFIDENCE && !string.IsNullOrEmpty(biasedText))
-                {
-                    display = biasedText;
-                }
                 return display;
             }
         }

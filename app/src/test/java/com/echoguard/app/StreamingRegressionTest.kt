@@ -123,6 +123,26 @@ class StreamingRegressionTest {
         tracker.reconcilePrimaryText("请A38到二号窗口", true)
         assertEquals(MatchLevel.HIGH_CONFIDENCE, tracker.advance(72000, false, true).single().match.level)
     }
+    @Test fun finalTranscriptWithoutTheTargetCancelsPendingAlertsOnly() {
+        for (finalText in listOf("请稍候", " ", "请")) {
+            val tracker = SpeechEventTracker()
+            val name = WatchTask("wang", "王建国", TaskCategory.PERSONAL_NAME, expiresAtMs = null)
+            tracker.offer(match("请A38")!!, 16000)
+            tracker.offer(PinyinFuzzyMatcher.matchBest("请王建国", listOf(name))!!, 16000)
+            tracker.reconcilePrimaryText("请", false)
+            assertNotNull(tracker.peekPendingKeyword())
+            tracker.reconcilePrimaryText(finalText, true)
+            assertTrue(finalText, tracker.advance(20000, false, true).isEmpty())
+            assertFalse(tracker.takeUtteranceNotificationState())
+            assertTrue(tracker.claimSupplementary(task.id, 20000))
+        }
+        val tracker = SpeechEventTracker()
+        tracker.offer(match("请A38号取餐")!!, 16000)
+        assertEquals(1, tracker.pollInstantWake(16000).size)
+        tracker.reconcilePrimaryText("", true)
+        assertTrue(tracker.advance(20000, false, true).isEmpty())
+        assertEquals(setOf(task.id), tracker.takeUtteranceNotificationTaskIds())
+    }
     @Test fun boundedWaitFinishesEvenWithContinuousBackgroundNoise() {
         val tracker = SpeechEventTracker()
         tracker.offer(match("请诶三十八号")!!, 16000)
