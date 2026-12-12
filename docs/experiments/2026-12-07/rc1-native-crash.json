@@ -1,0 +1,16 @@
+{
+  "status": "FAILED_NATIVE_STABILITY",
+  "apkVersion": "2.7.0-rc1",
+  "apkSha256": "B2C9016F5F78AA8FC336D85A5D463724C673F0E75109667E6EE1FDE595305146",
+  "timestamp": "2026-12-07T18:30:58.556+08:00",
+  "processUptimeSeconds": 108,
+  "thread": "DefaultDispatch",
+  "signal": "SIGABRT",
+  "assertion": "SymPosSemiDefEig():sp-matrix.cc:62: -min <= tolerance * max",
+  "nativeLibrary": "libvosk.so",
+  "context": "Live microphone; A38 task active; before the planned PC stimulus/replay check. No laboratory sample decode was started.",
+  "impact": "Application exits and listening stops. The earlier 15-minute unchanged-PID run does not demonstrate long-term stability.",
+  "rootCauseEstablished": false,
+  "rawAudioRecorded": false,
+  "callChain": "OnlineIvectorEstimationStats::GetIvector -> Recognizer::AcceptWaveform -> OfflineSpeechEngine.processAudioFrame"
+}

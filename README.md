@@ -2,6 +2,12 @@
 
 > 本仓库源码来自此前上传的 v2.6.0 源码压缩包，不包含此后尚未上传的本地修改。目前仓库尚未发布 Release 或离线模型附件，克隆后需另行取得模型和原生依赖才能完整构建。
 
+## 2026-12-07 候选构建平板实验
+
+[实验报告与数据](docs/experiments/2026-12-07/REPORT.txt)记录了本地 `2.7.0-rc1/rc2` 候选构建的平板实验：27次播放仅18段不同合成音频，rc1完整目标播报观察到2次自动提醒、4次核对和6次无提醒，另有原生闪退；rc2的605秒锁屏短测未复现退出。送达不确定、重复语料和未计分真人项目均单列，现有证据不足以宣称国赛验收达标。
+
+本次归档只补充数据，候选源码和APK未随本次提交发布，不能将候选构建的122项测试结果视为仓库v2.6.0源码的CI结果。可在仓库根目录运行 `python docs/experiments/2026-12-07/verify_data.py` 离线复核文件哈希及统计。
+
 ![Version](https://img.shields.io/badge/Version-v2.6.0-08808a?style=flat-square)
 ![License](https://img.shields.io/badge/License-Apache--2.0-10b981?style=flat-square)
 ![Offline Engines](https://img.shields.io/badge/Offline_ASR-Vosk_%2B_Dolphin_CTC-0284c7?style=flat-square)
@@ -65,7 +71,7 @@ flowchart LR
 <!-- validation:end -->
 
 ### 客观边界声明
-- 当前全部验证于开发主机完成，以下 **5 项实机指标诚实保持未测状态（`false`）**：`android_hardware_tested`、`wear_hardware_tested`、`field_accuracy_measured`、`battery_measured`、`end_to_end_latency_measured`。
+- 以下为 v2.6.0 历史开发主机记录；该记录的 **5 项实机指标保留当时的未测状态（`false`）**：`android_hardware_tested`、`wear_hardware_tested`、`field_accuracy_measured`、`battery_measured`、`end_to_end_latency_measured`。
 - 上述 49 条固定合成样本已用于开发回归调试，不能直接等同于真实嘈杂食堂/候车厅现场准确率；穿戴联动依赖同一局域网/热点 UDP 通信，并非蓝牙直连。真机实测流程见 [docs/手机真机验收步骤.txt](docs/手机真机验收步骤.txt)。
 
 ---

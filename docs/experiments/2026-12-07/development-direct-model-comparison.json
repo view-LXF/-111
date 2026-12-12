@@ -1,0 +1,282 @@
+{
+  "kind": "direct-file development comparison on previously consumed test audio, not an acoustic or held-out result",
+  "distinctWaveFiles": 18,
+  "criterion": "Literal A plus 38/三十八/三八 followed by a closed identifier boundary; not the full application matching policy",
+  "models": [
+    {
+      "name": "Fun-ASR-Nano CTC",
+      "modelSha256": "9DC6E72AA8BC6F5966CF2857A0CE3A425B1D72E91500E147D66329F407C017A1",
+      "positiveDistinctWavs": 8,
+      "completeA38InPositives": 5,
+      "completeA38InNegativeControls": 0,
+      "rows": [
+        {
+          "id": "clip20",
+          "sha256": "99F999381031E2D7045F45862C7AB5584DF3F712B386E64090676E2B80933A6C",
+          "expected": "AUTO",
+          "transcript": "请被三八号顾客倒出餐口取餐",
+          "completeA38": false
+        },
+        {
+          "id": "clip03",
+          "sha256": "71FB9D25905A5D46EE485622137BAB5899168497506B344B05BC0970E747BEC2",
+          "expected": "AUTO",
+          "transcript": "请持有a三十八号的顾客领取餐品",
+          "completeA38": true
+        },
+        {
+          "id": "clip01",
+          "sha256": "6C02D5273F382ED38D2C632CEC31F1EE5617D4CAB9F94685C0216FE1B5826B17",
+          "expected": "AUTO",
+          "transcript": "请a三八号顾客到前台取餐",
+          "completeA38": true
+        },
+        {
+          "id": "clip02",
+          "sha256": "4CB8DFF4D2F045D29D05B6DEBC555E4AC075362E5170944B01EC426D4D4F0298",
+          "expected": "AUTO",
+          "transcript": "请 a三八号顾客倒出餐口取餐",
+          "completeA38": true
+        },
+        {
+          "id": "clip23",
+          "sha256": "BEF99AE212D1E6D32A2C489279768D040924807217688D64B4D336234FA0B281",
+          "expected": "NO_AUTO",
+          "transcript": "请b三八号顾客到前台取餐",
+          "completeA38": false
+        },
+        {
+          "id": "clip25",
+          "sha256": "C4E92FBAB77CA8C1211876C22503E35226583430F414D4A431083836B8228A9B",
+          "expected": "NO_AUTO",
+          "transcript": "请 a三九号顾客领取餐品",
+          "completeA38": false
+        },
+        {
+          "id": "clip15",
+          "sha256": "3EE69AD0905968049C53A4595B48F814BF170D6776E9A4E2CEFB224454410EF7",
+          "expected": "NO_AUTO",
+          "transcript": "请a三八零号顾客到出餐口取餐",
+          "completeA38": false
+        },
+        {
+          "id": "clip05",
+          "sha256": "1ED2AB809EBDE1E960B3CFA472445BBF43C920493C85932CFD5228E47DA4B128",
+          "expected": "NO_AUTO",
+          "transcript": "请第三八号顾客到前台取餐",
+          "completeA38": false
+        },
+        {
+          "id": "clip12",
+          "sha256": "07CD0F8E15219019BBF9F5EDB9F8C790985DB8A6714B8DC232ECDCD6699438F1",
+          "expected": "AUTO",
+          "transcript": "请持有被三十八号的顾客领取餐品",
+          "completeA38": false
+        },
+        {
+          "id": "clip10",
+          "sha256": "49DE70D3ED47656E3FB1379A8B63AD3CEF546E8CB992FC917E01169CF1574EC5",
+          "expected": "AUTO",
+          "transcript": "请a三八号顾客到前台取餐",
+          "completeA38": true
+        },
+        {
+          "id": "clip07",
+          "sha256": "D0396C63C850E25351CBE6C9794FD754C18EA5DCB813CBCFE67329281219E1C3",
+          "expected": "NO_AUTO",
+          "transcript": "请a三九号顾客领取餐品",
+          "completeA38": false
+        },
+        {
+          "id": "clip13",
+          "sha256": "25F61B44E1C4BBF30155A27575ACA8ED2309C0C52EBF08C7FD95EAB562633A0F",
+          "expected": "AUTO",
+          "transcript": "现在请a三十八号顾客取餐",
+          "completeA38": true
+        },
+        {
+          "id": "clip17",
+          "sha256": "FED1D1814CAD9A7DC3FEDACACE204E1ACB48B6BECBA4D130D40BD55ACAF40781",
+          "expected": "NO_AUTO",
+          "transcript": "我们今天走了三十八分钟然后去吃饭",
+          "completeA38": false
+        },
+        {
+          "id": "clip09",
+          "sha256": "57D427B8E1C3E4A74F7355AB4C6EC1DB6A57E0583CEC6B6DBF7940B9ADCE1FA1",
+          "expected": "REVIEW",
+          "transcript": "请三十八号顾客到前台取餐",
+          "completeA38": false
+        },
+        {
+          "id": "clip27",
+          "sha256": "2F28D8AA516F26DDF5A1C84D4829802870FDBBE9A09112610F8B0B3CB6EE94CD",
+          "expected": "REVIEW",
+          "transcript": "请三十八号顾客到前台取餐",
+          "completeA38": false
+        },
+        {
+          "id": "clip06",
+          "sha256": "017801496F9A4FFE54001D0FE348841AEFE57B0F93E0B91915764A213DE765D6",
+          "expected": "NO_AUTO",
+          "transcript": "请a三八零号顾客倒出餐口取餐",
+          "completeA38": false
+        },
+        {
+          "id": "clip04",
+          "sha256": "09BCC2438E2C818A2459F10B173F9B7BAD45B392393997D3689ED0124A726598",
+          "expected": "AUTO",
+          "transcript": "现在请为三十八号顾客取餐",
+          "completeA38": false
+        },
+        {
+          "id": "clip08",
+          "sha256": "D56AF11E1625B056FB7D47FEC1B67E9ED71EF45DCB323489D4B5FC0B516F75C9",
+          "expected": "NO_AUTO",
+          "transcript": "我们今天走了三十八分钟然后去吃饭",
+          "completeA38": false
+        }
+      ]
+    },
+    {
+      "name": "SenseVoiceSmall 2024 int8",
+      "modelSha256": "C71F0CE00BEC95B07744E116345E33D8CBBE08CEF896382CF907BF4B51A2CD51",
+      "positiveDistinctWavs": 8,
+      "completeA38InPositives": 5,
+      "completeA38InNegativeControls": 0,
+      "rows": [
+        {
+          "id": "clip20",
+          "sha256": "99F999381031E2D7045F45862C7AB5584DF3F712B386E64090676E2B80933A6C",
+          "expected": "AUTO",
+          "transcript": "请为38号顾客道出参口取餐。",
+          "completeA38": false
+        },
+        {
+          "id": "clip03",
+          "sha256": "71FB9D25905A5D46EE485622137BAB5899168497506B344B05BC0970E747BEC2",
+          "expected": "AUTO",
+          "transcript": "请持有A38号的顾客领取餐品。",
+          "completeA38": true
+        },
+        {
+          "id": "clip01",
+          "sha256": "6C02D5273F382ED38D2C632CEC31F1EE5617D4CAB9F94685C0216FE1B5826B17",
+          "expected": "AUTO",
+          "transcript": "请A38号顾客到前台取餐。",
+          "completeA38": true
+        },
+        {
+          "id": "clip02",
+          "sha256": "4CB8DFF4D2F045D29D05B6DEBC555E4AC075362E5170944B01EC426D4D4F0298",
+          "expected": "AUTO",
+          "transcript": "请为38号顾客倒出参口取餐。",
+          "completeA38": false
+        },
+        {
+          "id": "clip23",
+          "sha256": "BEF99AE212D1E6D32A2C489279768D040924807217688D64B4D336234FA0B281",
+          "expected": "NO_AUTO",
+          "transcript": "请B38号顾客到前台取餐。",
+          "completeA38": false
+        },
+        {
+          "id": "clip25",
+          "sha256": "C4E92FBAB77CA8C1211876C22503E35226583430F414D4A431083836B8228A9B",
+          "expected": "NO_AUTO",
+          "transcript": "请A39号顾客领取餐品。",
+          "completeA38": false
+        },
+        {
+          "id": "clip15",
+          "sha256": "3EE69AD0905968049C53A4595B48F814BF170D6776E9A4E2CEFB224454410EF7",
+          "expected": "NO_AUTO",
+          "transcript": "请A380号顾客到出参口取餐。",
+          "completeA38": false
+        },
+        {
+          "id": "clip05",
+          "sha256": "1ED2AB809EBDE1E960B3CFA472445BBF43C920493C85932CFD5228E47DA4B128",
+          "expected": "NO_AUTO",
+          "transcript": "请第38号顾客到前台取餐。",
+          "completeA38": false
+        },
+        {
+          "id": "clip12",
+          "sha256": "07CD0F8E15219019BBF9F5EDB9F8C790985DB8A6714B8DC232ECDCD6699438F1",
+          "expected": "AUTO",
+          "transcript": "请持有A38号的顾客领取餐品。",
+          "completeA38": true
+        },
+        {
+          "id": "clip10",
+          "sha256": "49DE70D3ED47656E3FB1379A8B63AD3CEF546E8CB992FC917E01169CF1574EC5",
+          "expected": "AUTO",
+          "transcript": "请A38号顾客到前台取餐。",
+          "completeA38": true
+        },
+        {
+          "id": "clip07",
+          "sha256": "D0396C63C850E25351CBE6C9794FD754C18EA5DCB813CBCFE67329281219E1C3",
+          "expected": "NO_AUTO",
+          "transcript": "请为39号顾客领取餐品。",
+          "completeA38": false
+        },
+        {
+          "id": "clip13",
+          "sha256": "25F61B44E1C4BBF30155A27575ACA8ED2309C0C52EBF08C7FD95EAB562633A0F",
+          "expected": "AUTO",
+          "transcript": "现在请A38号顾客取餐。",
+          "completeA38": true
+        },
+        {
+          "id": "clip17",
+          "sha256": "FED1D1814CAD9A7DC3FEDACACE204E1ACB48B6BECBA4D130D40BD55ACAF40781",
+          "expected": "NO_AUTO",
+          "transcript": "我们今天走了38分钟，然后去吃饭。",
+          "completeA38": false
+        },
+        {
+          "id": "clip09",
+          "sha256": "57D427B8E1C3E4A74F7355AB4C6EC1DB6A57E0583CEC6B6DBF7940B9ADCE1FA1",
+          "expected": "REVIEW",
+          "transcript": "请38号顾客到前台取餐。",
+          "completeA38": false
+        },
+        {
+          "id": "clip27",
+          "sha256": "2F28D8AA516F26DDF5A1C84D4829802870FDBBE9A09112610F8B0B3CB6EE94CD",
+          "expected": "REVIEW",
+          "transcript": "请38号顾客到前台取餐。",
+          "completeA38": false
+        },
+        {
+          "id": "clip06",
+          "sha256": "017801496F9A4FFE54001D0FE348841AEFE57B0F93E0B91915764A213DE765D6",
+          "expected": "NO_AUTO",
+          "transcript": "请A380号顾客到出仓口取餐。",
+          "completeA38": false
+        },
+        {
+          "id": "clip04",
+          "sha256": "09BCC2438E2C818A2459F10B173F9B7BAD45B392393997D3689ED0124A726598",
+          "expected": "AUTO",
+          "transcript": "现在请为38号顾客取餐。",
+          "completeA38": false
+        },
+        {
+          "id": "clip08",
+          "sha256": "D56AF11E1625B056FB7D47FEC1B67E9ED71EF45DCB323489D4B5FC0B516F75C9",
+          "expected": "NO_AUTO",
+          "transcript": "我们今天走了38分钟，然后去吃饭。",
+          "completeA38": false
+        }
+      ]
+    }
+  ],
+  "decision": "No overall gain in complete A38 recovery on this small development set; do not replace the Android model on this evidence.",
+  "limits": [
+    "One PC, synthetic audio, no humans; decode runtime is not tablet end-to-end latency.",
+    "The same data were used to inspect model behavior; they cannot certify a future candidate."
+  ]
+}

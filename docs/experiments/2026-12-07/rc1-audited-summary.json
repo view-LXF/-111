@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "apkVersion": "2.7.0-rc1",
+  "groups": [
+    {
+      "expected": "AUTO",
+      "all": {
+        "total": 12,
+        "AUTO": 2,
+        "REVIEW": 4,
+        "NO_ALERT": 6
+      },
+      "deliveryScreenPassed": {
+        "total": 7,
+        "AUTO": 1,
+        "REVIEW": 3,
+        "NO_ALERT": 3
+      },
+      "distinctSourceFiles": 8
+    },
+    {
+      "expected": "NO_AUTO",
+      "all": {
+        "total": 12,
+        "AUTO": 0,
+        "REVIEW": 1,
+        "NO_ALERT": 11
+      },
+      "deliveryScreenPassed": {
+        "total": 9,
+        "AUTO": 0,
+        "REVIEW": 1,
+        "NO_ALERT": 8
+      },
+      "distinctSourceFiles": 8
+    },
+    {
+      "expected": "REVIEW",
+      "all": {
+        "total": 3,
+        "AUTO": 0,
+        "REVIEW": 0,
+        "NO_ALERT": 3
+      },
+      "deliveryScreenPassed": {
+        "total": 1,
+        "AUTO": 0,
+        "REVIEW": 0,
+        "NO_ALERT": 1
+      },
+      "distinctSourceFiles": 2
+    }
+  ],
+  "trials": 27,
+  "distinctWaveFiles": 18,
+  "deliveryScreenPassed": 17,
+  "inconclusiveDelivery": [
+    "clip02",
+    "clip05",
+    "clip21",
+    "clip19",
+    "clip22",
+    "clip10",
+    "clip18",
+    "clip25",
+    "clip27",
+    "clip08"
+  ],
+  "populationAccuracyEstimated": false,
+  "populationConfidenceIntervalsWithdrawn": true,
+  "distinctVoiceCountVerified": false,
+  "nationalAcceptanceEstablished": false
+}

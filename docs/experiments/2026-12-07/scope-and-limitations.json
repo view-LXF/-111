@@ -1,0 +1,24 @@
+{
+  "dataDate": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "overall": "NOT_READY_TO_CLAIM_NATIONAL_ACCEPTANCE",
+  "physicalDevices": 1,
+  "androidVersion": 16,
+  "deviceClass": "physical tablet",
+  "headphonesTested": false,
+  "secondDeviceTested": false,
+  "humanGroundTruthAudioIncluded": false,
+  "populationAccuracyEstimated": false,
+  "twoHourEnduranceEstablished": false,
+  "calibratedSplOrSnrMeasured": false,
+  "acousticEndToEndLatencyMeasured": false,
+  "privacy": {
+    "exportMethod": "explicit field allowlists; no raw local files copied except synthetic stimulus WAVs",
+    "deviceIdentifiersIncluded": false,
+    "localFilesystemPathsIncluded": false,
+    "environmentTranscriptsIncluded": false,
+    "lockscreenScreenshotsIncluded": false,
+    "credentialsIncluded": false
+  },
+  "sourceEvidenceNotice": "公开JSON是本地证据的字段白名单导出；私人原始UI、系统日志和源码候选构建未随PR公开。"
+}

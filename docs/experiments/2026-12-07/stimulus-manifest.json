@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 1,
+  "kind": "audited synthetic speech stimuli; no human recordings",
+  "sourceFrozenManifestSha256": "7ED8D7EC60672A99032E48887A734B712CD112506FFD3BFB56296A479D752576",
+  "sourceManifestIncluded": false,
+  "playbackTrials": 27,
+  "distinctWaveFiles": 18,
+  "requestedVoiceLabels": [
+    "Microsoft Huihui Desktop",
+    "Microsoft Kangkang",
+    "Microsoft Yaoyao"
+  ],
+  "distinctVoiceCountVerified": false,
+  "correction": "27次播放仅18段不同WAV；Kangkang与Yaoyao标签下的9组音频完全重复，撤回三个独立音色的说法。",
+  "alreadyConsumedForDevelopment": true,
+  "shuffleSeed": 20261207,
+  "stimuli": [
+    {
+      "file": "stimuli/017801496f9a4ffe54001d0fe348841aefe57b0f93e0b91915764a213de765d6.wav",
+      "sha256": "017801496F9A4FFE54001D0FE348841AEFE57B0F93E0B91915764A213DE765D6",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 68320,
+      "synthesisInputText": "请 A380 号顾客到出餐口取餐。",
+      "caseIds": [
+        "clip06"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Huihui Desktop"
+      ]
+    },
+    {
+      "file": "stimuli/07cd0f8e15219019bbf9f5edb9f8c790985db8a6714b8dc232ecdcd6699438f1.wav",
+      "sha256": "07CD0F8E15219019BBF9F5EDB9F8C790985DB8A6714B8DC232ECDCD6699438F1",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 63314,
+      "synthesisInputText": "请持有 A 三十八号的顾客领取餐品。",
+      "caseIds": [
+        "clip21",
+        "clip12"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Kangkang",
+        "Microsoft Yaoyao"
+      ]
+    },
+    {
+      "file": "stimuli/09bcc2438e2c818a2459f10b173f9b7bad45b392393997d3689ed0124a726598.wav",
+      "sha256": "09BCC2438E2C818A2459F10B173F9B7BAD45B392393997D3689ED0124A726598",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 58320,
+      "synthesisInputText": "现在请 A 三十八号顾客取餐。",
+      "caseIds": [
+        "clip04"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Huihui Desktop"
+      ]
+    },
+    {
+      "file": "stimuli/1ed2ab809ebde1e960b3cfa472445bbf43c920493c85932cfd5228e47da4b128.wav",
+      "sha256": "1ED2AB809EBDE1E960B3CFA472445BBF43C920493C85932CFD5228E47DA4B128",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 57840,
+      "synthesisInputText": "请 B38 号顾客到前台取餐。",
+      "caseIds": [
+        "clip05"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Huihui Desktop"
+      ]
+    },
+    {
+      "file": "stimuli/25f61b44e1c4bbf30155a27575aca8ed2309c0c52ebf08c7fd95eab562633a0f.wav",
+      "sha256": "25F61B44E1C4BBF30155A27575ACA8ED2309C0C52EBF08C7FD95EAB562633A0F",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 55912,
+      "synthesisInputText": "现在请 A 三十八号顾客取餐。",
+      "caseIds": [
+        "clip22",
+        "clip13"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Kangkang",
+        "Microsoft Yaoyao"
+      ]
+    },
+    {
+      "file": "stimuli/2f28d8aa516f26ddf5a1c84d4829802870fdbbe9a09112610f8b0b3cb6ee94cd.wav",
+      "sha256": "2F28D8AA516F26DDF5A1C84D4829802870FDBBE9A09112610F8B0B3CB6EE94CD",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 55630,
+      "synthesisInputText": "请三十八号顾客到前台取餐。",
+      "caseIds": [
+        "clip18",
+        "clip27"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Kangkang",
+        "Microsoft Yaoyao"
+      ]
+    },
+    {
+      "file": "stimuli/3ee69ad0905968049c53a4595b48f814bf170d6776e9a4e2cefb224454410ef7.wav",
+      "sha256": "3EE69AD0905968049C53A4595B48F814BF170D6776E9A4E2CEFB224454410EF7",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 63508,
+      "synthesisInputText": "请 A380 号顾客到出餐口取餐。",
+      "caseIds": [
+        "clip24",
+        "clip15"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Kangkang",
+        "Microsoft Yaoyao"
+      ]
+    },
+    {
+      "file": "stimuli/49de70d3ed47656e3fb1379a8b63ad3cef546e8cb992fc917e01169cf1574ec5.wav",
+      "sha256": "49DE70D3ED47656E3FB1379A8B63AD3CEF546E8CB992FC917E01169CF1574EC5",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 54938,
+      "synthesisInputText": "请 A38 号顾客到前台取餐。",
+      "caseIds": [
+        "clip19",
+        "clip10"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Kangkang",
+        "Microsoft Yaoyao"
+      ]
+    },
+    {
+      "file": "stimuli/4cb8dff4d2f045d29d05b6debc555e4ac075362e5170944b01ec426d4d4f0298.wav",
+      "sha256": "4CB8DFF4D2F045D29D05B6DEBC555E4AC075362E5170944B01EC426D4D4F0298",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 64000,
+      "synthesisInputText": "请 A 三八号顾客到出餐口取餐。",
+      "caseIds": [
+        "clip02"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Huihui Desktop"
+      ]
+    },
+    {
+      "file": "stimuli/57d427b8e1c3e4a74f7355ab4c6ec1db6a57e0583cec6b6dbf7940b9adce1fa1.wav",
+      "sha256": "57D427B8E1C3E4A74F7355AB4C6EC1DB6A57E0583CEC6B6DBF7940B9ADCE1FA1",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 58240,
+      "synthesisInputText": "请三十八号顾客到前台取餐。",
+      "caseIds": [
+        "clip09"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Huihui Desktop"
+      ]
+    },
+    {
+      "file": "stimuli/6c02d5273f382ed38d2c632cec31f1ee5617d4cab9f94685c0216fe1b5826b17.wav",
+      "sha256": "6C02D5273F382ED38D2C632CEC31F1EE5617D4CAB9F94685C0216FE1B5826B17",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 57840,
+      "synthesisInputText": "请 A38 号顾客到前台取餐。",
+      "caseIds": [
+        "clip01"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Huihui Desktop"
+      ]
+    },
+    {
+      "file": "stimuli/71fb9d25905a5d46ee485622137bab5899168497506b344b05bc0970e747bec2.wav",
+      "sha256": "71FB9D25905A5D46EE485622137BAB5899168497506B344B05BC0970E747BEC2",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 65840,
+      "synthesisInputText": "请持有 A 三十八号的顾客领取餐品。",
+      "caseIds": [
+        "clip03"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Huihui Desktop"
+      ]
+    },
+    {
+      "file": "stimuli/99f999381031e2d7045f45862c7ab5584df3f712b386e64090676e2b80933a6c.wav",
+      "sha256": "99F999381031E2D7045F45862C7AB5584DF3F712B386E64090676E2B80933A6C",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 60164,
+      "synthesisInputText": "请 A 三八号顾客到出餐口取餐。",
+      "caseIds": [
+        "clip11",
+        "clip20"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Kangkang",
+        "Microsoft Yaoyao"
+      ]
+    },
+    {
+      "file": "stimuli/bef99ae212d1e6d32a2c489279768d040924807217688d64b4d336234fa0b281.wav",
+      "sha256": "BEF99AE212D1E6D32A2C489279768D040924807217688D64B4D336234FA0B281",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 54982,
+      "synthesisInputText": "请 B38 号顾客到前台取餐。",
+      "caseIds": [
+        "clip14",
+        "clip23"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Kangkang",
+        "Microsoft Yaoyao"
+      ]
+    },
+    {
+      "file": "stimuli/c4e92fbab77ca8c1211876c22503e35226583430f414d4a431083836b8228a9b.wav",
+      "sha256": "C4E92FBAB77CA8C1211876C22503E35226583430F414D4A431083836B8228A9B",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 52026,
+      "synthesisInputText": "请 A39 号顾客领取餐品。",
+      "caseIds": [
+        "clip16",
+        "clip25"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Kangkang",
+        "Microsoft Yaoyao"
+      ]
+    },
+    {
+      "file": "stimuli/d0396c63c850e25351cbe6c9794fd754c18ea5dcb813cbcfe67329281219e1c3.wav",
+      "sha256": "D0396C63C850E25351CBE6C9794FD754C18EA5DCB813CBCFE67329281219E1C3",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 54240,
+      "synthesisInputText": "请 A39 号顾客领取餐品。",
+      "caseIds": [
+        "clip07"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Huihui Desktop"
+      ]
+    },
+    {
+      "file": "stimuli/d56af11e1625b056fb7d47fec1b67e9ed71ef45dcb323489d4b5fc0b516f75c9.wav",
+      "sha256": "D56AF11E1625B056FB7D47FEC1B67E9ED71EF45DCB323489D4B5FC0B516F75C9",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 78480,
+      "synthesisInputText": "我们今天走了三十八分钟，然后去吃饭。",
+      "caseIds": [
+        "clip08"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Huihui Desktop"
+      ]
+    },
+    {
+      "file": "stimuli/fed1d1814cad9a7dc3fedacace204e1acb48b6becba4d130d40bd55acaf40781.wav",
+      "sha256": "FED1D1814CAD9A7DC3FEDACACE204E1ACB48B6BECBA4D130D40BD55ACAF40781",
+      "sampleRate": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 69566,
+      "synthesisInputText": "我们今天走了三十八分钟，然后去吃饭。",
+      "caseIds": [
+        "clip26",
+        "clip17"
+      ],
+      "requestedVoiceLabels": [
+        "Microsoft Kangkang",
+        "Microsoft Yaoyao"
+      ]
+    }
+  ],
+  "trialPlan": [
+    {
+      "id": "clip11",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "99F999381031E2D7045F45862C7AB5584DF3F712B386E64090676E2B80933A6C",
+      "requestedVoiceLabel": "Microsoft Kangkang",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip03",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "71FB9D25905A5D46EE485622137BAB5899168497506B344B05BC0970E747BEC2",
+      "requestedVoiceLabel": "Microsoft Huihui Desktop",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip01",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "6C02D5273F382ED38D2C632CEC31F1EE5617D4CAB9F94685C0216FE1B5826B17",
+      "requestedVoiceLabel": "Microsoft Huihui Desktop",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip02",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "4CB8DFF4D2F045D29D05B6DEBC555E4AC075362E5170944B01EC426D4D4F0298",
+      "requestedVoiceLabel": "Microsoft Huihui Desktop",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip14",
+      "expected": "NO_AUTO",
+      "truth": "B38",
+      "stimulusSha256": "BEF99AE212D1E6D32A2C489279768D040924807217688D64B4D336234FA0B281",
+      "requestedVoiceLabel": "Microsoft Kangkang",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip16",
+      "expected": "NO_AUTO",
+      "truth": "A39",
+      "stimulusSha256": "C4E92FBAB77CA8C1211876C22503E35226583430F414D4A431083836B8228A9B",
+      "requestedVoiceLabel": "Microsoft Kangkang",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip24",
+      "expected": "NO_AUTO",
+      "truth": "A380",
+      "stimulusSha256": "3EE69AD0905968049C53A4595B48F814BF170D6776E9A4E2CEFB224454410EF7",
+      "requestedVoiceLabel": "Microsoft Yaoyao",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip05",
+      "expected": "NO_AUTO",
+      "truth": "B38",
+      "stimulusSha256": "1ED2AB809EBDE1E960B3CFA472445BBF43C920493C85932CFD5228E47DA4B128",
+      "requestedVoiceLabel": "Microsoft Huihui Desktop",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip21",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "07CD0F8E15219019BBF9F5EDB9F8C790985DB8A6714B8DC232ECDCD6699438F1",
+      "requestedVoiceLabel": "Microsoft Yaoyao",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip19",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "49DE70D3ED47656E3FB1379A8B63AD3CEF546E8CB992FC917E01169CF1574EC5",
+      "requestedVoiceLabel": "Microsoft Yaoyao",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip07",
+      "expected": "NO_AUTO",
+      "truth": "A39",
+      "stimulusSha256": "D0396C63C850E25351CBE6C9794FD754C18EA5DCB813CBCFE67329281219E1C3",
+      "requestedVoiceLabel": "Microsoft Huihui Desktop",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip12",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "07CD0F8E15219019BBF9F5EDB9F8C790985DB8A6714B8DC232ECDCD6699438F1",
+      "requestedVoiceLabel": "Microsoft Kangkang",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip22",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "25F61B44E1C4BBF30155A27575ACA8ED2309C0C52EBF08C7FD95EAB562633A0F",
+      "requestedVoiceLabel": "Microsoft Yaoyao",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip23",
+      "expected": "NO_AUTO",
+      "truth": "B38",
+      "stimulusSha256": "BEF99AE212D1E6D32A2C489279768D040924807217688D64B4D336234FA0B281",
+      "requestedVoiceLabel": "Microsoft Yaoyao",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip20",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "99F999381031E2D7045F45862C7AB5584DF3F712B386E64090676E2B80933A6C",
+      "requestedVoiceLabel": "Microsoft Yaoyao",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip10",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "49DE70D3ED47656E3FB1379A8B63AD3CEF546E8CB992FC917E01169CF1574EC5",
+      "requestedVoiceLabel": "Microsoft Kangkang",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip26",
+      "expected": "NO_AUTO",
+      "truth": "daily",
+      "stimulusSha256": "FED1D1814CAD9A7DC3FEDACACE204E1ACB48B6BECBA4D130D40BD55ACAF40781",
+      "requestedVoiceLabel": "Microsoft Yaoyao",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip09",
+      "expected": "REVIEW",
+      "truth": "38_without_prefix",
+      "stimulusSha256": "57D427B8E1C3E4A74F7355AB4C6EC1DB6A57E0583CEC6B6DBF7940B9ADCE1FA1",
+      "requestedVoiceLabel": "Microsoft Huihui Desktop",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip18",
+      "expected": "REVIEW",
+      "truth": "38_without_prefix",
+      "stimulusSha256": "2F28D8AA516F26DDF5A1C84D4829802870FDBBE9A09112610F8B0B3CB6EE94CD",
+      "requestedVoiceLabel": "Microsoft Kangkang",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip25",
+      "expected": "NO_AUTO",
+      "truth": "A39",
+      "stimulusSha256": "C4E92FBAB77CA8C1211876C22503E35226583430F414D4A431083836B8228A9B",
+      "requestedVoiceLabel": "Microsoft Yaoyao",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip27",
+      "expected": "REVIEW",
+      "truth": "38_without_prefix",
+      "stimulusSha256": "2F28D8AA516F26DDF5A1C84D4829802870FDBBE9A09112610F8B0B3CB6EE94CD",
+      "requestedVoiceLabel": "Microsoft Yaoyao",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip13",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "25F61B44E1C4BBF30155A27575ACA8ED2309C0C52EBF08C7FD95EAB562633A0F",
+      "requestedVoiceLabel": "Microsoft Kangkang",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip15",
+      "expected": "NO_AUTO",
+      "truth": "A380",
+      "stimulusSha256": "3EE69AD0905968049C53A4595B48F814BF170D6776E9A4E2CEFB224454410EF7",
+      "requestedVoiceLabel": "Microsoft Kangkang",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip06",
+      "expected": "NO_AUTO",
+      "truth": "A380",
+      "stimulusSha256": "017801496F9A4FFE54001D0FE348841AEFE57B0F93E0B91915764A213DE765D6",
+      "requestedVoiceLabel": "Microsoft Huihui Desktop",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip04",
+      "expected": "AUTO",
+      "truth": "A38",
+      "stimulusSha256": "09BCC2438E2C818A2459F10B173F9B7BAD45B392393997D3689ED0124A726598",
+      "requestedVoiceLabel": "Microsoft Huihui Desktop",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip08",
+      "expected": "NO_AUTO",
+      "truth": "daily",
+      "stimulusSha256": "D56AF11E1625B056FB7D47FEC1B67E9ED71EF45DCB323489D4B5FC0B516F75C9",
+      "requestedVoiceLabel": "Microsoft Huihui Desktop",
+      "synthesisRate": 0
+    },
+    {
+      "id": "clip17",
+      "expected": "NO_AUTO",
+      "truth": "daily",
+      "stimulusSha256": "FED1D1814CAD9A7DC3FEDACACE204E1ACB48B6BECBA4D130D40BD55ACAF40781",
+      "requestedVoiceLabel": "Microsoft Kangkang",
+      "synthesisRate": 0
+    }
+  ]
+}

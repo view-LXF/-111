@@ -1,0 +1,35 @@
+{
+  "rc2OwnerSpokenTrial": {
+    "caseId": "rc2-owner-a38-01",
+    "status": "COMPLETED",
+    "failure": null,
+    "apkVersion": "2.7.0-rc2",
+    "kind": "single owner-reported spoken trial; no audio ground-truth recording",
+    "instructedPhrase": "请A三十八号顾客到前台取餐",
+    "plannedParticipants": 1,
+    "operatorReportedParticipants": 0,
+    "operatorConfirmedOneUtterance": false,
+    "result": "UNSCORED",
+    "rawObservedOutcome": "NO_ALERT",
+    "observedSeconds": 182,
+    "rawAudioPersisted": false,
+    "doesNotEstimatePopulationAccuracy": true
+  },
+  "rc2ReplayCheck": {
+    "apkVersion": "2.7.0-rc2",
+    "status": "COMPLETED",
+    "replayMode": "production enhanced last-5-seconds playback",
+    "replayUiConfirmed": false,
+    "audibleReplayConfirmed": null,
+    "scored": false,
+    "automaticA38AlertObservedInDevelopment": true,
+    "limit": "自动提醒与手动回听可能重叠；不能仅凭点击或一次自动提醒判定回听通过。"
+  },
+  "earlierReplayAttempt": {
+    "apkVersion": "2.7.0-rc1",
+    "status": "ABORTED_BEFORE_STIMULUS",
+    "scored": false,
+    "operatorFeedbackCode": "PARTIAL_OR_MASKED_UNSCORED",
+    "limit": "用户体验反馈未对应到一次已执行的受控回放，不计入成功或漏报。"
+  }
+}
