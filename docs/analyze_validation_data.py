@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-《听界 EchoGuard》V2.1.0 校园真实场景实机对照统计分析脚本。
+《听界 EchoGuard》校园真实场景实机对照统计分析脚本。
 
 严格区分并分列统计：
 - AUTO（自动提醒数与占比）
@@ -11,22 +11,27 @@
 """
 
 import csv
+import math
 import os
-from collections import defaultdict
+from collections import Counter, defaultdict
+from statistics import mean
 
 DEFAULT_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "校园真实场景试用验证表_模板.csv")
+RESULT = "结果分类(AUTO/REVIEW/MISS/FALSE_INT)"
 
 
-def _safe_floats(values):
-    out = []
-    for v in values:
-        v = (v or "").strip()
-        if v:
-            try:
-                out.append(float(v))
-            except ValueError:
-                pass
-    return out
+def _mean_latency(items, column):
+    values = []
+    for row in items:
+        if row[RESULT] not in ("AUTO", "REVIEW"):
+            continue
+        try:
+            value = float(row.get(column) or "")
+        except ValueError:
+            continue
+        if math.isfinite(value) and value >= 0:
+            values.append(value)
+    return f"{mean(values):.1f}ms" if values else "未测"
 
 
 def analyze(csv_path: str = DEFAULT_CSV) -> None:
@@ -34,7 +39,18 @@ def analyze(csv_path: str = DEFAULT_CSV) -> None:
         raise FileNotFoundError(f"未找到实测数据表：{csv_path}")
 
     with open(csv_path, "r", encoding="utf-8-sig", newline="") as f:
-        rows = [r for r in csv.DictReader(f) if any((v or "").strip() for v in r.values())]
+        reader = csv.DictReader(f)
+        rows = []
+        for row in reader:
+            if None in row:
+                raise ValueError(f"第 {reader.line_num} 行字段过多，请检查含逗号的字段是否加了引号")
+            if not any((v or "").strip() for v in row.values()):
+                continue
+            result = (row.get(RESULT) or "").strip().upper()
+            if result not in ("AUTO", "REVIEW", "MISS", "FALSE_INT"):
+                raise ValueError(f"第 {reader.line_num} 行缺少有效的{RESULT}")
+            row[RESULT] = result
+            rows.append(row)
 
     print("=" * 80)
     print("《听界 EchoGuard》校园真机对照实测统计汇总")
@@ -46,27 +62,22 @@ def analyze(csv_path: str = DEFAULT_CSV) -> None:
 
     grouped = defaultdict(list)
     for row in rows:
-        grouped[row.get("场景类别", "未分类").strip() or "未分类"].append(row)
+        grouped[(row.get("场景类别") or "").strip() or "未分类"].append(row)
 
     def summarize(label, items):
-        n = len(items)
-        auto = sum(1 for x in items if x.get("结果分类(AUTO/REVIEW/MISS/FALSE_INT)", "").strip().upper() == "AUTO")
-        review = sum(1 for x in items if x.get("结果分类(AUTO/REVIEW/MISS/FALSE_INT)", "").strip().upper() == "REVIEW")
-        miss = sum(1 for x in items if x.get("结果分类(AUTO/REVIEW/MISS/FALSE_INT)", "").strip().upper() == "MISS")
-        false_int = sum(1 for x in items if x.get("结果分类(AUTO/REVIEW/MISS/FALSE_INT)", "").strip().upper() == "FALSE_INT")
-        pos_n = max(1, auto + review + miss)
-        t_cap = _safe_floats([x.get("关键词读完至字幕出现_毫秒") for x in items])
-        t_ear = _safe_floats([x.get("关键词读完至耳机出声_毫秒") for x in items])
-        t_act = _safe_floats([x.get("用户听到后核对耗时_毫秒") for x in items])
+        counts = Counter(row[RESULT] for row in items)
+        positives = len(items) - counts["FALSE_INT"]
+        fields = [f"[{label}] 样本={len(items)}", f"正样本={positives}"]
+        for category in ("AUTO", "REVIEW", "MISS"):
+            count = counts[category]
+            share = f"{count / positives:.1%}" if positives else "无正样本"
+            fields.append(f"{category}={count}({share})")
+        fields.append(f"误打断={counts['FALSE_INT']}次")
+        print(" | ".join(fields))
         print(
-            f"[{label}] 样本={n} | AUTO={auto}({auto/pos_n*100:.1f}%) "
-            f"| REVIEW={review}({review/pos_n*100:.1f}%) "
-            f"| MISS={miss}({miss/pos_n*100:.1f}%) | 误打断={false_int}次"
-        )
-        print(
-            f"    分段耗时均值(ms): 号码读完->字幕={sum(t_cap)/len(t_cap):.1f if t_cap else 0:.1f}ms"
-            f" | 号码读完->耳机出声={sum(t_ear)/len(t_ear):.1f if t_ear else 0:.1f}ms"
-            f" | 用户核对行动={sum(t_act)/len(t_act):.1f if t_act else 0:.1f}ms"
+            f"    平均耗时  号码读完至字幕={_mean_latency(items, '关键词读完至字幕出现_毫秒')}"
+            f" | 号码读完至耳机出声={_mean_latency(items, '关键词读完至耳机出声_毫秒')}"
+            f" | 用户核对行动={_mean_latency(items, '用户听到后核对耗时_毫秒')}"
         )
 
     summarize("全量汇总", rows)

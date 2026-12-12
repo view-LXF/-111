@@ -4,10 +4,19 @@ import re
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent
-DATA = json.loads((DOCS / "latest-validation.json").read_text(encoding="utf-8"))
-SUMMARY, ABLATION = DATA["verification"], DATA["ablation"]
-STRATEGIES = list(ABLATION["overall"]["ALL_POSITIVE"])
+STRATEGIES = ("S1_Baseline_Substring", "S2_Boundary_Retraction",
+              "S3_Hotword_Biased_Gated", "S4_Full_With_NoiseReview")
 LABELS = ["S1 子串基线", "S2 边界与撤回", "S3 偏置与先导", "S4 句尾复核"]
+
+
+def use_receipt(receipt):
+    """Share one receipt across the Markdown, HTML and Office generators."""
+    global DATA, SUMMARY, ABLATION
+    DATA, SUMMARY, ABLATION = receipt, receipt["verification"], receipt["ablation"]
+
+
+if (DOCS / "latest-validation.json").is_file():
+    use_receipt(json.loads((DOCS / "latest-validation.json").read_text(encoding="utf-8-sig")))
 
 
 def bucket(dataset, strategy=-1):
@@ -26,10 +35,61 @@ def matrix_rows():
             for index, label in enumerate(LABELS)]
 
 
+def markdown_table():
+    head = "| 策略 | 诊断集 AUTO/核对/漏检 | 清晰固定集 AUTO/核对/漏检 | 噪声固定集 AUTO/核对/漏检 | 全部正样本 AUTO/核对/漏检 | 负样本误打断/误核对/拒绝 |"
+    rows = ["| " + " | ".join(row) + " |" for row in matrix_rows()]
+    return "\n".join([head, "| --- | --- | --- | --- | --- | --- |", *rows])
+
+
+def apk_size(abi):
+    apk = next(a for a in SUMMARY["apks"] if a["name"].endswith(f"-{abi}.apk"))
+    return f"{apk['bytes'] / 1024**2:.2f} MiB"
+
+
+def replace_block(text, name, content):
+    """Only replace owned regions. Missing or duplicate markers must fail visibly."""
+    start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
+    if text.count(start) != 1 or text.count(end) != 1 or text.index(start) >= text.index(end):
+        raise ValueError(f"检查生成区域标记 {name}")
+    return text[:text.index(start) + len(start)] + "\n" + content + "\n" + text[text.index(end):]
+
+
+def refresh_readme(text):
+    section = f"""## 三、v{SUMMARY['version']} 开发主机验证记录（{SUMMARY['verified_at'][:10]}）
+
+以下数据对应[原始验证记录](docs/latest-validation.json)中的构建，后续源码改动需另行验证。详见[验证说明](docs/VALIDATION-v2.1.md)和[回归自检报告](docs/REDTEAM-AUDIT-v2.1.md)。
+
+{summary_text()} arm64-v8a 安装包为 {apk_size('arm64-v8a')}。
+
+**49 条固定合成样本的四级策略对照**
+
+{markdown_table()}
+
+{combined_summary_text()}"""
+    return replace_block(text, "validation", section)
+
+
+def refresh_dashboard(text):
+    neg = bucket("ALL_NEGATIVE")
+    counts = f"{SUMMARY['android_junit']['tests']} + {SUMMARY['desktop_tests']} 项"
+    kpis = f"""        <div class="kpi"><span>手机安装包体积</span><strong>{apk_size('arm64-v8a')}</strong><small>arm64-v8a 含 Dolphin 模型</small></div>
+        <div class="kpi"><span>负样本误打断</span><strong>{neg['false_interrupt_auto']} / 16</strong><small>49 条固定合成样本</small></div>
+        <div class="kpi"><span>开发主机验证</span><strong>{counts}</strong><small>Android + Windows + {len(SUMMARY['ui_checks'])} UI</small></div>"""
+    rows = []
+    for row in matrix_rows():
+        cells = row[:4] + [row[-1]]
+        rows.append("          <tr>" + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>")
+    text = replace_block(text, "kpis", kpis)
+    text = replace_block(text, "strategies", "\n".join(rows))
+    text = replace_block(text, "findings", "          <b>本轮结果与范围</b> " + findings_text())
+    return replace_block(text, "checks",
+        f"          <tr><td><b>本机双端自动化验证</b></td><td>{summary_text()}</td></tr>")
+
+
 def summary_text():
     return (f"本轮自动化验证：{SUMMARY['android_junit']['tests']} 项 Android 单元测试、"
             f"{SUMMARY['desktop_tests']} 项 Windows 核心/OCR/Vosk 测试、"
-            f"{len(SUMMARY['ui_checks'])} 项 UI 检查通过；5 个 APK 已校验，双向加密互通、"
+            f"{len(SUMMARY['ui_checks'])} 项 UI 检查通过；{len(SUMMARY['apks'])} 个 APK 已校验，双向加密互通、"
             "本机音量恢复与麦克风启停通过。实体手机/手表、现场准确率、续航与端到端延迟未测。")
 
 

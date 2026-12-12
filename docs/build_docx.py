@@ -1,4 +1,4 @@
-from verification_materials import rewrite, matrix_rows, DATA, finalize_document
+from verification_materials import rewrite, matrix_rows, DATA, SUMMARY, findings_text, summary_text, finalize_document
 import glob
 from pathlib import Path
 import docx
@@ -10,7 +10,7 @@ from docx.oxml.ns import nsdecls, qn
 
 docs_dir = Path(__file__).resolve().parent
 figures_dir = docs_dir / "figures"
-ui_shots = sorted(glob.glob(str(Path(DATA['verification_directory']) / 'ui-*' / 'desktop-home.png')))
+ui_shots = sorted(glob.glob(str((docs_dir.parent / DATA['verification_directory']) / 'ui-*' / 'desktop-home.png')))
 desktop_shot = Path(ui_shots[-1]) if ui_shots else None
 
 doc = docx.Document()
@@ -76,7 +76,6 @@ def add_section(title):
     return p
 
 def add_styled_table(headers, rows, col_widths_cm):
-    if headers[0] == '消融版本': rows = matrix_rows()
     tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
     tbl.style = "Table Grid"
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -115,7 +114,7 @@ def add_styled_table(headers, rows, col_widths_cm):
     return tbl
 
 add_para("第二十届全国大学生软件创新大赛 · 参赛作品技术申报书", size=16.5, bold=True, color=COLOR_DARK, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=4)
-add_para("《听界（EchoGuard）》——面向耳机佩戴者的任务感知叫号提醒与原声回溯（V2.1.0）", size=12.0, bold=True, color=COLOR_TEAL, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=10)
+add_para(f"《听界（EchoGuard）》——面向耳机佩戴者的任务感知叫号提醒与原声回溯（V{SUMMARY['version']}）", size=12.0, bold=True, color=COLOR_TEAL, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=10)
 
 add_kv("参赛赛道：", "赛题 2「AI 融入日常——面向移动终端的系统级智能体验创新」")
 add_kv("终端形态：", "Android 手机主端 (:app) + 局域网 WearOS 手表 / 第二屏伴侣 (:wear) + Windows 独立离线桌面端")
@@ -128,7 +127,7 @@ add_bullet("• 对现有系统转写工具的客观界定：", "Google Live Tra
 add_bullet("• 对切通透漏字与 HFP 通道的补充：", "常规通透需等待识别与通道切换后才传声（具体实机端到端时延待测），往往错过喊出核心番号的前半句；而调起蓝牙麦会退出高码率媒体通道（即使用新版 HFP 1.9 32kHz 超宽带仍受限于设备协商），故本系统默认机身拾音保留媒体播放模式。")
 
 add_styled_table(
-    ["对比维度", "官方耳机免摘/自适应音频", "Google Live Transcribe 等转写工具", "《听界 EchoGuard》V2.1.0"],
+    ["对比维度", "官方耳机免摘/自适应音频", "Google Live Transcribe 等转写工具", f"《听界 EchoGuard》V{SUMMARY['version']}"],
     [
         ["临时任务感知", "无（仅声学降噪混合）", "静态指定词振动，无票据抓取与自动过期", "离线 OCR 拍票 + ACTION_SEND 秒提；人工确认挂载、到点销毁"],
         ["号码边界与抗扰", "全声场均等通透", "子串/词命中易被相邻长号误打断", "完整号码前缀与长度边界 + 流式撤回 + 日常同音口语陷阱拦截"],
@@ -140,7 +139,7 @@ add_styled_table(
 
 add_section("二、 核心自研机制与源码映射（文实一致）")
 add_styled_table(
-    ["自研核心模块", "对应源码路径", "V2.1.0 实现细节与诚实约束"],
+    ["自研核心模块", "对应源码路径", f"V{SUMMARY['version']} 实现细节与诚实约束"],
     [
         ["跨应用语义与生命周期", "HotwordSemanticParser.kt\ndesktop/src/EchoGuardDspAndAi.cs", "OCR 识图与分享抽取取餐号、车次/航班、检票/登机口；所有候选均须用户点选确认后挂载，到期或核销自动清理。"],
         ["语境同音归一化与边界", "QueueNumberMatcher.kt\ndesktop/src/QueueNumberMatcher.cs", "在严格呼叫/排号语境下归一化离线中文声学同音（必→B、陵→零、把→八、的→D 等）与流式尾组叠字，拦截日常口语如“把零钱收好”“我的十二个同学”“餐才”。"],
@@ -153,26 +152,21 @@ add_styled_table(
     [3.4, 4.8, 8.6]
 )
 
-add_section("三、 49 条跨声线 5 级策略消融实验与实测图表")
-add_para("采用本机 SpeechAblationProbe 跑通跨 Huihui、OneCore Kangkang（男声）与 OneCore Yaoyao（女声）共 49 条独立评测（evidence/speech-ablation-evaluation.json），严格分列自动提醒 AUTO、人工核对 REVIEW、完全漏检 MISS 与误打断 FALSE_AUTO：")
+add_section("三、 49 条跨声线 4 级策略消融实验与实测图表")
+add_para("采用本机 SpeechAblationProbe 跑通跨 Huihui、OneCore Kangkang（男声）与 OneCore Yaoyao（女声）共 49 条固定合成回归（latest-validation.json），严格分列自动提醒 AUTO、人工核对 REVIEW、完全漏检 MISS 与误打断 FALSE_AUTO：")
 add_styled_table(
     ["消融版本", "Diag8 清晰(8)\nAUTO/REV/MISS", "保留集清晰(16)\nAUTO/REV/MISS", "+8dB 噪声(9)\nAUTO/REV/MISS", "总正样本(33)\nAUTO/REV/MISS", "16 条负样本\n误打断/误核对/拒绝"],
-    [
-        ["S1. 朴素子串基线", "8 / 0 / 0", "11 / 0 / 5", "4 / 0 / 5", "23 / 0 / 10", "9 (56.2%) / 0 / 7"],
-        ["S2. +边界与流式撤回", "8 / 0 / 0", "3 / 7 / 6", "1 / 2 / 6", "12 / 9 / 12", "0 / 2 / 14"],
-        ["S3. +热词偏置门控", "8 / 0 / 0", "5 / 7 / 4", "1 / 2 / 6", "14(+2) / 9 / 10", "0 / 3 / 13"],
-        ["S4. +句尾Wiener复核", "8 / 0 / 0", "5 / 7 / 4", "1 / 3(+1) / 5", "14 / 10(+1) / 9", "0 / 3 / 13"],
-    ],
+    matrix_rows(),
     [3.6, 2.5, 2.7, 2.5, 2.7, 2.8]
 )
-add_para("关键发现：(1) 边界与撤回规则将负样本误打断从 56.2% (9/16) 直接清零；(2) 热词偏置带来 +2 条未调参保留集 AUTO，Wiener 复核在强噪中捞回 +1 条 REVIEW；(3) 小参数离线模型在未见男/女声 +8dB 噪音声场中仍有 5/9 漏检上限，需实机测试迭代；(4) 句首自适应裁剪在可优化样本上将前置静音空白由 1055~1276ms 缩减至 0~176ms。")
+add_para(findings_text())
 
 figs = [
     (figures_dir / "fig1_biquad_filter.png", "图 1  进兜 200Hz 二阶高通滤波器幅频响应（仅抑制 <200Hz 低频，复杂遮挡仍需真机测试）"),
     (figures_dir / "fig2_stft_enhancement.png", "图 2  实测内置样本 a38_noisy.wav 512 点 STFT 谱减前后波形与语谱对照"),
     (figures_dir / "fig3_vad_power_funnel.png", "图 3  两级自适应 VAD 30s 门控轨迹（演示序列静默跳过唤醒比例 69.3%，非整机省电率）"),
     (figures_dir / "fig4_pinyin_similarity_heatmap.png", "图 4  语境同音归一化与边界拦截匹配矩阵（应用匹配度分，非统计概率）"),
-    (figures_dir / "fig5_ablation_evaluation.png", "图 5  49 条跨声线 5 级策略消融结果与句首自适应等待缩减实证（本机合成集）"),
+    (figures_dir / "fig5_ablation_evaluation.png", "图 5  49 条固定合成样本的四级对照与先导打断计数"),
 ]
 for fp, cap in figs:
     if fp.is_file():
@@ -183,13 +177,13 @@ for fp, cap in figs:
 if desktop_shot and desktop_shot.is_file():
     p_ui = add_para("", align=WD_ALIGN_PARAGRAPH.CENTER, space_before=4, space_after=2)
     p_ui.add_run().add_picture(str(desktop_shot), width=Inches(5.6))
-    add_para("图 6  EchoGuard V2.1.0 Windows 独立客户端 WebView2 实机交互验收截图（11 项全过）", size=9.0, color=COLOR_MUTED, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=6)
+    add_para(f"图 6  EchoGuard V{SUMMARY['version']} Windows 独立客户端 WebView2 实机交互验收截图（{len(SUMMARY['ui_checks'])} 项通过）", size=9.0, color=COLOR_MUTED, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=6)
 
 add_section("四、 验证收据与诚实未测边界声明")
 add_styled_table(
-    ["核心要求", "V2.1.0 真实工程落地、自动化核验及坦诚未测范围"],
+    ["核心要求", f"V{SUMMARY['version']} 真实工程落地、自动化核验及坦诚未测范围"],
     [
-        ["1. 本机全量自动化验证", "scripts/verify.ps1 实测全通：78 项 Android JUnit (0 失败 0 跳过)、3 份 Lint 0 Error/Fatal、5 个签名 Release APK；57 项 Windows 核心/OCR/真实 Vosk/远场 -18.4dB 提前 1.90s 唤醒与语音驱动改绑测试 (0 失败，常驻 OCR 热态 26.9ms)；49 条跨声线消融评测；11 项 UI、Core Audio 焦点恢复与 3 轮 50ms 麦克风检查全过。"],
+        ["1. 本机全量自动化验证", summary_text()],
         ["2. 实机与现场未测声明", "本机无物理手机与手表接入 ADB：android_hardware_tested、wear_hardware_tested、field_accuracy_measured、battery_measured、end_to_end_latency_measured 5 项在收据中明确保持 false；校园验证模板保持 0 行空表待实测填写。"],
         ["3. 实机对照计划与隐私", "接实机后按《手机真机验收步骤.txt》在 ≥2 款手机/耳机上测亮屏听歌、锁屏进兜、断连重连、来电中断，分列记录 AUTO/REVIEW/MISS/误打断与三段时延；系统零本地音频持久落盘，局域网同步默认关闭。"],
     ],

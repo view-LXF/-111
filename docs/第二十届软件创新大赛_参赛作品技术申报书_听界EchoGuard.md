@@ -19,7 +19,7 @@
 
 ### 1.2 与现有代表性方案的能力定位对比
 
-| 对比维度 | 旗舰耳机官方通透/免摘（AirPods Adaptive Audio 等） | 系统无障碍转写（Google Live Transcribe 等） | 《听界 EchoGuard》V2.1.0（本作品聚焦方向） |
+| 对比维度 | 旗舰耳机官方通透/免摘（AirPods Adaptive Audio 等） | 系统无障碍转写（Google Live Transcribe 等） | 《听界 EchoGuard》V2.6.0（本作品聚焦方向） |
 | :--- | :--- | :--- | :--- |
 | **临时任务来源与销毁** | 无（仅做声学降噪与通透混合） | 支持固定指定词/姓名振动，但无票据结构化抽取与 TTL 管理 | **ML Kit / Windows OCR 拍票 + `ACTION_SEND` 分享抽取排号/车次/检票口，人工确认后挂载、到期自动销毁** |
 | **号码边界与混淆抑制** | 无语义筛选，所有广播等权灌耳 | 子串/词匹配容易受近音或长号干扰 | **`QueueNumberMatcher` 完整前缀与位数边界 + 流式修订撤回 + 同音日常口语隔离** |
@@ -33,7 +33,7 @@
 
 ## 二、 核心自研机制与真实源码映射（文实一致）
 
-| 核心工程模块 | 对应源码路径（Android / Desktop / Shared） | V2.1.0 实现细节与工程约束 |
+| 核心工程模块 | 对应源码路径（Android / Desktop / Shared） | V2.6.0 实现细节与工程约束 |
 | :--- | :--- | :--- |
 | **1. 跨应用语义抽取与生命周期** | `app/.../domain/HotwordSemanticParser.kt`<br>`desktop/src/EchoGuardDspAndAi.cs` | 离线 OCR 与系统分享抽取取餐号、办理号、车次/航班与检票/登机口；**全部候选词必须经用户点选确认/编辑后才进入监听**，默认有效期 `60/180` 分钟支持随时暂停与核销。 |
 | **2. 语境同音归一化与边界决策** | `QueueNumberMatcher.kt`<br>`desktop/src/QueueNumberMatcher.cs` | 针对离线 Vosk 中文声学同音（如 `必→B`、`陵→零`、`把→八`、`淋巴→零八`、`的→D` 及流式重复尾词），在严格呼叫/数字结构守卫下归一化；**坚决拦截 `A380/B38` 与“请把零钱收好/我的十二个同学/八号餐台(才)”等日常口语陷阱**。 |
@@ -41,7 +41,7 @@
 | **4. 15s 内存环回与 STFT / Wiener 分工** | `CircularAudioBuffer.kt` / `SpectralVoiceEnhancer.kt`<br>`NoiseReviewFilter.kt` / `NoiseReviewPolicy.kt` | `468.75 KB`（16kHz/15s）RAM 环形缓冲零写盘；命中后按绝对采样区间切片并支持【听增强版 / 听原声】（15s 后覆写清零）；当存在语音但未命中时，句尾运行独立 512 点 Wiener 谱减二次复核，**结果封顶 `FUZZY_SUSPECT` 仅做弹窗/震动核对**。 |
 | **5. 广播动态变更改绑接力** | `BroadcastChangeDetector.kt`<br>`desktop/src/BroadcastChangeDetector.cs` | 解析听见车次/旧检票口后的变更指令（含后置辟谣如“改到 8A 的消息不属实”过滤），弹出“改绑新点位”按钮；用户确认后自动暂停旧任务、继续监听新点位，已在桌面 UI 与实际 TTS 语音流上端到端验证通过。 |
 | **6. 两级 VAD 门控与局域网加密伴侣** | `TwoStageVadGate.kt` / `BiquadHighPassFilter.kt`<br>`AuthenticatedSyncCodec.kt` / `CrossDeviceSyncBus.kt` | 自适应平稳底噪追踪 + `1200ms` Hangover（界面展示安静帧跳过唤醒比例，不混作整机省电率）；进兜开启 `200Hz` 高通抑制低频摩擦成分；跨端依赖同一局域网/热点 AES-256 + HMAC UDP 协议（非蓝牙直连，无网时手机单机独立工作）。 |
-| **7. 双端离线方言辅助识别、音系增强与包体瘦身** | `DialectSpeechEngine.kt` / `DialectSpeechEngine.cs`<br>`DialectReviewPolicy.kt` / `DialectReviewPolicy.cs` | 手机与 Windows 桌面双端均集成 Dolphin (`model.int8.onnx`) + `sherpa-onnx 2.0.2` 离线方言解码器，配合 20ms 首尾静音裁剪（10s 窗口封顶）、`n/l`、`hu/fu`、撮口呼展唇化与 `r/l` 音系容差及数字夹心归一化；Android 端流式部署离线模型使 `arm64-v8a` 安装包瘦身至 `156.66 MB`；Dolphin 离线方言辅助识别仅产出 `FUZZY_SUSPECT` 人工核对提醒与参考字幕，不自动打断媒体播放。 |
+| **7. 双端离线方言辅助识别、音系增强与包体瘦身** | `DialectSpeechEngine.kt` / `DialectSpeechEngine.cs`<br>`DialectReviewPolicy.kt` / `DialectReviewPolicy.cs` | 手机与 Windows 桌面双端均集成 Dolphin (`model.int8.onnx`) + `sherpa-onnx 2.0.2` 离线方言解码器，配合 20ms 首尾静音裁剪（10s 窗口封顶）、`n/l`、`hu/fu`、撮口呼展唇化与 `r/l` 音系容差及数字夹心归一化；Android 端流式部署离线模型使 `arm64-v8a` 安装包瘦身至 `156.68 MiB`；Dolphin 离线方言辅助识别仅产出 `FUZZY_SUSPECT` 人工核对提醒与参考字幕，不自动打断媒体播放。 |
 
 ---
 
@@ -62,7 +62,7 @@
 
 ## 四、 对标《赛题 2》通用要求、全量自动化验证与坦诚未测清单
 
-| 赛题核验维度 | V2.1.0 真实工程落地与验证结果 |
+| 赛题核验维度 | V2.6.0 真实工程落地与验证结果 |
 | :--- | :--- |
 | **1. 完整本地工程验证** | 本轮自动化验证：111 项 Android 单元测试、74 项 Windows 核心/OCR/Vosk 测试、16 项 UI 检查通过；5 个 APK 已校验，双向加密互通、本机音量恢复与麦克风启停通过。实体手机/手表、现场准确率、续航与端到端延迟未测。 |
 | **2. 坦诚未测边界（必须实机补齐）** | 当前无物理手机或手表连接 ADB，`build-info.json` 与 `verification-summary.json` 诚实保持以下 5 项为 `false`：`android_hardware_tested`、`wear_hardware_tested`、`field_accuracy_measured`、`battery_measured`、`end_to_end_latency_measured`。配套的 `校园真实场景试用验证表_模板.csv` 当前保持 0 行空表状态。 |

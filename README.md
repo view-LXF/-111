@@ -45,20 +45,24 @@ flowchart LR
 
 ---
 
-## 三、本地自动化验证与 49 条消融实测（v2.6.0）
+<!-- validation:start -->
+## 三、v2.6.0 开发主机验证记录（2026-12-04）
 
-> 详细测试报告与边界说明请参阅 [docs/VALIDATION-v2.1.md](docs/VALIDATION-v2.1.md) 与 [docs/REDTEAM-AUDIT-v2.1.md](docs/REDTEAM-AUDIT-v2.1.md)。
+以下数据对应[原始验证记录](docs/latest-validation.json)中的构建，后续源码改动需另行验证。详见[验证说明](docs/VALIDATION-v2.1.md)和[回归自检报告](docs/REDTEAM-AUDIT-v2.1.md)。
 
-- **Android 端**：`111 / 111` 单元测试全部通过（`failures=0, errors=0, skipped=0`），`arm64-v8a` Release APK 体积优化至 `156.68 MB`（流式部署 Dolphin 离线模型）。
-- **Windows 桌面端**：`74` 项核心 / Windows OCR / Vosk + Dolphin 真实推理回归全通过，`16` 项 WebView2 UI 与离线二维码渲染校验全通过；红队自检 `14 / 14` `[PASS]`。
-- **49 条跨声线策略消融实测（50ms 帧、远场增强、300ms 预卷，计入先导打断）**：
+本轮自动化验证：111 项 Android 单元测试、74 项 Windows 核心/OCR/Vosk 测试、16 项 UI 检查通过；5 个 APK 已校验，双向加密互通、本机音量恢复与麦克风启停通过。实体手机/手表、现场准确率、续航与端到端延迟未测。 arm64-v8a 安装包为 156.68 MiB。
 
-| 策略阶段 | Diag8 清晰 (8)<br>AUTO / 核对 / 漏检 | 保留集清晰 (16)<br>AUTO / 核对 / 漏检 | +8dB 与内置噪 (9)<br>AUTO / 核对 / 漏检 | 16 条负样本<br>误打断 / 误核对 / 拒绝 |
-| :--- | :---: | :---: | :---: | :---: |
-| S1 子串基线 | 8 / 0 / 0 | 12 / 0 / 4 | 4 / 0 / 5 | 9 / 0 / 7 |
-| S2 边界与撤回 | 6 / 1 / 1 | 6 / 4 / 6 | 3 / 2 / 4 | 0 / 1 / 15 |
-| S3 偏置与先导 | 6 / 1 / 1 | 6 / 4 / 6 | 3 / 2 / 4 | 0 / 1 / 15 |
-| **S4 句尾双引擎复核** | **7 / 1 / 0** | **7 / 9 / 0** | **1 / 2 / 6** | **0 / 1 / 15** |
+**49 条固定合成样本的四级策略对照**
+
+| 策略 | 诊断集 AUTO/核对/漏检 | 清晰固定集 AUTO/核对/漏检 | 噪声固定集 AUTO/核对/漏检 | 全部正样本 AUTO/核对/漏检 | 负样本误打断/误核对/拒绝 |
+| --- | --- | --- | --- | --- | --- |
+| S1 子串基线 | 8 / 0 / 0 | 13 / 0 / 3 | 4 / 0 / 5 | 25 / 0 / 8 | 9 / 0 / 7 |
+| S2 边界与撤回 | 7 / 1 / 0 | 7 / 7 / 2 | 1 / 2 / 6 | 15 / 10 / 8 | 0 / 1 / 15 |
+| S3 偏置与先导 | 7 / 1 / 0 | 7 / 7 / 2 | 1 / 2 / 6 | 15 / 10 / 8 | 0 / 1 / 15 |
+| S4 句尾复核 | 7 / 1 / 0 | 7 / 9 / 0 | 1 / 2 / 6 | 15 / 12 / 6 | 0 / 1 / 15 |
+
+本轮 33 条正样本：15 自动提醒、12 人工核对、6 漏检。16 条负样本误打断 0 次、误核对 1 次，统计包含已发出的先导音。评测使用 50ms 帧、远场增强与 300ms 预卷；先导音后续被撤回仍计入打断。这些固定合成样本用于开发回归，不能替代真人现场识别率，也不能证明音箱级远场能力。
+<!-- validation:end -->
 
 ### 客观边界声明
 - 当前全部验证于开发主机完成，以下 **5 项实机指标诚实保持未测状态（`false`）**：`android_hardware_tested`、`wear_hardware_tested`、`field_accuracy_measured`、`battery_measured`、`end_to_end_latency_measured`。
@@ -70,8 +74,8 @@ flowchart LR
 
 ### 方式 1：直接下载安装包（开箱即用）
 当前仓库尚未发布 Release。以下是计划提供的成品文件名；发布后可在仓库 Releases 中下载：
-- Windows 10/11 (x64)：`EchoGuard-Desktop-v2.6.0-win-x64.exe`（双击运行，自动部署离线引擎）
-- Android 手机（首选）：`EchoGuard-Android-v2.6.0-arm64-v8a.apk`
+- Windows 10/11 (x64)：`EchoGuard-Desktop-v2.6.0.exe`（双击运行，自动部署离线引擎）
+- Android 手机（首选）：`EchoGuard-v2.6.0-arm64-v8a.apk`
 - WearOS 手表 / 安卓第二屏：`EchoGuard-WearOS-v2.6.0.apk` / `EchoGuard-Companion-v2.6.0.apk`
 
 ### 方式 2：从源码完整还原模型与编译

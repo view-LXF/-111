@@ -1,4 +1,4 @@
-from verification_materials import finalize_deck
+from verification_materials import SUMMARY, bucket, triple, finalize_deck
 from pathlib import Path
 import pptx
 
@@ -92,7 +92,7 @@ s1 = prs.slides[0]
 set_tf_lines(s1.shapes[1], [
     "听界（EchoGuard）",
     "面向耳机佩戴者的任务感知叫号提醒与原声回溯",
-    "赛题 2「AI 融入日常」端侧离线原型（Android 主端 + 局域网穿戴伴侣 + Windows 独立端 · V2.1.0）"
+    f"赛题 2「AI 融入日常」端侧离线原型（Android 主端 + 局域网穿戴伴侣 + Windows 独立端 · V{SUMMARY['version']}）"
 ])
 set_tf_lines(s1.shapes[3], [
     "100% 端侧本地推理",
@@ -144,7 +144,7 @@ set_tf_lines(s3.shapes[0], ["二、已有软件与系统能力客观定位对比
 set_tf_lines(s3.shapes[2], ["诚实承认系统无障碍与旗舰耳机的真实能力，精准补齐“临时任务 + 边界决策 + 事件原声倒带”"])
 tbl3 = s3.shapes[4].table
 rows3 = [
-    ["能力维度", "官方免摘/自适应音频 (AirPods等)", "Google Live Transcribe 等系统转写", "《听界 EchoGuard》V2.1.0"],
+    ["能力维度", "官方免摘/自适应音频 (AirPods等)", "Google Live Transcribe 等系统转写", f"《听界 EchoGuard》V{SUMMARY['version']}"],
     ["临时任务来源", "无（仅声学降噪与环境通透混音）", "可设固定指定词与姓名振动提醒", "OCR 拍票 + 分享抽取排号/车次，人工确认后设 TTL 到期销毁"],
     ["错误打断抑制", "无号牌语义筛选，邻近号等权进入", "缺少前缀与长号位数边界过滤", "QueueNumberMatcher 边界 + 流式撤回，49 条评测实现 0/16 误打断"],
     ["漏字倒带核对", "仅当前声场通透，不可回看前 3 秒", "历史文字滚动记录，无事件音切片", "15s RAM 环回 + 句首自适应裁剪重播 + STFT 增强原声比对"],
@@ -157,7 +157,7 @@ for r_i, row in enumerate(rows3):
 
 # Slide 4: 架构全景与数据流边界
 s4 = prs.slides[3]
-set_tf_lines(s4.shapes[0], ["三、V2.1.0 端侧离线技术架构与多端局域网协同边界"])
+set_tf_lines(s4.shapes[0], [f"三、V{SUMMARY['version']} 端侧离线技术架构与多端局域网协同边界"])
 set_tf_lines(s4.shapes[2], ["单机离线核心链路闭环；穿戴协同基于同一局域网 AES-256 + HMAC UDP，无外网、零写盘"])
 set_tf_lines(s4.shapes[5], [
     "1. 任务入口与确认",
@@ -205,11 +205,11 @@ s5 = prs.slides[4]
 set_tf_lines(s5.shapes[0], ["四、核心机制 1：排号同音泛化、防过拟合守卫与广播变更接力"])
 set_tf_lines(s5.shapes[2], ["基于普通话声韵规律修复陌生同音漏检，并用真实语音走通 G7012 → 8A检票口 改绑闭环"])
 set_tf_lines(s5.shapes[5], [
-    "语境同音映射与日常口语零误报",
+    "语境同音映射与日常口语误报检查",
     "• 通用规则覆盖必→B、陵→零、把→八、淋巴→零八及流式重复尾组",
     "• 严格呼叫与尾缀守卫：“的”仅在“请的十二号顾客”中映射 D",
     "• 防过拟合单测与探针验证：“请把零钱收好 / 我的十二个 / 西陵峡 / 八号餐才”全部 0 误触发",
-    "• 评审 8 条陌生同音诊断集由 3 自动+4 核对+1 漏检提升至 8/8 自动提醒"
+    "• 8 条固定同音诊断样本，自动 / 核对 / 漏检为 " + triple(bucket("Diag8_Review"))
 ])
 set_tf_lines(s5.shapes[7], [
     "真实语音驱动的广播变更改绑接力",
@@ -244,17 +244,10 @@ set_tf_lines(find_right_textbox(s7), [
 ])
 replace_slide_picture(s7, figures_dir / "fig1_biquad_filter.png")
 
-# Slide 8: 5级策略消融实验与保留集实测 (嵌入新增 fig5!)
+# Slide 8: 固定合成样本四级对照
 s8 = prs.slides[7]
-set_tf_lines(s8.shapes[0], ["七、实证：49 条跨声线 5 级策略消融与独立保留集评估"])
+set_tf_lines(s8.shapes[0], ["七、实证：49 条固定合成样本的四级策略对照"])
 set_tf_lines(s8.shapes[2], ["跨 Huihui / Kangkang男声 / Yaoyao女声实测；严格分列 AUTO / REVIEW / MISS / 误打断"])
-set_tf_lines(find_right_textbox(s8), [
-    "每一步机制可量化的独立收益",
-    "• 仅靠子串基线(S1)：16 条负样本误打断 9 次（56.2%）",
-    "• 加边界与撤回(S2)：误打断直接清零（0/16），绝不乱切歌",
-    "• 加偏置与门控(S3)：未调参保留集 AUTO 从 3 增至 5（0 误打断）",
-    "• 加句尾 Wiener(S4)：强噪再捞回 1 条核对；仍如实存在 5/9 强噪漏检待实机优化"
-])
 replace_slide_picture(s8, figures_dir / "fig5_ablation_evaluation.png")
 
 # Slide 9: 两级 VAD 门控与 YAMNet 边界 (嵌入修正后 fig3)
@@ -275,7 +268,7 @@ set_tf_lines(s10.shapes[0], ["九、四端协同实现细节与局域网 UDP 通
 set_tf_lines(s10.shapes[2], ["明确区当局域网热点 UDP 与蓝牙直连，确保无网环境下核心手机单机独立可靠运行"])
 set_tf_lines(s10.shapes[5], [
     "手机主端 & Windows 桌面端",
-    "• 手机支持悬浮胶囊与快捷磁贴，78 项 JUnit 零失败",
+    f"• 手机支持悬浮胶囊与快捷磁贴，{SUMMARY['android_junit']['tests']} 项 JUnit 通过",
     "• Windows EXE 含 50ms WinMM 采集、常驻 OCR (热态 26.9ms) 与 WebView2",
     "• Core Audio 实测 1.0→0.2→1.0 恢复，780×600 小窗紧凑显示"
 ])
@@ -295,19 +288,10 @@ set_tf_lines(s10.shapes[9], [
 # Slide 11: 诚实总结验证数据与明确未测项
 s11 = prs.slides[10]
 set_tf_lines(s11.shapes[0], ["十、本机验证收据、技术贡献清单与真机未测边界"])
-set_tf_lines(s11.shapes[2], ["78 项 Android + 57 项 Windows + 11 项 UI + 49 条消融评测全部可复现；5 项真机指标保持未测"])
-tbl11 = s11.shapes[4].table
-rows11 = [
-    ["维度", "真实工程实现、本机实证与未测边界坦诚说明"],
-    ["1. 已验证完整链", "78 项 JUnit + 3 Lint + 5 APK；57 项桌面测试（含真实 TTS G7012→8A 接力、-18.4dB 远场提前 1.90s 唤醒与 26.9ms 热态 OCR）+ 11 项 UI 全过。"],
-    ["2. 消融与泛化成果", "49 条跨声线实测：Diag8 8/8 自动；保留集 S3 热词偏置带来 +2 AUTO、S4 复核多捞回 1 条；误打断从基线 9/16 压至 0/16。"],
-    ["3. 贡献明确划分", "复用 Vosk/YAMNet/ML Kit/WinOCR；团队自研集中在动态任务边界匹配、流式撤回、自适应句首切片回放、Wiener 复核及变更接力状态机。"],
-    ["4. 坦诚未测边界", "当前未连物理手机/手表：真机后台保活、蓝牙路由兼容、真实食堂现场准确率、2 小时续航及三段实机延迟均诚实保持 false 未测。"],
-    ["5. 真机对照试验", "已备好新版《校园真实场景试用验证表》与分析脚本，待接真机后按 ≥2 机型/耳机矩阵补齐实采对照数据。"],
-]
-for r_i, row in enumerate(rows11):
-    for c_i, val in enumerate(row):
-        set_cell_text(tbl11.rows[r_i].cells[c_i], val)
+set_tf_lines(s11.shapes[2], [
+    f"{SUMMARY['android_junit']['tests']} 项 Android + {SUMMARY['desktop_tests']} 项 Windows + "
+    f"{len(SUMMARY['ui_checks'])} 项 UI + 49 条合成样本评测，5 项真机指标未测"
+])
 
 # Slide 12: 演示路线与下一步实机攻关计划
 s12 = prs.slides[11]

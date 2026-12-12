@@ -6,8 +6,8 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| EchoGuard-v2.6.0-arm64-v8a.apk | 推荐安装到 64 位 ARM 安卓手机，Android 8.0 及以上（156.68 MB，含 Dolphin 离线方言模型、4-Tab 全重构界面与离线配对二维码） |
-| EchoGuard-v2.6.0-universal.apk | 包含全架构原生运行库的通用安装包（220.58 MB） |
+| EchoGuard-v2.6.0-arm64-v8a.apk | 推荐安装到 64 位 ARM 安卓手机，Android 8.0 及以上（156.68 MiB，含 Dolphin 离线方言模型、4-Tab 全重构界面与离线配对二维码） |
+| EchoGuard-v2.6.0-universal.apk | 包含全架构原生运行库的通用安装包（220.58 MiB） |
 | EchoGuard-v2.6.0-x86_64.apk | x86_64 安卓模拟器测试包 |
 | EchoGuard-WearOS-v2.6.0.apk | WearOS 极光手表伴侣端（支持剪贴板智能一键粘贴配对） |
 | EchoGuard-Companion-v2.6.0.apk | 第二台安卓手机作为便携伴侣屏（支持剪贴板智能一键粘贴配对） |
