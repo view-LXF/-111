@@ -581,6 +581,7 @@ class EchoGuardRepository(context: Context) {
                     result.text
                 }
                 if (displayText.isNotBlank()) appendSubtitle(displayText, isFinal, DataProvenance.REAL_DEVICE_SENSOR)
+                else if (isFinal) _uiState.update { it.copy(livePartialSubtitle = "") }
             }
         } else if (wasAiAwake) {
             val flushed = if (speechEngine.isInitialized) {
@@ -589,10 +590,11 @@ class EchoGuardRepository(context: Context) {
                 speechEngine.resetSession()
                 null
             }
-            if (flushed != null && frame.session == captureSession) {
+            if (frame.session != captureSession) return
+            utterancePrimaryText = flushed?.primaryText.orEmpty()
+            speechTracker.reconcilePrimaryText(utterancePrimaryText, true)
+            if (flushed != null) {
                 appendSubtitle(flushed.text, true, DataProvenance.REAL_DEVICE_SENSOR)
-                if (flushed.primaryText.isNotBlank()) utterancePrimaryText = flushed.primaryText
-                speechTracker.reconcilePrimaryText(flushed.primaryText, true)
                 flushed.matchEvaluations.forEach { speechTracker.offer(it, frame.endSample) }
                 utteranceHasVoice = true
             }

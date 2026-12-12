@@ -35,20 +35,25 @@ class SpeechEventTracker(
     /** A later hypothesis may retract a tentative identifier/name or lower its certainty. */
     @Synchronized
     fun reconcilePrimaryText(text: String, isFinal: Boolean = false) {
-        if (text.isBlank()) return
-        val hasNumbers = QueueNumberMatcher.extract(text).isNotEmpty()
+        if (pending.isEmpty()) return
+        if (text.isBlank()) {
+            // A blank partial is inconclusive. A blank final withdraws only unsent work.
+            if (isFinal) pending.clear()
+            return
+        }
+        val hasNumbers = !isFinal && QueueNumberMatcher.extract(text).isNotEmpty()
         val cleanedLen = cleanRegex.replace(text, "").length
         val iterator = pending.entries.iterator()
         while (iterator.hasNext()) {
             val item = iterator.next().value
             if (QueueNumberMatcher.isNumberTask(item.match.task)) {
                 val revised = QueueNumberMatcher.match(text, item.match.task)
-                if (revised == null && hasNumbers) iterator.remove()
+                if (revised == null && (isFinal || hasNumbers)) iterator.remove()
                 else if (revised != null && rank(revised.level) < rank(item.match.level)) item.match = revised
             } else {
                 val revised = PinyinFuzzyMatcher.matchAll(text, listOf(item.match.task)).firstOrNull()
                 val minLen = minOf(2, item.match.task.keyword.trim().length)
-                if (revised == null && cleanedLen >= minLen) iterator.remove()
+                if (revised == null && (isFinal || cleanedLen >= minLen)) iterator.remove()
                 else if (revised != null && rank(revised.level) < rank(item.match.level)) item.match = revised
             }
         }

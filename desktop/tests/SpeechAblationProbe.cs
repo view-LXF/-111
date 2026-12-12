@@ -383,11 +383,11 @@ namespace EchoGuardDesktop
                     PinyinFuzzyMatcher.MatchResult tailUnused;
                     string tailDisp = engine.FlushRealtimeSession(tasks, out tailUnused);
                     string tailPri = engine.PrimaryText ?? "";
+                    t2.ReconcilePrimaryText(tailPri, true);
                     if (!string.IsNullOrEmpty(tailPri))
                     {
                         lastPrimary = tailPri;
                         if (BaselineSubstringHit(tailPri, task)) s1Hit = true;
-                        t2.ReconcilePrimaryText(tailPri, true);
                         var m2 = PinyinFuzzyMatcher.MatchBest(tailPri, tasks);
                         if (m2 != null) t2.Offer(m2, padded.Length);
                     }
@@ -412,7 +412,8 @@ namespace EchoGuardDesktop
                         else s3Fuzzy++;
                     }
 
-                    // S4 uses the same endpoint-review pipeline as the product.
+                    // Fixed benchmark: noise first, then dialect within a shared 6 s budget.
+                    // Live review uses dialect first and discards stale requests after 12 s.
                     int s4High = s3High, s4Fuzzy = s3Fuzzy;
                     string reviewedText = "";
                     var review = new NoiseReviewResult();

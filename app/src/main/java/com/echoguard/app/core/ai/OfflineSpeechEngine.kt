@@ -132,13 +132,12 @@ class OfflineSpeechEngine {
         }.orEmpty()
 
         val displayText = mainText.ifEmpty { biasedText }
-        if (displayText.isEmpty()) return if (isFinal) SpeechInferenceResult("", true, null, mainText) else null
-
         val signature = mainText + "|" + biasedText
-        if (!isFinal && signature == lastPartialSignature) {
+        if (!isFinal && (displayText.isEmpty() || signature == lastPartialSignature)) {
             return null
         }
         lastPartialSignature = if (isFinal) "" else signature
+        if (displayText.isEmpty()) return SpeechInferenceResult("", true, null)
 
         val matches = pickAllMatches(mainText, biasedText, activeTasks)
         return SpeechInferenceResult(

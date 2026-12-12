@@ -63,8 +63,10 @@ namespace EchoGuardDesktop
                         PinyinFuzzyMatcher.MatchResult match;
                         string text=_vosk.ProcessRealtimeFrame(input,input.Length,tasks,out final,out match);
                         if(!string.IsNullOrEmpty(_vosk.PrimaryText) || final)primary=_vosk.PrimaryText;
-                        if(!string.IsNullOrEmpty(text) && frame.Session==Interlocked.Read(ref _session)) {
-                            _tracker.ReconcilePrimaryText(_vosk.PrimaryText,final);
+                        if (frame.Session != Interlocked.Read(ref _session)) continue;
+                        if (final || !string.IsNullOrEmpty(text)) _tracker.ReconcilePrimaryText(_vosk.PrimaryText, final);
+                        if (final) _livePartial = "";
+                        if(!string.IsNullOrEmpty(text)) {
                             if(_vosk.LastMatches!=null && _vosk.LastMatches.Count>0){foreach(var m in _vosk.LastMatches)_tracker.Offer(m,frame.End);}
                             var instantWakes=_tracker.PollInstantWake(frame.End);
                             foreach(var wakeMatch in instantWakes) {
@@ -86,9 +88,10 @@ namespace EchoGuardDesktop
                     } else if(awake) {
                         PinyinFuzzyMatcher.MatchResult tailMatch;
                         string tailText=_vosk.FlushRealtimeSession(tasks,out tailMatch);
-                        if(!string.IsNullOrEmpty(tailText) && frame.Session==Interlocked.Read(ref _session)) {
-                            if(!string.IsNullOrEmpty(_vosk.PrimaryText))primary=_vosk.PrimaryText;
-                            _tracker.ReconcilePrimaryText(_vosk.PrimaryText,true);
+                        if (frame.Session != Interlocked.Read(ref _session)) continue;
+                        primary = _vosk.PrimaryText;
+                        _tracker.ReconcilePrimaryText(primary, true);
+                        if(!string.IsNullOrEmpty(tailText)) {
                             if(_vosk.LastMatches!=null && _vosk.LastMatches.Count>0){foreach(var m in _vosk.LastMatches)_tracker.Offer(m,frame.End);}
                             utteranceHasVoice=true;
                             var caption=tailText; long captionSession=frame.Session;

@@ -25,21 +25,26 @@ namespace EchoGuardDesktop
         long _utteranceStart = -1;
         static int Rank(MatchLevel level) { return level == MatchLevel.HIGH_CONFIDENCE ? 2 : 1; }
         public void ReconcilePrimaryText(string text,bool final) {
-            if(string.IsNullOrWhiteSpace(text))return;
             lock(this) {
-                bool hasNumbers=QueueNumberMatcher.Extract(text).Count>0;
+                if (_pending.Count == 0) return;
+                if (string.IsNullOrWhiteSpace(text)) {
+                    // Keep any cues already sent, even if the final transcript is empty.
+                    if (final) _pending.Clear();
+                    return;
+                }
+                bool hasNumbers = !final && QueueNumberMatcher.Extract(text).Count > 0;
                 int cleanedLen=CleanRegex.Replace(text,"").Length;
                 foreach(var pair in new List<KeyValuePair<string,Pending>>(_pending)) {
                     var task = pair.Value.Match.Task;
                     if(QueueNumberMatcher.CanHandle(task)) {
                         var revised=QueueNumberMatcher.MatchNumber(text,task);
-                        if(revised==null && hasNumbers)_pending.Remove(pair.Key);
+                        if (revised == null && (final || hasNumbers)) _pending.Remove(pair.Key);
                         else if(revised!=null && Rank(revised.Level)<Rank(pair.Value.Match.Level))pair.Value.Match=revised;
                     } else {
                         var revisedList=PinyinFuzzyMatcher.MatchAll(text,new List<WatchTask>{task});
                         var revised=revisedList.Count>0?revisedList[0]:null;
                         int minLen=Math.Min(2,(task.Keyword??"").Trim().Length);
-                        if(revised==null && cleanedLen>=minLen)_pending.Remove(pair.Key);
+                        if (revised == null && (final || cleanedLen >= minLen)) _pending.Remove(pair.Key);
                         else if(revised!=null && Rank(revised.Level)<Rank(pair.Value.Match.Level))pair.Value.Match=revised;
                     }
                 }
