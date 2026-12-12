@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2026-12-12.v1",
+  "schemaVersion": "2026-12-12.v2",
   "experimentDate": "2026-12-12",
   "timezone": "Asia/Shanghai",
   "testedSource": {
@@ -8,8 +8,16 @@
     "remotePr2HeadCommit": "2ad158e732edbdf56a2dc8be5811bda4344e1879",
     "mainBaseCommitBeforeExperimentArchive": "f48016171b94d03a38b284d8af91cb19209f5647",
     "labApplicationId": "com.echoguard.app.lab",
-    "apkBytes": 189039278,
-    "apkSha256": "11E3B25E61E93679E6C63161D40173DE503175B386963F3E9ECD8F765312747B",
+    "round1Apk": {
+      "bytes": 189039278,
+      "sha256": "11E3B25E61E93679E6C63161D40173DE503175B386963F3E9ECD8F765312747B",
+      "scope": "Core_49离线、SingleTask_A38_10近场、preflightProbe"
+    },
+    "round2Apk": {
+      "bytes": 199298033,
+      "sha256": "2955F86AC6F5374D8837CF7BE7D80287141EC86D187B6DECA93338F5C6B79EEF",
+      "scope": "Fresh_52离线、Fresh_20261204_12离线、CrossScenario_8、MultiTask5_8、WeakSignal_Minus9dB_8、subsystems、MainActivity UI、180s锁屏服务"
+    },
     "publishedBinaries": false
   },
   "device": {
@@ -94,70 +102,171 @@
       "sha256": "D24EB917E1FD98B3B107EDD499297049C212E5C81C014A51553823C287C5C0FE"
     }
   ],
-  "offline49InputSummary": {
-    "totalCases": 49,
-    "uniqueAudioSha256Count": 42,
-    "duplicateGroupCount": 7,
-    "duplicateGroups": [
-      {
-        "audioSha256": "088B07C94514B9C647885242DD9F70E1670A2D0BE22D545A054D69381D90977B",
-        "caseIds": [
-          "ho_k_d05",
-          "hn_k_d05"
+  "offline113InputSummary": {
+    "totalCases": 113,
+    "suites": {
+      "Core_49": {
+        "totalCases": 49,
+        "uniqueAudioSha256Count": 42,
+        "duplicateGroupCount": 7,
+        "duplicateGroups": [
+          {
+            "audioSha256": "088B07C94514B9C647885242DD9F70E1670A2D0BE22D545A054D69381D90977B",
+            "caseIds": [
+              "ho_k_d05",
+              "hn_k_d05"
+            ]
+          },
+          {
+            "audioSha256": "FE24694BE45CA62F2ED8DA99071E25F6DCBDF8C5CB83DC3ED18136A32269EBC8",
+            "caseIds": [
+              "ho_k_a309",
+              "hn_k_a309"
+            ]
+          },
+          {
+            "audioSha256": "7AD9D866C7697535145C2416FBAF164EF13B3DEA4AF19365EDC56924EB6876D4",
+            "caseIds": [
+              "ho_k_6048",
+              "hn_k_6048"
+            ]
+          },
+          {
+            "audioSha256": "ED4722B01A94AEC611B8DF18413D4856EA6A8D462F9D30A19784277005631E1F",
+            "caseIds": [
+              "ho_y_e47",
+              "hn_y_e47"
+            ]
+          },
+          {
+            "audioSha256": "9158329941B0C16B34F7296B8AF32B0FC4A512896772F9BAED7CC0CD8BFC7588",
+            "caseIds": [
+              "ho_y_k83",
+              "hn_y_k83"
+            ]
+          },
+          {
+            "audioSha256": "469FA9AD7B547C51739EA132108AC6C6BE5AD9BA2E091060E753128C34686574",
+            "caseIds": [
+              "ho_y_b205",
+              "hn_y_b205"
+            ]
+          },
+          {
+            "audioSha256": "1BC62CDCDBE7E98FA6884EB5FA74414334377FCAD2B5CAC8B5A2CEA08AF2D4F5",
+            "caseIds": [
+              "ho_y_5074",
+              "hn_y_5074"
+            ]
+          }
         ]
       },
-      {
-        "audioSha256": "FE24694BE45CA62F2ED8DA99071E25F6DCBDF8C5CB83DC3ED18136A32269EBC8",
-        "caseIds": [
-          "ho_k_a309",
-          "hn_k_a309"
+      "Fresh_52": {
+        "totalCases": 52,
+        "uniqueAudioSha256Count": 41,
+        "duplicateGroupCount": 11,
+        "duplicateGroups": [
+          {
+            "audioSha256": "5F228DA2ED7CDF212BFD6C516F75381E92AFDF269AD4AFC6A179A0CF6D264F2C",
+            "caseIds": [
+              "fresh_clean_01",
+              "fresh_noisy8db_01"
+            ]
+          },
+          {
+            "audioSha256": "25AB380CE07D80778134CA4C5C029E40D5517F40A445454E90964C0FBE4D03E4",
+            "caseIds": [
+              "fresh_clean_02",
+              "fresh_noisy8db_02"
+            ]
+          },
+          {
+            "audioSha256": "46F6B95A3CE91A03C608F5E25FAA87DBF188D85F7BEDA9E448ED98ADA67AD2B2",
+            "caseIds": [
+              "fresh_clean_03",
+              "fresh_noisy8db_03"
+            ]
+          },
+          {
+            "audioSha256": "9B34AED4E56B57C4295E5A8CE1A5A4D56D70BA3C180308F32665B9C8AE8113AD",
+            "caseIds": [
+              "fresh_clean_04",
+              "fresh_noisy8db_04"
+            ]
+          },
+          {
+            "audioSha256": "23A08CD236AACE6CFA96D240018A52CC2C36758A61FD743823F8379369E8C046",
+            "caseIds": [
+              "fresh_clean_05",
+              "fresh_noisy8db_05"
+            ]
+          },
+          {
+            "audioSha256": "2227034612EB04D1DCE1529E1C67F1C73A005399CB9F1A716D81FD60BD9E2E86",
+            "caseIds": [
+              "fresh_clean_06",
+              "fresh_noisy8db_06"
+            ]
+          },
+          {
+            "audioSha256": "C212F356C08F29ED7CB5A4CE9F709DB87369E8A49193740DACD63383B6D33A37",
+            "caseIds": [
+              "fresh_clean_07",
+              "fresh_noisy8db_07"
+            ]
+          },
+          {
+            "audioSha256": "E322B60D010F48C2E06CF0A666E824625458FEA5680700A7A29220DCDB0F7739",
+            "caseIds": [
+              "fresh_clean_08",
+              "fresh_noisy8db_08"
+            ]
+          },
+          {
+            "audioSha256": "2FFFCA5616A29F4223267788A77D8BF2A9E887A2D5D4895157F6CCB5ACD4EDC8",
+            "caseIds": [
+              "fresh_clean_09",
+              "fresh_noisy8db_09"
+            ]
+          },
+          {
+            "audioSha256": "3AB01DF7B25D87CE2DCC138E1938BF83A8BEDB701B5517FEE8AA80C00B6F2E7A",
+            "caseIds": [
+              "fresh_clean_10",
+              "fresh_noisy8db_10"
+            ]
+          },
+          {
+            "audioSha256": "F311805E3804A8A084B18CFE04446A6325193BD53F2363B8886C880C0524768C",
+            "caseIds": [
+              "fresh_clean_11",
+              "fresh_noisy8db_11"
+            ]
+          }
         ]
       },
-      {
-        "audioSha256": "7AD9D866C7697535145C2416FBAF164EF13B3DEA4AF19365EDC56924EB6876D4",
-        "caseIds": [
-          "ho_k_6048",
-          "hn_k_6048"
-        ]
-      },
-      {
-        "audioSha256": "ED4722B01A94AEC611B8DF18413D4856EA6A8D462F9D30A19784277005631E1F",
-        "caseIds": [
-          "ho_y_e47",
-          "hn_y_e47"
-        ]
-      },
-      {
-        "audioSha256": "9158329941B0C16B34F7296B8AF32B0FC4A512896772F9BAED7CC0CD8BFC7588",
-        "caseIds": [
-          "ho_y_k83",
-          "hn_y_k83"
-        ]
-      },
-      {
-        "audioSha256": "469FA9AD7B547C51739EA132108AC6C6BE5AD9BA2E091060E753128C34686574",
-        "caseIds": [
-          "ho_y_b205",
-          "hn_y_b205"
-        ]
-      },
-      {
-        "audioSha256": "1BC62CDCDBE7E98FA6884EB5FA74414334377FCAD2B5CAC8B5A2CEA08AF2D4F5",
-        "caseIds": [
-          "ho_y_5074",
-          "hn_y_5074"
+      "Fresh_20261204_12": {
+        "totalCases": 12,
+        "uniqueAudioSha256Count": 11,
+        "duplicateGroupCount": 1,
+        "duplicateGroups": [
+          {
+            "audioSha256": "62D6F496CE66B83A920C22D5CABE643EFA1917238FEAB256D00CFB590482CA0C",
+            "caseIds": [
+              "p02",
+              "p06"
+            ]
+          }
         ]
       }
-    ],
+    },
     "alreadyConsumedForDevelopment": true,
     "audioFormat": "16kHz 16-bit mono PCM"
   },
-  "nearfield10Stimuli": [
+  "demoClipsUsedInNearfieldAndLockedService": [
     {
       "clip": "control_a38",
       "repoPath": "app/src/main/assets/demo_clips/control_a38.wav",
-      "expectedCategory": "TARGET_A38_CLEAN",
-      "target": "A38",
       "bytes": 123246,
       "sha256": "EB741106FAEB4FE6F3B87A724A3127AC002E1D22E47DE40292ACD3EF19D8C081",
       "sampleRateHz": 16000,
@@ -166,22 +275,8 @@
       "frames": 61600
     },
     {
-      "clip": "a38_noisy",
-      "repoPath": "app/src/main/assets/demo_clips/a38_noisy.wav",
-      "expectedCategory": "TARGET_A38_NOISY",
-      "target": "A38",
-      "bytes": 145324,
-      "sha256": "E3286B984428BFA610AFE76F3793A44AB83E735F9FB48DB3C6115316724E81C7",
-      "sampleRateHz": 16000,
-      "channels": 1,
-      "sampleWidthBytes": 2,
-      "frames": 72640
-    },
-    {
       "clip": "control_a380",
       "repoPath": "app/src/main/assets/demo_clips/control_a380.wav",
-      "expectedCategory": "CONFUSER_LONGER_A380",
-      "target": "A38",
       "bytes": 130286,
       "sha256": "5C9097FBE62608663A6A011AF2D26FEF04BBBA4F734015126C18AC4B65C07B59",
       "sampleRateHz": 16000,
@@ -192,8 +287,6 @@
     {
       "clip": "control_b38",
       "repoPath": "app/src/main/assets/demo_clips/control_b38.wav",
-      "expectedCategory": "CONFUSER_LETTER_B38",
-      "target": "A38",
       "bytes": 122926,
       "sha256": "676E055DE57EA263254AC2630B4E74FB79B2FD84A17124204B5D872643C0EA4C",
       "sampleRateHz": 16000,
@@ -204,14 +297,72 @@
     {
       "clip": "control_38",
       "repoPath": "app/src/main/assets/demo_clips/control_38.wav",
-      "expectedCategory": "MISSING_PREFIX_38",
-      "target": "A38",
       "bytes": 116526,
       "sha256": "57D427B8E1C3E4A74F7355AB4C6EC1DB6A57E0583CEC6B6DBF7940B9ADCE1FA1",
       "sampleRateHz": 16000,
       "channels": 1,
       "sampleWidthBytes": 2,
       "frames": 58240
+    },
+    {
+      "clip": "a38_noisy",
+      "repoPath": "app/src/main/assets/demo_clips/a38_noisy.wav",
+      "bytes": 145324,
+      "sha256": "E3286B984428BFA610AFE76F3793A44AB83E735F9FB48DB3C6115316724E81C7",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 72640
+    },
+    {
+      "clip": "dialect_f12_tea",
+      "repoPath": "app/src/main/assets/demo_clips/dialect_f12_tea.wav",
+      "bytes": 123886,
+      "sha256": "A598426EDE0D5F8512DB1FFD0D50A5F8C62B74F3C49BD7A45D60D389047A5161",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 61920
+    },
+    {
+      "clip": "dialect_208_clinic",
+      "repoPath": "app/src/main/assets/demo_clips/dialect_208_clinic.wav",
+      "bytes": 116366,
+      "sha256": "A3FBF499702AC133D249D9582614319D9D998A4EA68C4DA48324E92B75C1FFAC",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 58160
+    },
+    {
+      "clip": "b24_noisy",
+      "repoPath": "app/src/main/assets/demo_clips/b24_noisy.wav",
+      "bytes": 154764,
+      "sha256": "1BB0611DC0E6C1A355FC89A69CF8035212F77685C34A743B4539659E454D3C02",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 77360
+    },
+    {
+      "clip": "b25_noisy",
+      "repoPath": "app/src/main/assets/demo_clips/b25_noisy.wav",
+      "bytes": 121644,
+      "sha256": "35C71FCA8936EE5CE26B57AAFC38F3BD6A354827F59821A0DAB535B47637640D",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 60800
+    },
+    {
+      "clip": "a30_fuzzy",
+      "repoPath": "app/src/main/assets/demo_clips/a30_fuzzy.wav",
+      "bytes": 118924,
+      "sha256": "849FEA97C054ABFFB1D9F1C63F219AAFC320320AD0B5AB692CDFFD5014D01E4A",
+      "sampleRateHz": 16000,
+      "channels": 1,
+      "sampleWidthBytes": 2,
+      "frames": 59440
     }
   ]
 }

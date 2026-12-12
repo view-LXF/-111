@@ -2,11 +2,15 @@
 
 > 本仓库源码来自此前上传的 v2.6.0 源码压缩包，不包含此后尚未上传的本地修改。目前仓库尚未发布 Release 或离线模型附件，克隆后需另行取得模型和原生依赖才能完整构建。
 
-## 2026-12-12 手机真机离线与近场外放实验
+## 2026-12-12 手机真机五维综合实验与评测套件
 
-[实验报告与数据](docs/experiments/2026-12-12/REPORT.txt)记录了在实体 iQOO 13（Android 16）上基于 PR #2 代码构建的 `com.echoguard.app.lab` 实测结果：49 条离线样本（42 段唯一 WAV，已用于开发回归）取得正样本 `15 自动提醒 / 12 人工核对 / 6 漏检`、负样本 `0 误打断 / 2 人工核对 / 14 拒绝`，流式耗时中位数 `279ms`；10 次电脑扬声器外放 + 手机机身麦克风近场拾音全部通过 6dB 送达筛查，清晰 A38 2/2 自动提醒、带噪 A38 2/2 经方言复核转人工核对、A380/B38 4/4 拒绝、缺字母 38 2/2 仅人工核对。仍缺嘈杂现场真人盲测、蓝牙耳机端到端出声延迟与 2 小时续航实测。
+[五维真机实验报告](docs/experiments/2026-12-12/REPORT.txt)记录了在实体 iQOO 13（Android 16）上基于 PR #2 代码的扩展实测结果，并配套合入 `debug` 真机评测探针（[PhoneExperimentInstrumentation.kt](app/src/debug/java/com/echoguard/app/testing/PhoneExperimentInstrumentation.kt)）与主机控制脚本（[run-phone-experiments.py](scripts/run-phone-experiments.py)）：
 
-实验 APK 与原生模型不随仓库发布，仅保留脱敏数据、指纹与统计脚本。可在仓库根目录运行 `python docs/experiments/2026-12-12/verify_data.py` 离线复核全部文件哈希与统计。
+- **113 条端侧离线回归**：`Core_49 + Fresh_52 + Fresh_20261204_12` 共 77 条正样本 `33 自动 / 23 核对 / 21 漏检`，36 条负样本 `0 误打断 / 5 误核对 / 31 拒绝`，流式耗时中位数 `309ms`。
+- **34 次近场外放实测**：覆盖单目标 `A38`（10次）、跨场景 `F12/208/B24/B25`（8次）、5 任务并发防串扰（8次）与 `-9.1 dB` 弱信号衰减（8次），34/34 通过 6 dB 送达筛查（0 削波、0 自动误打断）。
+- **核心子系统与 4-Tab UI**：3 类样票 ML Kit 中文 OCR 全命中（32~128 ms），QR + `AES-256-CBC/HMAC` 50 次往返全通且拦截重放/篡改/过期，200Hz 高通滤波 60Hz 衰减 `-20.96 dB`，15s 内存环回零落盘，`MainActivity` 4 页面切换零崩溃。
+- **180 秒真实前台服务息屏稳定性**：`EchoGuardAudioService` 在 `mWakefulness=Asleep` 下稳定运行 180 秒（13 次心跳同进程 0 崩溃、0 文件落盘、VAD 静默比 `49.48%`），息屏期间 8 次外放实测唤醒 3 次后台核对通知并附带回放快照。
+- **客观边界**：既有 `DialectProbeInstrumentation` 在真机超时未退出已单列记录；仍缺真实嘈杂食堂盲测、蓝牙耳机出声延迟与 2 小时整机续航实测。可在仓库根目录运行 `python docs/experiments/2026-12-12/verify_data.py` 离线复核。
 
 ## 2026-12-07 候选构建平板实验
 

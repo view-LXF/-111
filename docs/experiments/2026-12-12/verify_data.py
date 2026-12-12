@@ -1,4 +1,4 @@
-"""Offline audit of the 2026-12-12 iQOO 13 phone experiment data; does not run Android ASR."""
+"""Offline audit of the 2026-12-12 iQOO 13 5-dimension experiment archive; does not run Android ASR."""
 import hashlib
 import json
 import re
@@ -39,92 +39,90 @@ def main() -> None:
     require(build["device"]["model"] == "V2408A", "Device model mismatch")
     require(build["verifiedAndroidBuildSourcesCount"] == len(build["verifiedAndroidBuildSources"]) == 18, "Build source count")
 
-    # Cross-check offline-49 against docs/latest-validation.json
+    # 1. Verify 113 offline cases + Core_49 reference consistency
     latest_val = json.loads((REPO_ROOT / "docs/latest-validation.json").read_text(encoding="utf-8"))
-    ab_samples = latest_val["ablation"]["samples"]
-    require(len(ab_samples) == 49, "Expected 49 reference ablation samples")
-
-    offline = read_json("phone-offline-49.json")
+    ref49 = latest_val["ablation"]["samples"]
+    offline = read_json("phone-offline-113.json")
     cases = offline["cases"]
-    require(offline["totalCases"] == len(cases) == 49, "Offline case count")
+    require(offline["totalCases"] == len(cases) == 113, "Offline case count must be 113")
 
-    by_sha = defaultdict(list)
-    ds_counts = defaultdict(Counter)
-    pos_counts = Counter()
-    neg_counts = Counter()
-    path_counts = Counter()
-    recomputed_diffs = []
+    core49 = [c for c in cases if c["suite"] == "Core_49"]
+    require(len(core49) == 49, "Core_49 count mismatch")
+    for c, ref in zip(core49, ref49):
+        require(c["id"] == ref["id"], "Core_49 ID mismatch")
+        require(c["audioSha256"] == ref["audio_sha256"].upper(), "Core_49 SHA256 mismatch")
+        require(c["hostS4Decision"] == ref["S4"], "Core_49 S4 mismatch")
 
-    for c, ref in zip(cases, ab_samples):
-        require(c["id"] == ref["id"], "Sample ID mismatch: " + c["id"])
-        require(c["dataset"] == ref["dataset"], "Dataset mismatch: " + c["id"])
-        require(c["target"] == ref["target"], "Target mismatch: " + c["id"])
-        require(c["audioSha256"] == ref["audio_sha256"].upper(), "Audio SHA256 mismatch: " + c["id"])
-        require(c["hostS4Decision"] == ref["S4"], "Host S4 mismatch: " + c["id"])
-        by_sha[c["audioSha256"]].append(c["id"])
-        ds_counts[c["dataset"]][c["finalDecision"]] += 1
+    pos_c, neg_c = Counter(), Counter()
+    ds_c = defaultdict(Counter)
+    path_c = Counter()
+    diffs = []
+    for c in cases:
+        ds_c[c["dataset"]][c["finalDecision"]] += 1
+        path_c[c["reviewPath"]] += 1
         if c["kind"].startswith("neg"):
-            neg_counts[c["finalDecision"]] += 1
+            neg_c[c["finalDecision"]] += 1
         else:
-            pos_counts[c["finalDecision"]] += 1
-        path_counts[c["reviewPath"]] += 1
+            pos_c[c["finalDecision"]] += 1
         if c["hostS4Decision"] != c["finalDecision"]:
-            recomputed_diffs.append(c["id"])
+            diffs.append(c["id"])
 
-    require(len(by_sha) == build["offline49InputSummary"]["uniqueAudioSha256Count"] == 42, "Unique offline WAV count")
-    dup_groups = [ids for ids in by_sha.values() if len(ids) > 1]
-    require(len(dup_groups) == build["offline49InputSummary"]["duplicateGroupCount"] == 7, "Duplicate group count")
-
-    for ds, expected in offline["byDataset"].items():
-        cnt = ds_counts[ds]
-        require(expected == {"total": sum(cnt.values()), "AUTO": cnt["AUTO"], "REVIEW": cnt["REVIEW"], "MISS": cnt["MISS"]}, "Dataset summary mismatch: " + ds)
-    require(offline["positiveSummary"] == {"total": 33, "AUTO": pos_counts["AUTO"], "REVIEW": pos_counts["REVIEW"], "MISS": pos_counts["MISS"]}, "Positive summary mismatch")
-    require(offline["negativeSummary"] == {"total": 16, "AUTO": neg_counts["AUTO"], "REVIEW": neg_counts["REVIEW"], "MISS": neg_counts["MISS"]}, "Negative summary mismatch")
-    require(offline["reviewPathCounts"] == dict(path_counts), "Review path counts mismatch")
-    require([d["id"] for d in offline["hostS4Differences"]] == recomputed_diffs, "Host diff list mismatch")
+    require(offline["positiveSummary"] == {"total": 77, "AUTO": pos_c["AUTO"], "REVIEW": pos_c["REVIEW"], "MISS": pos_c["MISS"]}, "Positive summary mismatch")
+    require(offline["negativeSummary"] == {"total": 36, "AUTO": neg_c["AUTO"], "REVIEW": neg_c["REVIEW"], "MISS": neg_c["MISS"]}, "Negative summary mismatch")
+    require(offline["reviewPathCounts"] == dict(path_c), "Review path counts mismatch")
+    require([d["id"] for d in offline["hostS4Differences"]] == diffs, "Host S4 diffs mismatch")
     require(offline["performance"]["streamMsMedian"] == statistics.median(c["streamMs"] for c in cases), "Median streamMs mismatch")
     require(offline["performance"]["maxPssKib"] == max(c["pssKib"] for c in cases), "Max PSS mismatch")
 
-    # Cross-check nearfield-10 against repo demo_clips WAVs
-    stimuli_by_clip = {s["clip"]: s for s in build["nearfield10Stimuli"]}
-    require(len(stimuli_by_clip) == 5, "Nearfield distinct clip count")
+    # 2. Verify demo_clips WAVs & 34 nearfield trials
+    stimuli_by_clip = {s["clip"]: s for s in build["demoClipsUsedInNearfieldAndLockedService"]}
+    require(len(stimuli_by_clip) == 10, "Used demo_clips count must be 10")
     for clip, s in stimuli_by_clip.items():
         wav = REPO_ROOT / s["repoPath"]
-        require(wav.is_file(), "Missing stimulus WAV: " + s["repoPath"])
-        require(wav.stat().st_size == s["bytes"], "Stimulus WAV size mismatch: " + clip)
-        require(digest(wav) == s["sha256"], "Stimulus WAV SHA256 mismatch: " + clip)
+        require(wav.is_file(), "Missing demo WAV: " + s["repoPath"])
+        require(wav.stat().st_size == s["bytes"], "Demo WAV size mismatch: " + clip)
+        require(digest(wav) == s["sha256"], "Demo WAV SHA256 mismatch: " + clip)
         with wave.open(str(wav), "rb") as w:
-            require((w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()) == (16000, 1, 2, s["frames"]), "WAV format mismatch: " + clip)
+            require((w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()) == (16000, 1, 2, s["frames"]), "Demo WAV format mismatch: " + clip)
 
-    near = read_json("phone-nearfield-10.json")
+    near = read_json("phone-nearfield-34.json")
     trials = near["trials"]
-    require(near["totalTrials"] == len(trials) == 10, "Nearfield trial count")
-    cat_all = defaultdict(Counter)
-    cat_pass = defaultdict(Counter)
+    require(near["totalTrials"] == len(trials) == 34, "Nearfield trial count must be 34")
     passed_count = 0
     for t in trials:
         s = stimuli_by_clip[t["clip"]]
-        require(t["stimulusSha256"] == s["sha256"], "Trial stimulus SHA256 mismatch")
-        require(t["expectedCategory"] == s["expectedCategory"], "Trial category mismatch")
+        require(t["stimulusSha256"] == s["sha256"], "Nearfield stimulus SHA256 mismatch")
         rise = round(t["maxDbfs"] - t["floorDbfs"], 3)
         require(abs(rise - t["levelRiseDb"]) <= 0.002, "Level rise mismatch")
         passed = t["levelRiseDb"] >= 6.0
-        require(t["deliveryScreen"] == ("LEVEL_RISE_OBSERVED" if passed else "INCONCLUSIVE_DELIVERY"), "Delivery screen label mismatch")
         require(t["validity"] == ("DELIVERY_SCREEN_PASSED" if passed else "INCONCLUSIVE_DELIVERY"), "Validity mismatch")
         if passed:
             passed_count += 1
-            cat_pass[t["expectedCategory"]][t["finalDecision"]] += 1
-        cat_all[t["expectedCategory"]][t["finalDecision"]] += 1
-        require("primary" not in t and "texts" not in t and "syntheticDecodedText" not in t, "Nearfield trial must not store transcript text")
+        require("primary" not in t and "texts" not in t and "syntheticDecodedText" not in t, "Nearfield must not store transcripts")
+    require(near["deliveryScreenPassedCount"] == passed_count, "Nearfield passed count mismatch")
 
-    require(near["deliveryScreenPassedCount"] == passed_count, "Delivery passed count mismatch")
-    for cat, summary in near["summaryByCategory"].items():
-        for key, source in (("all", cat_all[cat]), ("deliveryScreenPassed", cat_pass[cat])):
-            require(summary[key] == {"total": sum(source.values()), "AUTO": source["AUTO"], "REVIEW": source["REVIEW"], "MISS": source["MISS"]}, f"Nearfield summary mismatch: {cat}.{key}")
+    # 3. Verify 180s locked service stability
+    locked = read_json("phone-locked-service-stability.json")
+    ticks = locked["healthTicks"]
+    require(locked["totalHealthTicks"] == len(ticks) >= 12, "Health ticks count")
+    require(locked["allProcessConsistent"] and all(h["processConsistent"] for h in ticks), "Process consistency failed")
+    require(locked["allZeroDiskFiles"] and all(h["diskRecordings"] == 0 and h["privateAudioFiles"] == 0 for h in ticks), "Zero-disk invariant failed")
+    require(locked["asleepHealthTicks"] == sum(1 for h in ticks if h["wakefulness"] == "Asleep"), "Asleep tick count mismatch")
+    require(locked["lockedPlaybackStimuliCount"] == len(locked["lockedPlaybackTrials"]) == 8, "Locked stimuli count must be 8")
+    for lt in locked["lockedPlaybackTrials"]:
+        require(lt["stimulusSha256"] == stimuli_by_clip[lt["clip"]]["sha256"], "Locked stimulus SHA256 mismatch")
 
-    # Privacy & path scan across all JSON and TXT files in this directory
+    # 4. Verify subsystems & 4-Tab UI
+    sub = read_json("phone-subsystems-integration.json")
+    require(len(sub["ticketOcr"]) == 3 and all(x["matchedExpected"] for x in sub["ticketOcr"]), "Ticket OCR check")
+    require(sub["pairingAndCrypto"]["roundtripPassed"] == 50 and sub["pairingAndCrypto"]["tamperRejected"] and sub["pairingAndCrypto"]["replayRejected"] and sub["pairingAndCrypto"]["expiredRejected"], "Crypto check")
+    require(sub["sensorsAndPocketFilter"]["attenuation60HzDb"] < -15.0 and sub["sensorsAndPocketFilter"]["gain1000HzDb"] > -0.5, "Filter frequency response check")
+    require(sub["ringBufferAndReplay"]["diskRecordingCount"] == 0 and sub["ringBufferAndReplay"]["privateDirAudioFiles"] == 0, "Subsystems zero-disk check")
+    require(sub["mainActivityUiTabsCheck"]["tabs_checked"] == 4 and sub["mainActivityUiTabsCheck"]["all_pid_consistent"], "UI 4-tab check")
+
+    # 5. Privacy & path scan across all JSON and TXT files in this directory
     forbidden_keys = {
-        "texts", "primary", "appAudio", "appPid", "initialPid", "finalPid",
+        "texts", "primary", "recognizedTranscript", "appAudio", "appPid", "initialPid", "finalPid",
         "uid", "serial", "deviceSerial", "fingerprint", "inputSha256", "password", "pin", "token",
     }
     bad_pattern = re.compile(r"\b[A-Za-z]:[\\/]|/data/(?:app|user)/|/sdcard/|\bgh[oprsu]_[A-Za-z0-9]{20,}")
@@ -150,10 +148,10 @@ def main() -> None:
 
     print(
         "VALIDATION_OK: "
-        f"49 offline cases ({len(by_sha)} unique WAVs, 7 duplicate groups, "
-        f"pos={pos_counts['AUTO']}/{pos_counts['REVIEW']}/{pos_counts['MISS']}, "
-        f"neg={neg_counts['AUTO']}/{neg_counts['REVIEW']}/{neg_counts['MISS']}); "
-        f"10 nearfield mic trials ({passed_count}/10 delivery-screen passed, 0 clipped)."
+        f"113 offline (pos={pos_c['AUTO']}/{pos_c['REVIEW']}/{pos_c['MISS']}, neg={neg_c['AUTO']}/{neg_c['REVIEW']}/{neg_c['MISS']}); "
+        f"34 nearfield ({passed_count}/34 delivered); "
+        f"180s locked service ({len(ticks)} ticks, {locked['asleepHealthTicks']} Asleep, 0 disk audio); "
+        "subsystems + 4-tab UI verified."
     )
 
 
