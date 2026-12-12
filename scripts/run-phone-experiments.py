@@ -1,0 +1,269 @@
+"""Host runner for EchoGuard debug Android phone experiments over ADB."""
+from __future__ import annotations
+
+import argparse
+import array
+import datetime
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import wave
+from pathlib import Path
+
+try:
+    import winsound
+except ImportError:  # pragma: no cover - Windows speaker playback only
+    winsound = None
+
+DEFAULT_NEARFIELD_CLIPS = [
+    "control_a38",
+    "control_a380",
+    "control_b38",
+    "a38_noisy",
+    "control_38",
+    "a38_noisy",
+    "control_b38",
+    "control_a38",
+    "control_38",
+    "control_a380",
+]
+
+
+def iso_now() -> str:
+    return datetime.datetime.now().astimezone().isoformat(timespec="milliseconds")
+
+
+def adb_cmd(adb: str, transport: str | None, *args: str) -> list[str]:
+    base = [adb]
+    if transport:
+        base += ["-t", transport]
+    return base + list(args)
+
+
+def adb_check(adb: str, transport: str | None, *args: str, timeout: int = 20) -> str:
+    return subprocess.check_output(
+        adb_cmd(adb, transport, *args),
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+    )
+
+
+def play_wav(path: Path, scale: float = 1.0) -> tuple[int, str]:
+    if winsound is None:
+        raise RuntimeError("Speaker playback requires Windows winsound")
+    sha = hashlib.sha256(path.read_bytes()).hexdigest().upper()
+    if abs(scale - 1.0) < 1e-6:
+        t0 = time.perf_counter()
+        winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_NODEFAULT)
+        return round((time.perf_counter() - t0) * 1000), sha
+
+    with wave.open(str(path), "rb") as src:
+        params = src.getparams()
+        raw = src.readframes(src.getnframes())
+    samples = array.array("h")
+    samples.frombytes(raw)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    for idx, val in enumerate(samples):
+        scaled = int(round(val * scale))
+        if scaled > 32767:
+            scaled = 32767
+        elif scaled < -32768:
+            scaled = -32768
+        samples[idx] = scaled
+    if sys.byteorder != "little":
+        samples.byteswap()
+
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        tmp_path = Path(tmp.name)
+    try:
+        with wave.open(str(tmp_path), "wb") as dst:
+            dst.setparams(params)
+            dst.writeframes(samples.tobytes())
+        t0 = time.perf_counter()
+        winsound.PlaySound(str(tmp_path), winsound.SND_FILENAME | winsound.SND_NODEFAULT)
+        return round((time.perf_counter() - t0) * 1000), sha
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
+def query_battery(adb: str, transport: str | None) -> str:
+    return adb_check(
+        adb,
+        transport,
+        "shell",
+        'dumpsys battery | grep -E "USB powered:|  level:|  temperature:|  status:"',
+    )
+
+
+def query_wakefulness(adb: str, transport: str | None) -> str:
+    return adb_check(adb, transport, "shell", "dumpsys power | grep mWakefulness=").strip()
+
+
+def run_instrument(
+    adb: str,
+    transport: str | None,
+    package: str,
+    output: Path,
+    inst_args: dict[str, str],
+    clips: list[Path] | None = None,
+    scale: float = 1.0,
+    lock_screen: bool = False,
+) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if output.exists():
+        output.unlink()
+
+    def record(obj: dict) -> None:
+        obj["host_time"] = iso_now()
+        with output.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(obj, ensure_ascii=False) + "\n")
+        print(json.dumps(obj, ensure_ascii=False)[:220], flush=True)
+
+    record({"event": "begin", "battery": query_battery(adb, transport)})
+
+    cmd = adb_cmd(adb, transport, "shell", "am", "instrument", "-w", "-r")
+    for k, v in inst_args.items():
+        cmd += ["-e", k, str(v)]
+    cmd.append(f"{package}/com.echoguard.app.testing.PhoneExperimentInstrumentation")
+
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+        errors="replace",
+        bufsize=1,
+    )
+
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        if "INSTRUMENTATION_STATUS: data=" in line:
+            data = json.loads(line.split("data=", 1)[1])
+            if data.get("event") == "health_tick" and lock_screen:
+                data["wakefulness"] = query_wakefulness(adb, transport)
+                data["battery"] = query_battery(adb, transport)
+            record(data)
+
+            ev = data.get("event")
+            if ev == "ready":
+                st = adb_check(
+                    adb,
+                    transport,
+                    "shell",
+                    "am",
+                    "start",
+                    "-W",
+                    "--user",
+                    "0",
+                    "-n",
+                    f"{package}/com.echoguard.app.testing.PhoneExperimentActivity",
+                )
+                record({"event": "screen", "status": st.strip()})
+            elif ev == "ready_for_lock" and lock_screen:
+                time.sleep(0.6)
+                adb_check(adb, transport, "shell", "input", "keyevent", "223")
+                time.sleep(1.0)
+                record({"event": "screen_locked", "wakefulness": query_wakefulness(adb, transport)})
+            elif ev in ("play", "lock_play") and clips is not None:
+                idx = int(data["i"] if ev == "play" else data["trial"])
+                wav_path = clips[idx]
+                time.sleep(0.84)
+                sha = hashlib.sha256(wav_path.read_bytes()).hexdigest().upper()
+                record({"event": "speaker_start", "i": idx, "clip": wav_path.stem, "scale": scale, "sha256": sha})
+                play_ms, _ = play_wav(wav_path, scale=scale)
+                record({"event": "speaker_finish", "i": idx, "play_ms": play_ms})
+        elif "INSTRUMENTATION_STATUS_CODE:" not in line and line.strip():
+            record({"event": "instrument", "text": line.strip()})
+
+    code = proc.wait()
+    record({"event": "end", "battery": query_battery(adb, transport)})
+    if code != 0:
+        raise SystemExit(f"Instrumentation exited with code {code}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--adb", default=os.environ.get("EG_ADB", "adb"))
+    parser.add_argument("--transport", default=os.environ.get("EG_TRANSPORT"))
+    parser.add_argument("--package", default="com.echoguard.app")
+    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent.parent)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_off = sub.add_parser("offline")
+    p_off.add_argument("--suite", default="cases")
+    p_off.add_argument("--first", type=int, default=0)
+    p_off.add_argument("--count", type=int, required=True)
+    p_off.add_argument("--output", type=Path, required=True)
+
+    p_mic = sub.add_parser("nearfield")
+    p_mic.add_argument("--targets", default="A38")
+    p_mic.add_argument("--clips", nargs="*", default=DEFAULT_NEARFIELD_CLIPS)
+    p_mic.add_argument("--scale", type=float, default=1.0)
+    p_mic.add_argument("--output", type=Path, required=True)
+
+    p_sub = sub.add_parser("subsystems")
+    p_sub.add_argument("--output", type=Path, required=True)
+
+    p_lock = sub.add_parser("locked-service")
+    p_lock.add_argument("--duration", type=int, default=180)
+    p_lock.add_argument("--schedule", default="10,31,52,73,94,115,136,157")
+    p_lock.add_argument("--clips", nargs="+", required=True)
+    p_lock.add_argument("--scale", type=float, default=1.0)
+    p_lock.add_argument("--output", type=Path, required=True)
+
+    args = parser.parse_args()
+    clips_dir = args.repo_root / "app/src/main/assets/demo_clips"
+
+    if args.command == "offline":
+        run_instrument(
+            args.adb,
+            args.transport,
+            args.package,
+            args.output,
+            {"mode": "offline", "suite": args.suite, "first": str(args.first), "count": str(args.count)},
+        )
+    elif args.command == "nearfield":
+        clip_paths = [clips_dir / f"{name}.wav" for name in args.clips]
+        for p in clip_paths:
+            assert p.is_file(), f"Missing clip: {p}"
+        run_instrument(
+            args.adb,
+            args.transport,
+            args.package,
+            args.output,
+            {"mode": "nearfield", "targets": args.targets, "first": "0", "count": str(len(clip_paths))},
+            clips=clip_paths,
+            scale=args.scale,
+        )
+    elif args.command == "subsystems":
+        run_instrument(
+            args.adb,
+            args.transport,
+            args.package,
+            args.output,
+            {"mode": "subsystems", "count": "1"},
+        )
+    elif args.command == "locked-service":
+        clip_paths = [clips_dir / f"{name}.wav" for name in args.clips]
+        for p in clip_paths:
+            assert p.is_file(), f"Missing clip: {p}"
+        run_instrument(
+            args.adb,
+            args.transport,
+            args.package,
+            args.output,
+            {"mode": "locked_service", "durationSec": str(args.duration), "schedule": args.schedule, "count": str(len(clip_paths))},
+            clips=clip_paths,
+            scale=args.scale,
+            lock_screen=True,
+        )
+
+
+if __name__ == "__main__":
+    main()

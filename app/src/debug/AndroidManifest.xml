@@ -1,7 +1,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.echoguard.app.testing.PhoneExperimentActivity"
+            android:exported="true" />
+    </application>
+
     <!-- Only included in debug builds; runs bundled public speech samples without a microphone. -->
     <instrumentation
         android:name="com.echoguard.app.testing.DialectProbeInstrumentation"
         android:targetPackage="com.echoguard.app"
         android:label="Offline speech probe" />
+
+    <!-- Debug-only phone experiment instrumentation for offline regression, nearfield mic, subsystems and locked service checks. -->
+    <instrumentation
+        android:name="com.echoguard.app.testing.PhoneExperimentInstrumentation"
+        android:targetPackage="com.echoguard.app"
+        android:label="EchoGuard phone experiment suite" />
 </manifest>

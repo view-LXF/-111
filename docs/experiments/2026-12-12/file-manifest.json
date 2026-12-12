@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "2026-12-12.v2",
+  "files": {
+    "REPORT.txt": {
+      "bytes": 7057,
+      "sha256": "E8CE870C00E799019449C9B10A637D5B37829922E1DAFBAD334E0A4F692CF351"
+    },
+    "build-and-inputs.json": {
+      "bytes": 12203,
+      "sha256": "AA57225987AA81C463E916FD32204EE61CFBB74741C563C5B6739037A4ED0C80"
+    },
+    "phone-locked-service-stability.json": {
+      "bytes": 13574,
+      "sha256": "81113A6366AAC48790A76551257E539546E10B2F644B15A9751F659ED5DD0852"
+    },
+    "phone-nearfield-34.json": {
+      "bytes": 46678,
+      "sha256": "F2FDA83D125D5FEFC899FA08D3578EAF4D330BAB8F0F980E1465743B4D0925A3"
+    },
+    "phone-offline-113.json": {
+      "bytes": 104019,
+      "sha256": "5ADE559CA6F9D82D52156D3158CE92EA4B7B53FE4DDFDAEDEA35FD4D18BDC341"
+    },
+    "phone-subsystems-integration.json": {
+      "bytes": 6612,
+      "sha256": "81D786B732E2122CA7D4AAE2262B58E902E51628F53596E51D2E6839D930D798"
+    },
+    "verify_data.py": {
+      "bytes": 8524,
+      "sha256": "8CCCEE0165CDC23F58D249505CCC361C9FFD2598305F5789C061DE4AE271A14A"
+    }
+  }
+}

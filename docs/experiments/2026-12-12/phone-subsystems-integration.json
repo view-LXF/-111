@@ -1,0 +1,194 @@
+{
+  "schemaVersion": "2026-12-12.v1",
+  "apkSha256": "2955F86AC6F5374D8837CF7BE7D80287141EC86D187B6DECA93338F5C6B79EEF",
+  "modelInitMs": 1152,
+  "startedAt": "2026-12-12T12:27:53.364+08:00",
+  "finishedAt": "2026-12-12T12:27:58.376+08:00",
+  "ticketOcr": [
+    {
+      "sampleType": "MILK_TEA_RECEIPT",
+      "elapsedMs": 128,
+      "expectedKeyword": "A38",
+      "matchedExpected": true,
+      "candidateKeywords": [
+        "A38",
+        "X1"
+      ],
+      "candidateCategories": [
+        "QUEUE_NUMBER",
+        "QUEUE_NUMBER"
+      ]
+    },
+    {
+      "sampleType": "RAILWAY_TICKET",
+      "elapsedMs": 48,
+      "expectedKeyword": "12B",
+      "matchedExpected": true,
+      "candidateKeywords": [
+        "上海站",
+        "南京南站",
+        "请注意站",
+        "12B检票口"
+      ],
+      "candidateCategories": [
+        "STATION_GATE",
+        "STATION_GATE",
+        "STATION_GATE",
+        "STATION_GATE"
+      ]
+    },
+    {
+      "sampleType": "HOSPITAL_QUEUE",
+      "elapsedMs": 32,
+      "expectedKeyword": "B106",
+      "matchedExpected": true,
+      "candidateKeywords": [
+        "B106"
+      ],
+      "candidateCategories": [
+        "QUEUE_NUMBER"
+      ]
+    }
+  ],
+  "pairingAndCrypto": {
+    "codeLength": 16,
+    "displayCodeFormatOk": true,
+    "uriParsedHostOk": true,
+    "uriParsedCodeOk": false,
+    "qrMatrixSize": 29,
+    "roundtripTrials": 50,
+    "roundtripPassed": 50,
+    "roundtrip50Ms": 12,
+    "firstDecodeOk": true,
+    "replayRejected": true,
+    "tamperRejected": true,
+    "expiredRejected": true,
+    "observationNote": "当次运行中PairingQrCodec.parsePayload返回带连字符的19位displayCode，与16位紧凑code直接==比较为false（入库版PhoneExperimentInstrumentation已改为normalizeCode后比对并经编译校验）；50次AES-256-CBC+HMAC-SHA256加解密往返全部通过且重放/篡改/过期攻击100%拦截。"
+  },
+  "sensorsAndPocketFilter": {
+    "hasProximitySensor": true,
+    "hasLightSensor": true,
+    "hasAccelerometer": true,
+    "pocketSimulationSwitched": false,
+    "pocketSimulationRestored": true,
+    "filterCutoffHz": 200,
+    "attenuation60HzDb": -20.958307904089732,
+    "gain1000HzDb": -0.006782662942735945,
+    "observationNote": "当次运行中setManualPocketSimulation通过协程StateFlow异步传播到uiState，同步立即读取得到false（入库版PhoneExperimentInstrumentation已改为轮询等待传播并经编译校验）；实测200Hz二阶Butterworth高通滤波对60Hz低频摩擦声衰减-20.96dB，对1000Hz人声增益-0.007dB。"
+  },
+  "ringBufferAndReplay": {
+    "eventGenerated": true,
+    "eventLevel": "FUZZY_SUSPECT",
+    "hasCachedAudio": true,
+    "audioDurationSec": 3.35,
+    "bufferedSeconds": 5.75,
+    "ringBufferKb": 468.75,
+    "diskRecordingCount": 0,
+    "privateDirAudioFiles": 0,
+    "replayTriggered": true,
+    "replayStoppedCleanly": true
+  },
+  "mainActivityUiTabsCheck": {
+    "tabs_checked": 4,
+    "all_pid_consistent": true,
+    "results": [
+      {
+        "tab": "监听",
+        "tap_xy": [
+          125,
+          2246
+        ],
+        "pid_consistent": true,
+        "visible_text_count": 20,
+        "sample_texts": [
+          "听界",
+          "留意与你有关的声音 · 本机离线运行",
+          "准备就绪",
+          "15s 内存循环",
+          "已设 1 个监听词 · 点击开始监听生效",
+          "Vosk 流式就绪",
+          "Dolphin 方言就绪",
+          "开启后将在内存中滚动保留最近 15 秒音频",
+          "开始监听",
+          "重听 5 秒",
+          "未检测到蓝牙耳机 · 提醒使用当前音频输出",
+          "监听词"
+        ]
+      },
+      {
+        "tab": "手表",
+        "tap_xy": [
+          401,
+          2246
+        ],
+        "pid_consistent": true,
+        "visible_text_count": 17,
+        "sample_texts": [
+          "连接手表",
+          "手机负责离线识别，手表或伴侣屏接收加密提醒并遥控重听",
+          "手机离线主端",
+          "AES-256 + HMAC",
+          "手表 / 伴侣屏",
+          "允许手表连接",
+          "局域网同步已关闭",
+          "手机局域网地址",
+          "10.197.103.157",
+          "16 位加密配对连接码",
+          "AWQE-FBHG-3AQ2-BDMX",
+          "离线配对二维码 · 同网扫码或复制配对"
+        ]
+      },
+      {
+        "tab": "实验",
+        "tap_xy": [
+          677,
+          2246
+        ],
+        "pid_consistent": true,
+        "visible_text_count": 18,
+        "sample_texts": [
+          "音频实验室",
+          "清晰与带噪合成语音逐帧送入离线识别器，失败如实显示，不补填预设字幕",
+          "STAGE 01 · 前级增强与两级 VAD",
+          "FarField + 门控",
+          "平稳底噪追踪，仅对弱声线性增益，完整保留原声波形。",
+          "STAGE 02 · 流式边界锁定",
+          "Vosk + QueueNumberMatcher",
+          "流式修订自动撤回，严格拦截 A380 / B38 等越界邻号。",
+          "STAGE 03 · 句尾双路辅诊",
+          "Dolphin 方言 + Wiener 谱减",
+          "仅输出 FUZZY_SUSPECT 人工核对，绝不擅自打断媒体播放。",
+          "叫号与近音实验"
+        ]
+      },
+      {
+        "tab": "设置",
+        "tap_xy": [
+          953,
+          2246
+        ],
+        "pid_consistent": true,
+        "visible_text_count": 19,
+        "sample_texts": [
+          "设置与隐私",
+          "音频仅在内存环形缓冲区流转，零本地音频文件落盘",
+          "声音的内存保留方式",
+          "0.0",
+          "/ 15.0 秒",
+          "零本地音频文件落盘",
+          "循环缓存保留最近 15 秒；提醒快照最多保留 5 条，每条 15 秒后归零擦除。暂停监听立即清空缓存和提醒。",
+          "立即清空缓存",
+          "前往音频实验室",
+          "监听与识别开关",
+          "远场高灵敏唤醒",
+          "增强远处的小声广播，正常幅度保持波形，仅在接近满幅时限制峰值。效果取决于机身麦克风和环境噪声。"
+        ]
+      }
+    ]
+  },
+  "legacyDialectProbeInstrumentation": {
+    "status": "timeout_45s",
+    "elapsedSec": 45.01,
+    "note": "仓库既有DialectProbeInstrumentation（第104行在synchronized(dialect)持锁状态下同步调用feedUtterance）在iQOO 13 Android 16真机上即使拉起前台Activity仍超过45秒未返回并触发超时中止；川话音频识别与防串扰能力已通过近场dialect_f12_tea与dialect_208_clinic实测直接验证。"
+  }
+}

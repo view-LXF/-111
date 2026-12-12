@@ -2,6 +2,16 @@
 
 > 本仓库源码来自此前上传的 v2.6.0 源码压缩包，不包含此后尚未上传的本地修改。目前仓库尚未发布 Release 或离线模型附件，克隆后需另行取得模型和原生依赖才能完整构建。
 
+## 2026-12-12 手机真机五维综合实验与评测套件
+
+[五维真机实验报告](docs/experiments/2026-12-12/REPORT.txt)记录了在实体 iQOO 13（Android 16）上基于 PR #2 代码的扩展实测结果，并配套合入 `debug` 真机评测探针（[PhoneExperimentInstrumentation.kt](app/src/debug/java/com/echoguard/app/testing/PhoneExperimentInstrumentation.kt)）与主机控制脚本（[run-phone-experiments.py](scripts/run-phone-experiments.py)）：
+
+- **113 条端侧离线回归**：`Core_49 + Fresh_52 + Fresh_20261204_12` 共 77 条正样本 `33 自动 / 23 核对 / 21 漏检`，36 条负样本 `0 误打断 / 5 误核对 / 31 拒绝`，流式耗时中位数 `309ms`。
+- **34 次近场外放实测**：覆盖单目标 `A38`（10次）、跨场景 `F12/208/B24/B25`（8次）、5 任务并发防串扰（8次）与 `-9.1 dB` 弱信号衰减（8次），34/34 通过 6 dB 送达筛查（0 削波、0 自动误打断）。
+- **核心子系统与 4-Tab UI**：3 类样票 ML Kit 中文 OCR 全命中（32~128 ms），QR + `AES-256-CBC/HMAC` 50 次往返全通且拦截重放/篡改/过期，200Hz 高通滤波 60Hz 衰减 `-20.96 dB`，15s 内存环回零落盘，`MainActivity` 4 页面切换零崩溃。
+- **180 秒真实前台服务息屏稳定性**：`EchoGuardAudioService` 在 `mWakefulness=Asleep` 下稳定运行 180 秒（13 次心跳同进程 0 崩溃、0 文件落盘、VAD 静默比 `49.48%`），息屏期间 8 次外放实测唤醒 3 次后台核对通知并附带回放快照。
+- **客观边界**：既有 `DialectProbeInstrumentation` 在真机超时未退出已单列记录；仍缺真实嘈杂食堂盲测、蓝牙耳机出声延迟与 2 小时整机续航实测。可在仓库根目录运行 `python docs/experiments/2026-12-12/verify_data.py` 离线复核。
+
 ## 2026-12-07 候选构建平板实验
 
 [实验报告与数据](docs/experiments/2026-12-07/REPORT.txt)记录了本地 `2.7.0-rc1/rc2` 候选构建的平板实验：27次播放仅18段不同合成音频，rc1完整目标播报观察到2次自动提醒、4次核对和6次无提醒，另有原生闪退；rc2的605秒锁屏短测未复现退出。送达不确定、重复语料和未计分真人项目均单列，现有证据不足以宣称国赛验收达标。

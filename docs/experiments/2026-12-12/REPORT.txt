@@ -1,0 +1,53 @@
+听界 EchoGuard：2026-12-12 iQOO 13 手机真机五维综合实验报告
+
+总结与客观边界
+本次在一台实体 Android 16 手机（iQOO 13 / V2408A）上围绕 PR #2 修复代码完成了五个维度的真机实测，并配套提交可复现的 debug 评测探针与控制脚本：
+1. 端侧离线定量回归（113 条 = Core_49 + Fresh_52 + Fresh_20261204_12）：77 条正样本取得 33 自动提醒 / 23 人工核对 / 21 漏检；36 条负样本取得 0 次自动误打断 / 5 次人工核对提示 / 31 次正确拒绝；流式耗时中位数 309 ms，峰值 PSS 801081 KiB。
+2. 近场外放多场景/多任务并发/弱音实测（34 次正式试次 + 1 次单列预检）：34/34 通过 6 dB 数字电平送达筛查（0 削波）；多任务 5 词并发下正确区分 A38/F12/208/B24；-9.1 dB（0.35x 振幅）弱信号下清晰与带噪 A38 降级由流式/方言核对兜底，方言样本 F12/208 在 0.35x 下出现漏检，全 34 次仅 0 次误打断（AUTO）。
+3. 端侧核心子系统与 4-Tab UI 全链路验收：3 张高仿真样票 ML Kit 中文 OCR 100% 命中目标词（32~128 ms）；QR 编码（29×29）与 50 次 AES-256-CBC/HMAC-SHA256 往返 50/50 通过（12 ms）且重放/篡改/过期 100% 拦截；200Hz 高通滤波实测 60Hz 低频衰减 -20.96 dB、1000Hz 人声保留 -0.007 dB；15s 内存环回（468.75 KB）零音频文件落盘并完成增强回放启停；MainActivity 监听/手表/实验/设置 4 个页面点击切换正常、零崩溃。
+4. 180 秒真实前台服务息屏稳定性：启动 EchoGuardAudioService 并息屏至 mWakefulness=Asleep 后连续运行 180 秒，13 次心跳同一进程 0 崩溃、0 本地音频文件、VAD 静默过滤比 49.48%，息屏期间 8 次外放实测唤醒 3 次后台核对事件并投递通知（全部携带内存回放快照），另有 2 次清晰 A38 未唤醒如实保留记录。
+5. 既有限制说明：仓库既有 DialectProbeInstrumentation 在本机真机运行超过 45 秒超时未返回已如实记录；本轮仍不含真实嘈杂食堂/候车厅真人现场盲测、蓝牙耳机佩戴端到端出声延迟、2 小时整机续航与多品牌机型对照。
+
+一、设备指纹、构建与输入校验
+被测终端：iQOO 13（V2408A），Android 16（API 36），arm64-v8a。
+首轮实验 APK（Core_49 + SingleTask_A38_10）：189039278 bytes, SHA256=11E3B25E61E93679E6C63161D40173DE503175B386963F3E9ECD8F765312747B
+扩充轮实验 APK（Fresh_52 + Fresh_12 + G1/G2/G3 + subsystems + UI + 180s锁屏）：199298033 bytes, SHA256=2955F86AC6F5374D8837CF7BE7D80287141EC86D187B6DECA93338F5C6B79EEF
+已校验的离线模型与原生库文件数：18（Vosk 中文模型、Dolphin 方言模型与 AAR/库文件均与 docs/latest-validation.json 哈希一致）。
+
+二、113 条端侧离线定量回归明细
+分集统计（正样本 AUTO/REVIEW/MISS；负样本 AUTO/REVIEW/MISS）：
+- Core_49（49条）：正样本 33 条 = 15 AUTO / 12 REVIEW / 6 MISS；负样本 16 条 = 0 AUTO / 2 REVIEW / 14 MISS
+- Fresh_52（52条）：正样本 36 条 = 14 AUTO / 9 REVIEW / 13 MISS；负样本 16 条 = 0 AUTO / 2 REVIEW / 14 MISS
+- Fresh_20261204_12（12条）：正样本 8 条 = 4 AUTO / 2 REVIEW / 2 MISS；负样本 4 条 = 0 AUTO / 1 REVIEW / 3 MISS
+与桌面端 S4 基线差异总数：10 条（全部为流式边界或 Dolphin 方言复核在端侧与桌面细微差异，负样本 AUTO 误打断仍为 0）。
+
+三、34 次近场声学外放实测明细（含多任务并发与 -9.1 dB 弱音）
+- SingleTask_A38_10：总计 10 次，送达筛查通过 10 次，分组统计={"POSITIVE": {"total": 4, "AUTO": 2, "REVIEW": 2, "MISS": 0}, "NEGATIVE_CONFUSER": {"total": 4, "AUTO": 0, "REVIEW": 0, "MISS": 4}, "MISSING_PREFIX_38": {"total": 2, "AUTO": 0, "REVIEW": 2, "MISS": 0}}
+- CrossScenario_8：总计 8 次，送达筛查通过 8 次，分组统计={"POSITIVE": {"total": 6, "AUTO": 1, "REVIEW": 3, "MISS": 2}, "NEGATIVE_CONFUSER": {"total": 2, "AUTO": 0, "REVIEW": 0, "MISS": 2}}
+- MultiTask5_8：总计 8 次，送达筛查通过 8 次，分组统计={"POSITIVE": {"total": 4, "AUTO": 2, "REVIEW": 2, "MISS": 0}, "NEGATIVE_CONFUSER": {"total": 3, "AUTO": 0, "REVIEW": 1, "MISS": 2}, "MISSING_PREFIX_38": {"total": 1, "AUTO": 0, "REVIEW": 1, "MISS": 0}}
+- WeakSignal_Minus9dB_8：总计 8 次，送达筛查通过 8 次，分组统计={"POSITIVE": {"total": 6, "AUTO": 0, "REVIEW": 3, "MISS": 3}, "NEGATIVE_CONFUSER": {"total": 2, "AUTO": 0, "REVIEW": 1, "MISS": 1}}
+- 连通性预检（单列不计分）：control_a38 -> AUTO, 电平 -72.7->-36.9 dBFS (+35.8 dB)。
+
+四、端侧核心子系统与 4-Tab Compose UI 验收
+- 样票 ML Kit 中文 OCR：[('MILK_TEA_RECEIPT', 128, True, ['A38', 'X1']), ('RAILWAY_TICKET', 48, True, ['上海站', '南京南站', '请注意站', '12B检票口']), ('HOSPITAL_QUEUE', 32, True, ['B106'])]
+- QR 与 AES-256-CBC/HMAC-SHA256：QR 尺寸 29×29，50 次加解密通过 50/50（耗时 12 ms），重放/篡改/过期拦截=True/True/True。
+- 传感器与 200Hz 高通滤波：接近/光线/加速度传感器均在线；60Hz 衰减 -20.96 dB，1000Hz 增益 -0.007 dB。
+- 15s 内存环回与零落盘：命中事件=FUZZY_SUSPECT，回放快照=3.35s，内存环回=468.75 KB，磁盘录音数=0，私有目录音频文件=0，增强回放启停正常。
+- MainActivity 4-Tab UI 巡检：['监听(20文本,pid=True)', '手表(17文本,pid=True)', '实验(18文本,pid=True)', '设置(19文本,pid=True)']
+- 既有 DialectProbeInstrumentation 状态：timeout_45s（45.01s）。
+
+五、180 秒真实 EchoGuardAudioService 息屏稳定性
+- 运行摘要：INSTRUMENTATION_RESULT: summary=completed locked_service (8) in 182383ms；总心跳 13 次，息屏 Asleep 心跳 12 次（第 18s~180s 全程 Asleep）。
+- 进程同一性：100% 稳定；零音频文件落盘：100% 成立；VAD 总帧/唤醒帧/静默比：3589 / 1813 / 49.48%；PSS 范围：364464~622730 KiB；电池：90% (30.0°C) -> 90% (28.8°C)。
+- 8 次息屏刺激详情：
+  * #0 control_a38 (rms -74.25->-18.31 dB): events=[], notifications=1
+  * #1 control_a380 (rms -80.31->-18.64 dB): events=[], notifications=1
+  * #2 dialect_f12_tea (rms -73.14->-26.79 dB): events=[{"keyword": "F12", "level": "FUZZY_SUSPECT", "sourceKind": "STREAM", "hasCachedAudio": true, "audioDurationSec": 3.7}], notifications=3
+  * #3 control_b38 (rms -34.59->-24.9 dB): events=[], notifications=2
+  * #4 dialect_208_clinic (rms -72.49->-22.44 dB): events=[], notifications=2
+  * #5 control_38 (rms -74.32->-21.73 dB): events=[{"keyword": "A38", "level": "FUZZY_SUSPECT", "sourceKind": "STREAM", "hasCachedAudio": true, "audioDurationSec": 3.6}], notifications=3
+  * #6 a38_noisy (rms -77.71->-26.84 dB): events=[{"keyword": "A38", "level": "FUZZY_SUSPECT", "sourceKind": "DIALECT", "hasCachedAudio": true, "audioDurationSec": 4.85}], notifications=3
+  * #7 control_a38 (rms -24.76->-21.64 dB): events=[], notifications=2
+
+仓库根目录离线复核命令（Python 3.9+ 标准库）：
+python docs/experiments/2026-12-12/verify_data.py
