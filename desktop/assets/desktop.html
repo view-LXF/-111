@@ -5,1009 +5,1498 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>听界</title>
 <style>
-:root{
-  --ink:#0f172a;
-  --muted:#475569;
-  --subtle:#64748b;
-  --base:#eef3f8;
-  --paper:#ffffff;
-  --paper-glass:rgba(255,255,255,.86);
-  --soft:#f6f9fc;
-  --soft-2:#edf4f9;
-  --line:#dbe6f0;
-  --line-strong:#bfd2e2;
-  --teal:#08808a;
-  --teal-2:#0ea5b0;
-  --teal-dark:#06646c;
-  --tint:#e1f4f6;
-  --amber:#b45309;
-  --amber-bg:#fef5e7;
-  --amber-line:#f3d299;
-  --emerald:#047857;
-  --emerald-bg:#e6f7f1;
-  --emerald-line:#a7e3ce;
-  --rose:#be123c;
-  --rose-bg:#fff1f3;
-  --indigo:#4338ca;
-  --indigo-bg:#eef2ff;
-  --shadow:0 4px 20px rgba(15,23,42,.045),0 1px 3px rgba(15,23,42,.03);
-  --shadow-lg:0 12px 32px rgba(8,128,138,.12),0 2px 8px rgba(15,23,42,.04);
-  --aura:radial-gradient(ellipse 85% 48% at 62% -10%, rgba(14,165,176,.14), transparent 72%),
-         radial-gradient(ellipse 50% 35% at 10% 10%, rgba(16,185,129,.08), transparent 65%);
+:root {
+  --background: #f5f7fb;
+  --surface: #fff;
+  --soft: #f1f4f9;
+  --border: #e3e7f1;
+  --control-border: #bcc5d6;
+  --primary: #4054a8;
+  --primary-hover: #32448b;
+  --primary-tint: #edf1ff;
+  --ink: #151820;
+  --secondary: #50596e;
+  --muted: #636e84;
+  --green: #206251;
+  --amber: #89501a;
+  --red: #a13947;
+  --error-bg: #fff1f3;
+  --content-width: 610px;
+  --workspace-width: 1220px;
+  --gutter: clamp(14px, 4vw, 50px);
+  --space: 14px;
+  --card-pad: clamp(16px, 2.45vw, 28px);
+  --radius: 19px;
+  --shadow: 0 5px 18px -8px #24397412, 0 1px 2px #24397404;
+  color-scheme: light;
+  font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
 }
-body.dark{
-  --ink:#f1f5f9;
-  --muted:#94a3b8;
-  --subtle:#64748b;
-  --base:#070c14;
-  --paper:#0f1826;
-  --paper-glass:rgba(15,24,38,.88);
-  --soft:#152234;
-  --soft-2:#1a2b42;
-  --line:#1f3249;
-  --line-strong:#2c4666;
-  --teal:#22d3ee;
-  --teal-2:#38bdf8;
-  --teal-dark:#06b6d4;
-  --tint:rgba(34,211,238,.14);
-  --amber:#fbbf24;
-  --amber-bg:rgba(251,191,36,.12);
-  --amber-line:rgba(251,191,36,.36);
-  --emerald:#34d399;
-  --emerald-bg:rgba(52,211,153,.13);
-  --emerald-line:rgba(52,211,153,.34);
-  --rose:#fb7185;
-  --rose-bg:rgba(251,113,133,.14);
-  --indigo:#818cf8;
-  --indigo-bg:rgba(129,140,248,.14);
-  --shadow:0 6px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);
-  --shadow-lg:0 14px 36px rgba(0,0,0,.45),0 0 0 1px rgba(34,211,238,.12);
-  --aura:radial-gradient(ellipse 80% 50% at 65% -12%, rgba(34,211,238,.16), transparent 70%),
-         radial-gradient(ellipse 50% 35% at 15% 15%, rgba(52,211,153,.09), transparent 65%);
+
+body.dark {
+  color-scheme: dark;
+  --background: #10131b;
+  --surface: #1b202d;
+  --soft: #252b3c;
+  --border: #333c50;
+  --control-border: #515d78;
+  --primary: #aab9ff;
+  --primary-hover: #c3cdff;
+  --primary-tint: #2b355e;
+  --ink: #f2f4f7;
+  --secondary: #bac2d6;
+  --muted: #a4aec6;
+  --green: #56dbb2;
+  --amber: #ffc378;
+  --red: #ff9ca7;
+  --error-bg: #3d222d;
+  --shadow: none;
 }
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;overflow-x:hidden;background:var(--base);background-image:var(--aura);background-attachment:fixed;color:var(--ink);font:14px/1.55 "Microsoft YaHei UI","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .22s,color .22s}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:7px 13px;font-weight:500;transition:all .16s ease;white-space:nowrap}
-button:hover:not(:disabled){border-color:var(--teal);background:var(--soft-2);transform:translateY(-1px)}
-button:active:not(:disabled){transform:translateY(0)}
-button:disabled{opacity:.42;cursor:default}
-.primary{background:linear-gradient(135deg,var(--teal),var(--teal-dark));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(8,128,138,.28)}
-body.dark .primary{color:#05222b;font-weight:700;box-shadow:0 4px 16px rgba(34,211,238,.25)}
-.primary:hover:not(:disabled){filter:brightness(1.06);border-color:transparent}
-.pill-btn{border-radius:999px;padding:7px 15px}
-.ghost-danger{color:var(--rose);border-color:rgba(225,29,72,.28);background:var(--rose-bg)}
-.ghost-danger:hover:not(:disabled){border-color:var(--rose)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2.5px solid var(--teal);outline-offset:2px}
-input[type=text],input[type=number],input:not([type]),select,textarea{border:1px solid var(--line-strong);border-radius:10px;padding:9px 11px;max-width:100%;background:var(--soft);color:var(--ink)}
-textarea{width:100%;resize:vertical}
-h1,h2,h3,p{margin:0}
-h1{font-size:21px;line-height:1.25;letter-spacing:-.3px}
-h2{font-size:16px;font-weight:700;line-height:1.35}
-h3{font-size:14.5px;font-weight:600}
-.muted,small{color:var(--muted)}
-small{font-size:12px}
+.dark .hero { background: linear-gradient(105deg, var(--surface) 15%, #1a2342); }
+.dark .hero-secondary, .dark .quick-entry button { color: var(--ink); border-color: var(--border); background: var(--soft); }
+.dark .hero-secondary:disabled { color: var(--muted); background: var(--soft); opacity: .75; }
+.dark .badge.emerald { background: #173c36; }
+.dark .banner { border-color: var(--control-border); }
+.dark .banner.fuzzy { background: #362b1d; border-color: #624926; }
+.dark #error, .dark .banner.hazard, .dark .ghost-danger { border-color: #673748; color: var(--red); }
+.dark .task-toggle span, .dark .slider { background: #606c88; }
+.dark .task-toggle[aria-checked="true"] span::after, .dark .switch input:checked + .slider::after { background: var(--surface); }
+.dark #addTask:hover { background: var(--soft); }
+.dark .bell circle { fill: var(--primary-tint); }
+.dark .bell path { stroke: var(--primary); }
+.dark .bell path[fill] { fill: var(--surface); }
 
-.app-shell{display:grid;grid-template-columns:202px minmax(0,1fr);min-height:100vh}
-aside{padding:16px 12px;border-right:1px solid var(--line);background:var(--paper-glass);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
-.brand{display:flex;gap:10px;align-items:center;padding:4px 6px}
-.mark{width:38px;height:38px;background:linear-gradient(135deg,var(--teal-2),var(--teal-dark));color:#fff;display:grid;place-items:center;border-radius:12px 12px 12px 4px;font-size:18px;font-weight:800;box-shadow:0 4px 12px rgba(8,128,138,.28);flex-shrink:0}
-body.dark .mark{color:#05222b}
-.brand-text strong{display:flex;align-items:center;gap:6px;font-size:17px;line-height:1.2;white-space:nowrap}
-.brand-text small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
-.ver-tag{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--tint);color:var(--teal);font-weight:700;border:1px solid rgba(8,128,138,.2)}
-
-nav{display:flex;flex-direction:column;gap:4px;flex:1}
-nav button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:1px solid transparent;padding:10px 12px;border-radius:12px;color:var(--muted);font-weight:500}
-nav button svg{width:17px;height:17px;flex-shrink:0;opacity:.82}
-nav button:hover{background:var(--soft-2);color:var(--ink);border-color:var(--line);transform:none}
-nav button[aria-current=page]{background:var(--tint);border-color:rgba(8,128,138,.26);color:var(--teal);font-weight:700;box-shadow:0 2px 10px rgba(8,128,138,.08)}
-nav button[aria-current=page] svg{opacity:1;color:var(--teal)}
-
-.side-meter{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:grid;gap:6px}
-.side-meter-top{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)}
-.side-meter strong{font-size:13px;color:var(--ink)}
-.meter-bar{height:4px;border-radius:999px;background:var(--line);overflow:hidden}
-.meter-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--emerald));transition:width .25s ease}
-
-.workspace{display:flex;flex-direction:column;min-width:0}
-header{height:58px;background:var(--paper-glass);backdrop-filter:blur(12px);display:flex;justify-content:space-between;align-items:center;padding:8px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;gap:12px}
-.header-left{display:flex;align-items:center;gap:8px;min-width:0}
-.privacy-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:var(--emerald-bg);border:1px solid var(--emerald-line);color:var(--emerald);font-size:11.5px;font-weight:600;white-space:nowrap}
-.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.status-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--muted)}
-.status-dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex-shrink:0}
-.status-dot.ready{background:var(--teal)}
-.status-dot.live{background:var(--emerald);box-shadow:0 0 0 4px rgba(16,185,129,.22);animation:pulseDot 1.6s infinite}
-@keyframes pulseDot{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
-.icon-pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 12px;font-size:12.5px}
-
-main{padding:18px 24px 28px;max-width:1280px;width:100%;margin:0 auto;min-width:0}
-.page{display:none;min-width:0;animation:fadeSlide .18s ease}
-.page.active{display:block}
-@keyframes fadeSlide{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
-.intro{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.intro h1{font-size:22px;font-weight:800}
-.intro p{color:var(--muted);font-size:13px}
-
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);min-width:0}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr);gap:20px;align-items:center;padding:20px 24px;border-radius:22px;background:linear-gradient(135deg,var(--paper) 0%,var(--soft) 100%);box-shadow:var(--shadow-lg);border:1px solid var(--line-strong)}
-.hero h2{font-size:20px;font-weight:800;margin-bottom:4px;letter-spacing:-.2px}
-.hero-side{position:relative;background:var(--soft-2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;transition:all .25s ease}
-.hero-side.live{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,128,138,.12)}
-.db-badge{position:absolute;top:10px;right:12px;font:600 11px/1 "Consolas",monospace;padding:3px 7px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
-#waveCanvas{width:100%;height:74px;display:block}
-.buf-track{height:5px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 5px}
-.buf-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--emerald));transition:width .25s ease}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:11px}
-.engine-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{font-size:11.5px;padding:4px 11px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
-.chip:hover:not(:disabled){color:var(--teal);border-color:var(--teal);background:var(--tint)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:14px;align-items:start}
-
-.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--soft);color:var(--muted);border:1px solid var(--line);white-space:nowrap;flex-shrink:0}
-.badge.teal{background:var(--tint);color:var(--teal);border-color:rgba(8,128,138,.24)}
-.badge.emerald{background:var(--emerald-bg);color:var(--emerald);border-color:var(--emerald-line)}
-.badge.amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
-.badge.rose{background:var(--rose-bg);color:var(--rose);border-color:rgba(190,18,60,.28)}
-.badge.indigo{background:var(--indigo-bg);color:var(--indigo);border-color:rgba(67,56,202,.22)}
-
-.task{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:11px 13px;margin-top:8px;transition:border-color .15s,background-color .15s}
-.task:hover{border-color:var(--line-strong)}
-.task:first-child{margin-top:4px}
-.task-left{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
-.task-ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex-shrink:0}
-.task-ico.q{background:var(--tint);color:var(--teal)}
-.task-ico.s{background:var(--amber-bg);color:var(--amber)}
-.task-ico.n{background:var(--emerald-bg);color:var(--emerald)}
-.task-ico.c{background:var(--indigo-bg);color:var(--indigo)}
-.task-ico svg{width:18px;height:18px}
-.task-meta{min-width:0}
-.task strong{display:block;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:.2px;overflow-wrap:anywhere}
-.task.off{opacity:.55}
-.task .actions{margin:0;flex-shrink:0}
-.task button{font-size:12px;padding:5px 10px;border-radius:999px}
-
-.event{position:relative;border:1px solid var(--emerald-line);border-left:4px solid var(--emerald);background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:9px}
-.event:first-child{margin-top:2px}
-.event.fuzzy{background:var(--amber-bg);border-color:var(--amber-line);border-left-color:var(--amber)}
-.event-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.event-title-wrap{display:flex;align-items:center;gap:7px;min-width:0}
-.level-dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);flex-shrink:0}
-.event.fuzzy .level-dot{background:var(--amber)}
-.event strong{color:var(--emerald);font-size:14px;overflow-wrap:anywhere}
-.event.fuzzy strong{color:var(--amber)}
-.event p{margin:4px 0 6px;overflow-wrap:anywhere;color:var(--ink)}
-.event .actions{margin-top:8px}
-.event button{font-size:12px;padding:5px 10px;border-radius:999px}
-
-.snap-box{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:8px 11px;margin:7px 0}
-.snap-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:11.5px;color:var(--muted)}
-.mini-wave{height:22px;display:flex;align-items:center;gap:2.5px}
-.mini-wave i{flex:1;min-width:2px;height:20%;border-radius:99px;background:var(--teal-2);opacity:.6;transition:height .15s,opacity .2s}
-.mini-wave.playing i{opacity:1;animation:pulsebar .75s infinite ease-in-out alternate}
-.mini-wave.playing i:nth-child(odd){animation-delay:.18s}
-@keyframes pulsebar{from{opacity:.65}to{opacity:1;transform:scaleY(1.12)}}
-.ttl-track{height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
-.ttl-fill{height:100%;background:linear-gradient(90deg,var(--emerald),var(--teal));border-radius:99px;transition:width .25s linear}
-.event.fuzzy .ttl-fill{background:linear-gradient(90deg,#f59e0b,var(--amber))}
-
-.empty-state{text-align:center;padding:20px 10px;color:var(--muted);display:grid;place-items:center;gap:8px}
-.empty-state svg{width:40px;height:40px;color:var(--teal);opacity:.55}
-
-.subtitles{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:10px 12px;min-height:54px;margin:4px 0;display:grid;gap:7px}
-.sub-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 9px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
-.sub-row.dialect{border-color:var(--amber-line);background:var(--amber-bg)}
-.sub-row.live-part{border-color:rgba(8,128,138,.35);background:var(--tint)}
-.sub-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap}
-.sub-text{font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
-.sub-pin{font-size:11px;padding:3px 9px;border-radius:999px;flex-shrink:0}
-
-.banner{background:var(--tint);border:1px solid rgba(8,128,138,.3);border-left:5px solid var(--teal);padding:13px 16px;border-radius:14px;margin-bottom:14px;box-shadow:var(--shadow)}
-.banner.fuzzy{background:var(--amber-bg);border-color:var(--amber-line);border-left-color:var(--amber)}
-#error{background:var(--rose-bg);color:var(--rose);border:1px solid rgba(190,18,60,.3);padding:10px 16px;margin:10px 24px 0;border-radius:12px;display:flex;gap:12px;justify-content:space-between;align-items:center}
-[hidden]{display:none!important}
-
-.topo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px;flex-wrap:wrap}
-.topo-node{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
-.topo-line{flex:1;min-width:40px;height:2px;background:linear-gradient(90deg,var(--teal),var(--emerald));border-radius:99px;position:relative}
-.code-vault{background:linear-gradient(135deg,#0d1b2a,#152a3e);border:1px solid rgba(34,211,238,.28);border-radius:16px;padding:16px 20px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.vault-main{display:grid;gap:10px;min-width:220px;flex:1}
-.vault-main .actions{margin:0}
-.vault-main button{background:rgba(255,255,255,.1);color:#f1f5f9;border-color:rgba(255,255,255,.22)}
-.vault-main button:hover:not(:disabled){background:rgba(34,211,238,.22);border-color:rgba(34,211,238,.5);color:#fff}
-.code{font-size:22px;font-weight:800;font-family:"Consolas","Cascadia Mono",monospace;letter-spacing:2.5px;user-select:all;color:#38bdf8}
-.qr-card{background:#fff;border-radius:14px;padding:10px;display:grid;place-items:center;gap:4px;box-shadow:0 8px 20px rgba(0,0,0,.25);flex-shrink:0}
-.qr-card canvas{width:132px;height:132px;display:block;image-rendering:pixelated}
-.qr-card small{font-size:11px;color:#475569;font-weight:600}
-
-.pipeline-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.pipe-step{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
-.pipe-step small{color:var(--teal);font-weight:700;font-size:11px}
-
-.setting{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:13px 0}
-.setting:last-child{border-bottom:0;padding-bottom:2px}
-.setting:first-child{padding-top:2px}
-.setting p{color:var(--muted);font-size:12px;max-width:64ch;margin-top:3px}
-.switch{position:relative;display:inline-block;width:46px;height:26px;flex-shrink:0}
-.switch input{opacity:0;width:46px;height:26px;margin:0;position:absolute;inset:0;cursor:pointer;z-index:2}
-.slider{position:absolute;inset:0;background:#94a3b8;opacity:.55;border-radius:999px;transition:all .2s}
-.slider::before{content:"";position:absolute;height:20px;width:20px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(15,23,42,.25);transition:transform .2s}
-.switch input:checked + .slider{background:var(--teal);opacity:1}
-.switch input:checked + .slider::before{transform:translateX(20px)}
-.switch input:focus-visible + .slider{outline:2.5px solid var(--teal);outline-offset:2px}
-
-.range-wrap{display:flex;align-items:center;gap:10px;min-width:200px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:170px;height:6px;border-radius:99px;background:var(--line-strong);border:0;padding:0;cursor:pointer}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--teal);border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.28);cursor:pointer}
-.preset-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
-.preset-btn{font-size:11.5px;padding:6px 10px;border-radius:999px;text-align:center;background:var(--soft);color:var(--muted)}
-.preset-btn.active{background:var(--tint);border-color:var(--teal);color:var(--teal);font-weight:700}
-.stat-strip{display:flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 11px;font-size:12px;color:var(--muted);margin:2px 0 10px}
-
-details{margin-top:10px}
-summary{cursor:pointer;color:var(--teal);font-weight:600}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.65 inherit;color:var(--ink)}
-#logs{white-space:pre-wrap;max-height:260px;overflow:auto;font:12.5px/1.65 "Consolas","Microsoft YaHei UI",monospace;background:#09111b;color:#cbe7f5;border:1px solid #1e3148;border-radius:12px;padding:13px 15px}
-.diag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:10px 0}
-.diag-card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.diag-card span{display:block;font-size:11.5px;color:var(--muted)}
-.diag-card strong{display:block;font-size:17px;color:var(--ink);margin-top:2px}
-
-dialog{max-width:460px;width:calc(100vw - 36px);background:var(--paper);border:1px solid var(--line-strong);border-radius:20px;padding:24px;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.28)}
-dialog::backdrop{background:rgba(7,12,20,.55);backdrop-filter:blur(4px)}
-dialog form{display:grid;gap:13px}
-dialog label{display:grid;gap:5px;font-weight:600;font-size:13px}
-
-/* 无边框圆角可拖拽灵动声学岛小窗 */
-.mini .app-shell{display:none}
-#mini{display:none;padding:10px 14px;gap:10px;align-items:center;background:linear-gradient(135deg,#0c1724,#13263a);color:#f1f5f9;height:100vh;border:1px solid rgba(34,211,238,.28);cursor:grab;user-select:none}
-#mini:active{cursor:grabbing}
-.mini #mini{display:flex}
-#miniWave{width:64px;height:36px;flex-shrink:0}
-#miniText{flex:1;min-width:0;overflow:hidden}
-#miniText strong{display:block;font-size:13.5px;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#miniText p{font-size:12px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mini button{padding:5px 10px;font-size:12px;border-radius:999px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#f8fafc}
-#mini button.primary{background:linear-gradient(135deg,#22d3ee,#0ea5b0);color:#05222b;border-color:transparent;font-weight:700}
-
-@media(max-width:980px),(max-height:700px){
-  .app-shell{grid-template-columns:144px minmax(0,1fr)}
-  aside{padding:10px 8px;gap:8px}
-  .brand-text small,.side-meter,.ver-tag{display:none}
-  .mark{width:30px;height:30px;font-size:15px}
-  nav button{padding:8px 9px;font-size:12.5px;gap:7px}
-  header{height:48px;padding:6px 12px}
-  .privacy-tag{display:none}
-  main{padding:12px 14px 16px}
-  .intro{display:none}
-  .panel{padding:12px 14px;margin-bottom:10px;border-radius:14px}
-  .hero{grid-template-columns:minmax(0,1fr) 190px;padding:13px 15px;gap:12px}
-  .hero h2{font-size:16.5px}
-  #waveCanvas{height:52px}
-  .columns{grid-template-columns:minmax(0,1.08fr) minmax(210px,.92fr);gap:10px}
-  .task{padding:8px 10px;gap:8px;flex-wrap:wrap}
-  .task strong{font-size:16px}
-  .pipeline-grid{grid-template-columns:1fr}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; background: var(--background); color: var(--ink); }
+body {
+  display: grid;
+  grid-template: "header" auto "content" minmax(0, 1fr) "navigation" auto / minmax(0, 1fr);
+  overflow: hidden;
 }
-@media(max-width:860px){
-  .columns,.hero{grid-template-columns:1fr}
-  .range-wrap{min-width:0}
-  input[type=range]{width:130px}
+h1, h2, h3, p, pre { margin: 0; }
+h1 { font-size: 26px; line-height: 1.25; font-weight: 700; }
+h2 { font-size: 18px; line-height: 1.4; font-weight: 650; }
+h3 { font-size: 16px; line-height: 1.45; font-weight: 600; }
+small { font-size: 12px; color: var(--muted); }
+p, small, strong, pre, .code { overflow-wrap: anywhere; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
 }
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+button:hover:not(:disabled) { background: var(--primary-tint); }
+button:disabled { cursor: default; opacity: .52; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.primary { background: var(--primary); color: var(--surface); border-color: transparent; }
+.primary:hover:not(:disabled) { background: var(--primary-hover); }
+.text-button { border-color: transparent; background: transparent; padding-inline: 10px; }
+.ghost-danger { border-color: #eccbd0; color: var(--red); }
+.ghost-danger:hover:not(:disabled) { background: var(--error-bg); }
+.muted { color: var(--secondary); }
+
+#content { grid-area: content; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.page, .notices { max-width: var(--content-width); margin-inline: auto; padding-inline: var(--gutter); }
+.page { display: none; padding-block: var(--space) 28px; }
+.page.active { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space); align-content: start; }
+.panel, .hero, .listen-primary, .listen-activity {
+  min-width: 0;
+  padding: var(--card-pad);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.intro { padding: 6px 0 0; grid-column: 1/-1; }
+.intro p { color: var(--secondary); margin-top: 6px; }
+.panel > h2 { margin-bottom: 12px; }
+.panel-head, .row {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+.panel-head { flex-wrap: wrap; margin-bottom: 10px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.stack { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.glyph, nav svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app-header {
+  grid-area: header;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.app-header-inner, .brand, .monitor-status, .hero button, #miniButton, #addTask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app-header-inner {
+  justify-content: space-between;
+  min-height: 60px;
+  max-width: var(--workspace-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.brand h1 { white-space: nowrap; font-size: 23px; letter-spacing: .045em; }
+.brand-mark { width: 36px; height: 36px; margin-left: -2px; color: var(--primary); }
+#miniButton {
+  min-height: 36px;
+  color: var(--secondary);
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.header-controls { display: flex; align-items: center; gap: 8px; }
+#themeButton { display: grid; place-items: center; min-height: 36px; width: 36px; padding: 0; color: var(--secondary); }
+#themeButton .glyph { width: 18px; height: 18px; }
+#miniButton .glyph { width: 17px; height: 17px; }
+.hero {
+  grid-column: 1/-1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px 20px 20px;
+  background: linear-gradient(105deg, #fff 15%, #f9faff 66%, #f0f4ff);
+}
+.signal-stage {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: 0;
+  width: 56%;
+  height: 65%;
+  pointer-events: none;
+}
+.monitor-copy { width: 100%; }
+.monitor-status { gap: 9px; color: var(--secondary); font-size: 13px; font-weight: 550; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #808ba3; box-shadow: 0 0 0 4px #8592ae1c; margin-left: 4px; }
+.status-dot.live { background: var(--primary); box-shadow: 0 0 0 4px #4054a81a; }
+.monitor-status:has(.live) { color: var(--primary); }
+.hero h2 {
+  margin: 10px 0 6px;
+  width: 55%;
+  min-width: min(5.2em, 100%);
+  font-size: clamp(26px, 6.8vw, 34px);
+  line-height: 1.2;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.hero h2.single-target { min-width: 0; font-size: 42px; letter-spacing: -.025em; }
+.hero h2.single-target, #monitorDetail {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hero h2.long-target { font-size: 24px; letter-spacing: 0; }
+#monitorDetail { font-size: 13px; color: var(--secondary); }
+.loading-bar { margin-top: 8px; width: 40%; height: 4px; accent-color: var(--primary); }
+.monitor-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.monitor-actions button { justify-content: center; flex: 1 0 auto; padding: 10px; gap: 6px; border-radius: 12px; }
+.monitor-actions .primary { box-shadow: 0 5px 12px -4px #34489b4a; }
+.hero-secondary { border-color: #dce1ee; color: #303a52; }
+.hero-secondary:disabled { color: #737e94; background: #f3f5fa; opacity: 1; }
+.monitor-actions .glyph { width: 18px; height: 18px; }
+.section-heading { min-height: 32px; margin-bottom: 14px; }
+.section-heading h2, #captionPanel h2 { font-size: 17px; }
+#addTask { border-radius: 9px; background: var(--primary-tint); min-height: 33px; gap: 4px; padding: 4px 10px; font-size: 13px; }
+#addTask:hover { background: #e1e8fe; }
+#addTask .glyph { width: 16px; height: 16px; stroke-width: 2; }
+.quick-entry { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.quick-entry button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 92px;
+  padding: 10px 2px;
+  border-radius: 13px;
+  background: #f6f8fe;
+  border-color: transparent;
+  font-size: 13px;
+  font-weight: 550;
+  color: #303952;
+}
+.quick-entry .glyph { color: var(--primary); width: 25px; height: 25px; stroke-width: 1.6; }
+.empty { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; color: var(--muted); }
+.empty .bell { width: 52px; height: 44px; }
+#tasks, #events { gap: 0; }
+.task { padding-block: 14px; }
+.task:first-child { padding-top: 4px; }
+.task:last-child { padding-bottom: 4px; }
+.task + .task, .event + .event { border-top: 1px solid var(--border); }
+.task .row { gap: 8px; }
+.task-marker {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--primary-tint);
+  color: var(--primary);
+  margin-right: 4px;
+}
+.task-marker .glyph { width: 22px; height: 22px; }
+.task.off .task-marker { color: var(--muted); background: var(--soft); }
+.task-meta { flex: 1; min-width: 0; }
+.task-meta strong { display: block; font-size: 18px; line-height: 1.35; font-weight: 650; }
+.task-meta small { display: block; margin-top: 3px; }
+.task.off .task-meta strong { color: var(--secondary); }
+.task-toggle { min-width: 44px; padding: 0; border: 0; background: transparent; }
+.task-more { flex: none; width: 38px; padding-inline: 0; font-size: 22px; color: var(--secondary); margin-right: -8px; }
+.task [role="switch"] { flex: none; }
+.task-toggle:hover:not(:disabled) { background: transparent; }
+.task-toggle span, .slider {
+  display: inline-block;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: #aab4c9;
+  vertical-align: middle;
+}
+.task-toggle span::after, .slider::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #14244430;
+}
+.task-toggle[aria-checked="true"] span, .switch input:checked + .slider { background: var(--primary); }
+.task-toggle[aria-checked="true"] span::after, .switch input:checked + .slider::after { transform: translateX(16px); }
+
+.notices > :not([hidden]) { margin-top: 10px; }
+#error { background: var(--error-bg); color: #781c2d; border-color: #eccbd0; padding: 4px 8px 4px 12px; }
+#errorText { flex: 1; overflow-wrap: anywhere; }
+.banner {
+  --accent: var(--primary);
+  background: var(--primary-tint);
+  border: 1px solid #ced9fe;
+  border-radius: 14px;
+  padding: 2px 8px 2px 12px;
+}
+.banner.fuzzy { --accent: var(--amber); background: #fff7e8; border-color: #e8d0aa; }
+.banner.hazard { --accent: var(--red); background: var(--error-bg); border-color: #eccbd0; }
+.banner strong { color: var(--accent); display: block; padding-top: 5px; }
+.banner-title-wrap { min-width: 0; flex: 1; }
+.banner-title-wrap small { display: block; color: var(--secondary); }
+.banner p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.icon-button { width: 44px; padding-inline: 0; font-size: 20px; }
+.event { --accent: var(--primary); }
+.event.fuzzy { --accent: var(--amber); }
+.event.hazard { --accent: var(--red); }
+.event strong { display: block; color: var(--accent); font-size: 16px; }
+.event p { margin-block: 4px; font-size: 15px; }
+.event small { display: block; }
+.event .ttl-text { margin-top: 1px; }
+.subtitles, pre { white-space: pre-wrap; }
+.subtitles { color: var(--secondary); }
+#ocrLoading { color: var(--secondary); }
+.details-actions { margin-top: 4px; }
+
+nav { grid-area: navigation; background: var(--surface); border-top: 1px solid var(--border); }
+.nav-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: var(--content-width); margin: auto; }
+nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 68px;
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 550;
+}
+nav button .nav-icon { display: grid; place-items: center; width: 48px; height: 27px; border-radius: 8px; }
+nav svg { width: 20px; height: 20px; stroke-width: 1.65; }
+nav button[aria-current="page"] { color: var(--primary); font-weight: 700; }
+nav button[aria-current="page"] .nav-icon { background: var(--primary-tint); }
+nav button:hover:not(:disabled) { background: var(--background); }
+nav button:focus-visible { outline-offset: -3px; }
+
+dialog {
+  width: min(calc(100% - 32px), 490px);
+  max-height: calc(100% - 32px);
+  padding: 19px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+}
+dialog::backdrop { background: #111b383d; backdrop-filter: blur(4px); }
+dialog h2 { margin-bottom: 14px; font-size: 21px; }
+dialog.sheet {
+  width: min(100%, var(--content-width));
+  max-height: calc(100% - 12px);
+  margin: auto auto 0;
+  border-radius: 22px 22px 0 0;
+}
+.sheet-handle { width: 28px; height: 4px; border-radius: 99px; background: var(--control-border); margin: 0 auto 15px; }
+.dialog-footer { justify-content: flex-end; margin-top: 12px; }
+label.field { display: grid; gap: 4px; margin-top: 9px; color: var(--secondary); }
+input:not([type="checkbox"], [type="range"]), select, textarea {
+  width: 100%;
+  min-height: 42px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+textarea { resize: vertical; }
+summary { cursor: pointer; margin-block: 8px; color: var(--primary); }
+#ocrRaw { padding: 6px 0; color: var(--secondary); }
+
+.badge {
+  display: inline-block;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--secondary);
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.badge.paired-ready { color: var(--primary); background: var(--primary-tint); }
+.badge.emerald { color: var(--green); background: #edf6f2; }
+#pairQr { display: block; width: 148px; height: 148px; margin: 14px auto; border: 6px solid white; border-radius: 8px; }
+.preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.preset-btn, .chip { min-height: 36px; font-size: 13px; padding: 6px 10px; }
+.preset-btn.active { background: var(--primary-tint); border-color: var(--primary); }
+.code-box { padding: 10px; margin-block: 8px; border-radius: 12px; background: var(--background); }
+.code { color: var(--primary); font: 700 20px/1.45 Consolas, monospace; letter-spacing: 0.07em; user-select: all; }
+#lab .panel > .actions { margin-bottom: 4px; }
+#logs {
+  margin-top: 8px;
+  border-radius: 12px;
+  padding: 10px;
+  background: var(--background);
+  color: var(--secondary);
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.6 Consolas, "Microsoft YaHei UI", monospace;
+}
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 10px; }
+.setting + .setting { border-top: 1px solid var(--border); }
+.setting p { color: var(--secondary); font-size: 13px; }
+.setting.sensitivity { display: grid; justify-content: stretch; gap: 6px; }
+.range-wrap input { width: 100%; margin: 4px 0; accent-color: var(--primary); }
+.switch { position: relative; display: grid; place-items: center; width: 48px; height: 44px; flex: none; }
+.switch input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.switch input:focus-visible + .slider { outline: 2px solid var(--primary); outline-offset: 3px; }
+.slider { pointer-events: none; }
+.diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); gap: 8px; margin: 8px 0; }
+.diag-card { padding: 7px 9px; border-radius: 12px; background: var(--background); }
+.diag-card span, .diag-card strong { display: block; }
+.diag-card span { font-size: 12px; color: var(--muted); }
+
+#mini { display: none; }
+body.mini { grid-template: "mini" minmax(0, 1fr) / minmax(0, 1fr); }
+body.mini .app-header, body.mini #content, body.mini nav { display: none; }
+body.mini #mini {
+  grid-area: mini;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  padding: 12px;
+}
+#miniText { flex: 1; min-width: 0; }
+#miniText p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.sheet .stack button:not(.text-button) {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 15px;
+  border-radius: 13px;
+  text-align: left;
+  color: var(--ink);
+}
+.sheet .glyph { color: var(--primary); }
+.sheet .stack button:not(.text-button)::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 1.6px 1.6px 0 0;
+  transform: rotate(45deg);
+  margin: 0 4px 0 auto;
+}
+#captionPanel { margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+.subtitle { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.subtitle span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.subtitle button { flex: none; min-height: 36px; font-size: 13px; padding: 6px; }
+.subtitle.dialect small { color: var(--amber); }
+.audio-wave { height: 26px; width: 130px; display: flex; gap: 3px; align-items: center; color: var(--primary); margin: 6px 0; }
+.audio-wave i { flex: 1; background: currentColor; border-radius: 2px; }
+#miniWave { width: 56px; height: 30px; flex: none; }
+#mini { cursor: move; user-select: none; }
+#mini button { flex: none; padding-inline: 12px; }
+#miniText strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--primary); }
+#miniText p { font-size: 13px; color: var(--secondary); }
+@media (max-width: 510px) {
+  #miniWave { display: none; }
+  #mini button { padding-inline: 9px; }
+}
+.listen-activity:has(#remindersSection[hidden]):has(#banner[hidden]):has(#captionPanel[hidden]) { display: none; }
+.event { min-width: 0; padding-block: 14px 2px; }
+.event:first-child, .event[hidden] + .event { padding-top: 2px; }
+.event .row { align-items: baseline; }
+.event time { font-size: 12px; color: var(--muted); flex: none; }
+.event .actions { margin: 2px -10px -4px; }
+.listen-activity .banner { margin: -6px; border-radius: 14px; padding: 8px 12px 4px; }
+.listen-activity .banner:not([hidden]) + .reminders-section { margin-top: 24px; }
+.banner strong { font-size: 17px; }
+.banner p { margin-top: 6px; }
+#lab .panel:last-child { grid-column: 1/-1; }
+#settings .panel:has(#farField) { padding-block: 14px; }
+#settings .panel-head h2 { font-size: 18px; }
+@media (min-width: 760px) {
+  :root { --space: clamp(18px, 2.1vw, 26px); --radius: 22px; }
+  body { grid-template: "header" auto "content" minmax(0, 1fr) / minmax(0, 1fr); }
+  .app-header-inner { min-height: 74px; }
+  .brand h1 { font-size: 25px; }
+  .brand-mark { width: 40px; height: 40px; }
+  nav {
+    grid-area: header;
+    align-self: stretch;
+    justify-self: center;
+    z-index: 1;
+    border: 0;
+    background: transparent;
+  }
+  .nav-items { display: flex; gap: clamp(6px, 1.75vw, 28px); height: calc(100% - 1px); }
+  nav button {
+    position: relative;
+    flex-direction: row;
+    min-height: 44px;
+    gap: 8px;
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+  nav button .nav-icon { width: 20px; height: 20px; }
+  nav button[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 12px -1px;
+    height: 3px;
+    background: currentColor;
+    border-radius: 3px 3px 0 0;
+  }
+  nav button[aria-current="page"] .nav-icon { background: transparent; }
+  .page, .notices { max-width: var(--workspace-width); }
+  .page { padding-block: clamp(22px, 3vw, 36px) 36px; }
+  .page.active { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #settings .panel:has(#farField) { grid-column: 2; grid-row: 2/4; }
+  .hero { min-height: clamp(260px, 38vh, 348px); padding: 32px clamp(30px, 4vw, 52px); }
+  .signal-stage { width: 65%; height: 100%; }
+  .monitor-copy { width: 44%; }
+  .hero h2 { width: 100%; font-size: clamp(36px, 4vw, 48px); margin: 14px 0 9px; }
+  .hero h2.single-target { font-size: clamp(44px, 5.5vw, 64px); }
+  .hero h2.long-target { font-size: 32px; }
+  #monitorDetail { font-size: 15px; }
+  .monitor-status { font-size: 14px; }
+  .monitor-actions { margin-top: 28px; gap: 12px; }
+  .monitor-actions button { flex: none; min-height: 48px; font-size: 15px; padding-inline: 22px; gap: 8px; }
+  .monitor-actions .glyph { width: 20px; height: 20px; }
+  .section-heading { margin-bottom: 19px; }
+  .section-heading h2 { font-size: 19px; }
+  .quick-entry { gap: 14px; }
+  .quick-entry button { min-height: 112px; font-size: 14px; gap: 14px; }
+  .quick-entry .glyph { width: 28px; height: 28px; }
+  .listen-primary, .listen-activity { min-height: 218px; }
+  .task .row { gap: 12px; }
+  .task-meta strong { font-size: 20px; }
+  .task-meta small { font-size: 13px; }
+  .task-marker { width: 48px; height: 48px; border-radius: 15px; }
+  .empty { min-height: 112px; flex-direction: column; gap: 9px; }
+  .empty .bell { width: 70px; height: 60px; }
+  dialog, dialog.sheet { margin: auto; border-radius: 24px; width: 438px; padding: 26px; max-height: calc(100% - 24px); }
+  .sheet-handle { display: none; }
+  dialog h2 { margin-bottom: 20px; }
+  .sheet .dialog-footer { margin-top: 2px; }
+}
+@media (min-width: 760px) and (max-width: 870px) {
+  nav button { padding-inline: 9px; }
+  .nav-items { gap: 4px; }
+}
+@media (max-width: 759px) {
+  .hero h2.medium-target { font-size: clamp(24px, 6vw, 32px); }
+  .signal-stage {
+    height: min(120px, 60%);
+    top: 6px;
+    mask-image: linear-gradient(to right, transparent 6%, #000 45%);
+  }
+  .section-heading { margin-bottom: 8px; }
+}
+@media (max-height: 520px) and (max-width: 759px) {
+  .app-header-inner { min-height: 52px; }
+  .hero { padding: 14px; }
+  .hero h2.single-target { font-size: 34px; }
+  .hero h2.long-target { font-size: 23px; }
+  .monitor-actions { margin-top: 14px; }
+  nav button { min-height: 56px; }
+}
 </style>
 </head>
 <body>
-<div class="app-shell">
-  <aside>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="i-rewind" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1.3 7M4 4.5V10h5.5M12.5 8v5l3 1.5"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><rect x="11" y="10" width="7.2" height="6.4" rx="1"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="m5 20 8.9-9a2 2 0 0 1 2.8 0L21 15.3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5M9 15l1-4 8-8a2.1 2.1 0 0 1 3 3l-8 8-4 1Zm7-10 3 3"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="4" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8.5 11h7m-7 4h5"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 10V6.5A1.5 1.5 0 0 1 3.5 5h17A1.5 1.5 0 0 1 22 6.5V10a2 2 0 0 0 0 4v3.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 17.5V14a2 2 0 0 0 0-4Zm13-5v2m0 4v2m0 4v2"/></symbol>
+    <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14m-7-8v8M8 18l-3 3m11-3 3 3M9 14.5h.1m5.9 0h.1"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5"/><path d="M4 21a8 6.2 0 0 1 16 0"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4M7.5 6v12M12 3v18m4.5-13v8M21 10v4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2a9 9 0 0 1-10.7-10.7A9 9 0 1 0 20.5 14.2Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+  </defs>
+</svg>
+<header class="app-header">
+  <div class="app-header-inner">
     <div class="brand">
-      <div class="mark" aria-hidden="true">听</div>
-      <div class="brand-text">
-        <strong>听界 <span class="ver-tag">V2.6</span></strong>
-        <small>离线方言声学座舱</small>
-      </div>
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" stroke-linecap="round" aria-hidden="true">
+        <path d="M10 7a16.4 16.4 0 0 0 0 26M30 7a16.4 16.4 0 0 1 0 26" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M13.6 16.5v7M20 13v14M26.4 15v10" stroke="var(--ink)" stroke-width="2.8"/>
+      </svg>
+      <h1>听界</h1>
     </div>
-
-    <nav aria-label="主导航">
-      <button data-tab="listen" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        <span>声音监听</span>
+    <div class="header-controls">
+      <button id="themeButton" title="切换深色主题 (Alt+D)" aria-label="切换深色主题">
+        <svg class="glyph" aria-hidden="true"><use href="#i-moon"/></svg>
       </button>
-      <button data-tab="lab">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg>
-        <span>音频实验室</span>
-      </button>
-      <button data-tab="devices">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="3"/><path d="M9 4V2h6v2"/><path d="M9 20v2h6v-2"/></svg>
-        <span>连接手表</span>
-      </button>
-      <button data-tab="settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.44 1.07H21a2 2 0 1 1 0 4h-.09c-.65.07-1.18.47-1.51 1Z"/></svg>
-        <span>设置与隐私</span>
-      </button>
-    </nav>
-
-    <div class="side-meter">
-      <div class="side-meter-top">
-        <span>门控静默比</span>
-        <strong id="sideSleep">0.0%</strong>
-      </div>
-      <div class="meter-bar"><div class="meter-fill" id="sideSleepBar"></div></div>
-      <small id="sideDialectSummary">Dolphin 方言待命</small>
+      <button id="miniButton"><svg class="glyph" aria-hidden="true"><use href="#i-window"/></svg>小窗模式</button>
     </div>
-  </aside>
-
-  <div class="workspace">
-    <header>
-      <div class="header-left">
-        <span class="privacy-tag">100% 本地离线 · 内存 15 秒即焚</span>
-        <span class="status-pill"><i class="status-dot" id="modelDot" aria-hidden="true"></i><small id="modelState">正在加载识别</small></span>
-      </div>
-      <div class="header-right">
-        <button id="themeButton" class="icon-pill" title="切换深浅色主题 (Alt+D)">深色主题</button>
-        <button id="miniButton" class="icon-pill">灵动小窗</button>
-      </div>
-    </header>
-
-    <div id="error" role="alert" hidden>
+  </div>
+</header>
+<main id="content">
+  <div class="notices" id="notices">
+    <div id="error" class="panel row" role="alert" hidden>
       <span id="errorText"></span>
-      <button id="clearError">知道了</button>
+      <button class="text-button" id="clearError">关闭</button>
     </div>
-
-    <main>
-      <section id="listen" class="page active">
-        <div class="intro">
-          <h1>把注意力留给自己</h1>
-          <p>戴耳机等餐或候车时，只把你关心的叫号、检票口变动与原声回溯带到耳边。</p>
+    <aside id="banner" class="banner" hidden aria-label="当前提醒">
+      <div class="row">
+        <div class="banner-title-wrap">
+          <strong id="bannerTitle" aria-live="polite"></strong>
+          <small id="bannerSource"></small>
         </div>
-
-        <div id="banner" class="banner" hidden>
-          <div class="row">
-            <strong id="bannerTitle"></strong>
-            <button id="dismiss">收起</button>
-          </div>
-          <p id="bannerText" hidden></p>
-          <small id="bannerSource" hidden></small>
+        <button class="icon-button text-button" id="dismiss" aria-label="收起提醒">×</button>
+      </div>
+      <p id="bannerText"></p>
+      <div class="actions details-actions">
+        <button class="text-button" id="bannerReplay" hidden>听原声</button>
+        <button class="text-button" id="bannerDetails" hidden>提醒详情</button>
+      </div>
+    </aside>
+  </div>
+  <section id="listen" class="page active">
+    <div class="hero" aria-label="声音监听">
+      <canvas class="signal-stage" id="signal" aria-hidden="true"></canvas>
+      <div class="monitor-copy">
+        <div class="monitor-status" id="monitorIndicator" role="status">
+          <span id="statusDot" class="status-dot" aria-hidden="true"></span>
+          <span id="monitorStatus">准备离线识别</span>
         </div>
+        <h2 id="monitorTitle">声音监听</h2>
+        <p id="monitorDetail">正在加载本地识别模型。</p>
+      </div>
+      <progress class="loading-bar" id="modelLoading" aria-label="正在加载识别模型"></progress>
+      <div class="monitor-actions">
+        <button class="primary" id="heroAdd"><svg class="glyph" aria-hidden="true"><use href="#i-plus"/></svg>添加监听词</button>
+        <button class="hero-secondary" id="toggleMic" aria-keyshortcuts="Alt+M" disabled><svg class="glyph" aria-hidden="true"><use href="#i-mic"/></svg><span id="toggleLabel">直接监听</span></button>
+        <button class="hero-secondary" id="replay5" aria-keyshortcuts="Alt+R" disabled hidden><svg class="glyph" aria-hidden="true"><use href="#i-rewind"/></svg>重听 5 秒</button>
+      </div>
+    </div>
+    <div class="listen-primary">
+      <div class="row section-heading">
+        <h2 id="tasksTitle">快捷添加</h2>
+        <button class="text-button" id="addTask" hidden><svg class="glyph" aria-hidden="true"><use href="#i-plus"/></svg>添加</button>
+      </div>
+      <p id="ocrLoading" role="status" hidden>正在读取票据</p>
+      <div class="quick-entry" id="quickEntry">
+        <button data-quick="openImage"><svg class="glyph" aria-hidden="true"><use href="#i-photo"/></svg>导入票据</button>
+        <button data-quick="manualAdd"><svg class="glyph" aria-hidden="true"><use href="#i-edit"/></svg>手动输入</button>
+        <button data-quick="showPaste"><svg class="glyph" aria-hidden="true"><use href="#i-paste"/></svg>粘贴文字</button>
+      </div>
+      <div id="tasks" class="stack"></div>
+    </div>
+    <div class="listen-activity" id="listenActivity">
+      <div class="reminders-section" id="remindersSection">
+        <div class="row section-heading"><h2>最近提醒</h2></div>
+        <div class="empty" id="noEvents">
+          <svg class="bell" viewBox="0 0 76 64" fill="none" aria-hidden="true">
+            <circle cx="38" cy="32" r="29" fill="#f3f6ff"/>
+            <g stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M25 32c0-8 5-15 13-15s13 7 13 15c0 8 6 8 4 12H21c-2-4 4-4 4-12Z" stroke="#6376bc" fill="#fff"/>
+              <path d="M33 49q5 7 10 0M38 14v3" stroke="#6376bc"/>
+              <path d="M18 20q-4 4-4 11m44-11q4 4 4 11M12 15q-6 6-6 14m58-14q6 6 6 14" stroke="#a3b3e4"/>
+            </g>
+          </svg>
+          <span>暂无提醒</span>
+        </div>
+        <div id="events" class="stack"></div>
+      </div>
+      <div id="captionPanel" hidden>
+        <h2>刚才听到了</h2>
+        <div class="subtitles" id="captions"></div>
+      </div>
+    </div>
+  </section>
 
-        <div class="panel hero">
+    <section id="devices" class="page">
+      <div class="intro">
+        <h1>连接手表</h1>
+        <p>让手表或第二台安卓设备和电脑连上同一 Wi-Fi 或热点。</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="wearStatus">等待手表连接</h2>
+          <span class="badge" id="lanBadge">局域网加密同步</span>
+        </div>
+        <p id="lanIp" class="muted"></p>
+        <div class="code-box"><div class="code" id="pairing"></div></div>
+        <canvas id="pairQr" width="272" height="272" aria-label="离线配对二维码"></canvas>
+        <div class="actions">
+          <button id="copyCode">复制连接码</button>
+          <button id="copyEndpoint">复制地址和连接码</button>
+          <button id="rotateCode">更换连接码</button>
+          <button id="toggleLan" class="primary">允许手表连接</button>
+        </div>
+        <p class="muted" style="margin-top:10px">连接默认关闭。同步时提醒和重听指令会加密，更换连接码后需重新配对。</p>
+      </div>
+      <div class="panel">
+        <h2>连接步骤</h2>
+        <ol style="padding-left:18px;margin:8px 0">
+          <li>在手表安装听界伴侣应用。</li>
+          <li>允许连接后，扫描二维码或输入电脑地址和 16 位连接码。</li>
+          <li>收到提醒后，手表显示字幕并震动，也可以遥控电脑重听声音。</li>
+        </ol>
+        <small>校园网等隔离环境可能阻止设备互访，可改用手机热点；电脑防火墙需允许本程序在私有网络通信。</small>
+      </div>
+    </section>
+
+    <section id="lab" class="page">
+      <div class="intro">
+        <h1>音频实验室</h1>
+        <p>用清晰和带噪声的样本测试本机识别效果。</p>
+      </div>
+      <div class="panel">
+        <h2>叫号与广播</h2>
+        <div class="actions">
+          <button data-demo="run_pitch_1">测试清晰与带噪叫号</button>
+          <button data-demo="run_pitch_2">测试近似号码 A30</button>
+          <button data-demo="run_pitch_station">测试南京南站广播</button>
+          <button data-demo="run_pitch_dialect">测试方言叫号 F12 和 208</button>
+        </div>
+        <small id="demoStatus" style="display:block;margin-top:6px"></small>
+      </div>
+      <div class="panel">
+        <h2>播放与声道</h2>
+        <p class="muted">播放模拟提醒，检查左右声道和背景音乐音量变化。</p>
+        <div class="actions">
+          <button data-sound="LEFT">左声道</button>
+          <button data-sound="RIGHT">右声道</button>
+          <button id="testTone">播放测试音</button>
+        </div>
+        <small id="duckStatus" style="display:block;margin-top:6px"></small>
+      </div>
+      <div class="panel">
+        <h2>实际运行记录</h2>
+        <div id="logs"></div>
+      </div>
+    </section>
+
+    <section id="settings" class="page">
+      <div class="intro">
+        <h1>设置与隐私</h1>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>音频缓存</h2>
+        </div>
+        <p class="muted">只在内存中保留最近 15 秒的声音。提醒原声最多 5 条，每条保留 15 秒。停止监听会立即清空。</p>
+        <small id="bufferText"></small>
+        <div class="actions"><button id="clearBuffer" class="ghost-danger">立即清空声音与提醒</button></div>
+      </div>
+      <div class="panel">
+        <div class="setting">
           <div>
-            <h2 id="monitorTitle">准备好后，开启声音监听</h2>
-            <p id="monitorDetail" class="muted">添加监听词后开启麦克风，声音只在内存中短暂保留。</p>
-            <div class="actions">
-              <button class="primary pill-btn" id="toggleMic" disabled title="快捷键 Alt+M">开始监听</button>
-              <button id="replay5" class="pill-btn" disabled title="快捷键 Alt+R">重听刚才 5 秒</button>
+            <h3>远场高灵敏唤醒</h3>
+            <p>放大较弱的远处广播，限制过高的音量。</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="farField" aria-label="启用远场高灵敏唤醒">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting">
+          <div>
+            <h3>低频过滤</h3>
+            <p>过滤 200 Hz 以下的部分低频噪声和风声。</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="pocket" aria-label="启用低频过滤">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting sensitivity">
+          <div>
+            <div class="row" style="justify-content:flex-start;gap:8px">
+              <h3>监听灵敏度</h3>
+              <span class="badge teal" id="vadVal">-52 dBFS</span>
             </div>
-            <div class="engine-row">
-              <span class="badge" id="voskBadge">Vosk 流式加载中</span>
-              <span class="badge" id="dialectBadge">Dolphin 方言准备中</span>
-            </div>
+            <p>向左更灵敏，向右减少背景声干扰。</p>
           </div>
-          <div class="hero-side" id="heroSide">
-            <span class="db-badge" id="heroDb">待机</span>
-            <canvas id="waveCanvas" aria-label="实时声音波形"></canvas>
-            <div class="buf-track" aria-hidden="true"><div class="buf-fill" id="bufBar"></div></div>
-            <small id="bufferText">尚无声音缓存</small>
-          </div>
-        </div>
-
-        <div class="columns">
-          <div class="panel">
-            <div class="panel-head">
-              <h2>我的监听词</h2>
-              <button id="addTask" class="pill-btn">手动添加</button>
-            </div>
-            <div class="actions" style="margin-top:0">
-              <button id="openImage" class="primary pill-btn">导入票据图片</button>
-              <button id="showPaste" class="pill-btn">粘贴文字</button>
-            </div>
-            <div class="chip-row" aria-label="快捷添加常见场景">
-              <button class="chip" data-quick-kw="A38" data-quick-cat="QUEUE_NUMBER">+ 取餐 A38</button>
-              <button class="chip" data-quick-kw="F12" data-quick-cat="QUEUE_NUMBER">+ 取茶 F12</button>
-              <button class="chip" data-quick-kw="208" data-quick-cat="QUEUE_NUMBER">+ 取药 208</button>
-              <button class="chip" data-quick-kw="12B检票口" data-quick-cat="STATION_GATE">+ 12B检票口</button>
-            </div>
-            <div id="paste" hidden style="margin-top:10px">
-              <label for="sharedText" style="display:block;font-weight:600;margin-bottom:4px">粘贴排号或行程文字</label>
-              <textarea id="sharedText" rows="3" maxlength="8000" placeholder="例如：取餐号 A38 / 取药号 208 / 12B检票口"></textarea>
-              <div class="actions"><button id="parseText" class="primary pill-btn">提取监听词</button></div>
-            </div>
-            <div id="ocr" hidden style="margin-top:10px;padding:11px;background:var(--soft);border:1px solid var(--line);border-radius:12px">
-              <p id="ocrStatus" style="font-weight:600"></p>
-              <div class="actions" id="candidates"></div>
-              <details><summary>查看识别原文</summary><pre id="ocrRaw"></pre></details>
-              <div class="actions"><button id="clearOcr">完成核对</button></div>
-            </div>
-            <div id="tasks" style="margin-top:10px"></div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <h2>最近提醒</h2>
-              <span class="badge teal">原声保留 15 秒</span>
-            </div>
-            <div id="events"></div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h2>刚才听到了</h2>
-            <small>支持点击「+ 盯住」一键加入监听，重要通知请结合原声回放</small>
-          </div>
-          <div class="subtitles" id="captions"></div>
-        </div>
-      </section>
-
-      <section id="lab" class="page">
-        <div class="intro">
-          <h1>音频实验室 · 看清每一次识别</h1>
-          <p>清晰、带噪与方言语音逐帧送入真实离线识别器；使用独立缓存，失败如实显示不补填预设字幕。</p>
-        </div>
-
-        <div class="pipeline-grid">
-          <div class="pipe-step">
-            <small>STAGE 01 · 前级增强与门控</small>
-            <strong>FarField + 两级 VAD</strong>
-            <p class="muted">平稳底噪追踪，仅弱声信号线性增益，保留原始波形。</p>
-          </div>
-          <div class="pipe-step">
-            <small>STAGE 02 · 流式边界锁定</small>
-            <strong>Vosk + QueueNumberMatcher</strong>
-            <p class="muted">流式结果修订撤回，严格拦截 A380/B38 等越界邻号。</p>
-          </div>
-          <div class="pipe-step">
-            <small>STAGE 03 · 句尾双路辅诊</small>
-            <strong>Dolphin 方言 + Wiener 谱减</strong>
-            <p class="muted">仅输出 FUZZY_SUSPECT 人工核对，绝不自动打断音乐。</p>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h2>叫号、广播与方言双引擎演练</h2>
-          <div class="actions">
-            <button data-demo="run_pitch_1" class="pill-btn">测试清晰与带噪叫号</button>
-            <button data-demo="run_pitch_2" class="pill-btn">测试近似号码 A30</button>
-            <button data-demo="run_pitch_station" class="pill-btn">测试南京南站广播</button>
-            <button data-demo="run_pitch_dialect" class="primary pill-btn">测试方言辅助双引擎 (F12 / 208)</button>
-          </div>
-          <small id="demoStatus" style="display:block;margin-top:8px"></small>
-        </div>
-
-        <div class="panel">
-          <h2>票据图片识别（Windows 本机离线 OCR）</h2>
-          <p class="muted">生成示例票据图片，由本机 OCR 引擎实际读取并提取候选监听词。</p>
-          <div class="actions">
-            <button data-sample="TEA" class="pill-btn">取餐样票</button>
-            <button data-sample="TRAIN" class="pill-btn">车票样图</button>
-            <button data-sample="HOSP" class="pill-btn">候诊样票</button>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h2>播放与声道测试</h2>
-          <p class="muted">手动验证双耳声道播报与后台音乐音量降低，不代表检测到真实警报或来车方位判断。</p>
-          <div class="actions">
-            <button data-sound="LEFT" class="pill-btn">左声道</button>
-            <button data-sound="RIGHT" class="pill-btn">右声道</button>
-            <button id="testTone" class="pill-btn">播放测试音</button>
-          </div>
-          <small id="duckStatus" style="display:block;margin-top:8px"></small>
-        </div>
-
-        <div class="panel">
-          <h2>实际运行记录</h2>
-          <div id="logs"></div>
-        </div>
-      </section>
-
-      <section id="devices" class="page">
-        <div class="intro">
-          <h1>抬腕，就能看到提醒</h1>
-          <p>将手表或第二台安卓设备接入同一 Wi-Fi / 热点，输入下方地址与 16 位加密连接码即可联动。</p>
-        </div>
-
-        <div class="topo-bar">
-          <div class="topo-node"><span class="status-dot ready"></span><span>听界桌面主端</span></div>
-          <div class="topo-line" aria-hidden="true"></div>
-          <span class="badge teal">AES-256-CBC + HMAC-SHA256</span>
-          <div class="topo-line" aria-hidden="true"></div>
-          <div class="topo-node"><span class="status-dot" id="topoWearDot"></span><span>WearOS / 伴侣屏</span></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h2 id="wearStatus">等待手表连接</h2>
-            <span class="badge" id="lanBadge">局域网加密同步</span>
-          </div>
-          <p id="lanIp" class="muted"></p>
-          <div class="code-vault">
-            <div class="vault-main">
-              <div>
-                <small style="color:#94a3b8;display:block;margin-bottom:2px">16 位局域网配对连接码</small>
-                <div class="code" id="pairing"></div>
-              </div>
-              <div class="actions">
-                <button id="copyCode" class="pill-btn">复制连接码</button>
-                <button id="copyEndpoint" class="pill-btn">复制地址+连接码</button>
-              </div>
-            </div>
-            <div class="qr-card">
-              <canvas id="pairQr" width="132" height="132" aria-label="局域网离线配对二维码"></canvas>
-              <small>离线配对二维码</small>
-            </div>
-          </div>
-          <div class="actions">
-            <button id="rotateCode" class="pill-btn">更换连接码</button>
-            <button id="toggleLan" class="primary pill-btn">允许手表连接</button>
-          </div>
-          <p class="muted" style="margin-top:10px">连接默认关闭。提醒与重听指令采用基于连接码派生的 AES-256 与 HMAC-SHA256 校验，更换连接码后旧设备需重新配对。</p>
-        </div>
-
-        <div class="panel">
-          <h2>连接步骤</h2>
-          <ol style="padding-left:18px;margin:8px 0">
-            <li>在手表或备用安卓手机安装听界伴侣应用。</li>
-            <li>确认两端处于同一 Wi-Fi / 手机热点，在伴侣端输入上方地址与连接码。</li>
-            <li>收到提醒后，手表显示字幕并震动，也可以一键遥控电脑重听刚才的原声。</li>
-          </ol>
-          <small>校园网等 AP 隔离环境可能阻止设备互访，可改用手机热点；电脑防火墙需允许本程序在私有网络通信。</small>
-        </div>
-      </section>
-
-      <section id="settings" class="page">
-        <div class="intro">
-          <h1>设置与隐私</h1>
-          <p>你决定何时监听、保留什么，以及如何收到提醒。</p>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h2>声音的内存保留方式</h2>
-            <span class="badge emerald">零本地音频文件落盘</span>
-          </div>
-          <p class="muted">声音仅在内存环形缓冲区流转。循环缓存保留最近 15 秒；提醒音频最多保留 5 条，每条 15 秒后归零擦除。暂停监听立即清空。</p>
-          <div class="actions">
-            <button id="clearBuffer" class="ghost-danger pill-btn">立即清空声音与提醒</button>
-            <button data-tab="lab" class="pill-btn">前往音频实验室</button>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="setting">
-            <div>
-              <h3>远场高灵敏唤醒</h3>
-              <p>增强远处的小声广播，正常幅度保持波形，仅在接近满幅时限制峰值。效果取决于机身麦克风和环境噪声。</p>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="farField" aria-label="启用远场高灵敏唤醒">
-              <span class="slider"></span>
-            </label>
-          </div>
-          <div class="setting">
-            <div>
-              <h3>低频过滤</h3>
-              <p>手动启用 200Hz 高通滤波，削弱部分低频背景与风声（电脑无手机的贴身传感器）。</p>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="pocket" aria-label="启用低频过滤">
-              <span class="slider"></span>
-            </label>
-          </div>
-          <div class="setting">
-            <div>
-              <div class="row" style="justify-content:flex-start;gap:8px">
-                <h3>监听灵敏度</h3>
-                <span class="badge teal" id="vadVal">-52 dBFS</span>
-              </div>
-              <p>向左更灵敏（远场微弱广播推荐 -52 或更低），向右减少安静背景处理。</p>
-            </div>
-            <div class="range-wrap">
-              <input type="range" id="vad" min="-62" max="-25" value="-52" aria-label="监听灵敏度">
-            </div>
+          <div class="range-wrap">
+            <input type="range" id="vad" min="-62" max="-25" value="-52" aria-label="监听灵敏度">
           </div>
           <div class="preset-row" aria-label="监听灵敏度预设">
-            <button type="button" class="preset-btn" data-vad-preset="-55">远场弱广播 (-55)</button>
-            <button type="button" class="preset-btn" data-vad-preset="-48">日常均衡 (-48)</button>
-            <button type="button" class="preset-btn" data-vad-preset="-36">安静近场 (-36)</button>
+            <button type="button" class="preset-btn" data-vad-preset="-55">远场 −55</button>
+            <button type="button" class="preset-btn" data-vad-preset="-48">日常 −48</button>
+            <button type="button" class="preset-btn" data-vad-preset="-36">近场 −36</button>
           </div>
-          <div class="setting">
-            <div>
-              <h3>方言与口音辅助识别</h3>
-              <p>内置 Dolphin 离线方言模型，句尾补充识别川渝、南方等口音叫号与站名；仅提示人工核对，绝不自动打断音乐。</p>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="dialectReview" aria-label="方言与口音辅助识别">
-              <span class="slider"></span>
-            </label>
-          </div>
-          <div class="stat-strip" id="dialectReviewStatus">正在初始化 Dolphin 方言模型</div>
-          <div class="setting">
-            <div>
-              <h3>语句结束后降噪复核</h3>
-              <p>首遍未命中时对句尾做一次 Wiener 降噪再识别，结果只提示人工核对。会增加推理开销，可随时关闭。</p>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="noiseReview" aria-label="语句结束后降噪复核">
-              <span class="slider"></span>
-            </label>
-          </div>
-          <div class="stat-strip" id="noiseReviewStatus">降噪复核就绪</div>
         </div>
-
-        <div class="panel">
-          <h2>运行遥测与快捷键</h2>
-          <div class="diag-grid">
-            <div class="diag-card"><span>门控静默帧占比</span><strong id="diagSleep">0.0%</strong></div>
-            <div class="diag-card"><span>处理队列丢帧</span><strong id="diagDrop">0</strong></div>
-            <div class="diag-card"><span>当前输入声压</span><strong id="diagDb">待机</strong></div>
+        <div class="setting">
+          <div>
+            <h3>方言与口音辅助识别</h3>
+            <p>用 Dolphin 补充识别口音较重的广播，结果需手动核对。</p>
           </div>
-          <p id="diagnostics" class="muted" style="font-size:12px"></p>
-          <p style="margin-top:6px"><small>快捷键：Alt+M 开始/暂停监听 · Alt+R 重听最近 5 秒 · Alt+D 切换深浅主题。</small></p>
-          <p style="margin-top:4px"><small>静默帧占比是门控休眠统计，不是整机耗电节省率；匹配分表示文本与同音相似程度，不能视作识别正确概率。</small></p>
+          <label class="switch">
+            <input type="checkbox" id="dialectReview" aria-label="方言与口音辅助识别">
+            <span class="slider"></span>
+          </label>
         </div>
-      </section>
-    </main>
-  </div>
-</div>
+        <small id="dialectReviewStatus"></small>
+        <div class="setting">
+          <div>
+            <h3>语句结束后降噪复核</h3>
+            <p>未命中时降噪重试，结果需手动确认。开启后会增加处理量。</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="noiseReview" aria-label="语句结束后降噪复核">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <small id="noiseReviewStatus" style="display:block;margin-top:8px"></small>
+      </div>
+      <div class="panel">
+        <h2>运行信息</h2>
+        <div class="diag-grid">
+          <div class="diag-card"><span>门控静默帧占比</span><strong id="diagSleep">0.0%</strong></div>
+          <div class="diag-card"><span>处理队列丢帧</span><strong id="diagDrop">0</strong></div>
+          <div class="diag-card"><span>当前输入电平</span><strong id="diagDb">待机</strong></div>
+        </div>
+        <small id="modelState"></small>
+        <p style="margin-top:6px"><small>静默帧占比反映门控休眠时间，匹配分反映文本与读音的相似程度。</small></p>
+        <p style="margin-top:4px"><small>语音与票据识别全部在本机完成。任务配置和连接码保存在应用目录，环境音频与字幕不会持久化。</small></p>
+      </div>
+    </section>
+</main>
+<nav aria-label="主导航">
+  <div class="nav-items">
+    <button data-tab="listen" aria-current="page">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></span>
+      <span>监听</span>
+    </button>
+    <button data-tab="devices">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="3"/><path d="M9 4V2h6v2"/><path d="M9 20v2h6v-2"/></svg></span>
+      <span>手表</span>
+    </button>
+    <button data-tab="lab">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg></span>
+      <span>实验室</span>
+    </button>
+    <button data-tab="settings">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.44 1.07H21a2 2 0 1 1 0 4h-.09c-.65.07-1.18.47-1.51 1Z"/></svg></span>
+      <span>设置</span>
+    </button>
+    </div>
+</nav>
 
 <div id="mini">
   <i class="status-dot" id="miniDot" aria-hidden="true"></i>
-  <canvas id="miniWave" aria-hidden="true"></canvas>
+  <canvas id="miniWave" width="112" height="60" aria-hidden="true"></canvas>
   <div id="miniText"><strong>听界</strong><p>等待声音提醒</p></div>
   <button id="miniToggleMic" disabled>监听</button>
-  <button id="miniReplay">重听 5 秒</button>
+  <button id="miniReplay" disabled>重听 5 秒</button>
   <button id="miniExit" class="primary">展开</button>
 </div>
 
-<dialog id="editor">
+<dialog id="taskOptions" aria-labelledby="taskOptionsTitle">
+  <h2 id="taskOptionsTitle"></h2>
+  <div class="stack">
+    <button id="editSelectedTask">修改监听词</button>
+    <button id="resetSelectedTask" hidden>恢复自动提醒</button>
+    <button id="finishSelectedTask" class="ghost-danger">结束监听</button>
+  </div>
+  <div class="actions dialog-footer">
+    <button class="text-button" data-close="taskOptions">关闭</button>
+  </div>
+</dialog>
+
+<dialog id="editor" aria-labelledby="editorTitle">
   <form id="taskForm">
     <h2 id="editorTitle">添加监听词</h2>
-    <label>排号、车站或姓名<input id="keyword" maxlength="40" required autocomplete="off" placeholder="如：A38、8A检票口、张明"></label>
-    <label>类型
+    <label class="field">排号、车站或姓名<input id="keyword" maxlength="40" required autocomplete="off" placeholder="如：A38、8A检票口、张明"></label>
+    <label class="field">类型
       <select id="category">
-        <option value="QUEUE_NUMBER">排号 / 取餐 / 取药</option>
+        <option value="QUEUE_NUMBER">排号 / 取餐</option>
         <option value="STATION_GATE">车站 / 检票口</option>
         <option value="PERSONAL_NAME">姓名</option>
         <option value="CUSTOM">自定义</option>
       </select>
     </label>
-    <label id="ttlLabel">多少分钟后结束<input id="ttl" type="number" min="1" max="1440" value="60" required></label>
-    <div class="actions" style="justify-content:flex-end">
-      <button type="button" id="cancelEditor" class="pill-btn">取消</button>
-      <button type="submit" class="primary pill-btn">保存</button>
+    <label class="field" id="ttlLabel">监听时长（分钟）<input id="ttl" type="number" min="1" max="1440" value="60" required></label>
+    <div class="actions dialog-footer">
+      <button class="text-button" type="button" id="cancelEditor">取消</button>
+      <button type="submit" class="primary">保存</button>
     </div>
   </form>
 </dialog>
 
+<dialog id="addOptions" class="sheet" aria-labelledby="addTitle">
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <h2 id="addTitle">添加监听词</h2>
+  <div class="stack">
+    <button id="openImage"><svg class="glyph" aria-hidden="true"><use href="#i-photo"/></svg>导入票据图片</button>
+    <button id="manualAdd"><svg class="glyph" aria-hidden="true"><use href="#i-edit"/></svg>手动输入</button>
+    <button id="showPaste"><svg class="glyph" aria-hidden="true"><use href="#i-paste"/></svg>粘贴文字</button>
+    <button id="showSamples" class="text-button">使用示例票据</button>
+  </div>
+  <div class="actions">
+    <button class="chip" data-quick-kw="A38" data-quick-cat="QUEUE_NUMBER">+ 取餐 A38</button>
+    <button class="chip" data-quick-kw="F12" data-quick-cat="QUEUE_NUMBER">+ 取茶 F12</button>
+    <button class="chip" data-quick-kw="208" data-quick-cat="QUEUE_NUMBER">+ 取药 208</button>
+    <button class="chip" data-quick-kw="12B检票口" data-quick-cat="STATION_GATE">+ 12B检票口</button>
+  </div>
+  <div class="actions dialog-footer"><button class="text-button" data-close="addOptions">取消</button></div>
+</dialog>
+
+<dialog id="samplePicker" aria-labelledby="sampleTitle">
+  <h2 id="sampleTitle">示例票据</h2>
+  <div class="stack">
+    <button data-sample="TEA">取餐样票</button>
+    <button data-sample="TRAIN">车票样图</button>
+    <button data-sample="HOSP">候诊样票</button>
+  </div>
+  <div class="actions dialog-footer"><button class="text-button" data-close="samplePicker">关闭</button></div>
+</dialog>
+
+<dialog id="pasteDialog" aria-labelledby="pasteTitle">
+  <h2 id="pasteTitle">粘贴文字</h2>
+  <label class="field" for="sharedText">排号或行程文字</label>
+  <textarea id="sharedText" rows="3" maxlength="8000" placeholder="例如：取餐号 A38"></textarea>
+  <div class="actions dialog-footer">
+    <button class="text-button" data-close="pasteDialog">取消</button>
+    <button class="primary" id="parseText">提取监听词</button>
+  </div>
+</dialog>
+
+<dialog id="ocr" aria-labelledby="ocrTitle">
+  <h2 id="ocrTitle">核对票据信息</h2>
+  <p id="ocrStatus" class="muted"></p>
+  <div id="candidates" class="actions"></div>
+  <details><summary>查看识别原文</summary><pre id="ocrRaw"></pre></details>
+  <div class="actions dialog-footer"><button id="clearOcr" class="text-button">完成</button></div>
+</dialog>
+
+<dialog id="eventDetails" aria-labelledby="eventDetailsTitle">
+  <h2 id="eventDetailsTitle"></h2>
+  <div id="eventDetailsBody" class="stack"></div>
+  <div class="actions dialog-footer"><button class="text-button" data-close="eventDetails">关闭</button></div>
+</dialog>
+
 <script>
 'use strict';
-const el=id=>document.getElementById(id),
-      send=(cmd,data={})=>chrome.webview.postMessage(JSON.stringify(Object.assign({cmd:cmd},data)));
-let st={},tel={},editing='',token=0,ctx=null,source=null,tone=null,toneGain=null,toneBusy=false;
-let serverSkewMs=0;
-const signatures={};
-const IDLE_WAVE=[.22,.34,.28,.45,.62,.40,.25,.52,.78,.48,.30,.64,.88,.55,.35,.72,.92,.60,.36,.70,.86,.52,.32,.60,.74,.44,.26,.48,.60,.38,.24,.40,.50,.32,.26,.20];
-const smoothBars=new Array(36).fill(0.18);
 
-function node(tag,value,cls=''){const n=document.createElement(tag);if(value!==undefined&&value!==null)n.textContent=value;if(cls)n.className=cls;return n;}
-function btn(label,fn,cls=''){const n=node('button',label,cls);n.onclick=fn;return n;}
-function changed(key,value,render){const sig=JSON.stringify(value);if(signatures[key]!==sig){signatures[key]=sig;render();}}
-function svgEl(pathHtml,cls=''){
-  const wrap=document.createElement('div');
-  wrap.className=cls;
-  wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+pathHtml+'</svg>';
-  return wrap;
-}
-function taskIcon(cat){
-  if(cat==='STATION_GATE')return svgEl('<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16"/><circle cx="8.5" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/><path d="M8 17l-2 4M16 17l2 4"/>','task-ico s');
-  if(cat==='PERSONAL_NAME')return svgEl('<circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.5 4.8-5 8-5s6.4 1.5 8 5"/>','task-ico n');
-  if(cat==='CUSTOM')return svgEl('<polygon points="12 3 15 9 21 10 16.5 14.5 17.5 21 12 18 6.5 21 7.5 14.5 3 10 9 9 12 3"/>','task-ico c');
-  return svgEl('<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/><path d="M9 9h6M9 13h4"/>','task-ico q');
-}
-function tab(id){
-  document.querySelectorAll('.page').forEach(n=>n.classList.toggle('active',n.id===id));
-  document.querySelectorAll('nav [data-tab]').forEach(n=>{if(n.dataset.tab===id)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
-}
-document.querySelectorAll('[data-tab]').forEach(n=>n.onclick=()=>tab(n.dataset.tab));
+const el = id => document.getElementById(id);
+const send = (cmd, data = {}) => chrome.webview.postMessage(JSON.stringify({cmd, ...data}));
+let st = {tasks: [], events: [], subtitles: []};
+let tel = {};
+let editing = '';
+let detailsId = '';
+let pendingWake = null;
+let serverSkewMs = 0;
+let token = 0, ctx = null, source = null, tone = null, toneGain = null, toneBusy = false;
+const signatures = {};
+const wideLayout = window.matchMedia('(min-width: 760px)');
 
-function category(){const name=el('category').value==='PERSONAL_NAME';el('ttlLabel').hidden=name;el('ttl').required=!name;}
-function edit(task,prefill=''){
-  editing=task?task.id:'';
-  el('keyword').value=task?task.keyword:prefill;
-  el('category').value=task?task.category:'QUEUE_NUMBER';
-  el('ttl').value=task&&task.minutes?Math.max(1,task.minutes):60;
-  el('editorTitle').textContent=task?'修改监听词':'添加监听词';
+function node(tag, value = '', cls = '') {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  if (cls) element.className = cls;
+  return element;
+}
+
+function btn(label, onClick, cls = '') {
+  const button = node('button', label, cls);
+  button.onclick = onClick;
+  return button;
+}
+
+function changed(key, value, render) {
+  const signature = JSON.stringify(value);
+  if (signatures[key] !== signature) {
+    signatures[key] = signature;
+    render();
+  }
+}
+
+function placeBanner() {
+  const banner = el('banner');
+  const docked = wideLayout.matches && el('listen').classList.contains('active');
+  const parent = el(docked ? 'listenActivity' : 'notices');
+  if (banner.parentElement === parent) return;
+  const focused = banner.contains(document.activeElement) ? document.activeElement : null;
+  if (docked) parent.prepend(banner);
+  else parent.append(banner);
+  focused?.focus({preventScroll: true});
+}
+wideLayout.addEventListener('change', placeBanner);
+placeBanner();
+
+function tab(id) {
+  document.querySelectorAll('.page').forEach(page => page.classList.toggle('active', page.id === id));
+  document.querySelectorAll('[data-tab]').forEach(button => {
+    if (button.dataset.tab === id) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  placeBanner();
+  el('content').scrollTop = 0;
+}
+
+document.querySelectorAll('[data-tab]').forEach(button => button.onclick = () => tab(button.dataset.tab));
+document.querySelectorAll('[data-close]').forEach(button => {
+  button.onclick = () => el(button.dataset.close).close();
+});
+
+function category() {
+  const isName = el('category').value === 'PERSONAL_NAME';
+  el('ttlLabel').hidden = isName;
+  el('ttl').disabled = isName;
+  el('ttl').required = !isName;
+}
+
+function edit(task, prefill = '') {
+  editing = task?.id || '';
+  el('keyword').value = task?.keyword || prefill;
+  el('category').value = task?.category || 'QUEUE_NUMBER';
+  el('ttl').value = task?.minutes ? Math.max(1, task.minutes) : 60;
+  el('editorTitle').textContent = task ? '修改监听词' : '添加监听词';
   category();
   el('editor').showModal();
   el('keyword').focus();
 }
-el('category').onchange=category;
-el('addTask').onclick=()=>edit(null);
-el('cancelEditor').onclick=()=>el('editor').close();
-el('taskForm').onsubmit=e=>{
-  e.preventDefault();
-  if(!el('taskForm').reportValidity())return;
-  send('add_task',{id:editing,keyword:el('keyword').value.trim(),category:el('category').value,ttl:Number(el('ttl').value)});
+
+function showTaskOptions(task) {
+  const dialog = el('taskOptions');
+  el('taskOptionsTitle').textContent = task.keyword;
+  el('editSelectedTask').onclick = () => { dialog.close(); edit(task); };
+  el('resetSelectedTask').hidden = !task.manualReview;
+  el('resetSelectedTask').onclick = () => { dialog.close(); send('reset_task_review', {id: task.id}); };
+  el('finishSelectedTask').onclick = () => { dialog.close(); send('remove_task', {id: task.id}); };
+  dialog.showModal();
+}
+
+document.querySelectorAll('[data-quick]').forEach(button => {
+  button.onclick = () => el(button.dataset.quick).click();
+});
+el('category').onchange = category;
+el('addTask').onclick = el('heroAdd').onclick = () => el('addOptions').showModal();
+el('manualAdd').onclick = () => { el('addOptions').close(); edit(null); };
+el('showSamples').onclick = () => { el('addOptions').close(); el('samplePicker').showModal(); };
+el('openImage').onclick = () => { el('addOptions').close(); send('open_ticket_image'); };
+el('showPaste').onclick = () => {
+  el('addOptions').close();
+  el('pasteDialog').showModal();
+  el('sharedText').focus();
+};
+el('parseText').onclick = () => {
+  const text = el('sharedText').value.trim();
+  if (!text) return el('sharedText').focus();
+  el('pasteDialog').close();
+  send('parse_text', {text});
+};
+el('cancelEditor').onclick = () => el('editor').close();
+el('taskForm').onsubmit = event => {
+  event.preventDefault();
+  if (!el('taskForm').reportValidity()) return;
+  const keyword = el('keyword').value.trim();
+  if (!keyword) return el('keyword').focus();
+  send('add_task', {id: editing, keyword, category: el('category').value, ttl: Number(el('ttl').value)});
   el('editor').close();
 };
-
-const commands={
-  toggleMic:'toggle_mic',miniToggleMic:'toggle_mic',replay5:'replay_5s',miniReplay:'replay_5s',
-  miniExit:'toggle_mini_capsule',miniButton:'toggle_mini_capsule',themeButton:'toggle_theme',
-  openImage:'open_ticket_image',clearError:'clear_error',clearOcr:'clear_ocr',
-  dismiss:'dismiss',clearBuffer:'clear_buffer',copyCode:'copy_pairing',copyEndpoint:'copy_full_endpoint',
-  rotateCode:'rotate_pairing',toggleLan:'toggle_lan'
+el('ocr').addEventListener('cancel', () => send('clear_ocr'));
+el('clearOcr').onclick = () => { el('ocr').close(); send('clear_ocr'); };
+el('dismiss').onclick = () => {
+  pendingWake = null;
+  send('dismiss');
 };
-Object.keys(commands).forEach(id=>el(id).onclick=()=>send(commands[id]));
-el('showPaste').onclick=()=>{el('paste').hidden=!el('paste').hidden;if(!el('paste').hidden)el('sharedText').focus();};
-el('parseText').onclick=()=>send('parse_text',{text:el('sharedText').value});
-el('pocket').onchange=()=>send('toggle_pocket');
-el('farField').onchange=()=>send('toggle_far_field');
-el('dialectReview').onchange=()=>send('toggle_dialect_review');
-el('noiseReview').onchange=()=>send('toggle_noise_review');
-function updateVadPresets(val){
-  const v=Math.round(Number(val));
-  document.querySelectorAll('[data-vad-preset]').forEach(b=>b.classList.toggle('active',Math.abs(Number(b.dataset.vadPreset)-v)<=2));
-}
-el('vad').oninput=()=>{el('vadVal').textContent=el('vad').value+' dBFS';updateVadPresets(el('vad').value);};
-el('vad').onchange=()=>send('set_vad',{db:Number(el('vad').value)});
-document.querySelectorAll('[data-vad-preset]').forEach(n=>n.onclick=()=>{
-  const v=Number(n.dataset.vadPreset);
-  el('vad').value=v;el('vadVal').textContent=v+' dBFS';updateVadPresets(v);send('set_vad',{db:v});
-});
-document.querySelectorAll('[data-quick-kw]').forEach(n=>n.onclick=()=>send('add_task',{id:'',keyword:n.dataset.quickKw,category:n.dataset.quickCat,ttl:n.dataset.quickCat==='STATION_GATE'?180:60}));
-document.querySelectorAll('[data-demo]').forEach(n=>n.onclick=()=>send(n.dataset.demo));
-document.querySelectorAll('[data-sample]').forEach(n=>n.onclick=()=>{tab('listen');send('sample_ocr',{type:n.dataset.sample});});
-document.querySelectorAll('[data-sound]').forEach(n=>n.onclick=()=>send('run_hazard',{direction:n.dataset.sound}));
-el('mini').addEventListener('mousedown',e=>{if(e.button===0&&!e.target.closest('button'))send('drag_window');});
-document.addEventListener('keydown',e=>{
-  if(!e.altKey)return;
-  const tag=(e.target&&e.target.tagName)||'';
-  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
-  const k=e.key.toLowerCase();
-  if(k==='m'&&!el('toggleMic').disabled){e.preventDefault();el('toggleMic').click();}
-  else if(k==='r'&&!el('replay5').disabled){e.preventDefault();el('replay5').click();}
-  else if(k==='d'){e.preventDefault();el('themeButton').click();}
-});
+el('bannerReplay').onclick = () => send('replay_event', {id: el('bannerReplay').dataset.audioEvent, enhanced: false});
+el('bannerDetails').onclick = () => openDetails(el('bannerDetails').dataset.eventId);
+el('eventDetails').addEventListener('close', () => { if (!el('eventDetails').open) detailsId = ''; });
 
-function captions(){
-  const box=el('captions');
-  const sig=JSON.stringify([tel.partial||'',st.subtitles||[]]);
-  if(signatures.captions===sig)return;
-  signatures.captions=sig;
-  box.replaceChildren();
-  const hasAny=(tel.partial&&tel.partial.trim())||(st.subtitles&&st.subtitles.length);
-  if(!hasAny){
-    box.append(node('small','开启监听后，这里实时流式显示听到的语音片段与方言参考字幕。','muted'));
+const commands = {
+  toggleMic: 'toggle_mic', replay5: 'replay_5s', miniReplay: 'replay_5s',
+  miniExit: 'toggle_mini_capsule', miniButton: 'toggle_mini_capsule',
+  clearError: 'clear_error', clearBuffer: 'clear_buffer', copyCode: 'copy_pairing',
+  rotateCode: 'rotate_pairing', toggleLan: 'toggle_lan', copyEndpoint: 'copy_full_endpoint',
+  themeButton: 'toggle_theme', miniToggleMic: 'toggle_mic'
+};
+Object.entries(commands).forEach(([id, command]) => el(id).onclick = () => send(command));
+el('pocket').onchange = () => send('toggle_pocket');
+el('farField').onchange = () => send('toggle_far_field');
+el('noiseReview').onchange = () => send('toggle_noise_review');
+el('dialectReview').onchange = () => send('toggle_dialect_review');
+
+function updateVadPresets(value) {
+  const db = Math.round(Number(value));
+  el('vadVal').textContent = db + ' dBFS';
+  document.querySelectorAll('[data-vad-preset]').forEach(button => {
+    const selected = Number(button.dataset.vadPreset) === db;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+}
+el('vad').oninput = () => updateVadPresets(el('vad').value);
+el('vad').onchange = () => send('set_vad', {db: Number(el('vad').value)});
+document.querySelectorAll('[data-vad-preset]').forEach(button => button.onclick = () => {
+  el('vad').value = button.dataset.vadPreset;
+  updateVadPresets(button.dataset.vadPreset);
+  el('vad').onchange();
+});
+document.querySelectorAll('[data-quick-kw]').forEach(button => button.onclick = () => {
+  const category = button.dataset.quickCat;
+  el('addOptions').close();
+  send('add_task', {id: '', keyword: button.dataset.quickKw, category, ttl: category === 'STATION_GATE' ? 180 : 60});
+});
+el('mini').addEventListener('mousedown', event => {
+  if (event.button === 0 && !event.target.closest('button')) send('drag_window');
+});
+document.addEventListener('keydown', event => {
+  if (!event.altKey || event.repeat || event.target.matches('input,textarea,select') || document.querySelector('dialog[open]')) return;
+  const shortcut = {m: 'toggleMic', r: 'replay5', d: 'themeButton'}[event.key.toLowerCase()];
+  if (shortcut && !el(shortcut).disabled) {
+    event.preventDefault();
+    el(shortcut).click();
+  }
+});
+document.querySelectorAll('[data-demo]').forEach(button => button.onclick = () => send(button.dataset.demo));
+document.querySelectorAll('[data-sample]').forEach(button => {
+  button.onclick = () => {
+    if (el('samplePicker').open) el('samplePicker').close();
+    tab('listen');
+    send('sample_ocr', {type: button.dataset.sample});
+  };
+});
+document.querySelectorAll('[data-sound]').forEach(button => button.onclick = () => send('run_hazard', {direction: button.dataset.sound}));
+
+const signal = el('signal');
+let previousSignal = '';
+function paintSignal() {
+  const width = signal.clientWidth, height = signal.clientHeight;
+  if (!width || !height) return;
+  const live = Boolean(tel.isMonitoring);
+  const scale = Math.max(live ? 1 : 2, window.devicePixelRatio || 1);
+  const levels = live ? tel.bars || [] : [];
+  const key = [width, height, scale, live, wideLayout.matches, st.darkTheme, ...levels].join(',');
+  if (previousSignal === key) return;
+  previousSignal = key;
+  const w = Math.round(width * scale), h = Math.round(height * scale);
+  if (signal.width !== w || signal.height !== h) {
+    signal.width = w;
+    signal.height = h;
+  }
+  const ctx = signal.getContext('2d');
+  ctx.setTransform(w/width, 0, 0, h/height, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  // Keep the resting graphic still. Only microphone samples drive the live envelope.
+  const amplitude = live ? Math.min(1, Math.max(0, ...levels)) : 1;
+  const envelope = live ? .24 + .9 * Math.sqrt(amplitude) : 1;
+  const x = n => n * width;
+  const y = n => (.5 + (n - .5) * envelope) * height;
+  const ink = ctx.createLinearGradient(0,0,width,0);
+  for (const [position, color] of [[0,'#516fe600'],[.22,'#849eff52'],[.44,'#4366dcbd'],
+      [.61,'#2f48bbef'],[.76,'#405cdcf0'],[.91,'#6588edbd'],[1,'#789df082']]) {
+    ink.addColorStop(position, color);
+  }
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = wideLayout.matches ? 1.15 : .85;
+  const count = wideLayout.matches ? 42 : 28;
+  for (let i=0; i<=count; i++) {
+    const t = i/count, bend = Math.sin(Math.PI*t);
+    ctx.globalAlpha = (.86 - .36*bend) * (live ? .31 : 1);
+    ctx.beginPath();
+    ctx.moveTo(0, y(.53));
+    ctx.bezierCurveTo(x(.14),y(.53-.06*t), x(.18),y(.39+.22*t), x(.27),y(.39+.22*t));
+    ctx.bezierCurveTo(x(.36),y(.39+.22*t), x(.39+.06*t),y(.71-.40*t), x(.48+.06*t),y(.71-.40*t));
+    ctx.bezierCurveTo(x(.59+.06*t),y(.71-.40*t), x(.60+.09*t),y(.14+.67*t), x(.71+.09*t),y(.14+.67*t));
+    ctx.bezierCurveTo(x(.82+.09*t),y(.14+.67*t), x(.83+.05*t),y(.84-.57*t), x(1.05),y(.57-.32*t));
+    ctx.stroke();
+  }
+  if (!live) return;
+  const step = width*.65 / (levels.length || 36);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = st.darkTheme ? '#aab9ff' : '#33499e';
+  ctx.lineWidth = Math.min(step*.42, 4);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let i=0; i<(levels.length || 36); i++) {
+    const pos = width*.24 + step*(i+.5);
+    const half = .6 + Math.min(1, Math.max(0, levels[i] || 0)) * height*.33;
+    ctx.moveTo(pos, height/2-half);
+    ctx.lineTo(pos, height/2+half);
+  }
+  ctx.stroke();
+}
+new ResizeObserver(paintSignal).observe(signal);
+
+function paintMiniWave() {
+  const canvas = el('miniWave');
+  if (!canvas.clientWidth) return;
+  const ctx = canvas.getContext('2d');
+  const bars = tel.isMonitoring ? tel.bars || [] : [];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--primary');
+  for (let i = 0; i < 14; i++) {
+    const peak = bars[Math.floor(i * bars.length / 14)] || 0;
+    const height = tel.isMonitoring ? 4 + Math.min(1, peak) * 50 : 8 + 20 * Math.sin(i * Math.PI / 13) ** 2 * (i % 2 ? 1.6 : .8);
+    ctx.fillRect(i * 8, (canvas.height - height) / 2, 4, height);
+  }
+}
+
+function remainingLabel(task) {
+  if (task.minutes === null) return '持续监听';
+  return task.minutes > 0 ? '剩余 ' + task.minutes + ' 分钟' : '剩余不足 1 分钟';
+}
+
+function renderMonitor() {
+  const listening = Boolean(tel.isMonitoring);
+  const canReplay = (tel.bufSec || 0) > 0;
+  changed('monitor', [st.tasks, listening, canReplay, tel.ready, tel.modelMsg], () => {
+    const active = st.tasks.filter(task => task.active);
+    const needsTask = !listening && active.length === 0;
+    const single = active.length === 1 ? active[0] : null;
+    el('monitorStatus').textContent = listening ? '正在监听' : tel.ready ? '未开启监听' : '准备离线识别';
+    el('statusDot').classList.toggle('live', listening);
+    el('monitorTitle').classList.toggle('single-target', Boolean(single));
+    el('monitorTitle').classList.toggle('medium-target', Boolean(single && single.keyword.length > 4 && single.keyword.length <= 7));
+    el('monitorTitle').classList.toggle('long-target', Boolean(single && single.keyword.length > 7));
+    el('monitorTitle').title = single?.keyword || '';
+    el('monitorTitle').textContent = single ? single.keyword
+      : active.length > 1 ? active.length + ' 个监听词' : '声音监听';
+    el('monitorDetail').textContent = !tel.ready && !listening ? tel.modelMsg || '正在加载本地识别模型。'
+      : listening && single ? '电脑麦克风 · 本地识别'
+      : single ? single.catLabel + ' · ' + remainingLabel(single)
+      : active.length > 1 ? active.slice(0, 3).map(task => task.keyword).join('、')
+      : listening ? '麦克风已开启，当前没有生效的监听词。'
+      : st.tasks.length ? '所有监听词均已暂停，可在下方重新开启。'
+      : '添加取餐号、站名或姓名，听到时提醒你。';
+    el('modelLoading').hidden = tel.ready || listening;
+    el('heroAdd').hidden = !needsTask;
+    el('toggleMic').className = needsTask ? 'hero-secondary' : 'primary';
+    el('toggleMic').disabled = el('miniToggleMic').disabled = !tel.ready && !listening;
+    el('miniToggleMic').textContent = listening ? '停止' : '监听';
+    el('miniDot').classList.toggle('live', listening);
+    el('toggleLabel').textContent = listening ? '停止监听' : needsTask ? '直接监听' : '开始监听';
+    el('toggleMic').querySelector('use').setAttribute('href', listening ? '#i-stop' : '#i-mic');
+    el('replay5').hidden = needsTask && !canReplay;
+    el('replay5').disabled = el('miniReplay').disabled = !canReplay;
+    el('replay5').title = canReplay ? '回听最近 5 秒' : '有声音缓存后可回听';
+    const hasTasks = st.tasks.length > 0;
+    el('quickEntry').hidden = hasTasks;
+    el('addTask').hidden = !hasTasks;
+    el('tasksTitle').textContent = hasTasks ? '监听词' : '快捷添加';
+  });
+  if (document.body.classList.contains('mini')) paintMiniWave();
+  else paintSignal();
+}
+
+function renderTasks() {
+  el('tasks').replaceChildren(...st.tasks.map(task => {
+    const card = node('article', '', 'task' + (task.active ? '' : ' off'));
+    const head = node('div', '', 'row');
+    const info = node('div', '', 'task-meta');
+    const expiry = remainingLabel(task);
+    info.append(node('strong', task.keyword), node('small', task.catLabel + ' · ' + (task.active ? (task.manualReview ? '仅提示核对' : expiry) : '已暂停')));
+    const toggle = btn('', () => send('toggle_task', {id: task.id}), 'task-toggle');
+    toggle.setAttribute('role', 'switch');
+    toggle.setAttribute('aria-label', '监听 ' + task.keyword);
+    toggle.setAttribute('aria-checked', String(task.active));
+    toggle.append(node('span'));
+    const marker = node('span', '', 'task-marker');
+    const icons = {QUEUE_NUMBER: 'ticket', STATION_GATE: 'train', PERSONAL_NAME: 'person'};
+    const icon = el('heroAdd').querySelector('svg').cloneNode(true);
+    icon.querySelector('use').setAttribute('href', '#i-' + (icons[task.category] || 'wave'));
+    marker.append(icon);
+    const more = btn('⋯', () => showTaskOptions(task), 'text-button task-more');
+    more.setAttribute('aria-label', task.keyword + '的操作');
+    more.setAttribute('aria-haspopup', 'dialog');
+    head.append(marker, info, toggle, more);
+    card.append(head);
+    return card;
+  }));
+}
+
+function remainingAudio(event, now) {
+  return event?.cached ? Math.max(0, 15000 - (now - event.timestamp)) : 0;
+}
+
+function eventType(event) {
+  if (event.level === 'FUZZY_SUSPECT') return 'fuzzy';
+  if (event.level === 'HAZARD_SIREN') return 'hazard';
+  return '';
+}
+
+function replayButton(event, enhanced) {
+  const button = btn(
+    enhanced ? '听增强版' : '听原声',
+    () => send('replay_event', {id: event.id, enhanced}),
+    'text-button'
+  );
+  button.dataset.audioEvent = event.id;
+  return button;
+}
+
+function addChangeButton(actions, event) {
+  if (event.suggestedKw && !event.feedback) {
+    actions.append(btn('改为监听 ' + event.suggestedKw, () => send('apply_change', {id: event.id}), 'text-button'));
+  }
+}
+
+function renderEvents() {
+  el('events').replaceChildren(...st.events.map(event => {
+    const card = node('article', '', 'event ' + eventType(event));
+    card.dataset.eventId = event.id;
+    const heading = node('div', '', 'row');
+    const time = new Date(event.timestamp).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+    heading.append(node('strong', event.title), node('time', time));
+    card.append(heading);
+    if (event.transcript) card.append(node('p', event.transcript));
+    card.append(node('small', [event.prov, event.processing].filter(Boolean).join(' · ')));
+    const expiry = node('small', '', 'ttl-text');
+    expiry.dataset.remaining = event.id;
+    const actions = node('div', '', 'actions');
+    if (event.cached) actions.append(replayButton(event, false), replayButton(event, true));
+    addChangeButton(actions, event);
+    actions.append(btn('详情', () => openDetails(event.id), 'text-button'));
+    card.append(expiry, actions);
+    return card;
+  }));
+}
+
+function openDetails(id) {
+  detailsId = id;
+  renderDetails();
+  if (detailsId && !el('eventDetails').open) el('eventDetails').showModal();
+  refreshAlerts();
+}
+
+function renderDetails() {
+  if (!detailsId) return;
+  const event = st.events.find(item => item.id === detailsId);
+  if (!event) {
+    detailsId = '';
+    if (el('eventDetails').open) el('eventDetails').close();
     return;
   }
-  if(tel.partial){
-    const row=node('div','','sub-row live-part');
-    const main=node('div','','sub-main');
-    main.append(node('span','实时捕捉','badge teal'),node('span',tel.partial,'sub-text'));
-    row.append(main);
-    box.append(row);
+  el('eventDetailsTitle').textContent = event.title;
+  const expiry = node('small');
+  expiry.dataset.remaining = event.id;
+  const actions = node('div', '', 'actions');
+  if (event.cached) actions.append(replayButton(event, false), replayButton(event, true));
+  addChangeButton(actions, event);
+  if (event.feedback) actions.append(node('small', event.feedback));
+  else actions.append(
+    btn('识别准确', () => send('feedback', {id: event.id, accurate: true}), 'text-button'),
+    btn('标记误报', () => send('feedback', {id: event.id, accurate: false}), 'text-button')
+  );
+  const snapshot = [];
+  if (event.cached && event.env?.length) {
+    const wave = node('div', '', 'audio-wave');
+    wave.setAttribute('aria-hidden', 'true');
+    event.env.forEach(level => {
+      const bar = node('i');
+      bar.style.height = Math.max(12, Math.min(100, level * 100)) + '%';
+      wave.append(bar);
+    });
+    snapshot.push(wave, node('small', '原声时长 ' + event.durSec.toFixed(1) + ' 秒'));
   }
-  (st.subtitles||[]).slice(0,5).forEach(s=>{
-    const isDialect=(s.text||'').startsWith('方言参考：');
-    const cleanText=isDialect?s.text.slice(5):s.text;
-    const row=node('div','','sub-row'+(isDialect?' dialect':''));
-    const main=node('div','','sub-main');
-    main.append(node('span',isDialect?'Dolphin 方言参考':(s.prov||'本地识别'),'badge '+(isDialect?'amber':'')),node('span',cleanText,'sub-text'));
-    const pin=btn('+ 盯住',()=>edit(null,(cleanText||'').slice(0,24)),'sub-pin');
-    row.append(main,pin);
-    box.append(row);
+  el('eventDetailsBody').replaceChildren(
+    node('p', event.transcript), node('small', [event.prov, event.processing].filter(Boolean).join(' · ')),
+    ...snapshot, expiry, actions
+  );
+}
+
+function refreshAlerts() {
+  const now = Date.now() + serverSkewMs;
+  const latest = st.events[0];
+  const shown = latest && !st.hideBanner && now - latest.timestamp < 12000 ? latest : null;
+  const wake = pendingWake && now < pendingWake.until ? pendingWake : null;
+  const card = wake || shown;
+  const banner = el('banner');
+  banner.hidden = !card;
+  if (card) {
+    banner.className = 'banner ' + eventType(card);
+    const title = el('bannerTitle');
+    if (title.textContent !== card.title) title.textContent = card.title;
+    el('bannerText').textContent = card.transcript;
+    el('bannerSource').textContent = card.prov;
+    el('bannerReplay').hidden = !remainingAudio(card, now);
+    el('bannerDetails').hidden = !card.id;
+    el('bannerReplay').dataset.audioEvent = card.id || '';
+    el('bannerDetails').dataset.eventId = card.id || '';
+  }
+  let visible = 0;
+  el('events').querySelectorAll('.event').forEach(event => {
+    event.hidden = Boolean(!wake && shown?.id === event.dataset.eventId);
+    if (!event.hidden) visible++;
+  });
+  el('remindersSection').hidden = visible === 0 && Boolean(card);
+  el('noEvents').hidden = visible > 0;
+  const audioTime = new Map(st.events.map(event => [event.id, remainingAudio(event, now)]));
+  document.querySelectorAll('[data-audio-event]').forEach(button => {
+    button.disabled = !audioTime.get(button.dataset.audioEvent);
+  });
+  document.querySelectorAll('[data-remaining]').forEach(label => {
+    const left = Math.ceil((audioTime.get(label.dataset.remaining) || 0) / 1000);
+    const playing = left && label.dataset.remaining === tel.playingEventId;
+    label.textContent = left ? (playing ? '正在回放 · ' : '') + '原声将在 ' + left + ' 秒后清除' : '原声已清除';
+  });
+  const miniEvent = card || latest;
+  changed('mini', [miniEvent?.title, miniEvent?.transcript, tel.isMonitoring], () => {
+    el('miniText').replaceChildren(
+      node('strong', miniEvent?.title || '听界'),
+      node('p', miniEvent?.transcript || (tel.isMonitoring ? '正在监听' : '未开启监听'))
+    );
   });
 }
 
-function approxServerNow(){return Date.now()+serverSkewMs;}
-
-function refreshEventCountdowns(){
-  const now=approxServerNow();
-  const playingId=tel.playingEventId||'';
-  document.querySelectorAll('#events .event').forEach(card=>{
-    const id=card.dataset.eventId||'', ts=Number(card.dataset.ts||0), cached=card.dataset.cached==='1';
-    const mw=card.querySelector('.mini-wave');
-    const playTag=card.querySelector('.play-tag');
-    if(mw)mw.classList.toggle('playing',cached && playingId===id);
-    if(playTag){
-      playTag.textContent=(cached && playingId===id)?'正在回放':'原声快照';
-      playTag.className='play-tag badge'+(cached && playingId===id?' teal':'');
-    }
-    const fill=card.querySelector('.ttl-fill'), txt=card.querySelector('.ttl-text');
-    if(!fill || !txt)return;
-    if(!cached){fill.style.width='0%';txt.textContent='内存音频已归零擦除';return;}
-    const leftMs=Math.max(0,15000-(now-ts));
-    const sec=Math.ceil(leftMs/1000);
-    fill.style.width=Math.max(0,Math.min(100,(leftMs/15000)*100)).toFixed(1)+'%';
-    txt.textContent=leftMs>0?('15 秒即焚 · '+sec+'s 后擦除'):'即将归零擦除';
+function captions() {
+  changed('captions', [tel.partial, st.subtitles], () => {
+    const box = el('captions');
+    box.replaceChildren();
+    if (tel.partial) box.append(node('p', tel.partial, 'subtitle'));
+    st.subtitles.slice(0, 5).forEach(subtitle => {
+      const dialect = subtitle.text.startsWith('方言参考：');
+      const text = dialect ? subtitle.text.slice(5) : subtitle.text;
+      const row = node('div', '', dialect ? 'subtitle dialect' : 'subtitle');
+      row.append(node('small', dialect ? '方言参考' : subtitle.prov),
+        node('span', text), btn('添加', () => edit(null, text.slice(0, 40)), 'text-button'));
+      box.append(row);
+    });
+    el('captionPanel').hidden = !box.childElementCount;
   });
 }
 
-function state(data){
-  st=data;
-  if(typeof st.serverNow==='number')serverSkewMs=st.serverNow-Date.now();
-  el('error').hidden=!st.error;
-  el('errorText').textContent=st.error||'';
-
-  changed('tasks',st.tasks,()=>{
-    el('tasks').replaceChildren();
-    if(!st.tasks.length){
-      const empty=node('div','','empty-state');
-      empty.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h3l3-6 4 12 3-6h5"/></svg>';
-      empty.append(node('p','还没有监听词。导入票据图片或点选上方快捷场景，让听界知道你在等什么。','muted'));
-      el('tasks').append(empty);
-      return;
-    }
-    st.tasks.forEach(t=>{
-      const row=node('div','','task'+(t.active?'':' off'));
-      const left=node('div','','task-left');
-      left.append(taskIcon(t.category));
-      const info=node('div','','task-meta');
-      const ttlText=t.catLabel+(t.minutes===null?' · 手动结束':' · '+t.minutes+' 分钟后结束');
-      info.append(node('strong',t.keyword),node('small',ttlText));
-      left.append(info);
-      const actions=node('div','','actions');
-      actions.append(
-        btn(t.active?'暂停':'继续',()=>send('toggle_task',{id:t.id})),
-        btn('修改',()=>edit(t)),
-        btn(t.category==='QUEUE_NUMBER'?'已取餐':'结束',()=>send('remove_task',{id:t.id}))
-      );
-      if(t.manualReview)actions.append(btn('恢复自动',()=>send('reset_task_review',{id:t.id})));
-      row.append(left,actions);
-      el('tasks').append(row);
-    });
-  });
-
-  changed('events',st.events,()=>{
-    el('events').replaceChildren();
-    if(!st.events.length){
-      const empty=node('div','','empty-state');
-      empty.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 12h2l2-4 2 8 2-4h2"/></svg>';
-      empty.append(node('p','监听触发的叫号通知与 15 秒内存快照会显示在这里。','muted'));
-      el('events').append(empty);
-      return;
-    }
-    st.events.forEach(e=>{
-      const row=node('div','','event'+(e.level==='FUZZY_SUSPECT'?' fuzzy':''));
-      row.dataset.eventId=e.id;
-      row.dataset.ts=String(e.timestamp||0);
-      row.dataset.cached=e.cached?'1':'0';
-
-      const head=node('div','','event-head');
-      const titleWrap=node('div','','event-title-wrap');
-      titleWrap.append(node('i','','level-dot'),node('strong',e.title));
-      const durBadge=node('span',(e.cached && e.durSec>0)?(Number(e.durSec).toFixed(1)+'s 快照'):(e.cached?'有快照':'已擦除'),'badge '+(e.cached?'teal':''));
-      head.append(titleWrap,durBadge);
-
-      const p=node('p',e.transcript);
-      const src=node('small',e.prov+(e.processing?' · '+e.processing:''));
-
-      const snapBox=node('div','','snap-box');
-      const snapTop=node('div','','snap-top');
-      snapTop.append(node('span',e.cached?'原声快照':'音频已过期','play-tag badge'),node('span','','ttl-text'));
-      snapBox.append(snapTop);
-      if(e.cached){
-        const mw=node('div','','mini-wave');
-        const env=Array.isArray(e.env)&&e.env.length?e.env:IDLE_WAVE.slice(0,20);
-        for(let i=0;i<20;i++){
-          const bar=document.createElement('i');
-          const amp=env[i]!==undefined?env[i]:0.2;
-          bar.style.height=Math.max(16,Math.round(amp*100))+'%';
-          mw.append(bar);
-        }
-        const ttlTrack=node('div','','ttl-track'), ttlFill=node('div','','ttl-fill');
-        ttlTrack.append(ttlFill);
-        snapBox.append(mw,ttlTrack);
-      }
-
-      const actions=node('div','','actions');
-      const enhanced=btn('听增强版',()=>send('replay_event',{id:e.id,enhanced:true}));
-      const raw=btn('听原声',()=>send('replay_event',{id:e.id,enhanced:false}));
-      enhanced.disabled=raw.disabled=!e.cached;
-      actions.append(enhanced,raw);
-      if(e.suggestedKw&&!e.feedback){
-        const chg=btn('改绑 '+e.suggestedKw,()=>send('apply_change',{id:e.id}),'primary');
-        actions.append(chg);
-      }
-      if(e.feedback)actions.append(node('span',e.feedback,'badge emerald'));
-      else actions.append(btn('准确',()=>send('feedback',{id:e.id,accurate:true})),btn('误报',()=>send('feedback',{id:e.id,accurate:false})));
-
-      row.append(head,p,src,snapBox,actions);
-      el('events').append(row);
-    });
-    refreshEventCountdowns();
-  });
-
-  const latest=st.events[0];
-  el('banner').hidden=!latest||st.hideBanner||approxServerNow()-latest.timestamp>12000;
-  if(latest){
-    el('bannerTitle').textContent=latest.title;
-    el('bannerText').textContent=latest.transcript;
-    el('bannerSource').textContent=latest.prov;
-    el('banner').classList.toggle('fuzzy',latest.level==='FUZZY_SUSPECT');
-    el('miniText').replaceChildren(node('strong',latest.title),node('p',latest.transcript));
-  }else{
-    el('miniText').replaceChildren(node('strong','听界 · 声学岛'),node('p',tel.isMonitoring?'正在留意环境声音':'监听待命中'));
+function renderOcr() {
+  el('ocrLoading').hidden = !st.ocrBusy;
+  if (st.ocrBusy || (!st.ocrText && !st.ocrCands.length)) {
+    if (el('ocr').open) el('ocr').close();
+    return;
   }
+  el('ocrStatus').textContent = st.ocrCands.length ? '确认号码后，点击加入监听。' : '没有找到可添加的监听词。';
+  el('ocrRaw').textContent = st.ocrText;
+  el('candidates').replaceChildren(...st.ocrCands.map(
+    candidate => btn('监听 ' + candidate.kw, () => send('confirm_cand', candidate), 'primary')
+  ));
+  if (!el('ocr').open) el('ocr').showModal();
+}
 
-  changed('ocr',[st.ocrBusy,st.ocrText,st.ocrCands],()=>{
-    el('ocr').hidden=!st.ocrBusy&&!st.ocrText;
-    el('ocrStatus').textContent=st.ocrBusy?'正在读取图片，请稍候':st.ocrCands.length?'核对票据上的号码后，点击加入监听':'未找到排号，可以手动添加';
-    el('ocrRaw').textContent=st.ocrText;
-    el('candidates').replaceChildren();
-    st.ocrCands.forEach(c=>el('candidates').append(btn('监听 '+c.kw,()=>send('confirm_cand',c),'primary pill-btn')));
+function state(data) {
+  st = data;
+  if (typeof st.serverNow === 'number') serverSkewMs = st.serverNow - Date.now();
+  el('error').hidden = !st.error;
+  el('errorText').textContent = st.error || '';
+  changed('tasks', st.tasks, renderTasks);
+  changed('events', st.events, () => {
+    if (st.events[0] && pendingWake && st.events[0].timestamp >= pendingWake.at) pendingWake = null;
+    renderEvents();
+    renderDetails();
   });
-
-  el('openImage').disabled=st.ocrBusy;
-  document.querySelectorAll('[data-sample]').forEach(n=>n.disabled=st.ocrBusy);
-  el('wearStatus').textContent=st.wearIp?'已连接手表 '+st.wearIp:'等待已配对的手表';
-  el('lanBadge').textContent=st.lanEnabled?(st.wearIp?'已联动':'待配对'):'已关闭';
-  el('lanBadge').className='badge'+(st.wearIp?' emerald':st.lanEnabled?' teal':'');
-  el('topoWearDot').className='status-dot'+(st.wearIp?' live':st.lanEnabled?' ready':'');
-  el('lanIp').textContent='电脑地址：'+st.lanIp;
-  el('pairing').textContent=st.pairingCode;
-  renderPairQr(st.lanIp,st.pairingCode);
-  el('toggleLan').textContent=st.lanEnabled?'断开手表连接':'允许手表连接';
-  el('pocket').checked=st.isPocket;
-  el('farField').checked=st.farFieldBoost!==false;
-  document.body.classList.toggle('dark',Boolean(st.darkTheme));
-  el('themeButton').textContent=st.darkTheme?'浅色主题':'深色主题';
-  el('dialectReview').checked=st.dialectReviewEnabled!==false;
-  el('dialectReviewStatus').textContent=(st.dialectReady?'Dolphin 方言模型已就绪 · ':'方言模型初始化中或暂不可用 · ')+'累计辅诊 '+(st.dialectAttempts||0)+' 次，命中待核对 '+(st.dialectMatches||0)+' 条';
-  el('sideDialectSummary').textContent=(st.dialectReviewEnabled===false)?'方言辅诊已关闭':(st.dialectReady?'Dolphin 方言在线':'Dolphin 准备中');
-  el('noiseReview').checked=st.noiseReviewEnabled;
-  el('noiseReviewStatus').textContent=(st.noiseReviewBusy?'正在复核 · ':'')+'共复核 '+(st.noiseReviewAttempts||0)+' 次，找到 '+(st.noiseReviewMatches||0)+' 条待核对结果';
-  if(document.activeElement!==el('vad')&&st.vad!==undefined){
-    el('vad').value=st.vad;
-    el('vadVal').textContent=Math.round(st.vad)+' dBFS';
+  changed('ocr', [st.ocrBusy, st.ocrText, st.ocrCands], renderOcr);
+  el('openImage').disabled = el('showSamples').disabled =
+    document.querySelector('[data-quick=openImage]').disabled = st.ocrBusy;
+  document.querySelectorAll('[data-sample]').forEach(button => button.disabled = st.ocrBusy);
+  el('wearStatus').textContent = st.wearIp ? '已连接手表 ' + st.wearIp : '等待手表连接';
+  el('lanBadge').textContent = st.lanEnabled ? (st.wearIp ? '已联动' : '待配对') : '已关闭';
+  el('lanBadge').className = 'badge' + (st.wearIp ? ' emerald' : st.lanEnabled ? ' paired-ready' : '');
+  el('lanIp').textContent = '电脑地址：' + st.lanIp;
+  el('pairing').textContent = st.pairingCode;
+  renderPairQr(st.lanIp, st.pairingCode);
+  document.body.classList.toggle('dark', Boolean(st.darkTheme));
+  const theme = st.darkTheme ? '切换浅色主题' : '切换深色主题';
+  el('themeButton').title = theme + ' (Alt+D)';
+  el('themeButton').setAttribute('aria-label', theme);
+  el('themeButton').querySelector('use').setAttribute('href', st.darkTheme ? '#i-sun' : '#i-moon');
+  el('dialectReview').checked = st.dialectReviewEnabled !== false;
+  el('dialectReviewStatus').textContent = (st.dialectReady ? 'Dolphin 已就绪' : '方言模型暂未就绪') +
+    ' · 已复核 ' + (st.dialectAttempts || 0) + ' 次，找到 ' + (st.dialectMatches || 0) + ' 条待核对结果';
+  el('toggleLan').textContent = st.lanEnabled ? '断开手表连接' : '允许手表连接';
+  el('pocket').checked = st.isPocket;
+  el('farField').checked = st.farFieldBoost !== false;
+  el('noiseReview').checked = st.noiseReviewEnabled;
+  el('noiseReviewStatus').textContent = (st.noiseReviewBusy ? '正在复核 · ' : '') +
+    '共复核 ' + (st.noiseReviewAttempts || 0) + ' 次，找到 ' + (st.noiseReviewMatches || 0) + ' 条待核对结果';
+  if (document.activeElement !== el('vad') && st.vad !== undefined) {
+    el('vad').value = st.vad;
     updateVadPresets(st.vad);
   }
-  el('voskBadge').textContent=tel.ready?'Vosk 流式就绪':'Vosk 加载中';
-  el('voskBadge').className='badge'+(tel.ready?' teal':'');
-  el('dialectBadge').textContent=(st.dialectReviewEnabled===false)?'Dolphin 方言已关':(st.dialectReady?'Dolphin 方言就绪':'Dolphin 准备中');
-  el('dialectBadge').className='badge'+(st.dialectReady&&st.dialectReviewEnabled!==false?' emerald':'');
-  el('demoStatus').textContent=st.demoBusy?'正在逐帧识别，请等待测试结束':'';
-  document.querySelectorAll('[data-demo]').forEach(n=>n.disabled=st.demoBusy||!tel.ready);
-  el('logs').textContent=st.logs.length?st.logs.join('\n'):'运行上方演练或样本后，在此查看逐帧识别输出。';
-  el('duckStatus').textContent=st.duckStatus||'';
+  el('demoStatus').textContent = st.demoBusy ? '正在逐帧识别' : '';
+  el('logs').textContent = st.logs.length ? st.logs.join('\n') : '运行实验后查看识别结果。';
+  el('duckStatus').textContent = st.duckStatus || '';
+  renderMonitor();
+  refreshAlerts();
   captions();
 }
 
-function telemetry(data){
-  tel=data;
-  if(typeof tel.serverNow==='number')serverSkewMs=tel.serverNow-Date.now();
-  el('modelState').textContent=tel.modelMsg;
-  const dot=el('modelDot');
-  dot.className='status-dot'+(tel.isMonitoring?' live':tel.ready?' ready':'');
-  el('miniDot').className=dot.className;
-  el('heroSide').classList.toggle('live',Boolean(tel.isMonitoring));
-  el('toggleMic').disabled=!tel.ready;
-  el('miniToggleMic').disabled=!tel.ready;
-  el('toggleMic').textContent=tel.isMonitoring?'暂停监听':'开始监听';
-  el('miniToggleMic').textContent=tel.isMonitoring?'暂停':'监听';
-  el('voskBadge').textContent=tel.ready?'Vosk 流式就绪':'Vosk 加载中';
-  el('voskBadge').className='badge'+(tel.ready?' teal':'');
-  el('monitorTitle').textContent=tel.isMonitoring?'正在听，放心做自己的事':'准备好后，开启声音监听';
-  el('monitorDetail').textContent=tel.isMonitoring?'正在使用电脑麦克风，提醒通过当前系统音频设备播放。':'添加监听词后开启麦克风，声音只在内存中短暂保留。';
-  el('replay5').disabled=tel.bufSec<=0;
-  el('bufferText').textContent=tel.bufSec>0?'最近 '+tel.bufSec.toFixed(1)+' 秒声音可供重听':'尚无声音缓存';
-  el('bufBar').style.width=Math.min(100,Math.max(0,(tel.bufSec||0)/15*100)).toFixed(1)+'%';
-
-  el('heroDb').textContent=tel.rmsDb===null?'待机':(tel.rmsDb.toFixed(0)+' dBFS');
-  el('diagSleep').textContent=tel.sleepPct.toFixed(1)+'%';
-  el('sideSleep').textContent=tel.sleepPct.toFixed(1)+'%';
-  el('sideSleepBar').style.width=Math.min(100,Math.max(0,tel.sleepPct)).toFixed(1)+'%';
-  el('diagDrop').textContent=String(tel.dropped);
-  el('diagDb').textContent=tel.rmsDb===null?'待机':(tel.rmsDb.toFixed(1)+' dBFS');
-  el('diagnostics').textContent='静默帧 '+tel.sleepPct.toFixed(1)+'% · 处理丢帧 '+tel.dropped+(tel.rmsDb===null?'':' · 输入 '+tel.rmsDb.toFixed(1)+' dBFS');
+function telemetry(data) {
+  tel = data;
+  if (typeof tel.serverNow === 'number') serverSkewMs = tel.serverNow - Date.now();
+  document.querySelectorAll('[data-demo]').forEach(button => button.disabled = st.demoBusy || !tel.ready);
+  el('modelState').textContent = tel.modelMsg || '';
+  el('bufferText').textContent = tel.bufSec > 0 ? '可回听最近 ' + tel.bufSec.toFixed(1) + ' 秒的声音' : '暂无声音缓存';
+  el('diagSleep').textContent = tel.sleepPct.toFixed(1) + '%';
+  el('diagDrop').textContent = String(tel.dropped);
+  el('diagDb').textContent = tel.rmsDb === null ? '待机' : tel.rmsDb.toFixed(1) + ' dBFS';
+  renderMonitor();
+  refreshAlerts();
   captions();
-  refreshEventCountdowns();
 }
 
 /* 纯本地零依赖 ISO/IEC 18004 QR Code (Byte Mode, EC-L, Ver 1..5) 生成与 Canvas 渲染 */
@@ -1129,72 +1618,17 @@ function renderPairQr(ip,code){
   }
 }
 
-/* 60fps 高分屏自适应流体声波绘制（主舞台 + 迷你灵动小窗） */
-function drawBars(canvas,bars,live,isMini){
-  if(!canvas)return;
-  const rect=canvas.getBoundingClientRect();
-  if(rect.width<10||rect.height<10)return;
-  const dpr=window.devicePixelRatio||1;
-  const w=Math.round(rect.width*dpr), h=Math.round(rect.height*dpr);
-  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  const c=canvas.getContext('2d');
-  c.setTransform(dpr,0,0,dpr,0,0);
-  const cw=rect.width, ch=rect.height;
-  c.clearRect(0,0,cw,ch);
-
-  const count=isMini?14:36;
-  const dark=document.body.classList.contains('dark')||isMini;
-  const grad=c.createLinearGradient(0,0,cw,0);
-  if(live){
-    grad.addColorStop(0,dark?'#22d3ee':'#08808a');
-    grad.addColorStop(0.5,dark?'#38bdf8':'#0ea5b0');
-    grad.addColorStop(1,dark?'#34d399':'#059669');
-  }else{
-    grad.addColorStop(0,dark?'rgba(148,163,184,.35)':'rgba(100,116,139,.28)');
-    grad.addColorStop(1,dark?'rgba(56,189,248,.28)':'rgba(8,128,138,.25)');
-  }
-  c.fillStyle=grad;
-  const gap=cw/count, barW=Math.max(2.5,Math.min(isMini?3:4.5,gap*0.56));
-  const mid=ch/2;
-  for(let i=0;i<count;i++){
-    const idx=isMini?Math.floor(i*36/count):i;
-    const amp=Math.max(0.10,Math.min(1.0,bars[idx]||0.15));
-    const bh=Math.max(4,amp*(ch*0.82));
-    const x=i*gap+(gap-barW)/2, y=mid-bh/2, r=barW/2;
-    c.beginPath();
-    c.roundRect(x,y,barW,bh,r);
-    c.fill();
-  }
-}
-
-let animTick=0;
-function animateWaves(){
-  animTick+=0.045;
-  const live=Boolean(tel.isMonitoring);
-  const src=(live&&Array.isArray(tel.bars)&&tel.bars.length)?tel.bars:IDLE_WAVE;
-  for(let i=0;i<36;i++){
-    const target=live?(src[i]||0.12):(IDLE_WAVE[i]*(0.46+0.14*Math.sin(animTick+i*0.32)));
-    smoothBars[i]+=(target-smoothBars[i])*0.28;
-  }
-  if(document.body.classList.contains('mini')){
-    drawBars(el('miniWave'),smoothBars,live,true);
-  }else if(el('listen').classList.contains('active')){
-    drawBars(el('waveCanvas'),smoothBars,live,false);
-  }
-  requestAnimationFrame(animateWaves);
-}
-requestAnimationFrame(animateWaves);
-
 function audio(){if(!ctx)ctx=new AudioContext();return ctx;}
 function stop(){token++;if(source){try{source.stop();}catch{}source=null;}if(toneGain&&ctx)toneGain.gain.setValueAtTime(.015,ctx.currentTime);}
 async function wakeChime(m){
   try{
-    el('banner').hidden=false;
-    el('banner').classList.remove('fuzzy');
-    el('bannerTitle').textContent='秒级唤醒【'+(m.keyword||'')+'】· 正在截取整句原声';
-    el('bannerText').textContent=m.transcript||'已捕捉到目标唤醒词';
-    el('bannerSource').textContent='实时先导唤醒';
-    el('miniText').replaceChildren(node('strong','秒级唤醒【'+(m.keyword||'')+'】'),node('p',m.transcript||'正在截取整句原声'));
+    const at = Date.now() + serverSkewMs;
+    pendingWake = {
+      at, until: at + 1700,
+      title: m.keyword ? '正在截取原声 · ' + m.keyword : '正在截取原声',
+      transcript: m.transcript || '', prov: '实时麦克风'
+    };
+    refreshAlerts();
     const context=audio();
     await context.resume();
     const now=context.currentTime;
@@ -1256,7 +1690,7 @@ el('testTone').onclick=async()=>{
   }finally{toneBusy=false;}
 };
 
-setInterval(refreshEventCountdowns,500);
+setInterval(refreshAlerts, 500);
 chrome.webview.addEventListener('message',event=>{
   const m=event.data;
   if(m.type==='STATE')state(m);
@@ -1264,7 +1698,10 @@ chrome.webview.addEventListener('message',event=>{
   else if(m.type==='WAKE_CHIME')wakeChime(m);
   else if(m.type==='PLAY_AUDIO')play(m);
   else if(m.type==='STOP_AUDIO')stop();
-  else if(m.type==='MINI_MODE')document.body.classList.toggle('mini',m.mini);
+  else if (m.type === 'MINI_MODE') {
+    document.body.classList.toggle('mini', m.mini);
+    renderMonitor();
+  }
 });
 window.addEventListener('error',event=>send('ui_error',{message:event.message}));
 send('ui_ready');
