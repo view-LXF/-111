@@ -35,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -54,18 +53,7 @@ fun EchoScreenBackground(
     content: @Composable () -> Unit
 ) {
     val c = EchoTheme.colors
-    val auraTop = if (c.isDark) Color(0xFF0E2A38) else Color(0xFFDDF1F4)
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(c.bgBase)
-            .background(
-                Brush.verticalGradient(
-                    0f to auraTop.copy(alpha = if (c.isDark) 0.55f else 0.72f),
-                    0.34f to Color.Transparent
-                )
-            )
-    ) {
+    Box(modifier.fillMaxSize().background(c.bgBase)) {
         content()
     }
 }
@@ -97,9 +85,6 @@ fun EchoCard(
     }
 }
 
-/**
- * 旗舰系统级极简页头：拉大顶部呼吸留白，主标题 28sp，右侧配轻柔圆形主题切换按钮。
- */
 @Composable
 fun EchoPageHeader(
     title: String,
@@ -122,7 +107,7 @@ fun EchoPageHeader(
         ) {
             Text(
                 text = title,
-                fontSize = 28.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = c.textPrimary,
                 letterSpacing = (-0.5).sp
@@ -137,23 +122,29 @@ fun EchoPageHeader(
             )
         }
         Spacer(Modifier.width(12.dp))
-        Surface(
-            color = c.cardBg,
-            shape = CircleShape,
-            border = BorderStroke(0.5.dp, c.cardBorder),
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable(onClick = onToggleTheme)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                    contentDescription = if (isDarkTheme) "切换浅色主题" else "切换深色主题",
-                    tint = c.textSecondary,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+        ThemeButton(isDarkTheme, onToggleTheme)
+    }
+}
+
+@Composable
+internal fun ThemeButton(isDarkTheme: Boolean, onToggleTheme: () -> Unit) {
+    val c = EchoTheme.colors
+    Surface(
+        color = c.cardBg,
+        shape = CircleShape,
+        border = BorderStroke(0.5.dp, c.cardBorder),
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onToggleTheme)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                contentDescription = if (isDarkTheme) "切换浅色主题" else "切换深色主题",
+                tint = c.textSecondary,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }
@@ -245,9 +236,6 @@ fun EchoStatusDot(
     )
 }
 
-/**
- * 全圆角胶囊主控实心按钮（50dp 高度），稳重大气。
- */
 @Composable
 fun EchoPrimaryButton(
     text: String,
@@ -262,7 +250,7 @@ fun EchoPrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(999.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor,

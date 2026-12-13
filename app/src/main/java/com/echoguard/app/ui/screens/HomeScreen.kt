@@ -4,122 +4,85 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ConfirmationNumber
-import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Hearing
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material.icons.rounded.Train
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.ConfirmationNumber
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Replay
+import androidx.compose.material.icons.outlined.Train
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echoguard.app.core.ai.SampleTicketBitmapGenerator
-import com.echoguard.app.core.domain.AlertEvent
-import com.echoguard.app.core.domain.ExtractedTaskCandidate
-import com.echoguard.app.core.domain.MatchLevel
-import com.echoguard.app.core.domain.TaskCategory
-import com.echoguard.app.core.domain.WatchTask
+import com.echoguard.app.core.domain.*
 import com.echoguard.app.state.EchoGuardRepository
 import com.echoguard.app.ui.components.EchoCard
-import com.echoguard.app.ui.components.EchoInsetDivider
-import com.echoguard.app.ui.components.EchoPageHeader
-import com.echoguard.app.ui.components.EchoPrimaryButton
-import com.echoguard.app.ui.components.EchoSectionHeader
 import com.echoguard.app.ui.components.EchoStatusDot
+import com.echoguard.app.ui.components.ThemeButton
 import com.echoguard.app.ui.components.echoSwitchColors
 import com.echoguard.app.ui.theme.EchoTheme
 import kotlinx.coroutines.delay
 import java.util.Locale
+import kotlin.math.PI
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
 
-private val IDLE_WAVE_40 = floatArrayOf(
-    0.16f, 0.22f, 0.28f, 0.24f, 0.34f, 0.44f, 0.38f, 0.28f, 0.22f, 0.36f,
-    0.52f, 0.64f, 0.56f, 0.40f, 0.28f, 0.46f, 0.66f, 0.78f, 0.72f, 0.54f,
-    0.48f, 0.68f, 0.76f, 0.62f, 0.42f, 0.30f, 0.44f, 0.58f, 0.50f, 0.36f,
-    0.26f, 0.38f, 0.46f, 0.34f, 0.24f, 0.30f, 0.26f, 0.20f, 0.18f, 0.14f
-)
-
-/**
- * 监听首页：以高质感视觉舞台、聚合分组列表与工程化状态反馈呈现核心功能。
- */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     state: EchoGuardRepository.UiState,
-    isDarkTheme: Boolean = false,
-    onToggleTheme: () -> Unit = {},
     notificationsEnabled: Boolean = true,
     microphoneDenied: Boolean = false,
     onOpenMicrophoneSettings: () -> Unit = {},
@@ -135,18 +98,26 @@ fun HomeScreen(
     onToggleTask: (String) -> Unit,
     onRemoveTask: (String) -> Unit,
     onReplayEvent: (String, Boolean) -> Unit,
+    onShowDetails: (String) -> Unit,
     onRetryModels: () -> Unit = {},
     onResetTaskReview: (String) -> Unit = {},
     onApplySuggestedChange: (String) -> Unit = {}
 ) {
     val c = EchoTheme.colors
     val haptics = LocalHapticFeedback.current
-    var showEditor by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<WatchTask?>(null) }
-    var showSamples by remember { mutableStateOf(false) }
-
-    val hasLiveCachedEvent = state.recentEvents.any { it.hasCachedAudio }
-    val nowMs by produceState(initialValue = System.currentTimeMillis(), key1 = hasLiveCachedEvent, key2 = state.recentEvents.size) {
+    var showAddOptions by rememberSaveable { mutableStateOf(false) }
+    var showEditor by rememberSaveable { mutableStateOf(false) }
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showSamples by rememberSaveable { mutableStateOf(false) }
+    val control = state.scenarioControl
+    val activeTasks = remember(state.tasks, control) {
+        state.tasks.filter { it.isActive && !it.isExpired() && it.category.enabledBy(control) }
+    }
+    val recentReminders = remember(state.recentEvents, state.activeCapsuleEvent?.id) {
+        state.recentEvents.filterNot { it.id == state.activeCapsuleEvent?.id }
+    }
+    val hasLiveCachedEvent = recentReminders.any { it.hasCachedAudio }
+    val nowMs by produceState(initialValue = System.currentTimeMillis(), key1 = hasLiveCachedEvent, key2 = recentReminders.size) {
         while (hasLiveCachedEvent) {
             value = System.currentTimeMillis()
             delay(500L)
@@ -155,18 +126,9 @@ fun HomeScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
-            EchoPageHeader(
-                title = "听界",
-                subtitle = "留意与你有关的声音 · 本机离线运行",
-                isDarkTheme = isDarkTheme,
-                onToggleTheme = onToggleTheme
-            )
-        }
-
         if (microphoneDenied) {
             item {
                 EchoCard(containerColor = c.amberSoft, contentPadding = PaddingValues(16.dp)) {
@@ -174,27 +136,6 @@ fun HomeScreen(
                     Text("请在应用权限中允许麦克风，再返回首页开启监听。", color = c.textSecondary, fontSize = 13.sp)
                     TextButton(onClick = onOpenMicrophoneSettings) { Text("打开权限设置", color = c.accent) }
                 }
-            }
-        }
-
-        if (state.tasks.isEmpty() && state.isMonitoring) {
-            item {
-                EchoCard(containerColor = c.amberSoft, contentPadding = PaddingValues(16.dp)) {
-                    Text("当前没有监听词，麦克风仍在工作", color = c.textPrimary, fontWeight = FontWeight.SemiBold)
-                    TextButton(onClick = onToggleMonitoring) { Text("停止全部监听", color = c.accent) }
-                }
-            }
-        }
-
-        if (state.tasks.isEmpty()) {
-            item {
-                FirstTaskCard(
-                    isOcrRunning = state.isOcrRunning,
-                    onCameraClick = onCameraOcrClick,
-                    onGalleryClick = onGalleryOcrClick,
-                    onManualClick = { editing = null; showEditor = true },
-                    onSampleClick = { showSamples = true }
-                )
             }
         }
 
@@ -208,145 +149,111 @@ fun HomeScreen(
             }
         }
 
-        // 核心主控舞台
-        item {
-            AcousticHeroCard(
+        item(key = "monitor") {
+            MonitorCard(
                 state = state,
-                onToggleMonitoring = {
+                activeTasks = activeTasks,
+                onAdd = { showAddOptions = true },
+                onToggle = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onToggleMonitoring()
                 },
-                onReplay5s = onReplay5s,
-                onRetryModels = onRetryModels
+                onReplay = onReplay5s,
+                onRetry = onRetryModels
             )
         }
-
-        // 监听词与识票工作区（聚合分组列表）
-        if (state.tasks.isNotEmpty() || state.isOcrRunning) item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                EchoSectionHeader(
-                    title = "监听词",
-                    trailing = {
-                        TextButton(
-                            onClick = { editing = null; showEditor = true },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Icon(Icons.Rounded.Add, contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(3.dp))
-                            Text("添加", color = c.accent, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+        if (state.isOcrRunning) {
+            item(key = "reading-ticket") {
+                Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("正在读取票据", style = MaterialTheme.typography.bodyMedium)
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+            }
+        }
+        item(key = "tasks") {
+            EchoCard(contentPadding = PaddingValues(16.dp)) {
+                if (state.tasks.isEmpty()) {
+                    SectionTitle("快捷添加")
+                    Spacer(Modifier.height(14.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        QuickEntry("拍摄票据", Icons.Outlined.PhotoCamera, !state.isOcrRunning, onCameraOcrClick)
+                        QuickEntry("相册导入", Icons.Outlined.Image, !state.isOcrRunning, onGalleryOcrClick)
+                        QuickEntry("手动输入", Icons.Outlined.Edit) {
+                            editingId = null
+                            showEditor = true
                         }
                     }
-                )
-
-                if (state.tasks.isNotEmpty()) FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    QuickTicketPill(
-                        label = "拍下排号",
-                        icon = Icons.Rounded.PhotoCamera,
-                        enabled = !state.isOcrRunning,
-                        onClick = onCameraOcrClick
-                    )
-                    QuickTicketPill(
-                        label = "导入票据",
-                        icon = Icons.Rounded.Image,
-                        enabled = !state.isOcrRunning,
-                        onClick = onGalleryOcrClick
-                    )
-                    QuickTicketPill(
-                        label = "示例票据",
-                        icon = Icons.Rounded.ConfirmationNumber,
-                        enabled = !state.isOcrRunning,
-                        onClick = { showSamples = true }
-                    )
-                }
-
-                // 高频场景一键速填胶囊
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    listOf(
-                        "+ 取餐 A38" to ("A38" to TaskCategory.QUEUE_NUMBER),
-                        "+ 取茶 F12" to ("F12" to TaskCategory.QUEUE_NUMBER),
-                        "+ 取药 208" to ("208" to TaskCategory.QUEUE_NUMBER),
-                        "+ 12B检票" to ("12B检票口" to TaskCategory.STATION_GATE)
-                    ).forEach { (label, target) ->
-                        val (kw, cat) = target
-                        Surface(
-                            color = c.cardBgSoft,
-                            shape = RoundedCornerShape(999.dp),
-                            border = BorderStroke(0.5.dp, c.cardBorder),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .clickable {
-                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onAddTask(kw, cat, if (cat == TaskCategory.STATION_GATE) 180 else 60)
-                                }
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        SectionTitle("监听词", Modifier.weight(1f))
+                        FilledTonalButton(
+                            onClick = { showAddOptions = true },
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = EchoTheme.colors.accentSoft,
+                                contentColor = EchoTheme.colors.accent
+                            ),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            shape = MaterialTheme.shapes.small
                         ) {
-                            Text(
-                                text = label,
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = c.accent,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                            )
+                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(17.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("添加")
                         }
                     }
-                }
-
-                if (state.isOcrRunning) {
-                    EchoCard(contentPadding = PaddingValues(16.dp)) {
-                        Text("正在离线识别票据…", color = c.textSecondary, fontSize = 13.sp)
-                        Spacer(Modifier.height(8.dp))
-                        LinearProgressIndicator(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(2.5.dp)
-                                .clip(RoundedCornerShape(99.dp)),
-                            color = c.accent,
-                            trackColor = c.divider
-                        )
-                    }
-                }
-
-                if (state.tasks.isNotEmpty()) {
-                    EchoCard(contentPadding = PaddingValues(vertical = 4.dp)) {
-                        state.tasks.forEachIndexed { idx, task ->
-                            WatchTaskRow(
+                    state.tasks.forEachIndexed { index, task ->
+                        key(task.id) {
+                            if (index > 0) HorizontalDivider(color = EchoTheme.colors.cardBorder)
+                            WatchTaskCard(
                                 task = task,
-                                onEditTask = { editing = task; showEditor = true },
-                                onToggleTask = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onToggleTask(task.id)
-                                },
-                                onResetTaskReview = { onResetTaskReview(task.id) },
-                                onRemoveTask = { onRemoveTask(task.id) }
+                                categoryEnabled = task.category.enabledBy(control),
+                                onEdit = { editingId = task.id; showEditor = true },
+                                onToggle = { onToggleTask(task.id) },
+                                onRemove = { onRemoveTask(task.id) },
+                                onResetReview = { onResetTaskReview(task.id) }
                             )
-                            if (idx < state.tasks.lastIndex) {
-                                EchoInsetDivider(startIndent = 18.dp, endIndent = 18.dp)
-                            }
                         }
                     }
                 }
             }
         }
+        if (recentReminders.isEmpty() && state.activeCapsuleEvent == null) {
+            item(key = "no-reminders") {
+                EchoCard(contentPadding = PaddingValues(16.dp)) {
+                    SectionTitle("最近提醒")
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Surface(shape = CircleShape, color = EchoTheme.colors.cardBgSoft) {
+                            Icon(
+                                Icons.Outlined.NotificationsActive, contentDescription = null,
+                                tint = EchoTheme.colors.accent, modifier = Modifier.padding(10.dp).size(23.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text("暂无提醒", color = EchoTheme.colors.textMuted, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        } else if (recentReminders.isNotEmpty()) {
+            item(key = "reminders") { SectionTitle("最近提醒", Modifier.padding(start = 3.dp, top = 6.dp)) }
+        }
+        items(recentReminders, key = { "reminder-${it.id}" }) { event ->
+            RecentAlertCard(
+                event = event,
+                nowMs = nowMs,
+                activePlaybackTag = state.activePlaybackTag,
+                onReplayEvent = onReplayEvent,
+                onShowDetails = onShowDetails,
+                onApplySuggestedChange = onApplySuggestedChange
+            )
+        }
 
-        // 实时字幕时间轴
         if (state.livePartialSubtitle.isNotBlank() || state.subtitles.isNotEmpty()) {
             item {
                 EchoCard(contentPadding = PaddingValues(18.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("刚才听到了", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.textPrimary)
-                        Text("实时字幕流", fontSize = 11.5.sp, color = c.textMuted)
-                    }
+                    Text("刚才听到了", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.textPrimary)
                     Spacer(Modifier.height(10.dp))
                     SelectionContainer {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -400,51 +307,54 @@ fun HomeScreen(
                 }
             }
         }
-
-        // 最近提醒
-        item {
-            EchoSectionHeader(
-                title = "最近提醒",
-                trailing = {
-                    Text("原声保留 15 秒", fontSize = 12.sp, color = c.textMuted)
-                }
-            )
-        }
-
-        if (state.recentEvents.isEmpty()) {
-            item {
-                Text(
-                    text = "暂未触发叫号或广播提醒，识别到的内容与 15 秒内存快照会出现在这里。",
-                    color = c.textMuted,
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-            }
-        }
-
-        items(state.recentEvents.size, key = { state.recentEvents[it].id }) { index ->
-            val event = state.recentEvents[index]
-            RecentAlertCard(
-                event = event,
-                nowMs = nowMs,
-                activePlaybackTag = state.activePlaybackTag,
-                onReplayEvent = onReplayEvent,
-                onApplySuggestedChange = onApplySuggestedChange
-            )
-        }
-
-        item {
-            Text(
-                text = "声音仅在内存环形区短暂缓存，不落盘",
-                color = c.textMuted,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
-            )
-        }
     }
 
+    if (showAddOptions) {
+        ModalBottomSheet(
+            onDismissRequest = { showAddOptions = false },
+            containerColor = EchoTheme.colors.cardBg
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("添加监听词", style = MaterialTheme.typography.titleLarge)
+                AddOption("拍摄票据", Icons.Outlined.PhotoCamera, !state.isOcrRunning) {
+                    showAddOptions = false
+                    onCameraOcrClick()
+                }
+                AddOption("从相册导入", Icons.Outlined.Image, !state.isOcrRunning) {
+                    showAddOptions = false
+                    onGalleryOcrClick()
+                }
+                AddOption("手动输入", Icons.Outlined.Edit) {
+                    showAddOptions = false
+                    editingId = null
+                    showEditor = true
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        "取餐 A38" to "A38", "取茶 F12" to "F12",
+                        "取药 208" to "208", "12B检票" to "12B检票口"
+                    ).forEach { (label, keyword) ->
+                        AssistChip(onClick = {
+                            val category = if (keyword.endsWith("检票口")) TaskCategory.STATION_GATE else TaskCategory.QUEUE_NUMBER
+                            showAddOptions = false
+                            onAddTask(keyword, category, category.defaultTtlMinutes)
+                        }, label = { Text(label) })
+                    }
+                }
+                TextButton(
+                    onClick = { showAddOptions = false; showSamples = true },
+                    enabled = !state.isOcrRunning,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("使用示例票据") }
+            }
+        }
+    }
     if (showEditor) {
+        val editing = state.tasks.firstOrNull { it.id == editingId }
         TaskEditorDialog(
             initial = editing,
             isMonitoring = state.isMonitoring,
@@ -489,438 +399,402 @@ fun HomeScreen(
     }
 }
 
-@Composable
-private fun FirstTaskCard(
-    isOcrRunning: Boolean,
-    onCameraClick: () -> Unit,
-    onGalleryClick: () -> Unit,
-    onManualClick: () -> Unit,
-    onSampleClick: () -> Unit
-) {
-    val c = EchoTheme.colors
-    EchoCard(containerColor = c.accentSoft, borderColor = c.accent.copy(alpha = 0.18f)) {
-        Text("你想等哪个号码？", color = c.textPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(6.dp))
-        Text("拍下小票或输入号码，确认后开始留意叫号。", color = c.textSecondary, fontSize = 14.sp, lineHeight = 21.sp)
-        if (isOcrRunning) {
-            Spacer(Modifier.height(8.dp))
-            Text("正在识别票据…", color = c.accent, fontSize = 13.sp)
-        }
-        Spacer(Modifier.height(16.dp))
-        EchoPrimaryButton(
-            text = "拍摄小票",
-            icon = Icons.Rounded.PhotoCamera,
-            onClick = onCameraClick,
-            enabled = !isOcrRunning,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(8.dp))
-        OutlinedButton(
-            onClick = onManualClick,
-            shape = RoundedCornerShape(999.dp),
-            modifier = Modifier.fillMaxWidth().height(50.dp)
-        ) { Text("手动输入号码或姓名", color = c.accent, fontWeight = FontWeight.SemiBold) }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = onGalleryClick, enabled = !isOcrRunning) { Text("从相册导入", color = c.accent) }
-            TextButton(onClick = onSampleClick, enabled = !isOcrRunning) { Text("试用示例票据", color = c.accent) }
-        }
-    }
+private fun WatchTask.remainingLabel() = when (val minutes = remainingMinutes()) {
+    null -> "持续监听"
+    0 -> "剩余不足 1 分钟"
+    else -> "剩余 $minutes 分钟"
+}
+
+private fun TaskCategory.enabledBy(control: EchoGuardRepository.ScenarioControlState) = when (this) {
+    TaskCategory.QUEUE_NUMBER, TaskCategory.STATION_GATE -> control.enableQueueAndStation
+    TaskCategory.PERSONAL_NAME -> control.enablePersonalName
+    TaskCategory.CUSTOM -> true
 }
 
 @Composable
-private fun AcousticWaveformCanvas(
-    isMonitoring: Boolean,
-    barsProvider: () -> List<Float>,
-    activeColor: Color,
-    idleColor: Color,
-    modifier: Modifier = Modifier
-) {
-    val c = EchoTheme.colors
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(58.dp)
-    ) {
-        val bars = barsProvider()
-        val count = IDLE_WAVE_40.size
-        val step = size.width / count
-        val barWidth = (step * 0.56f).coerceIn(2.2.dp.toPx(), 4.dp.toPx())
-        val activeBrush = Brush.verticalGradient(listOf(activeColor, c.emerald))
-        for (index in 0 until count) {
-            val amplitude = if (isMonitoring && bars.isNotEmpty()) {
-                val mappedIdx = (index * bars.size) / count
-                bars[mappedIdx.coerceIn(0, bars.lastIndex)].coerceIn(0.10f, 1.0f)
-            } else {
-                IDLE_WAVE_40[index] * 0.56f
-            }
-            val x = step * index + (step - barWidth) / 2f
-            val h = (amplitude * size.height * 0.88f).coerceAtLeast(4.dp.toPx())
-            val y = (size.height - h) / 2f
-            val corner = CornerRadius(barWidth / 2f, barWidth / 2f)
-            if (isMonitoring) {
-                drawRoundRect(brush = activeBrush, topLeft = Offset(x, y), size = Size(barWidth, h), cornerRadius = corner)
-            } else {
-                drawRoundRect(color = idleColor, topLeft = Offset(x, y), size = Size(barWidth, h), cornerRadius = corner)
-            }
-        }
-    }
+private fun SectionTitle(label: String, modifier: Modifier = Modifier) {
+    Text(
+        label, modifier, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp,
+        fontWeight = FontWeight.SemiBold, color = EchoTheme.colors.textPrimary
+    )
 }
 
 @Composable
-private fun AcousticHeroCard(
-    state: EchoGuardRepository.UiState,
-    onToggleMonitoring: () -> Unit,
-    onReplay5s: () -> Unit,
-    onRetryModels: () -> Unit
+private fun RowScope.QuickEntry(
+    label: String,
+    icon: ImageVector,
+    enabled: Boolean = true,
+    onClick: () -> Unit
 ) {
-    val c = EchoTheme.colors
-    val dotColor = when {
-        state.isMonitoring -> c.emerald
-        state.areModelsReady -> c.accent
-        else -> c.amber
-    }
-    val activeTaskCount = state.tasks.count { it.isActive }
-    val activeKeyword = state.tasks.firstOrNull { it.isActive }?.keyword
-    val isPlaying5s = state.activePlaybackTag == "last5s"
-
-    EchoCard(
-        cornerRadius = 24.dp,
-        containerColor = if (state.isMonitoring) c.emeraldSoft else c.cardBg,
-        borderColor = if (state.isMonitoring) c.emerald.copy(alpha = 0.35f) else c.cardBorder,
-        contentPadding = PaddingValues(22.dp)
+    Surface(
+        modifier = Modifier.weight(1f),
+        onClick = onClick,
+        enabled = enabled,
+        color = EchoTheme.colors.cardBgSoft,
+        shape = MaterialTheme.shapes.medium
     ) {
-        // 状态头
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        Column(
+            modifier = Modifier.heightIn(min = 90.dp).padding(horizontal = 3.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(9.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                EchoStatusDot(color = dotColor, size = 8.dp)
+            Icon(
+                icon, contentDescription = null, modifier = Modifier.size(25.dp),
+                tint = if (enabled) EchoTheme.colors.accent else EchoTheme.colors.textMuted
+            )
+            Text(
+                label, fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+                fontWeight = FontWeight.Medium, color = if (enabled) EchoTheme.colors.textPrimary else EchoTheme.colors.textMuted
+            )
+        }
+    }
+}
+
+@Composable
+private fun AddOption(label: String, icon: ImageVector, enabled: Boolean = true, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, EchoTheme.colors.cardBorder),
+        contentPadding = PaddingValues(14.dp)
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(label, modifier = Modifier.weight(1f), color = if (enabled) EchoTheme.colors.textPrimary else EchoTheme.colors.textMuted)
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+internal fun MonitorHeader(state: EchoGuardRepository.UiState, onToggleTheme: () -> Unit) {
+    val c = EchoTheme.colors
+    val isMonitoring = state.isMonitoring
+    val modelsReady = state.areModelsReady
+    var showStatus by rememberSaveable { mutableStateOf(false) }
+    val status = when {
+        isMonitoring -> "正在监听"
+        modelsReady -> "未开启监听"
+        else -> "准备离线识别"
+    }
+    Row(
+        modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().heightIn(min = 60.dp)
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Canvas(Modifier.size(36.dp)) {
+            val diameter = size.width * .82f
+            val origin = Offset(center.x - diameter/2, center.y - diameter/2)
+            for (start in listOf(-52f, 128f)) {
+                drawArc(
+                    color = c.accent, startAngle = start, sweepAngle = 104f,
+                    useCenter = false, topLeft = origin, size = Size(diameter, diameter),
+                    style = Stroke(2.3.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+            listOf(3.2f, 6.4f, 4.6f).forEachIndexed { index, halfHeight ->
+                val x = center.x + ((index - 1) * 5.8f).dp.toPx()
+                val h = halfHeight.dp.toPx()
+                drawLine(
+                    c.textPrimary, Offset(x, center.y - h), Offset(x, center.y + h),
+                    strokeWidth = 2.5.dp.toPx(), cap = StrokeCap.Round
+                )
+            }
+        }
+        Text(
+            "听界", modifier = Modifier.padding(start = 8.dp).weight(1f),
+            fontSize = 23.sp, fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp, color = EchoTheme.colors.textPrimary
+        )
+        TextButton(
+            onClick = { showStatus = true },
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            contentPadding = PaddingValues(horizontal = 8.dp)
+        ) {
+            EchoStatusDot(if (isMonitoring) c.accent else c.textMuted)
+            Spacer(Modifier.width(6.dp))
+            Text(status, fontSize = 13.sp, color = if (isMonitoring) c.accent else c.textSecondary)
+        }
+        ThemeButton(c.isDark, onToggleTheme)
+    }
+    if (showStatus) {
+        AlertDialog(
+            onDismissRequest = { showStatus = false },
+            title = { Text("监听状态") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (modelsReady) "Vosk 已就绪" else state.modelStatusMessage)
+                    Text(when {
+                        !state.scenarioControl.enableDialectReview -> "方言复核已关闭"
+                        state.isDialectModelReady -> "Dolphin 方言复核已就绪"
+                        else -> "Dolphin 正在准备或暂不可用"
+                    })
+                    if (isMonitoring) Text("${state.inputRouteLabel} · ${state.currentRmsDb.roundToInt()} dB")
+                    Text(String.format(Locale.US, "内存缓存 %.1f / 15 秒", state.bufferedSeconds))
+                    Text(if (state.bluetoothStatus.connected) "已连接 ${state.bluetoothStatus.deviceName}" else "未检测到蓝牙耳机")
+                }
+            },
+            confirmButton = { TextButton(onClick = { showStatus = false }) { Text("关闭") } }
+        )
+    }
+}
+
+@Composable
+private fun MonitorCard(
+    state: EchoGuardRepository.UiState,
+    activeTasks: List<WatchTask>,
+    onAdd: () -> Unit,
+    onToggle: () -> Unit,
+    onReplay: () -> Unit,
+    onRetry: () -> Unit
+) {
+    val c = EchoTheme.colors
+    val isPlaying5s = state.activePlaybackTag == "last5s"
+    val canToggle = state.areModelsReady || state.isMonitoring
+    val needsTask = !state.isMonitoring && activeTasks.isEmpty()
+    val single = activeTasks.singleOrNull()
+    val target = when (activeTasks.size) {
+        0 -> "声音监听"
+        1 -> activeTasks.single().keyword
+        else -> "${activeTasks.size} 个监听词"
+    }
+    val detail = when {
+        !canToggle -> state.modelStatusMessage
+        state.isMonitoring && activeTasks.isEmpty() -> "麦克风已开启，当前没有生效的监听词"
+        state.isMonitoring -> state.inputRouteLabel
+        single != null -> single.category.label + " · " + single.remainingLabel()
+        state.tasks.isEmpty() -> "添加取餐号、站名或姓名，听到时提醒你。"
+        activeTasks.isEmpty() -> "暂无生效的监听词，请检查开关和类别设置。"
+        else -> activeTasks.take(3).joinToString("、") { it.keyword }
+    }
+    val titleSize = when {
+        single == null -> 28.sp
+        single.keyword.length > 7 -> 23.sp
+        single.keyword.length > 4 -> 28.sp
+        else -> 42.sp
+    }
+    val showReplay = !needsTask || state.bufferedSeconds > 0f || isPlaying5s
+    Surface(
+        color = EchoTheme.colors.cardBg,
+        contentColor = EchoTheme.colors.textPrimary,
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, EchoTheme.colors.cardBorder)
+    ) {
+        Column(Modifier.background(Brush.horizontalGradient(listOf(c.cardBg, if (c.isDark) c.accentSoft else Color(0xFFF0F4FF))))) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 116.dp), contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.matchParentSize(), contentAlignment = Alignment.CenterEnd) {
+                    MonitorSignal(Modifier.fillMaxWidth(.57f).fillMaxHeight(), state.isMonitoring, state.waveformBars)
+                }
                 Text(
-                    text = when {
-                        state.isMonitoring && activeKeyword != null -> "正在留意 $activeKeyword"
-                        state.isMonitoring -> "麦克风已开启"
-                        state.areModelsReady -> "准备就绪"
-                        else -> "正在加载模型"
-                    },
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = c.textPrimary,
-                    maxLines = 1,
+                    target,
+                    modifier = Modifier.fillMaxWidth(.56f).padding(start = 18.dp, top = 12.dp, bottom = 8.dp),
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontSize = titleSize,
+                    lineHeight = (titleSize.value * 1.2f).sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Text(
-                text = if (state.isMonitoring) "${state.currentRmsDb.roundToInt()} dB" else "15s 内存循环",
-                color = if (state.isMonitoring) c.emerald else c.textMuted,
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.Medium
-            )
-        }
-
-        Spacer(Modifier.height(4.dp))
-        val subtitleText = when {
-            state.isMonitoring && activeTaskCount == 0 -> "${state.inputRouteLabel} · 未启用监听词"
-            state.isMonitoring && activeTaskCount > 1 -> "${state.inputRouteLabel} · 共 $activeTaskCount 项监听"
-            state.isMonitoring -> state.inputRouteLabel
-            state.areModelsReady && activeTaskCount > 0 -> "已设 $activeTaskCount 个监听词 · 点击开始监听生效"
-            else -> state.modelStatusMessage
-        }
-        Text(
-            text = subtitleText,
-            fontSize = 12.5.sp,
-            color = c.textSecondary,
-            maxLines = 2,
-            lineHeight = 18.sp,
-            overflow = TextOverflow.Ellipsis
-        )
-
-        Spacer(Modifier.height(10.dp))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            EngineStatusChip(
-                label = if (state.areModelsReady) "Vosk 流式就绪" else "Vosk 加载中",
-                active = state.areModelsReady
-            )
-            EngineStatusChip(
-                label = when {
-                    !state.scenarioControl.enableDialectReview -> "Dolphin 方言已关"
-                    state.isDialectModelReady -> "Dolphin 方言就绪"
-                    else -> "Dolphin 准备中"
-                },
-                active = state.isDialectModelReady && state.scenarioControl.enableDialectReview
-            )
-        }
-
-        Spacer(Modifier.height(16.dp))
-
-        // 延迟状态读取的 40 柱舒展声波舞台
-        AcousticWaveformCanvas(
-            isMonitoring = state.isMonitoring,
-            barsProvider = { state.waveformBars },
-            activeColor = c.accent,
-            idleColor = c.textMuted.copy(alpha = 0.30f)
-        )
-
-        Spacer(Modifier.height(14.dp))
-
-        LinearProgressIndicator(
-            progress = { (state.bufferedSeconds / 15f).coerceIn(0f, 1f) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(2.5.dp)
-                .clip(RoundedCornerShape(99.dp)),
-            color = c.accent,
-            trackColor = c.divider
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = if (state.bufferedSeconds > 0f) {
-                String.format(Locale.US, "内存缓存 %.1f / 15.0 秒", state.bufferedSeconds)
-            } else {
-                "开启后将在内存中滚动保留最近 15 秒音频"
-            },
-            fontSize = 11.5.sp,
-            color = c.textSecondary
-        )
-
-        Spacer(Modifier.height(18.dp))
-
-        // 黄金比例胶囊主副控按钮
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val stacked = maxWidth < 290.dp || LocalDensity.current.fontScale > 1.2f
-            val actions: @Composable (Modifier, Modifier) -> Unit = { primaryModifier, replayModifier ->
-            EchoPrimaryButton(
-                text = if (state.isMonitoring) "停止全部监听" else "开始监听",
-                onClick = onToggleMonitoring,
-                icon = if (state.isMonitoring) Icons.Rounded.Pause else Icons.Rounded.Mic,
-                enabled = state.areModelsReady || state.isMonitoring,
-                containerColor = c.accent,
-                modifier = primaryModifier
-            )
-            FilledTonalButton(
-                onClick = onReplay5s,
-                enabled = state.bufferedSeconds > 0f || isPlaying5s,
-                shape = RoundedCornerShape(999.dp),
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = if (isPlaying5s) c.accentSoft else c.cardBgSoft,
-                    contentColor = if (isPlaying5s) c.accent else c.textPrimary,
-                    disabledContainerColor = c.cardBgSoft,
-                    disabledContentColor = c.textMuted
-                ),
-                contentPadding = PaddingValues(horizontal = 14.dp),
-                modifier = replayModifier.height(50.dp)
+            Column(
+                Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Icon(
-                    imageVector = if (isPlaying5s) Icons.Rounded.Stop else Icons.Rounded.Replay,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(Modifier.width(5.dp))
-                Text(
-                    text = if (isPlaying5s) "停止回放" else "重听 5 秒",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1
-                )
-            }
-            }
-            if (stacked) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    actions(Modifier.fillMaxWidth(), Modifier.fillMaxWidth())
+                if (detail.isNotBlank()) {
+                    Text(
+                        detail, fontSize = 13.sp, lineHeight = 20.sp, color = EchoTheme.colors.textSecondary,
+                        maxLines = if (canToggle) 2 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis
+                    )
                 }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    actions(Modifier.weight(1.3f), Modifier.weight(1f))
+                if (!canToggle) {
+                    LinearProgressIndicator(
+                        progress = { (state.modelInstallPercent / 100f).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val actions: @Composable (Modifier, Modifier) -> Unit = { primary, secondary ->
+                        val padding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
+                        Button(
+                            onClick = if (needsTask) onAdd else onToggle,
+                            enabled = needsTask || canToggle,
+                            modifier = primary.heightIn(min = 48.dp),
+                            shape = MaterialTheme.shapes.small,
+                            contentPadding = padding
+                        ) {
+                            Icon(
+                                when {
+                                    needsTask -> Icons.Rounded.Add
+                                    state.isMonitoring -> Icons.Outlined.Pause
+                                    else -> Icons.Outlined.Mic
+                                },
+                                contentDescription = null,
+                                modifier = Modifier.size(19.dp)
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Text(when {
+                                needsTask -> "添加监听词"
+                                state.isMonitoring -> "停止监听"
+                                else -> "开始监听"
+                            }, textAlign = TextAlign.Center)
+                        }
+                        OutlinedButton(
+                            onClick = if (showReplay) onReplay else onToggle,
+                            enabled = if (showReplay) state.bufferedSeconds > 0f || isPlaying5s else canToggle,
+                            modifier = secondary.heightIn(min = 48.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = c.cardBg, contentColor = EchoTheme.colors.textPrimary,
+                                disabledContainerColor = EchoTheme.colors.bgBase, disabledContentColor = EchoTheme.colors.textMuted
+                            ),
+                            border = BorderStroke(1.dp, EchoTheme.colors.cardBorder),
+                            shape = MaterialTheme.shapes.small,
+                            contentPadding = padding
+                        ) {
+                            Icon(
+                                if (isPlaying5s) Icons.Rounded.Stop else if (showReplay) Icons.Outlined.Replay else Icons.Outlined.Mic,
+                                contentDescription = null, modifier = Modifier.size(19.dp)
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Text(if (isPlaying5s) "停止回放" else if (showReplay) "重听 5 秒" else "直接监听", textAlign = TextAlign.Center)
+                        }
+                    }
+                    if (maxWidth < 288.dp || LocalDensity.current.fontScale > 1.2f) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            actions(Modifier.fillMaxWidth(), Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            actions(Modifier.weight(1.08f), Modifier.weight(1f))
+                        }
+                    }
+                }
+                if (!canToggle) {
+                    TextButton(onClick = onRetry) { Text("重新加载模型") }
                 }
             }
         }
+    }
+}
 
-        if (!state.areModelsReady) {
-            Spacer(Modifier.height(12.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                LinearProgressIndicator(
-                    progress = { state.modelInstallPercent / 100f },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(3.dp)
-                        .clip(RoundedCornerShape(99.dp)),
-                    color = c.amber,
-                    trackColor = c.divider
+@Composable
+private fun MonitorSignal(modifier: Modifier, isMonitoring: Boolean, levels: List<Float>) {
+    val accent = EchoTheme.colors.accent
+    val brush = remember {
+        Brush.horizontalGradient(
+            0f to Color(0x00516FE6), .22f to Color(0x26849EFF), .44f to Color(0xBD4366DC),
+            .61f to Color(0xEF2F48BB), .76f to Color(0xF0405CDC),
+            .91f to Color(0xBD6588ED), 1f to Color(0x82789DF0)
+        )
+    }
+    val line = remember { Path() }
+    Canvas(modifier.clipToBounds()) {
+        val peak = levels.maxOrNull()?.coerceIn(0f, 1f) ?: 0f
+        val envelope = if (isMonitoring) .24f + .9f * sqrt(peak) else 1f
+        fun x(n: Float) = n * size.width
+        fun y(n: Float) = (.5f + (n - .5f) * envelope) * size.height
+        val stroke = Stroke(.85.dp.toPx())
+        for (i in 0..28) {
+            val t = i/28f
+            line.reset()
+            line.moveTo(0f, y(.53f))
+            line.cubicTo(x(.14f), y(.53f-.06f*t), x(.18f), y(.39f+.22f*t), x(.27f), y(.39f+.22f*t))
+            line.cubicTo(x(.36f), y(.39f+.22f*t), x(.39f+.06f*t), y(.71f-.40f*t), x(.48f+.06f*t), y(.71f-.40f*t))
+            line.cubicTo(x(.59f+.06f*t), y(.71f-.40f*t), x(.60f+.09f*t), y(.14f+.67f*t), x(.71f+.09f*t), y(.14f+.67f*t))
+            line.cubicTo(x(.82f+.09f*t), y(.14f+.67f*t), x(.83f+.05f*t), y(.84f-.57f*t), x(1.05f), y(.57f-.32f*t))
+            val opacity = (.86f - .36f * sin(PI.toFloat() * t)) * if (isMonitoring) .31f else 1f
+            drawPath(line, brush, alpha = opacity, style = stroke)
+        }
+        if (isMonitoring) {
+            val count = if (levels.isEmpty()) 36 else levels.size
+            val step = size.width * .65f / count
+            repeat(count) { i ->
+                val pos = x(.24f) + step * (i + .5f)
+                val half = .6.dp.toPx() + levels.getOrElse(i) { 0f }.coerceIn(0f, 1f) * size.height * .33f
+                drawLine(
+                    accent, Offset(pos, center.y - half), Offset(pos, center.y + half),
+                    strokeWidth = minOf(step * .44f, 4.dp.toPx()), cap = StrokeCap.Round
                 )
-                TextButton(onClick = onRetryModels, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                    Text("重载模型", color = c.accent, fontSize = 12.sp)
-                }
             }
         }
+    }
+}
 
-        Spacer(Modifier.height(14.dp))
+@Composable
+private fun WatchTaskCard(
+    task: WatchTask,
+    categoryEnabled: Boolean,
+    onEdit: () -> Unit,
+    onToggle: () -> Unit,
+    onRemove: () -> Unit,
+    onResetReview: () -> Unit
+) {
+    var showActions by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth()) {
         Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(
-                imageVector = if (state.bluetoothStatus.connected) Icons.Rounded.Headphones else Icons.AutoMirrored.Rounded.VolumeUp,
-                contentDescription = null,
-                tint = c.textMuted,
-                modifier = Modifier.size(15.dp)
-            )
-            Text(
-                text = if (state.bluetoothStatus.connected) {
-                    "已连接 ${state.bluetoothStatus.deviceName} · 提醒使用系统音频输出"
-                } else {
-                    "未检测到蓝牙耳机 · 提醒使用当前音频输出"
-                },
-                fontSize = 12.sp,
-                color = c.textMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun QuickTicketPill(
-    label: String,
-    icon: ImageVector,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val c = EchoTheme.colors
-    Surface(
-        color = c.cardBg,
-        shape = RoundedCornerShape(999.dp),
-        border = BorderStroke(0.5.dp, c.cardBorder),
-        modifier = modifier
-            .clip(RoundedCornerShape(999.dp))
-            .clickable(enabled = enabled, onClick = onClick)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (enabled) c.accent else c.textMuted,
-                modifier = Modifier.size(15.dp)
-            )
-            Spacer(Modifier.width(5.dp))
-            Text(
-                text = label,
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (enabled) c.textPrimary else c.textMuted,
-                maxLines = 1
-            )
-        }
-    }
-}
-
-@Composable
-private fun WatchTaskRow(
-    task: WatchTask,
-    onEditTask: () -> Unit,
-    onToggleTask: () -> Unit,
-    onResetTaskReview: () -> Unit,
-    onRemoveTask: () -> Unit
-) {
-    val c = EchoTheme.colors
-
-    val (catIcon, catBg, catTint) = when (task.category) {
-        TaskCategory.QUEUE_NUMBER -> Triple(Icons.Rounded.ConfirmationNumber, c.accentSoft, c.accent)
-        TaskCategory.STATION_GATE -> Triple(Icons.Rounded.Train, c.amberSoft, c.amber)
-        TaskCategory.PERSONAL_NAME -> Triple(Icons.Rounded.Person, c.emeraldSoft, c.emerald)
-        TaskCategory.CUSTOM -> Triple(Icons.Rounded.Star, c.accentSoft, c.accent)
-    }
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onEditTask)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-    ) {
-        Surface(
-            color = catBg,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.size(38.dp)
-        ) {
-            androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                Icon(imageVector = catIcon, contentDescription = null, tint = catTint, modifier = Modifier.size(19.dp))
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            Text(
-                text = task.keyword,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (task.isActive) c.textPrimary else c.textMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            val ttlText = task.remainingMinutes()?.let { "$it 分钟后自动销毁" } ?: "常驻监听"
-            Text(
-                text = "${task.category.label} · $ttlText",
-                color = c.textSecondary,
-                fontSize = 12.5.sp
-            )
-            if (task.manualReviewOnly) {
-                Text(
-                    text = "当前仅提示核对 · 点击恢复自动",
-                    color = c.accent,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.clickable(onClick = onResetTaskReview)
-                )
-            }
-        }
-
-        Spacer(Modifier.width(8.dp))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
             Surface(
-                color = c.cardBgSoft,
-                shape = RoundedCornerShape(999.dp),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .clickable(onClick = onRemoveTask)
+                color = if (task.isActive) EchoTheme.colors.accentSoft else EchoTheme.colors.cardBgSoft,
+                contentColor = if (task.isActive) EchoTheme.colors.accent else EchoTheme.colors.textMuted,
+                shape = MaterialTheme.shapes.small
             ) {
+                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    Icon(
+                        when (task.category) {
+                            TaskCategory.QUEUE_NUMBER -> Icons.Outlined.ConfirmationNumber
+                            TaskCategory.STATION_GATE -> Icons.Outlined.Train
+                            TaskCategory.PERSONAL_NAME -> Icons.Outlined.Person
+                            TaskCategory.CUSTOM -> Icons.Outlined.GraphicEq
+                        },
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(task.keyword, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                val status = when {
+                    !task.isActive -> "已暂停"
+                    !categoryEnabled -> "类别已关闭"
+                    task.manualReviewOnly -> "仅提示核对"
+                    else -> task.remainingLabel()
+                }
                 Text(
-                    text = if (task.category == TaskCategory.QUEUE_NUMBER) "已取餐" else "结束",
-                    color = c.textSecondary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+                    "${task.category.label} · $status",
+                    color = EchoTheme.colors.textSecondary,
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
             Switch(
                 checked = task.isActive,
-                onCheckedChange = { onToggleTask() },
                 colors = echoSwitchColors(),
-                modifier = Modifier.semantics { contentDescription = "${task.keyword}监听开关" }
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.semantics { contentDescription = "监听 ${task.keyword}" }
             )
+            Box {
+                IconButton(onClick = { showActions = true }) {
+                    Icon(Icons.Rounded.MoreHoriz, contentDescription = "${task.keyword}的操作")
+                }
+                DropdownMenu(expanded = showActions, onDismissRequest = { showActions = false }) {
+                    DropdownMenuItem(
+                        text = { Text("修改监听词") },
+                        onClick = { showActions = false; onEdit() }
+                    )
+                    if (task.manualReviewOnly) {
+                        DropdownMenuItem(
+                            text = { Text("恢复自动提醒") },
+                            onClick = { showActions = false; onResetReview() }
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = { Text("结束监听") },
+                        onClick = { showActions = false; onRemove() }
+                    )
+                }
+            }
         }
     }
 }
@@ -932,6 +806,7 @@ private fun RecentAlertCard(
     nowMs: Long,
     activePlaybackTag: String?,
     onReplayEvent: (String, Boolean) -> Unit,
+    onShowDetails: (String) -> Unit,
     onApplySuggestedChange: (String) -> Unit
 ) {
     val c = EchoTheme.colors
@@ -1008,9 +883,9 @@ private fun RecentAlertCard(
         Spacer(Modifier.height(5.dp))
         Text(
             text = when {
-                event.hasCachedAudio && remainSec > 0 -> "15 秒即焚 · ${remainSec}s 后自动归零擦除"
-                event.hasCachedAudio -> "即将自动归零擦除"
-                else -> "内存音频已归零擦除"
+                event.hasCachedAudio && remainSec > 0 -> "原声将在 ${remainSec} 秒后清除"
+                event.hasCachedAudio -> "原声即将清除"
+                else -> "原声已清除"
             },
             color = c.textMuted,
             fontSize = 11.5.sp
@@ -1023,7 +898,7 @@ private fun RecentAlertCard(
         ) {
             FilledTonalButton(
                 onClick = { onReplayEvent(event.id, true) },
-                enabled = event.hasCachedAudio,
+                enabled = event.hasCachedAudio && remainMs > 0L,
                 shape = RoundedCornerShape(999.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = if (isPlayingEnh) c.accent else c.accentSoft,
@@ -1045,7 +920,7 @@ private fun RecentAlertCard(
             }
             OutlinedButton(
                 onClick = { onReplayEvent(event.id, false) },
-                enabled = event.hasCachedAudio,
+                enabled = event.hasCachedAudio && remainMs > 0L,
                 shape = RoundedCornerShape(999.dp),
                 border = BorderStroke(0.5.dp, if (isPlayingRaw) c.accent else c.cardBorder),
                 colors = ButtonDefaults.outlinedButtonColors(
@@ -1061,6 +936,7 @@ private fun RecentAlertCard(
                 Spacer(Modifier.width(4.dp))
                 Text(if (isPlayingRaw) "停止" else "听原声", fontSize = 12.sp)
             }
+            TextButton(onClick = { onShowDetails(event.id) }) { Text("提醒详情") }
             val nextKw = event.suggestedNextKeyword
             if (!nextKw.isNullOrBlank() && event.feedbackGiven == null) {
                 FilledTonalButton(
@@ -1074,7 +950,7 @@ private fun RecentAlertCard(
                 ) {
                     Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("改绑 $nextKw", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("确认变更为 $nextKw", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -1331,28 +1207,3 @@ private fun SampleTicketsDialog(
         }
     )
 }
-
-@Composable
-private fun EngineStatusChip(label: String, active: Boolean) {
-    val c = EchoTheme.colors
-    Surface(
-        color = if (active) c.accentSoft else c.cardBgSoft,
-        shape = RoundedCornerShape(999.dp),
-        border = BorderStroke(0.5.dp, if (active) c.accent.copy(alpha = 0.4f) else c.cardBorder)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            EchoStatusDot(color = if (active) c.accent else c.textMuted, size = 6.dp)
-            Text(
-                text = label,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (active) c.accent else c.textMuted
-            )
-        }
-    }
-}
-

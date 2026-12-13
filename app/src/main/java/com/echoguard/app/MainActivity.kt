@@ -29,15 +29,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.PrivacyTip
-import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.automirrored.rounded.ShowChart
+import androidx.compose.material.icons.rounded.MicNone
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.Badge
 import androidx.compose.material3.AlertDialog
@@ -84,9 +91,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.echoguard.app.ui.MainViewModel
 import com.echoguard.app.service.SystemAlertNotifier
 import com.echoguard.app.core.domain.AlertEvent
+import com.echoguard.app.ui.components.AlertDetailsDialog
 import com.echoguard.app.ui.components.DynamicCapsuleBanner
 import com.echoguard.app.ui.components.EchoScreenBackground
 import com.echoguard.app.ui.screens.HomeScreen
+import com.echoguard.app.ui.screens.MonitorHeader
 import com.echoguard.app.ui.screens.PitchLabScreen
 import com.echoguard.app.ui.screens.TransparencyScreen
 import com.echoguard.app.ui.screens.WearSpatialScreen
@@ -183,10 +192,10 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class NavTab(val label: String, val icon: ImageVector) {
-    HOME("监听", Icons.Rounded.Home),
+    HOME("监听", Icons.Rounded.MicNone),
     WEAR("手表", Icons.Rounded.Watch),
-    PITCH("实验", Icons.Rounded.Science),
-    PRIVACY("设置", Icons.Rounded.PrivacyTip)
+    PITCH("实验室", Icons.AutoMirrored.Rounded.ShowChart),
+    PRIVACY("设置", Icons.Rounded.Settings)
 }
 
 @Composable
@@ -204,6 +213,7 @@ private fun EchoGuardRootScreen(
     var pendingCaptureUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var microphoneDenied by rememberSaveable { mutableStateOf(false) }
     var pendingChange by remember { mutableStateOf<AlertEvent?>(null) }
+    var detailsId by rememberSaveable { mutableStateOf<String?>(null) }
     var askedOptionalMonitorPerms by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(uiState.lastOcrRawText) {
         if (uiState.lastOcrRawText.isNotBlank()) selectedTab = NavTab.HOME.ordinal
@@ -338,6 +348,20 @@ private fun EchoGuardRootScreen(
         pendingChange = uiState.recentEvents.firstOrNull { it.id == id }
             ?: uiState.activeCapsuleEvent?.takeIf { it.id == id }
     }
+    // 顶部提示自动收起后，已打开的详情仍可查看，音频可用性随记录更新。
+    uiState.recentEvents.firstOrNull { it.id == detailsId }?.let { event ->
+        AlertDetailsDialog(
+            event = event,
+            activePlaybackTag = uiState.activePlaybackTag,
+            onReplay = viewModel::replayEventAudio,
+            onReplay2s = if (event.id == uiState.activeCapsuleEvent?.id) {
+                { viewModel.replayRetroactive2Seconds(useEnhanced = true) }
+            } else null,
+            onFeedback = viewModel::submitFeedback,
+            onApplySuggestedChange = requestChange,
+            onDismiss = { detailsId = null }
+        )
+    }
     pendingChange?.let { event ->
         val destination = event.suggestedNextKeyword.orEmpty()
         val replacesGate = (event.keyword.endsWith("检票口") && destination.endsWith("检票口")) ||
@@ -369,8 +393,21 @@ private fun EchoGuardRootScreen(
                         shape = RoundedCornerShape(14.dp),
                         containerColor = if (c.isDark) Color(0xFF252A34) else Color(0xFF1C232D),
                         contentColor = Color.White,
-                        actionColor = Color(0xFF38BDF8)
+                        actionColor = Color(0xFFAAB9FF)
                     )
+                }
+            },
+            topBar = {
+                if (selectedTab == NavTab.HOME.ordinal) {
+                    Column(
+                        Modifier.fillMaxWidth().background(c.surfaceNav).windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                        ),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        MonitorHeader(uiState, onToggleTheme)
+                        HorizontalDivider(color = c.divider)
+                    }
                 }
             },
             bottomBar = {
@@ -400,7 +437,7 @@ private fun EchoGuardRootScreen(
                                     ) {
                                         Icon(
                                             imageVector = tab.icon,
-                                            contentDescription = tab.label,
+                                            contentDescription = null,
                                             modifier = Modifier.size(21.dp)
                                         )
                                     }
@@ -408,7 +445,8 @@ private fun EchoGuardRootScreen(
                                 label = {
                                     Text(
                                         text = tab.label,
-                                        fontSize = 11.5.sp,
+                                        fontSize = 12.sp,
+                                        maxLines = 1,
                                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                                     )
                                 },
@@ -429,6 +467,8 @@ private fun EchoGuardRootScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (uiState.lastError != null) {
                     Surface(
@@ -460,16 +500,13 @@ private fun EchoGuardRootScreen(
 
                 DynamicCapsuleBanner(
                     event = uiState.activeCapsuleEvent,
-                    onReplayEnhanced = { id -> viewModel.replayEventAudio(id, useEnhanced = true) },
                     onReplayRaw = { id -> viewModel.replayEventAudio(id, useEnhanced = false) },
-                    onReplay2s = { viewModel.replayRetroactive2Seconds(useEnhanced = true) },
-                    onFeedback = { id, accurate -> viewModel.submitFeedback(id, accurate) },
+                    onShowDetails = { detailsId = it },
                     onDismiss = { viewModel.dismissCapsule() },
-                    activePlaybackTag = uiState.activePlaybackTag,
-                    onApplySuggestedChange = requestChange
+                    activePlaybackTag = uiState.activePlaybackTag
                 )
 
-                Box(modifier = Modifier.weight(1f)) {
+                Box(modifier = Modifier.weight(1f).widthIn(max = 600.dp).fillMaxWidth()) {
                     AnimatedContent(
                         targetState = NavTab.entries[selectedTab],
                         transitionSpec = {
@@ -480,8 +517,6 @@ private fun EchoGuardRootScreen(
                         when (currentTab) {
                             NavTab.HOME -> HomeScreen(
                                 state = uiState,
-                                isDarkTheme = isDarkTheme,
-                                onToggleTheme = onToggleTheme,
                                 notificationsEnabled = notificationsEnabled,
                                 microphoneDenied = microphoneDenied,
                                 onOpenMicrophoneSettings = {
@@ -499,6 +534,7 @@ private fun EchoGuardRootScreen(
                                 onRetryModels = { viewModel.retryModels() },
                                 onResetTaskReview = { id -> viewModel.resetTaskReview(id) },
                                 onApplySuggestedChange = requestChange,
+                                onShowDetails = { detailsId = it },
                                 onToggleMonitoring = {
                                     if (uiState.isMonitoring) {
                                         viewModel.toggleMonitoring(currentlyMonitoring = true)

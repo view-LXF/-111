@@ -17,10 +17,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * 《听界 EchoGuard》旗舰级极简语义色板。
- * 采用高级冷雾灰/深空黑分层灰阶 + 深墨青主色，通过干净明度差呈现自然层次感。
- */
 @Immutable
 data class EchoPalette(
     val isDark: Boolean,
@@ -44,50 +40,50 @@ data class EchoPalette(
     val onAccent: Color
 )
 
-/** 日间旗舰极简主题（默认） */
+/** 浅色主题 */
 val LightEchoPalette = EchoPalette(
     isDark = false,
-    bgBase = Color(0xFFF2F4F7),
+    bgBase = Color(0xFFF5F7FB),
     surfaceNav = Color(0xFFFFFFFF),
     cardBg = Color(0xFFFFFFFF),
-    cardBgSoft = Color(0xFFF4F6F9),
-    cardBorder = Color(0xFFE6E9EF),
-    divider = Color(0xFFEBEEF3),
-    accent = Color(0xFF0B6E82),
-    accentSoft = Color(0xFFE6F2F5),
-    emerald = Color(0xFF0D9488),
+    cardBgSoft = Color(0xFFF1F4F9),
+    cardBorder = Color(0xFFE3E7F1),
+    divider = Color(0xFFE3E7F1),
+    accent = Color(0xFF4054A8),
+    accentSoft = Color(0xFFEDF1FF),
+    emerald = Color(0xFF295E50),
     emeraldSoft = Color(0xFFE7F5F3),
-    amber = Color(0xFFD97706),
+    amber = Color(0xFF82501E),
     amberSoft = Color(0xFFFCF3E3),
-    rose = Color(0xFFDC2626),
+    rose = Color(0xFFA13947),
     roseSoft = Color(0xFFFDECEC),
-    textPrimary = Color(0xFF101828),
-    textSecondary = Color(0xFF556070),
-    textMuted = Color(0xFF626D7C),
+    textPrimary = Color(0xFF151820),
+    textSecondary = Color(0xFF50596E),
+    textMuted = Color(0xFF636E84),
     onAccent = Color(0xFFFFFFFF)
 )
 
-/** 夜间旗舰极简主题 */
+/** 深色主题 */
 val DarkEchoPalette = EchoPalette(
     isDark = true,
-    bgBase = Color(0xFF0B0D10),
-    surfaceNav = Color(0xFF12151A),
-    cardBg = Color(0xFF15181E),
-    cardBgSoft = Color(0xFF1C2028),
-    cardBorder = Color(0xFF222730),
-    divider = Color(0xFF222730),
-    accent = Color(0xFF38BDF8),
-    accentSoft = Color(0xFF132836),
+    bgBase = Color(0xFF10131B),
+    surfaceNav = Color(0xFF161A25),
+    cardBg = Color(0xFF1B202D),
+    cardBgSoft = Color(0xFF252B3C),
+    cardBorder = Color(0xFF333C50),
+    divider = Color(0xFF333C50),
+    accent = Color(0xFFAAB9FF),
+    accentSoft = Color(0xFF2B355E),
     emerald = Color(0xFF34D399),
     emeraldSoft = Color(0xFF122C25),
     amber = Color(0xFFFBBF24),
     amberSoft = Color(0xFF2E2614),
     rose = Color(0xFFF87171),
     roseSoft = Color(0xFF311B1D),
-    textPrimary = Color(0xFFF2F4F7),
-    textSecondary = Color(0xFF9AA4B2),
-    textMuted = Color(0xFF9BA9BA),
-    onAccent = Color(0xFF061621)
+    textPrimary = Color(0xFFF5F7FB),
+    textSecondary = Color(0xFFBAC2D6),
+    textMuted = Color(0xFFA4AEC6),
+    onAccent = Color(0xFF131B3C)
 )
 
 val LocalEchoPalette = staticCompositionLocalOf { LightEchoPalette }
@@ -101,26 +97,26 @@ object EchoTheme {
 
 /** 兼容常量对象，新界面统一通过 EchoTheme.colors 访问。 */
 object EchoColors {
-    val BgDark = Color(0xFF0B0D10)
-    val SurfaceDark = Color(0xFF12151A)
-    val CardBg = Color(0xFF15181E)
-    val CardBgElevated = Color(0xFF1C2028)
-    val CardBorder = Color(0xFF222730)
+    val BgDark = Color(0xFF10131B)
+    val SurfaceDark = Color(0xFF161A25)
+    val CardBg = Color(0xFF1B202D)
+    val CardBgElevated = Color(0xFF252B3C)
+    val CardBorder = Color(0xFF333C50)
 
-    val Cyan = Color(0xFF0B6E82)
-    val Emerald = Color(0xFF0D9488)
-    val Amber = Color(0xFFD97706)
-    val Rose = Color(0xFFDC2626)
-    val Indigo = Color(0xFF0B6E82)
+    val Cyan = Color(0xFF4054A8)
+    val Emerald = Color(0xFF295E50)
+    val Amber = Color(0xFF82501E)
+    val Rose = Color(0xFFA13947)
+    val Indigo = Color(0xFF4054A8)
 
-    val TextPrimary = Color(0xFF101828)
-    val TextSecondary = Color(0xFF556070)
+    val TextPrimary = Color(0xFF151820)
+    val TextSecondary = Color(0xFF50596E)
     val TextMuted = Color(0xFF8A94A3)
 }
 
 private val EchoShapes = Shapes(
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(13.dp),
     large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(24.dp)
 )
@@ -186,7 +182,9 @@ fun EchoGuardTheme(
             onSurface = palette.textPrimary,
             surfaceVariant = palette.cardBgSoft,
             onSurfaceVariant = palette.textSecondary,
-            outline = palette.cardBorder,
+            outline = palette.textMuted,
+            outlineVariant = palette.cardBorder,
+            surfaceContainerHigh = palette.cardBg,
             error = palette.rose
         )
     } else {
@@ -204,7 +202,9 @@ fun EchoGuardTheme(
             onSurface = palette.textPrimary,
             surfaceVariant = palette.cardBgSoft,
             onSurfaceVariant = palette.textSecondary,
-            outline = palette.cardBorder,
+            outline = palette.textMuted,
+            outlineVariant = palette.cardBorder,
+            surfaceContainerHigh = palette.cardBg,
             error = palette.rose
         )
     }
