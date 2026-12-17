@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-style="minimal" data-elder="false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>听界 EchoGuard — 多风格一体版（像素 / 极简 / 少女粉 / 老年模式）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Serif+SC:wght@600;700&family=Press+Start+2P&family=ZCOOL+KuaiLe&display=swap');
+
+    :root {
+      --font-sans: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-serif: 'Noto Serif SC', serif;
+      --font-cute: 'ZCOOL KuaiLe', 'Noto Sans SC', sans-serif;
+      --active-font: var(--font-sans);
+    }
+    button, input { font-family: inherit; }
+
+    /* ==================== 风格 1: 像素电玩 (pixel) ==================== */
+    html[data-style="pixel"][data-theme="light"] {
+      --stage-bg: #E4DFD3;
+      --app-bg: #FAF6EC;
+      --card-bg: #FFFFFF;
+      --soft-bg: #F1ECE0;
+      --ink-border: #1E1B2E;
+      --hero-bg: #1A1C2C;
+      --hero-text: #F8FAFC;
+      --block-blue: #DCEBFF;
+      --block-mint: #D4F7E6;
+      --text-primary: #1E1B2E;
+      --text-secondary: #4B475C;
+      --text-muted: #7C778C;
+      --brand: #3B82F6;
+      --accent: #FF4D4D;
+      --ok: #10B981;
+      --gold: #F59E0B;
+      --bezel: linear-gradient(145deg, #333044 0%, #1E1B2E 55%, #12101C 100%);
+    }
+
+    html[data-style="pixel"][data-theme="dark"] {
+      --stage-bg: #0D0C14;
+      --app-bg: #141320;
+      --card-bg: #201E30;
+      --soft-bg: #2B2840;
+      --ink-border: #09080E;
+      --hero-bg: #0F101B;
+      --hero-text: #F8FAFC;
+      --block-blue: #1E2B4A;
+      --block-mint: #16362C;
+      --text-primary: #F8F6F0;
+      --text-secondary: #C5C0D6;
+      --text-muted: #8B85A1;
+      --brand: #60A5FA;
+      --accent: #FF6B6B;
+      --ok: #34D399;
+      --gold: #FBBF24;
+      --bezel: linear-gradient(145deg, #2B283D 0%, #181624 55%, #0B0A12 100%);
+    }
+
+    /* ==================== 风格 2: 极简商务 (minimal) ==================== */
+    html[data-style="minimal"][data-theme="light"] {
+      --stage-bg: #F3F4F6;
+      --app-bg: #FFFFFF;
+      --card-bg: #F8FAFC;
+      --soft-bg: #F1F5F9;
+      --ink-border: rgba(15, 23, 42, 0.12);
+      --hero-bg: #F8FAFC;
+      --hero-text: #0F172A;
+      --block-blue: #F8FAFC;
+      --block-mint: #F8FAFC;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --brand: #0F172A;
+      --accent: #10B981;
+      --ok: #10B981;
+      --gold: #0F172A;
+      --bezel: linear-gradient(145deg, #27272A 0%, #18181B 60%, #09090B 100%);
+    }
+
+    html[data-style="minimal"][data-theme="dark"] {
+      --stage-bg: #09090B;
+      --app-bg: #0F0F12;
+      --card-bg: #18181B;
+      --soft-bg: #27272A;
+      --ink-border: rgba(255, 255, 255, 0.14);
+      --hero-bg: #18181B;
+      --hero-text: #FAFAFA;
+      --block-blue: #18181B;
+      --block-mint: #18181B;
+      --text-primary: #FAFAFA;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --brand: #FAFAFA;
+      --accent: #34D399;
+      --ok: #34D399;
+      --gold: #FAFAFA;
+      --bezel: linear-gradient(145deg, #27272A 0%, #18181B 60%, #09090B 100%);
+    }
+
+    /* ==================== 风格 3: 少女樱粉 (pink) ==================== */
+    html[data-style="pink"][data-theme="light"] {
+      --stage-bg: linear-gradient(180deg, #FFFFFF 0%, #FDF2F6 55%, #FCE7F0 100%);
+      --app-bg: linear-gradient(180deg, #FFFFFF 0%, #FFF4F7 55%, #FFE6EE 100%);
+      --card-bg: #FFFFFF;
+      --soft-bg: #FAF0F2;
+      --ink-border: rgba(225, 29, 72, 0.13);
+      --hero-bg: #FFFFFF;
+      --hero-text: #1F2937;
+      --block-blue: #FFFFFF;
+      --block-mint: #FAF0F2;
+      --text-primary: #1F2937;
+      --text-secondary: #4B5563;
+      --text-muted: #9CA3AF;
+      --brand: #E11D48;
+      --accent: #FB7185;
+      --ok: #10B981;
+      --gold: #EC4899;
+      --bezel: linear-gradient(145deg, #322D30 0%, #1E1B1D 60%, #110F10 100%);
+    }
+
+    html[data-style="pink"][data-theme="dark"] {
+      --stage-bg: linear-gradient(135deg, #1A0E18 0%, #261223 100%);
+      --app-bg: #180D16;
+      --card-bg: #261523;
+      --soft-bg: #361D31;
+      --ink-border: #502548;
+      --hero-bg: #261523;
+      --hero-text: #FDF2F8;
+      --block-blue: #261523;
+      --block-mint: #361D31;
+      --text-primary: #FDF2F8;
+      --text-secondary: #FBCFE8;
+      --text-muted: #D894BD;
+      --brand: #F472B6;
+      --accent: #FB7185;
+      --ok: #34D399;
+      --gold: #F472B6;
+      --bezel: linear-gradient(145deg, #2C272B 0%, #1A1719 60%, #0E0C0D 100%);
+    }
+
+    /* ==================== 一键老年关怀大字模式覆盖 ==================== */
+    html[data-elder="true"][data-theme="light"] {
+      --stage-bg: #EFECE6;
+      --app-bg: #FAF8F5;
+      --card-bg: #FFFFFF;
+      --soft-bg: #F3EFE8;
+      --ink-border: #CBD5E1;
+      --hero-bg: #FFFFFF;
+      --hero-text: #111827;
+      --block-blue: #EFF6FF;
+      --block-mint: #ECFDF5;
+      --text-primary: #111827;
+      --text-secondary: #374151;
+      --text-muted: #4B5563;
+      --brand: #1D4ED8;
+      --accent: #DC2626;
+      --ok: #047857;
+      --gold: #D97706;
+    }
+
+    html[data-elder="true"][data-theme="dark"] {
+      --stage-bg: #111827;
+      --app-bg: #000000;
+      --card-bg: #141414;
+      --soft-bg: #1F1F1F;
+      --ink-border: #FACC15;
+      --hero-bg: #141414;
+      --hero-text: #FFFFFF;
+      --block-blue: #1E293B;
+      --block-mint: #064E3B;
+      --text-primary: #FFFFFF;
+      --text-secondary: #FDE047;
+      --text-muted: #E5E7EB;
+      --brand: #FACC15;
+      --accent: #EF4444;
+      --ok: #22C55E;
+      --gold: #FACC15;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: var(--active-font);
+      background: var(--stage-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .px-num { font-family: var(--font-pixel); letter-spacing: 0.02em; }
+    html[data-style="minimal"] .px-num,
+    html[data-style="pink"] .px-num,
+    html[data-elder="true"] .px-num {
+      font-family: var(--active-font);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 11px !important;
+    }
+
+    /* 卡片与按钮按当前风格自动变形 */
+    .px-box {
+      border: 2px solid var(--ink-border);
+      border-radius: 8px;
+      box-shadow: 3px 3px 0 var(--ink-border);
+      transition: transform 0.08s ease, box-shadow 0.15s ease, background-color 0.2s ease, border-radius 0.2s ease;
+    }
+    .px-btn {
+      border: 2px solid var(--ink-border);
+      border-radius: 6px;
+      box-shadow: 3px 3px 0 var(--ink-border);
+      transition: transform 0.08s ease, box-shadow 0.15s ease, border-radius 0.2s ease;
+      cursor: pointer;
+    }
+    .px-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink-border); }
+
+    /* 极简商务卡片/按钮形态 */
+    html[data-style="minimal"] .px-box {
+      border: 1px solid var(--ink-border);
+      border-radius: 16px;
+      box-shadow: none;
+    }
+    html[data-style="minimal"] .px-btn {
+      border: 1px solid var(--ink-border);
+      border-radius: 9999px;
+      box-shadow: none;
+    }
+    html[data-style="minimal"] .px-btn:active { transform: scale(0.97); }
+
+    /* 少女樱粉卡片/按钮形态 */
+    html[data-style="pink"] .px-box {
+      border: 1px solid var(--ink-border);
+      border-radius: 20px;
+      box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.06);
+    }
+    html[data-style="pink"] .px-btn {
+      border: 1px solid var(--ink-border);
+      border-radius: 9999px;
+      box-shadow: 0 2px 8px -2px rgba(225, 29, 72, 0.12);
+    }
+    html[data-style="pink"] .px-btn:active { transform: scale(0.97); }
+
+    /* 老年模式卡片/按钮形态 */
+    html[data-elder="true"] .px-box {
+      border: 2px solid var(--ink-border);
+      border-radius: 18px;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.07);
+    }
+    html[data-elder="true"] .px-btn {
+      border: 2px solid var(--ink-border);
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.08);
+    }
+
+    .px-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(30, 27, 46, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 27, 46, 0.04) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    html[data-style="minimal"] .px-grid-bg,
+    html[data-style="pink"] .px-grid-bg,
+    html[data-elder="true"] .px-grid-bg {
+      background-image: none;
+    }
+
+    /* 场景排布显隐控制 */
+    html[data-elder="false"] .elder-only { display: none !important; }
+    html[data-elder="true"] .elder-only { display: block; }
+    html[data-elder="true"] .std-only { display: none !important; }
+
+
+
+    .phone-frame {
+      width: 100%;
+      max-width: 394px;
+      height: 826px;
+      max-height: calc(100vh - 28px);
+      border-radius: 40px;
+      padding: 10px;
+      background: var(--bezel);
+      box-shadow: 0 32px 72px -18px rgba(15, 23, 42, 0.42), inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 520px) {
+      .phone-frame { max-width: 100%; height: calc(100vh - 56px); max-height: none; border-radius: 26px; padding: 6px; }
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 32px;
+      background: var(--app-bg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--active-font);
+    }
+
+    @media (max-width: 520px) { .phone-screen { border-radius: 20px; } }
+
+    #wallpaper-layer {
+      position: absolute;
+      inset: -16px;
+      background-size: cover;
+      background-position: center;
+      transition: filter 0.25s ease;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .scroll-area {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      padding: 0 15px 84px 15px;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    .screen-view { display: none; animation: pxPop 0.16s ease-out; }
+    .screen-view.active { display: block; }
+    @keyframes pxPop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .echo-switch {
+      width: 44px; height: 24px; border-radius: 9999px;
+      background: var(--soft-bg); border: 1.5px solid var(--ink-border);
+      position: relative; cursor: pointer; padding: 0; flex-shrink: 0;
+    }
+    .echo-switch[aria-checked="true"] { background: var(--ok); border-color: transparent; }
+    .echo-switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px;
+      border-radius: 9999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.16s ease;
+    }
+    .echo-switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+    input[type="range"].app-slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+      border-radius: 9999px; background: var(--soft-bg); border: 1px solid var(--ink-border); outline: none;
+    }
+    input[type="range"].app-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 17px; height: 17px;
+      border-radius: 9999px; background: var(--brand); border: 2px solid #FFFFFF; cursor: pointer;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="min-h-screen w-full flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 p-4 sm:p-6">
+
+    <!-- 左侧体验区 -->
+    <aside class="w-full max-w-[394px] lg:w-[298px] flex flex-col gap-4 order-2 lg:order-1">
+      <div>
+        <div class="px-num text-[10px]" style="color: var(--brand);" id="dock-kicker">ECHOGUARD · BUSINESS</div>
+        <h1 class="text-[24px] font-black tracking-tight mt-1.5" style="color: var(--text-primary);" id="dock-title">极简商务 · 留白版</h1>
+        <p class="text-xs leading-relaxed mt-1.5" style="color: var(--text-secondary);">
+          默认打开即为<strong>极简风</strong>；点击手机右上角「调色盘」按钮，即可自由切换 <strong>像素风</strong> 或 <strong>少女粉</strong>，并支持一键开启「老年大字模式」与壁纸设置。
+        </p>
+      </div>
+
+      <div class="px-box p-4 space-y-3" style="background: var(--card-bg);">
+        <!-- 3 风格快捷切换条 -->
+        <div>
+          <div class="text-[11px] font-bold mb-1.5" style="color: var(--text-muted);">右上角调色盘 · 风格直达</div>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl" style="background: var(--soft-bg);">
+            <button type="button" class="style-pick py-1.5 rounded-lg text-[11px] font-bold transition" data-style-pick="minimal">极简风</button>
+            <button type="button" class="style-pick py-1.5 rounded-lg text-[11px] font-bold transition" data-style-pick="pixel">像素风</button>
+            <button type="button" class="style-pick py-1.5 rounded-lg text-[11px] font-bold transition" data-style-pick="pink">少女粉</button>
+          </div>
+        </div>
+
+        <button id="dock-elder-btn" type="button"
+          class="px-btn w-full py-2.5 text-xs font-black text-white flex items-center justify-center gap-1.5"
+          style="background: var(--ok);">
+          <i data-lucide="accessibility" class="w-4 h-4"></i>
+          <span id="dock-elder-txt">一键开启老年大字模式</span>
+        </button>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs font-bold" style="color: var(--text-secondary);">浅色 / 深色</span>
+          <div class="flex gap-1 p-0.5 rounded-lg" style="background: var(--soft-bg);">
+            <button id="dock-light" type="button" class="px-2.5 py-1 rounded text-[11px] font-bold transition">浅色</button>
+            <button id="dock-dark" type="button" class="px-2.5 py-1 rounded text-[11px] font-bold transition">深色</button>
+          </div>
+        </div>
+        <div class="border-t pt-3 space-y-2" style="border-color: var(--ink-border);">
+          <button id="dock-wp-btn" type="button"
+            class="px-btn w-full py-2.5 text-xs font-bold"
+            style="background: var(--soft-bg); color: var(--text-primary);">
+            打开风格调色盘与壁纸
+          </button>
+          <button id="sim-hit-btn" type="button"
+            class="px-btn w-full py-2.5 text-xs font-bold text-white"
+            style="background: var(--accent);">
+            模拟叫号命中 · A042
+          </button>
+          <button id="sim-door-btn" type="button"
+            class="px-btn w-full py-2.5 text-xs font-bold"
+            style="background: var(--soft-bg); color: var(--text-primary);">
+            模拟敲门 / 门铃提醒
+          </button>
+          <button id="sim-clip-btn" type="button"
+            class="px-btn w-full py-2.5 text-xs font-bold"
+            style="background: var(--block-blue); color: var(--text-primary);">
+            模拟复制取餐/车次短信
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧手机 -->
+    <main class="phone-frame order-1 lg:order-2">
+      <div class="phone-screen px-grid-bg">
+        <!-- 手机壁纸层 -->
+        <div id="wallpaper-layer"></div>
+
+        <!-- 状态栏 -->
+        <div class="relative z-10 flex items-center justify-between px-6 pt-3.5 pb-1.5 select-none"
+             style="color: var(--text-primary);">
+          <span class="px-num text-[9.5px]">09:10</span>
+          <div class="w-12 h-3.5 bg-black rounded-full"></div>
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+            <i data-lucide="battery-medium" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <div class="scroll-area">
+
+          <!-- ==================== TAB 1: 监听 ==================== -->
+          <section id="screen-home" class="screen-view active">
+            <!-- 顶栏 -->
+            <header class="flex items-center justify-between pt-2 pb-3">
+              <div class="flex items-center gap-2">
+                <div id="brand-badge" class="std-only px-box w-8 h-8 flex items-center justify-center text-white"
+                     style="background: var(--accent);">
+                  <i data-lucide="audio-lines" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[19px] font-black tracking-tight" style="color: var(--text-primary);">听界</span>
+                <span class="elder-only px-2.5 py-0.5 rounded-full text-xs font-black" style="background: var(--soft-bg); color: var(--ok);">长辈版</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="elder-pill" type="button" title="一键切换老年模式"
+                  class="px-btn px-2 py-1.5 text-[10.5px] font-black flex items-center gap-1"
+                  style="background: var(--card-bg); color: var(--ok);">
+                  <i data-lucide="accessibility" class="w-3.5 h-3.5"></i>
+                  <span id="elder-pill-txt">长辈</span>
+                </button>
+                <button id="mode-pill" type="button"
+                  class="std-only px-btn px-2 py-1.5 text-[10.5px] font-bold flex items-center gap-1"
+                  style="background: var(--card-bg); color: var(--text-primary);">
+                  <span class="w-2 h-2 rounded-full" style="background: var(--gold);"></span>
+                  <span id="mode-pill-txt">持续守护</span>
+                </button>
+                <!-- 右上角色彩盘按钮：点击可切换 像素风 / 极简风 / 少女粉 + 壁纸 -->
+                <button id="wallpaper-pill" type="button" title="切换风格与壁纸"
+                  class="std-only px-btn p-1.5" style="background: var(--card-bg); color: var(--brand);">
+                  <i data-lucide="palette" class="w-4 h-4"></i>
+                </button>
+                <button id="theme-pill" type="button" title="切换浅色/深色"
+                  class="std-only px-btn p-1.5" style="background: var(--card-bg); color: var(--text-primary);">
+                  <i data-lucide="sun" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </header>
+
+            <!-- 剪贴板智能抓取横条 -->
+            <div id="clip-banner" class="hidden px-box px-3 py-2 mb-3 flex items-center justify-between gap-2"
+                 style="background: #FEF3C7;">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="clipboard-check" class="w-3.5 h-3.5 flex-shrink-0 text-amber-800"></i>
+                <span class="text-[11px] font-bold truncate text-amber-950">
+                  剪贴板：<strong id="clip-kw-text">G1205</strong>
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button id="clip-accept-btn" type="button" class="px-2 py-0.5 rounded text-[10px] font-bold text-white"
+                        style="background: var(--brand);">监听</button>
+                <button id="clip-dismiss-btn" type="button" class="p-0.5 text-amber-900">
+                  <i data-lucide="x" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- 1. 主屏幕卡片 -->
+            <div class="px-box p-3.5 mb-3" id="hero-card" style="background: var(--hero-bg); color: var(--hero-text);">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="live-dot" class="w-2.5 h-2.5 inline-block rounded-full" style="background: var(--accent);"></span>
+                    <span id="live-title" class="text-[15px] font-black tracking-tight">等待开启</span>
+                  </div>
+                  <div class="std-only mt-1 flex items-center gap-2">
+                    <span id="db-val" class="px-num text-[9px]" style="color: var(--ok);">41.6 dB</span>
+                    <span class="text-[10.5px] opacity-70">· <span id="live-sub">端侧离线</span></span>
+                  </div>
+                </div>
+                <button id="main-listen-btn" type="button"
+                  class="std-only px-btn px-3.5 py-2 text-xs font-black flex items-center gap-1.5 flex-shrink-0 text-white"
+                  style="background: var(--ok);">
+                  <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                  <span id="main-listen-txt">开启</span>
+                </button>
+              </div>
+
+              <!-- 声波画布（按像素/极简/少女粉动态切换渲染风格，老年模式隐藏更清爽） -->
+              <div class="std-only mt-3 p-2 rounded-xl border" id="wave-box" style="border-color: rgba(255,255,255,0.15); background: rgba(0,0,0,0.35);">
+                <canvas id="home-wave" class="w-full h-14 block"></canvas>
+              </div>
+
+              <!-- 老年模式专属超大开始按钮 -->
+              <button id="elder-listen-btn" type="button"
+                class="elder-only px-btn w-full mt-3 py-3.5 text-white text-center"
+                style="background: var(--ok);">
+                <span class="inline-flex items-center justify-center gap-2 text-[18px] font-black">
+                  <i data-lucide="mic" class="w-5 h-5"></i>
+                  <span id="elder-listen-txt">点这里开始听声音</span>
+                </span>
+              </button>
+
+              <!-- 守护词条胶囊 -->
+              <div id="kw-wrap" class="mt-2.5 pt-2 border-t flex items-center justify-between gap-2" style="border-color: rgba(148,163,184,0.25);">
+                <div class="flex items-center gap-1.5 flex-wrap" id="kw-list"></div>
+                <button id="clear-kw" type="button" class="text-[11px] font-bold flex-shrink-0 opacity-70 hover:opacity-100">清空</button>
+              </div>
+            </div>
+
+            <!-- 2A. 标准双模块：左输入 + 右识票 -->
+            <div class="std-only grid grid-cols-12 gap-2.5 mb-3">
+              <form id="kw-form" class="col-span-7 px-box p-3 flex flex-col justify-between"
+                    style="background: var(--block-blue);">
+                <div class="flex items-center justify-between">
+                  <span class="text-[12px] font-black" style="color: var(--text-primary);">输入监听词</span>
+                  <button id="paste-btn" type="button" title="剪贴板识别"
+                    class="px-btn w-7 h-7 flex items-center justify-center"
+                    style="background: var(--card-bg); color: var(--text-primary);">
+                    <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5 mt-2.5">
+                  <input id="kw-input" type="text" maxlength="16" placeholder="输入 A042"
+                    class="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded-lg border outline-none font-bold"
+                    style="background: var(--card-bg); border-color: var(--ink-border); color: var(--text-primary);" />
+                  <button type="submit" title="添加监听词"
+                    class="px-btn w-8 h-8 text-white flex items-center justify-center flex-shrink-0"
+                    style="background: var(--brand);">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </form>
+
+              <div class="col-span-5 px-box p-3 flex flex-col justify-between"
+                   style="background: var(--block-mint);">
+                <div class="flex items-center justify-between">
+                  <span class="text-[12px] font-black" style="color: var(--text-primary);">识票</span>
+                  <button id="btn-scan" type="button" class="text-[10.5px] font-black underline" style="color: var(--brand);">示例</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 mt-2.5">
+                  <button id="quick-cam-btn" type="button"
+                    class="px-btn py-1.5 flex flex-col items-center justify-center gap-0.5"
+                    style="background: var(--card-bg); color: var(--text-primary);">
+                    <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                    <span class="text-[10px] font-bold">拍照</span>
+                  </button>
+                  <button id="quick-album-btn" type="button"
+                    class="px-btn py-1.5 flex flex-col items-center justify-center gap-0.5"
+                    style="background: var(--card-bg); color: var(--text-primary);">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                    <span class="text-[10px] font-bold">相册</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2B. 老年模式极简加词卡片：拍照认票 + 输号码 -->
+            <div class="elder-only px-box p-4 mb-3 space-y-2.5" style="background: var(--card-bg);">
+              <button id="elder-scan-btn" type="button"
+                class="px-btn w-full py-3 text-white flex items-center justify-center gap-2"
+                style="background: var(--brand);">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+                <span class="text-[16px] font-black">拍照认票据号码</span>
+              </button>
+              <form id="elder-kw-form" class="flex items-center gap-2">
+                <input id="elder-kw-input" type="text" maxlength="16" placeholder="输入号码，如 A042"
+                  class="flex-1 min-w-0 text-[15px] px-3 py-2.5 rounded-xl border-2 outline-none font-bold"
+                  style="background: var(--app-bg); border-color: var(--ink-border); color: var(--text-primary);" />
+                <button type="submit"
+                  class="px-btn px-4 py-2.5 text-white text-[15px] font-black flex-shrink-0"
+                  style="background: var(--ok);">添加</button>
+              </form>
+              <button id="elder-cam-btn" type="button" class="hidden"></button>
+              <button id="elder-album-btn" type="button" class="hidden"></button>
+              <button id="elder-paste-btn" type="button" class="hidden"></button>
+            </div>
+
+            <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+            <input id="album-input" type="file" accept="image/*" class="hidden" />
+            <input id="wp-upload-input" type="file" accept="image/*" class="hidden" />
+
+            <!-- 3A. 标准场景栏（像素/极简为 1 行 4 格，少女粉为 2×2 两行） -->
+            <div class="std-only mb-3">
+              <div class="flex items-center justify-between px-0.5 mb-2">
+                <span class="text-[12px] font-black" style="color: var(--text-primary);" id="scene-title">场景道具槽</span>
+                <button id="btn-preset" type="button" class="text-[11px] font-bold flex items-center gap-0.5" style="color: var(--brand);">
+                  <span>全部</span>
+                  <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                </button>
+              </div>
+
+              <!-- 统一 2×2 两行场景卡片 -->
+              <div class="grid-2-pack grid grid-cols-2 gap-2.5">
+                <button type="button" class="quick-pack px-btn p-2.5 flex items-center gap-2.5 text-left"
+                        style="background: var(--card-bg);" data-kws="G1205,检票口,列车广播">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style="background: #FCE7F3; color: #EC4899;">
+                    <i data-lucide="train-front" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold" style="color: var(--text-primary);">高铁出行</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">车次 · 检票口</div>
+                  </div>
+                </button>
+                <button type="button" class="quick-pack px-btn p-2.5 flex items-center gap-2.5 text-left"
+                        style="background: var(--card-bg);" data-kws="A042,诊室,叫号">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style="background: #D1FAE5; color: #10B981;">
+                    <i data-lucide="stethoscope" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold" style="color: var(--text-primary);">医院候诊</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">叫号 · 诊室</div>
+                  </div>
+                </button>
+                <button type="button" class="quick-pack px-btn p-2.5 flex items-center gap-2.5 text-left"
+                        style="background: var(--card-bg);" data-kws="敲门声,门铃,烟雾报警">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style="background: #FFE4E6; color: #F43F5E;">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold" style="color: var(--text-primary);">居家安全</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">敲门 · 门铃</div>
+                  </div>
+                </button>
+                <button type="button" class="quick-pack px-btn p-2.5 flex items-center gap-2.5 text-left"
+                        style="background: var(--card-bg);" data-kws="取餐号 318,请取餐">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style="background: #F3E8FF; color: #A855F7;">
+                    <i data-lucide="cup-soda" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold" style="color: var(--text-primary);">排队取餐</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">取餐号提醒</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3B. 老年模式专属 2×2 大按钮场景 -->
+            <div class="elder-only mb-3">
+              <div class="flex items-center justify-between px-1 mb-2">
+                <span class="text-[15px] font-black" style="color: var(--text-primary);">常用场景（点一下就加上）</span>
+                <button id="elder-preset-btn" type="button" class="text-[13px] font-bold" style="color: var(--brand);">更多 &gt;</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" class="quick-pack px-btn p-3 flex items-center gap-2.5 text-left" style="background: var(--card-bg);" data-kws="A042,诊室,叫号">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style="background: var(--ok);">
+                    <i data-lucide="stethoscope" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <div class="text-[15px] font-black" style="color: var(--text-primary);">去医院看病</div>
+                    <div class="text-[11px] font-bold" style="color: var(--text-muted);">听叫号和诊室</div>
+                  </div>
+                </button>
+                <button type="button" class="quick-pack px-btn p-3 flex items-center gap-2.5 text-left" style="background: var(--card-bg);" data-kws="G1205,检票口,列车广播">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style="background: var(--brand);">
+                    <i data-lucide="train-front" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <div class="text-[15px] font-black" style="color: var(--text-primary);">坐高铁出行</div>
+                    <div class="text-[11px] font-bold" style="color: var(--text-muted);">听车次检票口</div>
+                  </div>
+                </button>
+                <button type="button" class="quick-pack px-btn p-3 flex items-center gap-2.5 text-left" style="background: var(--card-bg);" data-kws="敲门声,门铃,烟雾报警">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style="background: var(--accent);">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <div class="text-[15px] font-black" style="color: var(--text-primary);">在家防敲门</div>
+                    <div class="text-[11px] font-bold" style="color: var(--text-muted);">听门铃和报警</div>
+                  </div>
+                </button>
+                <button type="button" class="quick-pack px-btn p-3 flex items-center gap-2.5 text-left" style="background: var(--card-bg);" data-kws="取餐号 318,请取餐">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style="background: var(--gold);">
+                    <i data-lucide="cup-soda" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <div class="text-[15px] font-black" style="color: var(--text-primary);">排队取餐</div>
+                    <div class="text-[11px] font-bold" style="color: var(--text-muted);">听窗口叫取餐</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4. 最近提醒 -->
+            <div class="px-box p-3.5" style="background: var(--card-bg);">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[12px] font-black" id="alert-box-title" style="color: var(--text-primary);">任务日志 · 最近提醒</span>
+                <span id="alert-count" class="px-num text-[9px]" style="color: var(--text-muted);"></span>
+              </div>
+              <div id="alert-list"></div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 2: 手表 ==================== -->
+          <section id="screen-wear" class="screen-view">
+            <header class="pt-2 pb-3.5">
+              <h2 class="text-[20px] font-black" style="color: var(--text-primary);">手表协同</h2>
+              <p class="text-xs mt-0.5" style="color: var(--text-muted);">手机放口袋时，手表即时震动提醒</p>
+            </header>
+
+            <div class="px-box p-4 flex items-center justify-between mb-3" style="background: var(--hero-bg); color: var(--hero-text);">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--ok);"></span>
+                  <span class="text-sm font-black">Pixel Watch 3</span>
+                </div>
+                <div class="text-xs mt-1 opacity-75">局域网直连 · 电量 84%</div>
+                <div class="flex gap-2 mt-3.5">
+                  <button id="wear-ping" type="button" class="px-btn px-3 py-1.5 text-xs font-bold text-white"
+                          style="background: var(--brand);">测试震动</button>
+                  <button id="wear-pair" type="button" class="px-btn px-3 py-1.5 text-xs font-bold"
+                          style="background: var(--soft-bg); color: var(--text-primary);">扫码配对</button>
+                </div>
+              </div>
+              <div id="watch-orb" class="w-20 h-20 rounded-2xl bg-black text-white flex flex-col items-center justify-center border-2 border-emerald-400 transition-transform flex-shrink-0">
+                <span class="px-num text-[10px]">09:10</span>
+                <span class="text-[10px] font-bold mt-1 text-emerald-400">已守护</span>
+              </div>
+            </div>
+
+            <div class="px-box p-4 space-y-3.5" style="background: var(--card-bg);">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[13px] font-bold" style="color: var(--text-primary);">三连强震提醒</div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">嘈杂环境推荐开启</div>
+                </div>
+                <button type="button" class="echo-switch" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[13px] font-bold" style="color: var(--text-primary);">自动压低耳机音量</div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">播报命中时自动降低音乐声</div>
+                </div>
+                <button type="button" class="echo-switch" role="switch" aria-checked="true"></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 3: 实验 ==================== -->
+          <section id="screen-lab" class="screen-view">
+            <header class="pt-2 pb-3.5">
+              <h2 class="text-[20px] font-black" style="color: var(--text-primary);">声学引擎</h2>
+              <p class="text-xs mt-0.5" style="color: var(--text-muted);">端侧离线模型调优 · 零流量消耗</p>
+            </header>
+
+            <div class="px-box p-4 mb-3" style="background: var(--card-bg);">
+              <div class="flex justify-between items-center text-[11px] mb-2" style="color: var(--text-muted);">
+                <span class="font-bold">环境声谱</span>
+                <span class="px-num text-[9px]" style="color: var(--ok);">ACC 94.2%</span>
+              </div>
+              <div class="w-full h-20 rounded-xl border overflow-hidden mb-3.5" style="background: var(--hero-bg); border-color: var(--ink-border);">
+                <canvas id="spec-canvas" class="w-full h-full block"></canvas>
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-bold" style="color: var(--text-secondary);">环境降噪强度</span>
+                    <span id="snr-val" class="font-black" style="color: var(--brand);">中</span>
+                  </div>
+                  <input id="snr-range" type="range" min="1" max="3" value="2" class="app-slider" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-bold" style="color: var(--text-secondary);">方言识别灵敏度</span>
+                    <span id="th-val" class="px-num text-[10px]" style="color: var(--brand);">0.72</span>
+                  </div>
+                  <input id="th-range" type="range" min="50" max="95" value="72" class="app-slider" />
+                </div>
+              </div>
+            </div>
+
+            <div class="px-box p-4 space-y-3" style="background: var(--card-bg);">
+              <div class="flex justify-between text-xs">
+                <span class="font-bold" style="color: var(--text-primary);">YAMNet 环境声过滤</span>
+                <span class="px-num text-[9.5px]" style="color: var(--text-muted);">18ms</span>
+              </div>
+              <div class="flex justify-between text-xs">
+                <span class="font-bold" style="color: var(--text-primary);">Vosk 关键词初筛</span>
+                <span class="px-num text-[9.5px]" style="color: var(--text-muted);">36ms</span>
+              </div>
+              <div class="flex justify-between text-xs">
+                <span class="font-bold" style="color: var(--text-primary);">Dolphin 方言精校</span>
+                <span class="px-num text-[9.5px]" style="color: var(--text-muted);">64ms</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 4: 设置 ==================== -->
+          <section id="screen-privacy" class="screen-view">
+            <header class="pt-2 pb-3.5">
+              <h2 class="text-[20px] font-black" style="color: var(--text-primary);">系统设置</h2>
+              <p class="text-xs mt-0.5" style="color: var(--text-muted);">所有音频与图片均在本地计算，0 KB 上传</p>
+            </header>
+
+            <div class="px-box p-4 space-y-3.5 mb-3" style="background: var(--card-bg);">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[13px] font-black" style="color: var(--text-primary);">老年关怀大字模式</div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">大字体、大按钮与高对比护眼配色</div>
+                </div>
+                <button id="priv-elder-sw" type="button" class="echo-switch" role="switch" aria-checked="false"></button>
+              </div>
+              <button id="open-wp-from-set" type="button" class="w-full flex items-center justify-between text-left">
+                <div>
+                  <div class="text-[13px] font-black" style="color: var(--text-primary);">风格调色盘 · 壁纸与字体</div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">切换像素风 / 极简风 / 少女粉与壁纸</div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4" style="color: var(--text-muted);"></i>
+              </button>
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-bold" style="color: var(--text-primary);">深色 / 夜间模式</span>
+                <button id="priv-dark-sw" type="button" class="echo-switch" role="switch" aria-checked="false"></button>
+              </div>
+            </div>
+
+            <div class="px-box p-4 space-y-3.5" style="background: var(--card-bg);">
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-bold" style="color: var(--text-primary);">方言增强识别（川渝/粤语/吴语）</span>
+                <button type="button" class="echo-switch" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-bold" style="color: var(--text-primary);">保留命中前 5 秒回放缓存</span>
+                <button type="button" class="echo-switch" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-bold" style="color: var(--text-primary);">24 小时自动清理缓存</span>
+                <button type="button" class="echo-switch" role="switch" aria-checked="true"></button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- 底部导航栏 -->
+        <nav class="relative z-10 border-t px-3 py-1.5 flex items-center justify-around"
+             style="background: var(--card-bg); border-color: var(--ink-border);" aria-label="主导航">
+          <button type="button" class="nav-tab flex-1 flex flex-col items-center py-1.5 rounded-xl transition" data-tab="home" data-active="true">
+            <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
+            <span class="nav-lbl text-[10.5px] font-black mt-0.5">监听</span>
+          </button>
+          <button type="button" class="std-only nav-tab flex-1 flex flex-col items-center py-1.5 rounded-xl transition" data-tab="wear" data-active="false">
+            <i data-lucide="watch" class="w-[18px] h-[18px]"></i>
+            <span class="nav-lbl text-[10.5px] font-black mt-0.5">手表</span>
+          </button>
+          <button type="button" class="std-only nav-tab flex-1 flex flex-col items-center py-1.5 rounded-xl transition" data-tab="lab" data-active="false">
+            <i data-lucide="sliders-horizontal" class="w-[18px] h-[18px]"></i>
+            <span class="nav-lbl text-[10.5px] font-black mt-0.5">实验</span>
+          </button>
+          <button type="button" class="nav-tab flex-1 flex flex-col items-center py-1.5 rounded-xl transition" data-tab="privacy" data-active="false">
+            <i data-lucide="settings" class="w-[18px] h-[18px]"></i>
+            <span class="nav-lbl text-[10.5px] font-black mt-0.5">设置</span>
+          </button>
+        </nav>
+
+        <!-- 右上角调色盘弹窗（风格切换 + 壁纸 + 字体） -->
+        <div id="wp-modal" class="hidden absolute inset-0 z-50 flex items-end justify-center p-4 bg-black/45 backdrop-blur-sm">
+          <div class="px-box w-full p-4 max-h-[84%] overflow-y-auto shadow-2xl" style="background: var(--card-bg);">
+            <div class="flex items-center justify-between mb-3.5">
+              <span class="text-sm font-black" style="color: var(--text-primary);">风格调色盘与壁纸</span>
+              <button id="close-wp" type="button" style="color: var(--text-muted);"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <!-- 3 大主题风格一键切换 -->
+            <div class="text-[11px] font-bold mb-2" style="color: var(--text-secondary);">切换界面风格</div>
+            <div class="grid grid-cols-3 gap-2 mb-3.5">
+              <button type="button" class="style-pick p-2.5 rounded-xl border-2 flex flex-col items-center gap-1.5 transition"
+                      data-style-pick="minimal" style="border-color: var(--ink-border); background: #FFFFFF;">
+                <span class="w-full h-5 rounded border border-slate-300" style="background: linear-gradient(90deg, #FFFFFF 55%, #0F172A 45%);"></span>
+                <span class="text-[11px] font-black text-slate-900">极简商务</span>
+              </button>
+              <button type="button" class="style-pick p-2.5 rounded-xl border-2 flex flex-col items-center gap-1.5 transition"
+                      data-style-pick="pixel" style="border-color: var(--ink-border); background: #FAF6EC;">
+                <span class="w-full h-5 rounded border border-slate-900" style="background: linear-gradient(90deg, #1A1C2C 50%, #DCEBFF 50%);"></span>
+                <span class="text-[11px] font-black text-slate-900">像素电玩</span>
+              </button>
+              <button type="button" class="style-pick p-2.5 rounded-xl border-2 flex flex-col items-center gap-1.5 transition"
+                      data-style-pick="pink" style="border-color: var(--ink-border); background: linear-gradient(180deg, #FFFFFF, #FFE4EC);">
+                <span class="w-full h-5 rounded border border-pink-300" style="background: linear-gradient(90deg, #FFE4EC 55%, #E11D48 45%);"></span>
+                <span class="text-[11px] font-black text-slate-900">少女樱粉</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold" style="color: var(--text-secondary);">背景壁纸色调</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-[10.5px] font-bold px-2 py-0.5 rounded-full border"
+                     style="border-color: var(--ink-border); color: var(--brand);">
+                <span>全彩取色</span>
+                <input id="wp-custom-color" type="color" value="#FEF9C3" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer" />
+              </label>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 mb-2.5">
+              <button type="button" class="wp-preset flex flex-col items-center gap-1" data-wp="cream">
+                <span class="w-full h-7 rounded-lg border border-slate-400" style="background: #FAF6EC;"></span>
+                <span class="text-[10px] font-bold" style="color: var(--text-primary);">奶油</span>
+              </button>
+              <button type="button" class="wp-preset flex flex-col items-center gap-1" data-wp="lemon">
+                <span class="w-full h-7 rounded-lg border border-amber-300" style="background: linear-gradient(180deg, #FEFCE8, #FEF08A);"></span>
+                <span class="text-[10px] font-bold" style="color: var(--text-primary);">浅黄</span>
+              </button>
+              <button type="button" class="wp-preset flex flex-col items-center gap-1" data-wp="forest">
+                <span class="w-full h-7 rounded-lg border border-emerald-400" style="background: #DCFCE7;"></span>
+                <span class="text-[10px] font-bold" style="color: var(--text-primary);">浅绿</span>
+              </button>
+              <button type="button" class="wp-preset flex flex-col items-center gap-1" data-wp="sky">
+                <span class="w-full h-7 rounded-lg border border-sky-300" style="background: linear-gradient(180deg, #EFF6FF, #DBEAFE);"></span>
+                <span class="text-[10px] font-bold" style="color: var(--text-primary);">浅蓝</span>
+              </button>
+              <button type="button" class="wp-preset flex flex-col items-center gap-1" data-wp="lavender">
+                <span class="w-full h-7 rounded-lg border border-purple-300" style="background: linear-gradient(180deg, #FAF5FF, #EDE9FE);"></span>
+                <span class="text-[10px] font-bold" style="color: var(--text-primary);">浅紫</span>
+              </button>
+              <button type="button" class="wp-preset flex flex-col items-center gap-1" data-wp="sakura">
+                <span class="w-full h-7 rounded-lg border border-pink-300" style="background: linear-gradient(180deg, #FFFFFF, #FFE4EC);"></span>
+                <span class="text-[10px] font-bold" style="color: var(--text-primary);">白粉</span>
+              </button>
+              <button type="button" class="wp-preset flex flex-col items-center gap-1" data-wp="arcade">
+                <span class="w-full h-7 rounded-lg border border-slate-700" style="background: #141320;"></span>
+                <span class="text-[10px] font-bold" style="color: var(--text-primary);">暗夜</span>
+              </button>
+              <button type="button" id="toggle-wps-pal" class="flex flex-col items-center gap-1">
+                <span class="w-full h-7 rounded-lg border border-slate-300" style="background: conic-gradient(#f87171, #fbbf24, #34d399, #60a5fa, #a78bfa, #f472b6, #f87171);"></span>
+                <span class="text-[10px] font-bold" style="color: var(--brand);">调色盘</span>
+              </button>
+            </div>
+
+            <!-- WPS 风格全色阶调色盘矩阵 -->
+            <div id="wps-palette-box" class="hidden p-2 rounded-xl border mb-3" style="background: var(--soft-bg); border-color: var(--ink-border);">
+              <div class="text-[10px] font-bold mb-1.5" style="color: var(--text-muted);">WPS 全色调色盘（点击任意色块应用）</div>
+              <div id="wps-grid" class="grid grid-cols-10 gap-1"></div>
+            </div>
+
+            <button id="wp-upload-btn" type="button"
+              class="px-btn w-full py-2.5 text-xs font-bold text-white mb-3 flex items-center justify-center gap-1.5"
+              style="background: var(--brand);">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+              <span>从本地相册上传壁纸</span>
+            </button>
+
+            <div class="mb-3">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="font-bold" style="color: var(--text-secondary);">壁纸模糊度</span>
+                <span id="wp-blur-val" class="px-num text-[9px]" style="color: var(--brand);">0px</span>
+              </div>
+              <input id="wp-blur-range" type="range" min="0" max="20" value="0" class="app-slider" />
+            </div>
+
+            <div>
+              <div class="text-[11px] font-bold mb-1.5" style="color: var(--text-secondary);">字体风格（实时预览）</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" class="font-pick py-2 rounded-lg border text-xs font-bold" data-font="sans"
+                        style="background: var(--soft-bg); border-color: var(--ink-border); color: var(--text-primary);">利落黑体</button>
+                <button type="button" class="font-pick py-2 rounded-lg border text-xs font-bold" data-font="serif"
+                        style="background: var(--soft-bg); border-color: var(--ink-border); color: var(--text-primary); font-family: var(--font-serif);">人文宋体</button>
+                <button type="button" class="font-pick py-2 rounded-lg border text-xs font-bold" data-font="cute"
+                        style="background: var(--soft-bg); border-color: var(--ink-border); color: var(--text-primary); font-family: var(--font-cute);">可爱圆体</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 拍照识票 / 相册导入弹窗 -->
+        <div id="scan-modal" class="hidden absolute inset-0 z-50 flex items-end justify-center p-4 bg-black/45 backdrop-blur-sm">
+          <div class="px-box w-full p-5" style="background: var(--card-bg);">
+            <div class="flex items-center justify-between mb-3.5">
+              <span class="text-sm font-black" style="color: var(--text-primary);">识票提取关键词</span>
+              <button id="close-scan" type="button" style="color: var(--text-muted);"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+              <button id="pick-camera-btn" type="button"
+                class="px-btn py-3 px-3 text-xs font-bold text-white flex flex-col items-center justify-center gap-1.5"
+                style="background: var(--brand);">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>拍照识票</span>
+              </button>
+              <button id="pick-album-btn" type="button"
+                class="px-btn py-3 px-3 text-xs font-bold flex flex-col items-center justify-center gap-1.5"
+                style="background: var(--soft-bg); color: var(--text-primary);">
+                <i data-lucide="image" class="w-4 h-4" style="color: var(--brand);"></i>
+                <span>相册选图</span>
+              </button>
+            </div>
+            <div class="text-[11px] font-bold mb-2" style="color: var(--text-muted);">或直接体验本地 OCR 提取：</div>
+            <div class="space-y-2">
+              <button type="button" class="ocr-pick px-btn w-full py-2.5 px-3 text-left flex justify-between text-xs font-bold"
+                      style="background: var(--soft-bg); color: var(--text-primary);" data-kw="A042">
+                <span>医院挂号单 · A042</span><span style="color: var(--brand);">提取</span>
+              </button>
+              <button type="button" class="ocr-pick px-btn w-full py-2.5 px-3 text-left flex justify-between text-xs font-bold"
+                      style="background: var(--soft-bg); color: var(--text-primary);" data-kw="取餐号 318">
+                <span>饮品取餐单 · 取餐号 318</span><span style="color: var(--brand);">提取</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 场景预设包弹窗 -->
+        <div id="preset-modal" class="hidden absolute inset-0 z-50 flex items-end justify-center p-4 bg-black/45 backdrop-blur-sm">
+          <div class="px-box w-full p-5" style="background: var(--card-bg);">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-black" style="color: var(--text-primary);">一键添加场景包</span>
+              <button id="close-preset" type="button" style="color: var(--text-muted);"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="space-y-2 mb-3">
+              <button type="button" class="pack-pick px-btn w-full p-3 text-left flex items-center justify-between"
+                      style="background: var(--soft-bg);" data-kws="G1205,检票口,列车广播">
+                <div>
+                  <div class="text-xs font-bold" style="color: var(--text-primary);">高铁出行场景包</div>
+                  <div class="text-[10.5px] mt-0.5" style="color: var(--text-muted);">G1205 · 检票口 · 列车广播</div>
+                </div>
+                <span class="text-[11px] font-black" style="color: var(--brand);">添加</span>
+              </button>
+              <button type="button" class="pack-pick px-btn w-full p-3 text-left flex items-center justify-between"
+                      style="background: var(--soft-bg);" data-kws="A042,诊室,叫号">
+                <div>
+                  <div class="text-xs font-bold" style="color: var(--text-primary);">医院候诊场景包</div>
+                  <div class="text-[10.5px] mt-0.5" style="color: var(--text-muted);">A042 · 诊室 · 叫号</div>
+                </div>
+                <span class="text-[11px] font-black" style="color: var(--brand);">添加</span>
+              </button>
+              <button type="button" class="pack-pick px-btn w-full p-3 text-left flex items-center justify-between"
+                      style="background: var(--soft-bg);" data-kws="敲门声,门铃,烟雾报警">
+                <div>
+                  <div class="text-xs font-bold" style="color: var(--text-primary);">居家安全场景包</div>
+                  <div class="text-[10.5px] mt-0.5" style="color: var(--text-muted);">敲门声 · 门铃 · 烟雾报警</div>
+                </div>
+                <span class="text-[11px] font-black" style="color: var(--brand);">添加</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="preset-pick px-btn py-2 px-3 text-[11.5px] font-bold text-left" style="background: var(--soft-bg); color: var(--text-primary);" data-kw="取餐号 318">取餐号 318</button>
+              <button type="button" class="preset-pick px-btn py-2 px-3 text-[11.5px] font-bold text-left" style="background: var(--soft-bg); color: var(--text-primary);" data-kw="人民广场站">人民广场站</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-150 absolute left-1/2 -translate-x-1/2 bottom-20 z-40 px-4 py-2 rounded-full text-[11px] font-bold whitespace-nowrap bg-slate-900 text-white shadow-lg"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const listenModes = [
+        { label: '持续守护', elderLabel: '一直帮您听', sub: '端侧离线' },
+        { label: '定时 30 分钟', elderLabel: '听 30 分钟', sub: '30 分钟后自动关闭' },
+        { label: '命中 1 次即停', elderLabel: '听到 1 次就停', sub: '触发提醒后自动暂停' }
+      ];
+
+      const styleMeta = {
+        pixel: { kicker: 'ECHOGUARD · 8-BIT', title: '像素电玩 · 街机模块', scene: '场景道具槽', icon: 'gamepad-2' },
+        minimal: { kicker: 'ECHOGUARD · BUSINESS', title: '极简商务 · 留白版', scene: '场景预设', icon: 'audio-lines' },
+        pink: { kicker: 'ECHOGUARD · SAKURA', title: '少女粉 · 白粉渐变', scene: '常用场景', icon: 'sparkles' }
+      };
+
+      const wallpapers = {
+        cream: { bg: 'none', theme: 'light' },
+        lemon: { bg: 'linear-gradient(180deg, #FEFCE8 0%, #FEF08A 100%)', theme: 'light' },
+        forest: { bg: 'linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%)', theme: 'light' },
+        sky: { bg: 'linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%)', theme: 'light' },
+        lavender: { bg: 'linear-gradient(180deg, #FAF5FF 0%, #EDE9FE 100%)', theme: 'light' },
+        sakura: { bg: 'linear-gradient(180deg, #FFFFFF 0%, #FFF4F7 55%, #FFE6EE 100%)', theme: 'light' },
+        arcade: { bg: 'none', theme: 'dark' }
+      };
+
+      const state = {
+        theme: 'light',
+        style: 'minimal',
+        elder: false,
+        wp: 'cream',
+        font: 'sans',
+        tab: 'home',
+        listening: false,
+        modeIdx: 0,
+        keywords: ['A042'],
+        alerts: [],
+        playingId: null,
+        clipCandidate: ''
+      };
+
+      const html = document.documentElement;
+      const wpLayer = document.getElementById('wallpaper-layer');
+      const toast = document.getElementById('toast');
+      let toastTimer = null;
+      let playTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 1800);
+      }
+
+      function applyTheme(th) {
+        state.theme = th;
+        html.setAttribute('data-theme', th);
+        const dark = th === 'dark';
+        document.getElementById('priv-dark-sw').setAttribute('aria-checked', String(dark));
+        const l = document.getElementById('dock-light');
+        const d = document.getElementById('dock-dark');
+        l.style.background = !dark ? 'var(--card-bg)' : 'transparent';
+        l.style.color = !dark ? 'var(--text-primary)' : 'var(--text-muted)';
+        d.style.background = dark ? 'var(--card-bg)' : 'transparent';
+        d.style.color = dark ? 'var(--text-primary)' : 'var(--text-muted)';
+        updateWaveBoxStyle();
+      }
+
+      function updateWaveBoxStyle() {
+        const waveBox = document.getElementById('wave-box');
+        if (state.elder || state.style !== 'pixel') {
+          waveBox.style.background = 'var(--soft-bg)';
+          waveBox.style.borderColor = 'var(--ink-border)';
+        } else {
+          waveBox.style.background = 'rgba(0,0,0,0.35)';
+          waveBox.style.borderColor = 'rgba(255,255,255,0.15)';
+        }
+      }
+
+      function applyStyle(st) {
+        if (!styleMeta[st]) return;
+        state.style = st;
+        html.setAttribute('data-style', st);
+        wpLayer.style.backgroundImage = 'none';
+
+        if (!state.elder) {
+          document.getElementById('dock-kicker').textContent = styleMeta[st].kicker;
+          document.getElementById('dock-title').textContent = styleMeta[st].title;
+        }
+        document.getElementById('scene-title').textContent = styleMeta[st].scene;
+
+        const badge = document.getElementById('brand-badge');
+        badge.innerHTML = `<i data-lucide="${styleMeta[st].icon}" class="w-4 h-4"></i>`;
+
+        document.querySelectorAll('.style-pick').forEach(b => {
+          const on = b.dataset.stylePick === st;
+          if (b.closest('#wp-modal')) {
+            b.style.outline = on ? '2px solid var(--brand)' : 'none';
+          } else {
+            b.style.background = on ? 'var(--card-bg)' : 'transparent';
+            b.style.color = on ? 'var(--text-primary)' : 'var(--text-muted)';
+          }
+        });
+
+        updateWaveBoxStyle();
+        setListening(state.listening);
+        renderKeywords();
+        refreshNav();
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => { resizeCanvas('home-wave'); resizeCanvas('spec-canvas'); }, 30);
+      }
+
+      function applyElderMode(on) {
+        state.elder = on;
+        html.setAttribute('data-elder', String(on));
+        document.getElementById('priv-elder-sw').setAttribute('aria-checked', String(on));
+
+        const dockBtn = document.getElementById('dock-elder-btn');
+        const dockTxt = document.getElementById('dock-elder-txt');
+        const pill = document.getElementById('elder-pill');
+        const pillTxt = document.getElementById('elder-pill-txt');
+
+        dockTxt.textContent = on ? '退出老年大字模式' : '一键开启老年大字模式';
+        dockBtn.style.background = on ? 'var(--brand)' : 'var(--ok)';
+        pill.style.background = on ? 'var(--ok)' : 'var(--card-bg)';
+        pill.style.color = on ? '#FFFFFF' : 'var(--ok)';
+        pillTxt.textContent = on ? '退出长辈版' : '长辈';
+        if (on && (state.tab === 'wear' || state.tab === 'lab')) { state.tab = 'home'; ['home', 'wear', 'lab', 'privacy'].forEach(k => document.getElementById('screen-' + k).classList.toggle('active', k === 'home')); }
+
+        document.getElementById('dock-kicker').textContent = on ? 'ECHOGUARD · 老年关怀版' : styleMeta[state.style].kicker;
+        document.getElementById('dock-title').textContent = on ? '大字长辈模式' : styleMeta[state.style].title;
+
+        document.getElementById('alert-box-title').textContent = on ? '刚才的提醒记录' : '最近提醒';
+        document.getElementById('alert-box-title').style.fontSize = on ? '16px' : '12px';
+
+        const navLabels = on ? ['听声音', '戴手表', '灵敏度', '设置'] : ['监听', '手表', '实验', '设置'];
+        document.querySelectorAll('.nav-tab .nav-lbl').forEach((el, i) => {
+          el.textContent = navLabels[i];
+          el.style.fontSize = on ? '13px' : '10.5px';
+        });
+
+        updateWaveBoxStyle();
+        setListening(state.listening);
+        refreshModeUI();
+        renderKeywords();
+        renderAlerts();
+        setTimeout(() => { resizeCanvas('home-wave'); resizeCanvas('spec-canvas'); }, 30);
+      }
+
+      function applyWallpaperPreset(key) {
+        const cfg = wallpapers[key];
+        if (!cfg) return;
+        state.wp = key;
+        wpLayer.style.backgroundImage = cfg.bg;
+        applyTheme(cfg.theme);
+      }
+
+      function applyFont(f) {
+        state.font = f;
+        const map = {
+          sans: 'var(--font-sans)',
+          serif: 'var(--font-serif)',
+          cute: 'var(--font-cute)'
+        };
+        html.style.setProperty('--active-font', map[f] || map.sans);
+        document.querySelectorAll('.font-pick').forEach(b => {
+          const on = b.dataset.font === f;
+          b.style.background = on ? 'var(--brand)' : 'var(--soft-bg)';
+          b.style.color = on ? '#FFFFFF' : 'var(--text-primary)';
+        });
+      }
+
+      function setListening(on) {
+        state.listening = on;
+        document.getElementById('live-dot').style.background = on ? 'var(--ok)' : 'var(--accent)';
+        const titleEl = document.getElementById('live-title');
+        if (state.elder) {
+          titleEl.textContent = on ? '正在帮您听声音' : '还没开始听声音';
+          titleEl.style.fontSize = '18px';
+        } else {
+          titleEl.textContent = on ? '正在实时监听' : '等待开启';
+          titleEl.style.fontSize = '15px';
+        }
+
+        const btn = document.getElementById('main-listen-btn');
+        if (state.style === 'minimal' && !on) {
+          btn.style.background = 'var(--brand)';
+          btn.style.color = 'var(--app-bg)';
+        } else if (state.style === 'pink') {
+          btn.style.background = on ? 'var(--accent)' : 'var(--brand)';
+          btn.style.color = '#FFFFFF';
+        } else {
+          btn.style.background = on ? 'var(--accent)' : 'var(--ok)';
+          btn.style.color = '#FFFFFF';
+        }
+        document.getElementById('main-listen-txt').textContent = on ? '暂停' : '开启';
+
+        const eBtn = document.getElementById('elder-listen-btn');
+        eBtn.style.background = on ? 'var(--accent)' : 'var(--ok)';
+        document.getElementById('elder-listen-txt').textContent = on ? '点这里暂停' : '点这里开始听声音';
+      }
+
+      function refreshModeUI() {
+        const m = listenModes[state.modeIdx];
+        document.getElementById('mode-pill-txt').textContent = state.elder ? m.elderLabel : m.label;
+        document.getElementById('live-sub').textContent = m.sub;
+      }
+
+      function renderKeywords() {
+        const box = document.getElementById('kw-list');
+        const wrap = document.getElementById('kw-wrap');
+        wrap.classList.toggle('hidden', state.keywords.length === 0);
+        if (state.style === 'pixel' && !state.elder) {
+          box.innerHTML = state.keywords.map((kw, i) => `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-white/25 text-[11px] font-bold bg-white/10 text-emerald-300">
+              ${kw}
+              <button type="button" data-rm="${i}" class="opacity-70 hover:opacity-100 text-white">×</button>
+            </span>
+          `).join('');
+        } else {
+          box.innerHTML = state.keywords.map((kw, i) => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border ${state.elder ? 'text-sm font-black' : 'text-[11px] font-bold'}"
+                  style="background: var(--soft-bg); border-color: var(--ink-border); color: var(--text-primary);">
+              ${kw}
+              <button type="button" data-rm="${i}" class="opacity-60 hover:opacity-100">×</button>
+            </span>
+          `).join('');
+        }
+        box.querySelectorAll('[data-rm]').forEach(b => {
+          b.onclick = () => { state.keywords.splice(Number(b.dataset.rm), 1); renderKeywords(); };
+        });
+      }
+
+      function addKeyword(kw, silent) {
+        const clean = kw.trim();
+        if (!clean) return;
+        if (!state.keywords.includes(clean)) state.keywords.unshift(clean);
+        renderKeywords();
+        if (!state.listening) setListening(true);
+        if (!silent) showToast((state.elder ? '已加上：' : '已添加：') + clean);
+      }
+
+      function addKeywordPack(kws) {
+        const list = kws.split(',').map(s => s.trim()).filter(Boolean);
+        list.reverse().forEach(k => addKeyword(k, true));
+        showToast('已添加场景（' + list.length + ' 项）');
+      }
+
+      function playAlertClip(id) {
+        clearTimeout(playTimer);
+        if (state.playingId === id) {
+          state.playingId = null;
+          renderAlerts();
+          return;
+        }
+        state.playingId = id;
+        renderAlerts();
+        showToast('正在回放命中前 5 秒原声…');
+        playTimer = setTimeout(() => {
+          state.playingId = null;
+          renderAlerts();
+        }, 2600);
+      }
+
+      function renderAlerts() {
+        const box = document.getElementById('alert-list');
+        const cnt = document.getElementById('alert-count');
+        if (state.alerts.length === 0) {
+          cnt.textContent = '';
+          box.innerHTML = `
+            <div class="py-1.5 flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl border flex items-center justify-center flex-shrink-0"
+                   style="background: var(--soft-bg); border-color: var(--ink-border); color: var(--brand);">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+              </div>
+              <div class="${state.elder ? 'text-[14px] font-bold' : 'text-[11.5px] font-medium'}" style="color: var(--text-muted);">
+                ${state.elder ? '目前还没有提醒，听到声音后会震动并留 5 秒重听' : '暂无日志，命中后将震动并保留 5 秒回放'}
+              </div>
+            </div>`;
+        } else {
+          cnt.textContent = state.alerts.length + ' 条';
+          box.innerHTML = `<div class="space-y-2">` + state.alerts.map((a, idx) => {
+            const isPlaying = state.playingId === a.id;
+            return `
+            <div class="p-3 rounded-xl border" style="background: var(--soft-bg); border-color: var(--ink-border);">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-black" style="color: var(--brand);">${a.tag} · ${a.time}</div>
+                  <div class="${state.elder ? 'text-[15px]' : 'text-xs'} font-bold truncate mt-0.5" style="color: var(--text-primary);">${a.text}</div>
+                </div>
+                <button type="button" data-play-idx="${idx}" class="px-btn w-8 h-8 flex items-center justify-center flex-shrink-0"
+                        style="background: var(--card-bg); color: var(--brand);">
+                  <i data-lucide="${isPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              ${isPlaying ? `
+                <div class="mt-2 px-2.5 py-1.5 rounded-lg border flex items-center gap-2" style="background: var(--card-bg); border-color: var(--ink-border);">
+                  <span class="px-num text-[8px]" style="color: var(--brand);">00:05</span>
+                  <div class="flex-1 h-1.5 rounded-full overflow-hidden bg-slate-200">
+                    <div class="h-full animate-pulse" style="width: 72%; background: var(--ok);"></div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>`;
+          }).join('') + `</div>`;
+
+          box.querySelectorAll('[data-play-idx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const item = state.alerts[Number(btn.dataset.playIdx)];
+              if (item) playAlertClip(item.id);
+            });
+          });
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function showClipBanner(kw) {
+        state.clipCandidate = kw;
+        document.getElementById('clip-kw-text').textContent = kw;
+        document.getElementById('clip-banner').classList.remove('hidden');
+      }
+
+      function refreshNav() {
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          const on = b.dataset.tab === state.tab;
+          b.style.background = on ? (state.style === 'pixel' ? 'var(--block-blue)' : 'var(--soft-bg)') : 'transparent';
+          b.style.color = on ? 'var(--brand)' : 'var(--text-muted)';
+          b.style.border = (on && state.style === 'pixel') ? '2px solid var(--ink-border)' : '2px solid transparent';
+        });
+      }
+
+      function resizeCanvas(id) {
+        const c = document.getElementById(id);
+        if (!c) return;
+        const r = c.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        c.width = Math.round(r.width * dpr);
+        c.height = Math.round(r.height * dpr);
+        c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      const pxCols = 18;
+      const pxRows = 6;
+      const pxLevels = new Array(pxCols).fill(1);
+      const pxPeaks = new Array(pxCols).fill(2);
+      const smoothBars = new Array(28).fill(4);
+      let t = 0;
+      let frameTick = 0;
+
+      function draw() {
+        t += 0.05;
+        frameTick++;
+
+        if (state.tab === 'home') {
+          const c = document.getElementById('home-wave');
+          const r = c.getBoundingClientRect();
+          if (r.width > 0) {
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, r.width, r.height);
+
+            if (state.style === 'pixel' && !state.elder) {
+              // 8-bit 彩色方块频谱
+              const cellW = r.width / pxCols;
+              const cellH = r.height / pxRows;
+              const bw = Math.max(4, cellW - 4);
+              const bh = Math.max(3, cellH - 3);
+              if (frameTick % 3 === 0) {
+                for (let col = 0; col < pxCols; col++) {
+                  const arch = Math.sin((col / (pxCols - 1)) * Math.PI);
+                  const wave = Math.sin(t * 2.2 + col * 0.6) * 0.5 + 0.5;
+                  const target = state.listening
+                    ? Math.max(1, Math.round((0.2 + wave * 0.8) * (0.4 + arch * 0.6) * pxRows))
+                    : Math.max(1, Math.round((0.15 + wave * 0.35) * (0.4 + arch * 0.6) * pxRows));
+                  pxLevels[col] = target;
+                  if (target >= pxPeaks[col]) pxPeaks[col] = target;
+                  else if (frameTick % 6 === 0) pxPeaks[col] = Math.max(1, pxPeaks[col] - 1);
+                }
+              }
+              const rowColors = ['#10B981', '#10B981', '#38BDF8', '#38BDF8', '#FBBF24', '#FF4D4D'];
+              for (let col = 0; col < pxCols; col++) {
+                for (let row = 0; row < pxRows; row++) {
+                  const fb = pxRows - 1 - row;
+                  const x = col * cellW + 2;
+                  const y = row * cellH + 1.5;
+                  if (fb < pxLevels[col]) {
+                    ctx.fillStyle = rowColors[fb];
+                    ctx.globalAlpha = state.listening ? 1 : 0.62;
+                  } else if (fb === pxPeaks[col] && state.listening) {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.globalAlpha = 0.92;
+                  } else {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.globalAlpha = 0.08;
+                  }
+                  ctx.fillRect(x, y, bw, bh);
+                }
+              }
+              ctx.globalAlpha = 1;
+            } else {
+              // 极简细线 / 少女粉渐变圆角 / 老年粗条
+              const count = smoothBars.length;
+              const mid = r.height / 2;
+              const step = r.width / count;
+              const bw = state.elder ? 6 : (state.style === 'pink' ? Math.max(3, step - 4) : 2);
+
+              let fillStyle = state.listening ? '#10B981' : 'rgba(15,23,42,0.2)';
+              if (state.style === 'pink' && !state.elder) {
+                const grad = ctx.createLinearGradient(0, 0, r.width, 0);
+                grad.addColorStop(0, '#FB7185');
+                grad.addColorStop(0.5, '#EC4899');
+                grad.addColorStop(1, '#C084FC');
+                fillStyle = grad;
+              } else if (state.elder) {
+                fillStyle = state.listening ? '#047857' : '#94A3B8';
+              } else if (state.theme === 'dark' && !state.listening) {
+                fillStyle = 'rgba(255,255,255,0.22)';
+              }
+
+              for (let i = 0; i < count; i++) {
+                const arch = Math.sin((i / (count - 1)) * Math.PI);
+                const wave = Math.sin(t * 2.1 + i * 0.4) * 0.5 + 0.5;
+                const target = state.listening ? 6 + wave * arch * (r.height * 0.72) : 4 + wave * arch * 6;
+                smoothBars[i] += (target - smoothBars[i]) * 0.16;
+                const h = smoothBars[i];
+                ctx.fillStyle = fillStyle;
+                ctx.globalAlpha = state.listening ? 0.94 : (state.style === 'pink' ? 0.45 : 0.7);
+                ctx.beginPath();
+                ctx.roundRect(i * step + (step - bw) / 2, mid - h / 2, bw, h, bw / 2);
+                ctx.fill();
+              }
+              ctx.globalAlpha = 1;
+            }
+          }
+          if (state.listening && Math.round(t * 25) % 25 === 0) {
+            const db = 41.2 + Math.sin(t) * 2.8;
+            document.getElementById('db-val').textContent = state.elder
+              ? (db > 43 ? '周围有点吵' : '环境较安静')
+              : db.toFixed(1) + ' dB';
+          }
+        }
+
+        if (state.tab === 'lab') {
+          const c = document.getElementById('spec-canvas');
+          const r = c.getBoundingClientRect();
+          if (r.width > 0) {
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, r.width, r.height);
+            ctx.beginPath();
+            for (let x = 0; x <= r.width; x += 2) {
+              const n = x / r.width;
+              const y = r.height - (Math.exp(-Math.pow((n - 0.38) / 0.2, 2)) * 0.65 * (0.78 + Math.sin(t * 1.4 + n * 5) * 0.22) + 0.12) * r.height;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = state.style === 'pink' ? '#E11D48' : '#10B981';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      document.querySelectorAll('.style-pick').forEach(b => {
+        b.addEventListener('click', () => {
+          applyStyle(b.dataset.stylePick);
+          showToast('已切换风格：' + styleMeta[b.dataset.stylePick].title);
+        });
+      });
+
+      document.getElementById('dock-elder-btn').addEventListener('click', () => {
+        applyElderMode(!state.elder);
+        showToast(state.elder ? '已开启老年大字模式' : '已退出老年模式');
+      });
+      document.getElementById('elder-pill').addEventListener('click', () => {
+        applyElderMode(!state.elder);
+        showToast(state.elder ? '已开启老年大字模式' : '已退出老年模式');
+      });
+      document.getElementById('priv-elder-sw').addEventListener('click', () => {
+        applyElderMode(!state.elder);
+        showToast(state.elder ? '已开启老年大字模式' : '已退出老年模式');
+      });
+
+      document.getElementById('dock-light').addEventListener('click', () => applyTheme('light'));
+      document.getElementById('dock-dark').addEventListener('click', () => applyTheme('dark'));
+      document.getElementById('theme-pill').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+      document.getElementById('priv-dark-sw').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+
+      const openWpModal = () => document.getElementById('wp-modal').classList.remove('hidden');
+      document.getElementById('wallpaper-pill').addEventListener('click', openWpModal);
+      document.getElementById('dock-wp-btn').addEventListener('click', openWpModal);
+      document.getElementById('open-wp-from-set').addEventListener('click', openWpModal);
+      document.getElementById('close-wp').addEventListener('click', () => document.getElementById('wp-modal').classList.add('hidden'));
+
+      document.querySelectorAll('.wp-preset').forEach(b => {
+        b.addEventListener('click', () => {
+          applyWallpaperPreset(b.dataset.wp);
+          showToast('已切换背景色调');
+        });
+      });
+
+      const wpsColors = [
+        '#FFFFFF','#F3F4F6','#E5E7EB','#D1D5DB','#9CA3AF','#6B7280','#4B5563','#374151','#1F2937','#111827',
+        '#FEF2F2','#FFF7ED','#FEFCE8','#F0FDF4','#ECFDF5','#ECFEFF','#EFF6FF','#EEF2FF','#FAF5FF','#FDF2F8',
+        '#FECACA','#FED7AA','#FEF08A','#BBF7D0','#A7F3D0','#A5F3FC','#BFDBFE','#C7D2FE','#E9D5FF','#FBCFE8',
+        '#F87171','#FB923C','#FACC15','#4ADE80','#34D399','#22D3EE','#60A5FA','#818CF8','#C084FC','#F472B6'
+      ];
+      const wpsGrid = document.getElementById('wps-grid');
+      wpsGrid.innerHTML = wpsColors.map(hex =>
+        `<button type="button" class="wps-cell w-full h-4 rounded-sm border border-black/15" data-hex="${hex}" style="background:${hex};" title="${hex}"></button>`
+      ).join('');
+
+      function applyCustomBgHex(hex) {
+        const darkHex = ['#4B5563','#374151','#1F2937','#111827'].includes(hex);
+        applyTheme(darkHex ? 'dark' : 'light');
+        wpLayer.style.backgroundImage = `linear-gradient(180deg, #FFFFFF 0%, ${hex} 100%)`;
+        if (darkHex) wpLayer.style.backgroundImage = `linear-gradient(180deg, #1F2937 0%, ${hex} 100%)`;
+        showToast('已应用色调：' + hex);
+      }
+
+      wpsGrid.querySelectorAll('.wps-cell').forEach(c => {
+        c.addEventListener('click', () => applyCustomBgHex(c.dataset.hex));
+      });
+      document.getElementById('toggle-wps-pal').addEventListener('click', () => {
+        document.getElementById('wps-palette-box').classList.toggle('hidden');
+      });
+      document.getElementById('wp-custom-color').addEventListener('input', (e) => {
+        applyCustomBgHex(e.target.value);
+      });
+
+      document.getElementById('wp-upload-btn').addEventListener('click', () => document.getElementById('wp-upload-input').click());
+      document.getElementById('wp-upload-input').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          wpLayer.style.backgroundImage = `url(${ev.target.result})`;
+          showToast('已设为手机壁纸');
+        };
+        reader.readAsDataURL(f);
+        e.target.value = '';
+      });
+
+      document.getElementById('wp-blur-range').addEventListener('input', (e) => {
+        const px = e.target.value;
+        wpLayer.style.filter = `blur(${px}px)`;
+        document.getElementById('wp-blur-val').textContent = px + 'px';
+      });
+
+      document.querySelectorAll('.font-pick').forEach(b => {
+        b.addEventListener('click', () => {
+          applyFont(b.dataset.font);
+          showToast('已切换字体：' + b.textContent);
+        });
+      });
+
+      document.getElementById('main-listen-btn').addEventListener('click', () => setListening(!state.listening));
+      document.getElementById('elder-listen-btn').addEventListener('click', () => setListening(!state.listening));
+
+      document.getElementById('mode-pill').addEventListener('click', () => {
+        state.modeIdx = (state.modeIdx + 1) % listenModes.length;
+        refreshModeUI();
+        showToast('模式：' + (state.elder ? listenModes[state.modeIdx].elderLabel : listenModes[state.modeIdx].label));
+      });
+
+      document.getElementById('kw-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('kw-input');
+        addKeyword(inp.value);
+        inp.value = '';
+      });
+      document.getElementById('elder-kw-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('elder-kw-input');
+        addKeyword(inp.value);
+        inp.value = '';
+      });
+      document.getElementById('clear-kw').addEventListener('click', () => { state.keywords = []; renderKeywords(); });
+
+      async function handlePaste() {
+        let clipText = '';
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            clipText = (await navigator.clipboard.readText()).trim();
+          }
+        } catch (e) {}
+        if (clipText) {
+          addKeyword(clipText.slice(0, 16));
+        } else {
+          showClipBanner('取餐号 B18');
+          showToast('已模拟读取剪贴板');
+        }
+      }
+      document.getElementById('paste-btn').addEventListener('click', handlePaste);
+      document.getElementById('elder-paste-btn').addEventListener('click', handlePaste);
+
+      document.getElementById('clip-accept-btn').addEventListener('click', () => {
+        document.getElementById('clip-banner').classList.add('hidden');
+        if (state.clipCandidate) addKeyword(state.clipCandidate);
+      });
+      document.getElementById('clip-dismiss-btn').addEventListener('click', () => {
+        document.getElementById('clip-banner').classList.add('hidden');
+      });
+
+      document.getElementById('quick-cam-btn').addEventListener('click', () => document.getElementById('camera-input').click());
+      document.getElementById('quick-album-btn').addEventListener('click', () => document.getElementById('album-input').click());
+      document.getElementById('elder-cam-btn').addEventListener('click', () => document.getElementById('camera-input').click());
+      document.getElementById('elder-album-btn').addEventListener('click', () => document.getElementById('album-input').click());
+
+      document.getElementById('btn-scan').addEventListener('click', () => document.getElementById('scan-modal').classList.remove('hidden'));
+      document.getElementById('elder-scan-btn').addEventListener('click', () => document.getElementById('scan-modal').classList.remove('hidden'));
+      document.getElementById('close-scan').addEventListener('click', () => document.getElementById('scan-modal').classList.add('hidden'));
+      document.querySelectorAll('.ocr-pick').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('scan-modal').classList.add('hidden');
+          addKeyword(b.dataset.kw);
+        });
+      });
+
+      document.getElementById('btn-preset').addEventListener('click', () => document.getElementById('preset-modal').classList.remove('hidden'));
+      document.getElementById('elder-preset-btn').addEventListener('click', () => document.getElementById('preset-modal').classList.remove('hidden'));
+      document.getElementById('close-preset').addEventListener('click', () => document.getElementById('preset-modal').classList.add('hidden'));
+      document.querySelectorAll('.quick-pack, .pack-pick').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('preset-modal').classList.add('hidden');
+          addKeywordPack(b.dataset.kws);
+        });
+      });
+      document.querySelectorAll('.preset-pick').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('preset-modal').classList.add('hidden');
+          addKeyword(b.dataset.kw);
+        });
+      });
+
+      document.getElementById('pick-camera-btn').addEventListener('click', () => document.getElementById('camera-input').click());
+      document.getElementById('pick-album-btn').addEventListener('click', () => document.getElementById('album-input').click());
+      ['camera-input', 'album-input'].forEach(id => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            document.getElementById('scan-modal').classList.add('hidden');
+            addKeyword('A042');
+            e.target.value = '';
+          }
+        });
+      });
+
+      function triggerAlert(tag, text, toastMsg) {
+        if (!state.listening) setListening(true);
+        state.alerts.unshift({ id: Date.now() + Math.random(), time: '09:10', tag, text });
+        renderAlerts();
+        if (state.modeIdx === 2) {
+          setListening(false);
+          showToast(toastMsg + ' · 已自动暂停');
+        } else {
+          showToast(toastMsg);
+        }
+      }
+
+      document.getElementById('sim-hit-btn').addEventListener('click', () => {
+        triggerAlert('叫号命中', '请 A042 号到三楼 2 号诊室就诊', '命中 A042 · 手表震动');
+      });
+      document.getElementById('sim-door-btn').addEventListener('click', () => {
+        triggerAlert('环境预警', '检测到门外连续敲门与门铃声', '检测到敲门声');
+      });
+      document.getElementById('sim-clip-btn').addEventListener('click', () => {
+        showClipBanner('G1205 14车');
+        showToast('已识别剪贴板车次信息');
+      });
+
+      document.getElementById('wear-ping').addEventListener('click', () => {
+        const w = document.getElementById('watch-orb');
+        w.style.transform = 'scale(1.06)';
+        setTimeout(() => w.style.transform = 'scale(1)', 200);
+        showToast('已发送手表震动');
+      });
+      document.getElementById('wear-pair').addEventListener('click', () => showToast('局域网配对码：739-412'));
+
+      document.getElementById('snr-range').addEventListener('input', (e) => {
+        const m = { '1': '轻', '2': '中', '3': '强' };
+        document.getElementById('snr-val').textContent = m[e.target.value] || '中';
+      });
+      document.getElementById('th-range').addEventListener('input', (e) => {
+        document.getElementById('th-val').textContent = (Number(e.target.value) / 100).toFixed(2);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tab = btn.dataset.tab;
+          ['home', 'wear', 'lab', 'privacy'].forEach(k => document.getElementById('screen-' + k).classList.toggle('active', k === state.tab));
+          refreshNav();
+          setTimeout(() => { resizeCanvas('home-wave'); resizeCanvas('spec-canvas'); }, 30);
+        });
+      });
+
+      document.querySelectorAll('.echo-switch').forEach(sw => {
+        if (sw.id === 'priv-dark-sw' || sw.id === 'priv-elder-sw') return;
+        sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));
+      });
+
+      window.addEventListener('resize', () => { resizeCanvas('home-wave'); resizeCanvas('spec-canvas'); });
+
+      applyStyle('minimal');
+      applyFont('sans');
+      applyElderMode(false);
+      refreshNav();
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => { resizeCanvas('home-wave'); resizeCanvas('spec-canvas'); }, 50);
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>
