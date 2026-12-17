@@ -46,6 +46,7 @@ fun PitchLabScreen(
     state: EchoGuardRepository.UiState,
     isDarkTheme: Boolean = false,
     onToggleTheme: () -> Unit = {},
+    onOpenStylePalette: () -> Unit = {},
     onRunScenario1: () -> Unit,
     onRunScenario2: () -> Unit,
     onRunScenario3: (HazardDirection) -> Unit,
@@ -65,7 +66,8 @@ fun PitchLabScreen(
                 title = "音频实验室",
                 subtitle = "通过示例票据和录音测试识别与提醒效果",
                 isDarkTheme = isDarkTheme,
-                onToggleTheme = onToggleTheme
+                onToggleTheme = onToggleTheme,
+                onOpenStylePalette = onOpenStylePalette
             )
         }
 

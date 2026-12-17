@@ -3,6 +3,6 @@
     <style name="Theme.EchoGuard" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">#F7EFDD</item>
+        <item name="android:windowBackground">#FFFFFF</item>
     </style>
 </resources>

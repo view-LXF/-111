@@ -10,6 +10,8 @@ import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.state.EchoGuardRepository.UiState
 import com.echoguard.app.ui.components.EchoScreenBackground
 import com.echoguard.app.ui.theme.EchoGuardTheme
+import com.echoguard.app.ui.theme.EchoUiAppearance
+import com.echoguard.app.ui.theme.EchoVisualStyle
 
 // Only used by Android Studio. Previews never request permissions or start the service.
 private fun waitingState() = UiState(
@@ -25,8 +27,14 @@ private fun waitingState() = UiState(
 )
 
 @Composable
-private fun HomePreview(state: UiState, dark: Boolean = false) {
-    EchoGuardTheme(darkTheme = dark) {
+private fun HomePreview(
+    state: UiState,
+    dark: Boolean = false,
+    style: EchoVisualStyle = EchoVisualStyle.MINIMAL,
+    elder: Boolean = false
+) {
+    val appearance = EchoUiAppearance(style = style, darkTheme = dark, elderMode = elder)
+    EchoGuardTheme(darkTheme = dark, appearance = appearance) {
         EchoScreenBackground {
             HomeScreen(
                 state = state, isDarkTheme = dark, onToggleMonitoring = {}, onReplay5s = {},
@@ -37,10 +45,21 @@ private fun HomePreview(state: UiState, dark: Boolean = false) {
     }
 }
 
-@Preview(name = "首次添加", widthDp = 360, heightDp = 660, locale = "zh-rCN")
-@Preview(name = "小屏大字", widthDp = 320, heightDp = 550, fontScale = 1.4f, locale = "zh-rCN")
+@Preview(name = "首屏·极简商务风", widthDp = 360, heightDp = 660, locale = "zh-rCN")
 @Composable
-private fun EmptyPreview() = HomePreview(UiState(areModelsReady = true))
+private fun EmptyPreview() = HomePreview(UiState(areModelsReady = true), style = EchoVisualStyle.MINIMAL)
+
+@Preview(name = "首屏·像素电玩风", widthDp = 360, heightDp = 660, locale = "zh-rCN")
+@Composable
+private fun PixelEmptyPreview() = HomePreview(UiState(areModelsReady = true), style = EchoVisualStyle.PIXEL)
+
+@Preview(name = "首屏·少女樱粉风", widthDp = 360, heightDp = 660, locale = "zh-rCN")
+@Composable
+private fun PinkEmptyPreview() = HomePreview(UiState(areModelsReady = true), style = EchoVisualStyle.PINK)
+
+@Preview(name = "首屏·老年大字模式", widthDp = 360, heightDp = 660, locale = "zh-rCN")
+@Composable
+private fun ElderEmptyPreview() = HomePreview(UiState(areModelsReady = true), elder = true)
 
 @Preview(name = "等候叫号", widthDp = 390, heightDp = 706, locale = "zh-rCN")
 @Composable

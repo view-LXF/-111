@@ -1,8 +1,16 @@
 package com.echoguard.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,14 +46,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echoguard.app.state.EchoGuardRepository
 import com.echoguard.app.ui.components.EchoCard
+import com.echoguard.app.ui.components.EchoIcon
 import com.echoguard.app.ui.components.EchoInsetDivider
 import com.echoguard.app.ui.components.EchoPageHeader
-import com.echoguard.app.ui.components.echoSliderColors
+import com.echoguard.app.ui.components.EchoSwitchMark
 import com.echoguard.app.ui.components.Motif
-import com.echoguard.app.ui.components.PixelIcon
-import com.echoguard.app.ui.components.PixelFrame
-import com.echoguard.app.ui.components.PixelSwitchMark
+import com.echoguard.app.ui.components.echoControlShape
+import com.echoguard.app.ui.components.echoFieldShape
+import com.echoguard.app.ui.components.echoSliderColors
 import com.echoguard.app.ui.theme.EchoTheme
+import com.echoguard.app.ui.theme.EchoUiAppearance
+import com.echoguard.app.ui.theme.EchoVisualStyle
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -58,14 +69,18 @@ fun TransparencyScreen(
     state: EchoGuardRepository.UiState,
     isDarkTheme: Boolean = false,
     onToggleTheme: () -> Unit = {},
+    appearance: EchoUiAppearance = EchoTheme.appearance,
+    onSelectStyle: (EchoVisualStyle) -> Unit = {},
+    onToggleElderMode: () -> Unit = {},
+    onOpenStylePalette: () -> Unit = {},
     onClearBuffer: () -> Unit,
-    openingEnabled: Boolean,
-    onOpeningChanged: (Boolean) -> Unit,
     onClearCalibrationHistory: () -> Unit = {},
     onOpenDiagnostics: () -> Unit = {},
     onUpdateControl: ((EchoGuardRepository.ScenarioControlState) -> EchoGuardRepository.ScenarioControlState) -> Unit
 ) {
     val c = EchoTheme.colors
+    val controlShape = echoControlShape()
+    val fieldShape = echoFieldShape()
     val haptics = LocalHapticFeedback.current
 
     var confirmClear by rememberSaveable { mutableStateOf(false) }
@@ -89,10 +104,95 @@ fun TransparencyScreen(
         item {
             EchoPageHeader(
                 title = "设置与隐私",
-                subtitle = "选择提醒类型，调整拾音和隐私选项",
+                subtitle = "切换界面风格、壁纸字体与离线拾音选项",
                 isDarkTheme = isDarkTheme,
-                onToggleTheme = onToggleTheme
+                onToggleTheme = onToggleTheme,
+                onOpenStylePalette = onOpenStylePalette
             )
+        }
+
+        item {
+            EchoCard(contentPadding = PaddingValues(18.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.Palette, contentDescription = null, tint = c.brand, modifier = Modifier.size(19.dp))
+                        Text("界面风格与壁纸", fontSize = 17.sp, fontWeight = FontWeight.Black, color = c.textPrimary)
+                    }
+                    TextButton(onClick = onOpenStylePalette, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
+                        Text("壁纸与字体", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.brand)
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "默认打开为极简商务风，可一键切换像素电玩风或少女樱粉风。",
+                    color = c.textSecondary,
+                    fontSize = 12.5.sp,
+                    lineHeight = 18.sp
+                )
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    EchoVisualStyle.entries.forEach { option ->
+                        val active = appearance.style == option && !appearance.elderMode
+                        val tileBg = when (option) {
+                            EchoVisualStyle.MINIMAL -> Color.White
+                            EchoVisualStyle.PIXEL -> Color(0xFFFAF6EC)
+                            EchoVisualStyle.PINK -> Color(0xFFFFF4F7)
+                        }
+                        Surface(
+                            selected = active,
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelectStyle(option)
+                            },
+                            color = tileBg,
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(if (active) 2.5.dp else 1.dp, if (active) c.brand else c.cardBorder),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(18.dp)
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .border(1.dp, Color(0x330F172A), RoundedCornerShape(6.dp))
+                                        .background(
+                                            Brush.horizontalGradient(
+                                                0.0f to option.swatchSecondary,
+                                                0.52f to option.swatchSecondary,
+                                                0.52f to option.swatchPrimary,
+                                                1.0f to option.swatchPrimary
+                                            )
+                                        )
+                                )
+                                Text(
+                                    text = option.label,
+                                    color = Color(0xFF0F172A),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Black,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                EchoInsetDivider(startIndent = 0.dp, endIndent = 0.dp)
+                ToggleRow(
+                    label = "一键老年大字模式",
+                    subtitle = "大字号高对比度，放大开始监听和拍照识票按钮。",
+                    checked = appearance.elderMode,
+                    onChange = { onToggleElderMode() }
+                )
+            }
         }
 
         item {
@@ -100,7 +200,7 @@ fun TransparencyScreen(
                 Row(Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    PixelIcon(Motif.Bell, c.accent, Modifier.size(19.dp))
+                    EchoIcon(Motif.Bell, c.brand, Modifier.size(19.dp))
                     Text("提醒类型", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.textPrimary)
                 }
                 ToggleRow(
@@ -137,7 +237,7 @@ fun TransparencyScreen(
                 Row(Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    PixelIcon(Motif.Listen, c.accent, Modifier.size(19.dp))
+                    EchoIcon(Motif.Listen, c.brand, Modifier.size(19.dp))
                     Text("拾音与识别", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.textPrimary)
                 }
                 ToggleRow(
@@ -182,17 +282,6 @@ fun TransparencyScreen(
             }
         }
 
-        item {
-            EchoCard(contentPadding = PaddingValues(vertical = 4.dp)) {
-                ToggleRow(
-                    label = "启动时播放山水动画",
-                    subtitle = "轻触可跳过。有已存任务、返回应用或分享票据时不播放。",
-                    checked = openingEnabled,
-                    onChange = onOpeningChanged
-                )
-            }
-        }
-
         // 监听灵敏度
         item {
             val dbValue = state.scenarioControl.vadSensitivityDb.roundToInt()
@@ -231,8 +320,8 @@ fun TransparencyScreen(
                                 onUpdateControl { it.copy(vadSensitivityDb = targetDb) }
                             },
                             color = if (active) c.accentSoft else c.cardBgSoft,
-                            shape = PixelFrame,
-                            border = BorderStroke(1.dp, if (active) c.accent else c.cardBorder),
+                            shape = controlShape,
+                            border = BorderStroke(1.dp, if (active) c.brand else c.cardBorder),
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 7.dp)) {
@@ -300,14 +389,14 @@ fun TransparencyScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(3.dp)
-                        .clip(PixelFrame),
-                    color = c.accent,
+                        .clip(fieldShape),
+                    color = c.brand,
                     trackColor = c.divider
                 )
                 Spacer(Modifier.height(10.dp))
                 Surface(
                     color = c.cardBgSoft,
-                    shape = PixelFrame,
+                    shape = fieldShape,
                     border = BorderStroke(0.5.dp, c.cardBorder),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -432,7 +521,7 @@ private fun ToggleRow(
             Text(label, color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Text(subtitle, color = c.textSecondary, fontSize = 13.sp, lineHeight = 19.sp)
         }
-        PixelSwitchMark(checked)
+        EchoSwitchMark(checked)
     }
 }
 
@@ -445,7 +534,7 @@ private fun StatTile(
     val c = EchoTheme.colors
     Surface(
         color = c.cardBgSoft,
-        shape = PixelFrame,
+        shape = echoFieldShape(),
         modifier = modifier
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

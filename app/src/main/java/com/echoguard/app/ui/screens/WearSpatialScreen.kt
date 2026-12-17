@@ -60,15 +60,17 @@ import androidx.compose.ui.unit.sp
 import com.echoguard.app.core.domain.HazardDirection
 import com.echoguard.app.state.EchoGuardRepository
 import com.echoguard.app.ui.components.EchoCard
+import com.echoguard.app.ui.components.EchoIcon
 import com.echoguard.app.ui.components.EchoInsetDivider
 import com.echoguard.app.ui.components.EchoKeyValueRow
 import com.echoguard.app.ui.components.EchoPageHeader
 import com.echoguard.app.ui.components.EchoStatusDot
-import com.echoguard.app.ui.components.echoSwitchColors
-import com.echoguard.app.ui.components.PixelFrame
+import com.echoguard.app.ui.components.EchoSwitchMark
 import com.echoguard.app.ui.components.Motif
-import com.echoguard.app.ui.components.PixelIcon
-import com.echoguard.app.ui.components.PixelSwitchMark
+import com.echoguard.app.ui.components.echoCardShape
+import com.echoguard.app.ui.components.echoControlShape
+import com.echoguard.app.ui.components.echoFieldShape
+import com.echoguard.app.ui.components.echoSwitchColors
 import com.echoguard.app.ui.theme.EchoTheme
 import com.echoguard.shared.PairingQrCodec
 import java.util.Locale
@@ -81,6 +83,7 @@ fun WearSpatialScreen(
     state: EchoGuardRepository.UiState,
     isDarkTheme: Boolean = false,
     onToggleTheme: () -> Unit = {},
+    onOpenStylePalette: () -> Unit = {},
     onReplay5s: () -> Unit,
     @Suppress("UNUSED_PARAMETER") onTestDirectionalAlert: (HazardDirection) -> Unit,
     onTogglePocketSim: (Boolean) -> Unit,
@@ -89,6 +92,9 @@ fun WearSpatialScreen(
     onRotatePairingCode: () -> Unit = {}
 ) {
     val c = EchoTheme.colors
+    val cardShape = echoCardShape()
+    val controlShape = echoControlShape()
+    val fieldShape = echoFieldShape()
     val ctx = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val haptics = LocalHapticFeedback.current
@@ -119,7 +125,8 @@ fun WearSpatialScreen(
                 title = "设备",
                 subtitle = "让手表或另一台手机接收提醒、控制回放",
                 isDarkTheme = isDarkTheme,
-                onToggleTheme = onToggleTheme
+                onToggleTheme = onToggleTheme,
+                onOpenStylePalette = onOpenStylePalette
             )
         }
 
@@ -131,11 +138,11 @@ fun WearSpatialScreen(
                 else -> c.textMuted
             }
             EchoCard(contentPadding = PaddingValues(20.dp)) {
-                Surface(shape = PixelFrame, color = c.console) {
+                Surface(shape = fieldShape, color = c.console) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        PixelIcon(Motif.Phone, c.onConsole, Modifier.size(28.dp))
+                        EchoIcon(Motif.Phone, c.onConsole, Modifier.size(26.dp))
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Rounded.SyncAlt, null, Modifier.size(22.dp), tint = c.signal)
                             Text(when {
@@ -144,7 +151,7 @@ fun WearSpatialScreen(
                                 else -> "局域网同步"
                             }, color = c.consoleMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
                         }
-                        PixelIcon(Motif.Watch, c.onConsole, Modifier.size(28.dp))
+                        EchoIcon(Motif.Watch, c.onConsole, Modifier.size(26.dp))
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -177,7 +184,7 @@ fun WearSpatialScreen(
                             )
                         }
                     }
-                    PixelSwitchMark(state.isLanSyncEnabled)
+                    EchoSwitchMark(state.isLanSyncEnabled)
                 }
 
                 if (state.isLanSyncEnabled && state.localLanIp != "未连局域网") {
@@ -195,7 +202,7 @@ fun WearSpatialScreen(
 
                     Surface(
                         color = c.cardBgSoft,
-                        shape = PixelFrame,
+                        shape = cardShape,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -221,7 +228,7 @@ fun WearSpatialScreen(
                             }
                             Surface(
                                 color = Color.White,
-                                shape = PixelFrame
+                                shape = fieldShape
                             ) {
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -274,10 +281,10 @@ fun WearSpatialScreen(
                             Toast.makeText(ctx, "已复制地址与连接码，可在伴侣端一键粘贴", Toast.LENGTH_SHORT).show()
                         },
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = c.accent,
-                            contentColor = c.onAccent
+                            containerColor = c.brand,
+                            contentColor = c.onBrand
                         ),
-                        shape = PixelFrame,
+                        shape = controlShape,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
@@ -297,9 +304,9 @@ fun WearSpatialScreen(
                             },
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = c.accentSoft,
-                                contentColor = c.accent
+                                contentColor = c.brand
                             ),
-                            shape = PixelFrame,
+                            shape = controlShape,
                             contentPadding = PaddingValues(6.dp),
                             modifier = Modifier
                                 .weight(1f)
@@ -313,7 +320,7 @@ fun WearSpatialScreen(
                             onClick = { confirmRotation = true },
                             border = BorderStroke(0.5.dp, c.cardBorder),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = c.textSecondary),
-                            shape = PixelFrame,
+                            shape = controlShape,
                             contentPadding = PaddingValues(6.dp),
                             modifier = Modifier
                                 .weight(1f)
@@ -373,7 +380,7 @@ fun WearSpatialScreen(
                     onClick = onRequestOverlayPermission,
                     border = BorderStroke(0.5.dp, c.cardBorder),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = c.textPrimary),
-                    shape = PixelFrame,
+                    shape = controlShape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -445,7 +452,7 @@ fun WearSpatialScreen(
                 Spacer(Modifier.height(8.dp))
                 Surface(
                     color = c.cardBgSoft,
-                    shape = PixelFrame,
+                    shape = fieldShape,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -462,11 +469,11 @@ fun WearSpatialScreen(
                     enabled = state.bufferedSeconds > 0 || isPlaying5s,
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = if (isPlaying5s) c.accentSoft else c.cardBgSoft,
-                        contentColor = if (isPlaying5s) c.accent else c.textPrimary,
+                        contentColor = if (isPlaying5s) c.brand else c.textPrimary,
                         disabledContainerColor = c.cardBgSoft,
                         disabledContentColor = c.textMuted
                     ),
-                    shape = PixelFrame,
+                    shape = controlShape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)

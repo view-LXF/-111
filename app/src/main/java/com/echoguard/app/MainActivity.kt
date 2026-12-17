@@ -82,7 +82,10 @@ import com.echoguard.app.core.domain.AlertEvent
 import com.echoguard.app.service.SystemAlertNotifier
 import com.echoguard.app.ui.MainViewModel
 import com.echoguard.app.ui.components.DynamicCapsuleBanner
+import com.echoguard.app.ui.components.EchoIcon
 import com.echoguard.app.ui.components.EchoScreenBackground
+import com.echoguard.app.ui.components.Motif
+import com.echoguard.app.ui.components.StylePaletteSheet
 import com.echoguard.app.ui.screens.AlertsScreen
 import com.echoguard.app.ui.screens.HomeScreen
 import com.echoguard.app.ui.screens.PitchLabScreen
@@ -90,11 +93,13 @@ import com.echoguard.app.ui.screens.TransparencyScreen
 import com.echoguard.app.ui.screens.WearSpatialScreen
 import com.echoguard.app.ui.screens.allows
 import com.echoguard.app.ui.screens.listeningTargets
+import com.echoguard.app.ui.theme.EchoDarkWpsHexSet
+import com.echoguard.app.ui.theme.EchoFontStyle
 import com.echoguard.app.ui.theme.EchoGuardTheme
-import com.echoguard.app.ui.components.Motif
-import com.echoguard.app.ui.components.PixelIcon
-import com.echoguard.app.ui.components.RiverOpening
 import com.echoguard.app.ui.theme.EchoTheme
+import com.echoguard.app.ui.theme.EchoUiAppearance
+import com.echoguard.app.ui.theme.EchoVisualStyle
+import com.echoguard.app.ui.theme.EchoWallpaperPreset
 import java.io.File
 import kotlinx.coroutines.launch
 
@@ -122,23 +127,46 @@ class MainActivity : ComponentActivity() {
             handleIncomingShareIntent(intent)
         }
         val uiPrefs = getSharedPreferences("echo_ui_prefs", Context.MODE_PRIVATE)
-        val animationEnabled = uiPrefs.getBoolean("show_opening", true)
-        showOpening = firstEntry && savedInstanceState == null && intent.action == Intent.ACTION_MAIN &&
-            isTaskRoot && animationEnabled && ValueAnimator.areAnimatorsEnabled() &&
-            viewModel.uiState.value.let { !it.isMonitoring && it.tasks.isEmpty() }
+        val initialAppearance = EchoUiAppearance(
+            style = EchoVisualStyle.fromKey(uiPrefs.getString("visual_style", EchoVisualStyle.MINIMAL.key)),
+            darkTheme = uiPrefs.getBoolean("dark_theme", false),
+            elderMode = uiPrefs.getBoolean("elder_mode", false),
+            wallpaperPreset = EchoWallpaperPreset.fromKey(uiPrefs.getString("wp_preset", EchoWallpaperPreset.NONE.key)),
+            customWallpaperHex = if (uiPrefs.contains("wp_custom_hex")) uiPrefs.getLong("wp_custom_hex", 0L) else null,
+            customWallpaperUri = uiPrefs.getString("wp_custom_uri", null),
+            wallpaperBlurDp = uiPrefs.getFloat("wp_blur_dp", 0f),
+            fontStyle = EchoFontStyle.fromKey(uiPrefs.getString("font_style", EchoFontStyle.SANS.key))
+        )
+        // 默认直达极简风主界面，不展示旧版山水开场动画。
+        showOpening = false
         firstEntry = false
         setContent {
-            var playOnLaunch by remember { mutableStateOf(animationEnabled) }
-            var isDarkTheme by remember { mutableStateOf(uiPrefs.getBoolean("dark_theme", false)) }
+            var appearance by remember { mutableStateOf(initialAppearance) }
+            val updateAppearance: ((EchoUiAppearance) -> EchoUiAppearance) -> Unit = { transform ->
+                val next = transform(appearance)
+                appearance = next
+                uiPrefs.edit().apply {
+                    putString("visual_style", next.style.key)
+                    putBoolean("dark_theme", next.darkTheme)
+                    putBoolean("elder_mode", next.elderMode)
+                    putString("wp_preset", next.wallpaperPreset.key)
+                    if (next.customWallpaperHex != null) putLong("wp_custom_hex", next.customWallpaperHex)
+                    else remove("wp_custom_hex")
+                    if (!next.customWallpaperUri.isNullOrBlank()) putString("wp_custom_uri", next.customWallpaperUri)
+                    else remove("wp_custom_uri")
+                    putFloat("wp_blur_dp", next.wallpaperBlurDp)
+                    putString("font_style", next.fontStyle.key)
+                }.apply()
+            }
 
-            DisposableEffect(isDarkTheme) {
+            DisposableEffect(appearance.darkTheme) {
                 enableEdgeToEdge(
-                    statusBarStyle = if (isDarkTheme) {
+                    statusBarStyle = if (appearance.darkTheme) {
                         SystemBarStyle.dark(AndroidColor.TRANSPARENT)
                     } else {
                         SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
                     },
-                    navigationBarStyle = if (isDarkTheme) {
+                    navigationBarStyle = if (appearance.darkTheme) {
                         SystemBarStyle.dark(AndroidColor.TRANSPARENT)
                     } else {
                         SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
@@ -147,28 +175,12 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
 
-            EchoGuardTheme(darkTheme = isDarkTheme) {
-                Box(Modifier.fillMaxSize()) {
-                    Box(if (showOpening) Modifier.clearAndSetSemantics {} else Modifier) {
-                        EchoGuardRootScreen(
-                            viewModel = viewModel,
-                            isDarkTheme = isDarkTheme,
-                            onToggleTheme = {
-                                isDarkTheme = !isDarkTheme
-                                uiPrefs.edit().putBoolean("dark_theme", isDarkTheme).apply()
-                            },
-                            openingEnabled = playOnLaunch,
-                            onOpeningChanged = {
-                                playOnLaunch = it
-                                uiPrefs.edit().putBoolean("show_opening", it).apply()
-                            }
-                        )
-                    }
-                    if (showOpening) {
-                        BackHandler { showOpening = false }
-                        RiverOpening { showOpening = false }
-                    }
-                }
+            EchoGuardTheme(darkTheme = appearance.darkTheme, appearance = appearance) {
+                EchoGuardRootScreen(
+                    viewModel = viewModel,
+                    appearance = appearance,
+                    onUpdateAppearance = updateAppearance
+                )
             }
         }
     }
@@ -226,10 +238,8 @@ private enum class NavTab(val label: String, val icon: Motif) {
 @Composable
 private fun EchoGuardRootScreen(
     viewModel: MainViewModel,
-    isDarkTheme: Boolean,
-    onToggleTheme: () -> Unit,
-    openingEnabled: Boolean,
-    onOpeningChanged: (Boolean) -> Unit
+    appearance: EchoUiAppearance,
+    onUpdateAppearance: ((EchoUiAppearance) -> EchoUiAppearance) -> Unit
 ) {
     val ctx = LocalContext.current
     val c = EchoTheme.colors
@@ -238,6 +248,22 @@ private fun EchoGuardRootScreen(
     val pageStates = rememberSaveableStateHolder()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showStylePalette by rememberSaveable { mutableStateOf(false) }
+    val isDarkTheme = appearance.darkTheme
+    val onToggleTheme: () -> Unit = { onUpdateAppearance { it.copy(darkTheme = !it.darkTheme) } }
+    val onToggleElderMode: () -> Unit = { onUpdateAppearance { it.copy(elderMode = !it.elderMode) } }
+
+    val wallpaperPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            onUpdateAppearance { it.copy(customWallpaperUri = uri.toString(), customWallpaperHex = null) }
+            Toast.makeText(ctx, "已应用自定义壁纸", Toast.LENGTH_SHORT).show()
+        }
+    }
     LifecycleStartEffect(viewModel, selectedTab) {
         viewModel.setWaveformVisible(selectedTab == NavTab.HOME.ordinal)
         onStopOrDispose { viewModel.setWaveformVisible(false) }
@@ -447,16 +473,16 @@ private fun EchoGuardRootScreen(
                                                 modifier = Modifier.align(Alignment.TopEnd).size(7.dp)
                                             )
                                         }
-                                        PixelIcon(
+                                        EchoIcon(
                                             motif = tab.icon,
-                                            tint = if (selected) c.accent else c.textSecondary,
+                                            tint = if (selected) c.brand else c.textSecondary,
                                             description = when {
                                                 tab == NavTab.ALERTS && showLiveDot -> "有可回放的提醒"
                                                 tab == NavTab.HOME && showLiveDot -> "麦克风已开启"
                                                 tab == NavTab.WEAR && showLiveDot -> "设备已连接"
                                                 else -> null
                                             },
-                                            modifier = Modifier.size(23.dp)
+                                            modifier = Modifier.size(22.dp)
                                         )
                                     }
                                 },
@@ -536,6 +562,8 @@ private fun EchoGuardRootScreen(
                                     state = uiState,
                                     isDarkTheme = isDarkTheme,
                                     onToggleTheme = onToggleTheme,
+                                    onOpenStylePalette = { showStylePalette = true },
+                                    onToggleElderMode = onToggleElderMode,
                                     notificationsEnabled = notificationsEnabled,
                                     microphoneDenied = microphoneDenied,
                                     onOpenMicrophoneSettings = {
@@ -611,6 +639,7 @@ private fun EchoGuardRootScreen(
                                     state = uiState,
                                     isDarkTheme = isDarkTheme,
                                     onToggleTheme = onToggleTheme,
+                                    onOpenStylePalette = { showStylePalette = true },
                                     onReplay2s = { viewModel.replayRetroactive2Seconds(useEnhanced = true) },
                                     onFeedback = { id, accurate -> viewModel.submitFeedback(id, accurate) },
                                     onGoHome = { selectedTab = NavTab.HOME.ordinal },
@@ -622,6 +651,7 @@ private fun EchoGuardRootScreen(
                                     state = uiState,
                                     isDarkTheme = isDarkTheme,
                                     onToggleTheme = onToggleTheme,
+                                    onOpenStylePalette = { showStylePalette = true },
                                     onReplay5s = { viewModel.replayLast5Seconds(useEnhanced = true) },
                                     onTestDirectionalAlert = { dir -> viewModel.testDirectionalAlert(dir) },
                                     onTogglePocketSim = { enabled -> viewModel.setManualPocketSimulation(enabled) },
@@ -642,6 +672,7 @@ private fun EchoGuardRootScreen(
                                         state = uiState,
                                         isDarkTheme = isDarkTheme,
                                         onToggleTheme = onToggleTheme,
+                                        onOpenStylePalette = { showStylePalette = true },
                                         onSampleOcr = { sample ->
                                             selectedTab = NavTab.HOME.ordinal
                                             viewModel.runSampleTicketOcr(sample)
@@ -658,8 +689,12 @@ private fun EchoGuardRootScreen(
                                     state = uiState,
                                     isDarkTheme = isDarkTheme,
                                     onToggleTheme = onToggleTheme,
-                                    openingEnabled = openingEnabled,
-                                    onOpeningChanged = onOpeningChanged,
+                                    appearance = appearance,
+                                    onSelectStyle = { style ->
+                                        onUpdateAppearance { it.copy(style = style, wallpaperPreset = EchoWallpaperPreset.NONE, customWallpaperHex = null) }
+                                    },
+                                    onToggleElderMode = onToggleElderMode,
+                                    onOpenStylePalette = { showStylePalette = true },
                                     onClearBuffer = { viewModel.clearRingBuffer() },
                                     onClearCalibrationHistory = { viewModel.clearCalibrationHistory() },
                                     onOpenDiagnostics = { selectedTab = NavTab.PITCH.ordinal },
@@ -670,6 +705,45 @@ private fun EchoGuardRootScreen(
                     }
                 }
             }
+        }
+
+        if (showStylePalette) {
+            StylePaletteSheet(
+                appearance = appearance,
+                onDismiss = { showStylePalette = false },
+                onSelectStyle = { style ->
+                    onUpdateAppearance {
+                        it.copy(
+                            style = style,
+                            wallpaperPreset = EchoWallpaperPreset.NONE,
+                            customWallpaperHex = null
+                        )
+                    }
+                },
+                onSelectWallpaperPreset = { preset ->
+                    onUpdateAppearance {
+                        it.copy(
+                            wallpaperPreset = preset,
+                            customWallpaperHex = null,
+                            customWallpaperUri = null,
+                            darkTheme = preset.prefersDark ?: it.darkTheme
+                        )
+                    }
+                },
+                onSelectCustomHex = { hex ->
+                    onUpdateAppearance {
+                        it.copy(
+                            customWallpaperHex = hex,
+                            customWallpaperUri = null,
+                            darkTheme = hex in EchoDarkWpsHexSet
+                        )
+                    }
+                },
+                onPickWallpaperImage = { wallpaperPickerLauncher.launch(arrayOf("image/*")) },
+                onClearWallpaperImage = { onUpdateAppearance { it.copy(customWallpaperUri = null) } },
+                onBlurChange = { blur -> onUpdateAppearance { it.copy(wallpaperBlurDp = blur) } },
+                onSelectFont = { font -> onUpdateAppearance { it.copy(fontStyle = font) } }
+            )
         }
     }
 }

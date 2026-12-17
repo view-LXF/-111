@@ -1,7 +1,11 @@
 package com.echoguard.app.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -45,8 +49,7 @@ import com.echoguard.app.state.EchoGuardRepository
 import com.echoguard.app.ui.components.EchoCard
 import com.echoguard.app.ui.components.EchoPageHeader
 import com.echoguard.app.ui.components.EchoSectionHeader
-import com.echoguard.app.ui.components.PixelFrame
-import com.echoguard.app.ui.components.RiverScene
+import com.echoguard.app.ui.components.echoControlShape
 import com.echoguard.app.ui.theme.EchoTheme
 import kotlinx.coroutines.delay
 
@@ -55,6 +58,7 @@ fun AlertsScreen(
     state: EchoGuardRepository.UiState,
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
+    onOpenStylePalette: () -> Unit = {},
     onGoHome: () -> Unit,
     onReplay2s: () -> Unit,
     onFeedback: (String, Boolean) -> Unit,
@@ -77,12 +81,31 @@ fun AlertsScreen(
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
-            EchoPageHeader("最近提醒", "原声最多保留 15 秒，停止监听后清空记录", isDarkTheme, onToggleTheme)
+            EchoPageHeader(
+                title = "最近提醒",
+                subtitle = "原声最多保留 15 秒，停止监听后清空记录",
+                isDarkTheme = isDarkTheme,
+                onToggleTheme = onToggleTheme,
+                onOpenStylePalette = onOpenStylePalette
+            )
         }
         if (state.recentEvents.isEmpty()) item {
             EchoCard(contentPadding = PaddingValues(20.dp)) {
-                RiverScene(Modifier.fillMaxWidth().aspectRatio(200f/76f))
-                Spacer(Modifier.height(14.dp))
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(c.accentSoft),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.NotificationsNone,
+                        contentDescription = null,
+                        tint = c.brand,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
                 Text(if (state.isMonitoring) "还没有提醒" else "尚未开始监听",
                     fontWeight = FontWeight.Bold, fontSize = 20.sp, color = c.textPrimary)
                 Spacer(Modifier.height(6.dp))
@@ -137,9 +160,10 @@ private fun RecentAlertCard(
     var showFeedback by rememberSaveable(event.id) { mutableStateOf(false) }
     val enhanced = activePlaybackTag == "${event.id}:enh"
     val raw = activePlaybackTag == "${event.id}:raw"
+    val controlShape = echoControlShape()
     EchoCard(contentPadding = PaddingValues(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(color = accent.copy(alpha = .10f), shape = PixelFrame) {
+            Surface(color = accent.copy(alpha = .10f), shape = controlShape) {
                 Text(label, Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     color = accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
@@ -165,14 +189,14 @@ private fun RecentAlertCard(
         }
         if (available || enhanced || raw || (showRetro && activePlaybackTag == "retro2s")) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (available || enhanced) FilledTonalButton(shape = PixelFrame,
+                if (available || enhanced) FilledTonalButton(shape = controlShape,
                     onClick = { onReplayEvent(event.id, true) },
                     colors = ButtonDefaults.filledTonalButtonColors(containerColor = c.accentSoft, contentColor = c.accent)
                 ) {
                     Icon(if (enhanced) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
                     Text(if (enhanced) "停止回放" else "听增强版")
                 }
-                if (available || raw) OutlinedButton(shape = PixelFrame, onClick = { onReplayEvent(event.id, false) }) {
+                if (available || raw) OutlinedButton(shape = controlShape, onClick = { onReplayEvent(event.id, false) }) {
                     Text(if (raw) "停止回放" else "听原声")
                 }
                 if (showRetro && ((event.level == MatchLevel.HIGH_CONFIDENCE && available) || activePlaybackTag == "retro2s")) {
