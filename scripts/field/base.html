@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>听界 · @@TITLE@@</title>
+<style>@@CSS@@</style></head>
+<body class="@@PAGE@@">
+<header><div class="wrap top">
+<div class="brand">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#123d3d"/><path d="M9 18v5m5-11v17m6-21v23m6-18v14m5-10v6" stroke="#aff2d9" stroke-linecap="round" stroke-width="2.5"/></svg>
+<strong>听界</strong><span>真人叫号对照</span></div><nav id="tools" aria-label="文件操作"></nav></div>
+</header>
+<main class="wrap" id="main"></main>
+<footer class="wrap"><div>离线工具，不接入摄像头或麦克风。请用参与者编号，勿填写姓名、病历或联系方式。</div><span id="tag"></span></footer>
+<input type="file" hidden id="pick" accept=".csv,text/csv">
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+'use strict'
+const DATA=@@DATA@@
+@@SCRIPT@@
+</script></body></html>
