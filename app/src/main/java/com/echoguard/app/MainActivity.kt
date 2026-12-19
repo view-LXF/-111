@@ -315,7 +315,7 @@ private fun EchoGuardRootScreen(
             viewModel.toggleMonitoring(currentlyMonitoring = false)
         } else {
             microphoneDenied = true
-            Toast.makeText(ctx, "需要麦克风权限才能采集周围环境声（仅存内存15秒，绝不写文件）", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "本次没有开启监听。允许使用麦克风后才能接收现场声音。", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -362,10 +362,6 @@ private fun EchoGuardRootScreen(
                         ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                         add(Manifest.permission.POST_NOTIFICATIONS)
                     }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                        ContextCompat.checkSelfPermission(ctx, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                        add(Manifest.permission.BLUETOOTH_CONNECT)
-                    }
                 }
                 if (optionalMissing.isNotEmpty()) {
                     askedOptionalMonitorPerms = true
@@ -378,25 +374,9 @@ private fun EchoGuardRootScreen(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     add(Manifest.permission.POST_NOTIFICATIONS)
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    add(Manifest.permission.BLUETOOTH_CONNECT)
-                }
             }.toTypedArray()
+            if (Manifest.permission.POST_NOTIFICATIONS in needed) askedOptionalMonitorPerms = true
             micPermissionLauncher.launch(needed)
-        }
-    }
-
-    val startAfterAdding: (String) -> Unit = { keyword ->
-        if (!uiState.isMonitoring && uiState.areModelsReady) {
-            requestStartMonitoring()
-        } else if (!uiState.isMonitoring) {
-            scope.launch {
-                snackbarHostState.currentSnackbarData?.dismiss()
-                snackbarHostState.showSnackbar(
-                    message = "已添加「$keyword」。模型加载完成后，请点击开始监听。",
-                    duration = SnackbarDuration.Long
-                )
-            }
         }
     }
 
@@ -604,10 +584,7 @@ private fun EchoGuardRootScreen(
                                     },
                                     onGalleryOcrClick = { galleryPickerLauncher.launch("image/*") },
                                     onDismissOcrResult = { viewModel.clearPendingOcr() },
-                                    onAddTask = { kw, cat, ttl ->
-                                        viewModel.addTask(kw, cat, ttl)
-                                        if (uiState.scenarioControl.allows(cat)) startAfterAdding(kw)
-                                    },
+                                    onAddTask = viewModel::addTask,
                                     onUpdateTask = { id, kw, cat, ttl ->
                                         viewModel.updateTask(id, kw, cat, ttl)
                                     },

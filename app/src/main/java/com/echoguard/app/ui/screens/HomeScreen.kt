@@ -222,7 +222,11 @@ fun HomeScreen(
         addQuick(code, category, category.defaultTtlMinutes)
         ambiguousCode = null
         quickInput = ""
-        Toast.makeText(ctx, "已添加「$code」", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, when {
+            !state.scenarioControl.allows(category) -> "已保存，此类别提醒已关闭"
+            listening -> "已加入监听"
+            else -> "已保存。点击「开启」后开始监听"
+        }, Toast.LENGTH_SHORT).show()
     }
 
     val submitQuickInput: () -> Unit = {
@@ -582,7 +586,7 @@ fun HomeScreen(
                                 modifier = Modifier.height(50.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 18.dp)) {
-                                    Text("添加", fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
+                                    Text("添加", fontSize = 16.sp, fontWeight = FontWeight.Black, color = c.onBrand)
                                 }
                             }
                         }
@@ -827,7 +831,7 @@ fun HomeScreen(
             }
             if (scene != null) Text("请输入您要听的内容，例如「${scene.example}」。", color = c.textSecondary)
             TaskComposer(state, initial = editing, defaultCategory = defaultCategory,
-                focusOnOpen = editing == null) { word, category, ttl ->
+                focusOnOpen = editing == null, onRequestStart = onToggleMonitoring) { word, category, ttl ->
                 if (editing == null) addQuick(word, category, ttl)
                 else onUpdateTask(editing.id, word, category, ttl)
                 showEditor = false
@@ -835,7 +839,7 @@ fun HomeScreen(
         }
     } else if (showOcr) {
         key(state.lastOcrRawText, state.pendingOcrCandidates) {
-            OcrReviewSheet(state, onDismissOcrResult, addQuick)
+            OcrReviewSheet(state, onDismissOcrResult, onToggleMonitoring, addQuick)
         }
     }
 }
@@ -844,6 +848,7 @@ fun HomeScreen(
 private fun OcrReviewSheet(
     state: EchoGuardRepository.UiState,
     onDismissOcrResult: () -> Unit,
+    onRequestStart: () -> Unit,
     addQuick: (String, TaskCategory, Int?) -> Unit
 ) {
     TaskSheet("核对票据", onDismiss = onDismissOcrResult) {
@@ -851,6 +856,7 @@ private fun OcrReviewSheet(
             state,
             candidates = state.pendingOcrCandidates,
             rawText = state.lastOcrRawText,
+            onRequestStart = onRequestStart,
             onSaveAndContinue = addQuick
         ) { word, category, ttl ->
             addQuick(word, category, ttl)
@@ -927,15 +933,17 @@ private fun HeroMonitorCard(
                     Text(
                         text = when {
                             elder && listening -> "正在帮您听声音"
+                            elder && activeCount > 0 -> "已保存，请点下方开始"
                             elder -> "现在还没开始听"
                             listening && activeCount > 0 -> "正在实时守护 · $activeCount 项"
                             listening -> "正在监听环境声"
+                            activeCount > 0 -> "待开启 · $activeCount 项"
                             else -> "等待开启"
                         },
                         color = c.onConsole,
                         fontSize = if (elder) 19.sp else 16.sp,
                         fontWeight = FontWeight.Black,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -957,7 +965,7 @@ private fun HeroMonitorCard(
                             shape = echoControlShape(),
                             color = c.cardBgSoft,
                             border = BorderStroke(1.dp, c.cardBorder),
-                            modifier = Modifier.height(36.dp)
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 10.dp),
@@ -975,7 +983,7 @@ private fun HeroMonitorCard(
                         shape = echoControlShape(),
                         color = if (listening) c.rose else c.emerald,
                         border = BorderStroke(echoBorderWidth(), c.cardBorder),
-                        modifier = Modifier.height(36.dp).echoArcadeShadow(6.dp)
+                        modifier = Modifier.heightIn(min = 48.dp).echoArcadeShadow(6.dp)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 14.dp),
@@ -985,12 +993,12 @@ private fun HeroMonitorCard(
                             Icon(
                                 imageVector = if (listening) Icons.Rounded.Stop else Icons.Rounded.Mic,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = c.onBrand,
                                 modifier = Modifier.size(15.dp)
                             )
                             Text(
                                 text = if (listening) "停止" else "开启",
-                                color = Color.White,
+                                color = c.onBrand,
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Black
                             )
@@ -1052,13 +1060,13 @@ private fun HeroMonitorCard(
                     Icon(
                         imageVector = if (listening) Icons.Rounded.Stop else Icons.Rounded.Mic,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = c.onBrand,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = if (listening) "点这里停止监听" else "点这里开始听声音",
-                        color = Color.White,
+                        color = c.onBrand,
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Black
                     )

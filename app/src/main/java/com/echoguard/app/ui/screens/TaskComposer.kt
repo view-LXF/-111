@@ -92,6 +92,7 @@ internal fun TaskComposer(
     rawText: String = "",
     inline: Boolean = false,
     focusOnOpen: Boolean = false,
+    onRequestStart: () -> Unit,
     onSaveAndContinue: ((String, TaskCategory, Int?) -> Unit)? = null,
     onSave: (String, TaskCategory, Int?) -> Unit
 ) {
@@ -281,12 +282,16 @@ internal fun TaskComposer(
         }
         if (duplicate) Text("已有相同内容，保存会合并任务并更新时长。", color = c.textSecondary, fontSize = 14.sp)
         if (!allowed) Text("此类别的提醒已关闭。保存后请到设置开启。", color = c.amber, fontSize = 14.sp)
-        Button(onClick = submit, enabled = valid, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+        // Keyboard Done, adding another OCR item and save-only must never start a microphone.
+        val start = initial == null && !state.isMonitoring && state.areModelsReady && allowed
+        Button(onClick = {
+            submit()
+            if (valid && start) onRequestStart()
+        }, enabled = valid, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
             shape = controlShape,
             colors = ButtonDefaults.buttonColors(
                 disabledContainerColor = c.cardBgSoft, disabledContentColor = c.textMuted
             )) {
-            val start = initial == null && !state.isMonitoring && state.areModelsReady && allowed
             if (start) {
                 Icon(Icons.Rounded.Mic, null, Modifier.size(21.dp))
                 Spacer(Modifier.width(8.dp))
@@ -304,6 +309,10 @@ internal fun TaskComposer(
                 done = done + selected
                 select(remaining.first { it != selected })
             }) { Text("保存并核对下一项") }
+        } else if (start) {
+            TextButton(enabled = valid, onClick = submit, modifier = Modifier.fillMaxWidth()) {
+                Text("只保存，稍后开启")
+            }
         }
         if (rawText.isNotBlank()) {
             TextButton(onClick = { showRaw = !showRaw }) { Text(if (showRaw) "收起原文" else "查看票据原文") }

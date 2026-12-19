@@ -463,12 +463,12 @@ internal fun ElderModePill(
             Icon(
                 imageVector = Icons.Rounded.AccessibilityNew,
                 contentDescription = "一键切换老年大字模式",
-                tint = if (elderMode) Color.White else c.emerald,
+                tint = if (elderMode) c.onBrand else c.emerald,
                 modifier = Modifier.size(16.dp)
             )
             Text(
                 text = if (elderMode) "退出长辈" else "长辈",
-                color = if (elderMode) Color.White else c.emerald,
+                color = if (elderMode) c.onBrand else c.emerald,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
                 maxLines = 1

@@ -1,5 +1,13 @@
 package com.echoguard.app.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -78,6 +86,11 @@ fun TransparencyScreen(
     onOpenDiagnostics: () -> Unit = {},
     onUpdateControl: ((EchoGuardRepository.ScenarioControlState) -> EchoGuardRepository.ScenarioControlState) -> Unit
 ) {
+    val context = LocalContext.current
+    val headsetAccess = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) onUpdateControl { it.copy(allowPocketHeadsetMicFallback = true) }
+        else Toast.makeText(context, "未切换到耳机麦克风，继续使用手机收音", Toast.LENGTH_LONG).show()
+    }
     val c = EchoTheme.colors
     val controlShape = echoControlShape()
     val fieldShape = echoFieldShape()
@@ -297,11 +310,16 @@ fun TransparencyScreen(
                 EchoInsetDivider(startIndent = 20.dp, endIndent = 20.dp)
                 ToggleRow(
                     label = "遮挡时允许临时使用耳机麦",
-                    subtitle = "听远处广播建议使用手机麦克风。切换到耳机麦可能影响音乐音质。",
+                    subtitle = "开启后可能请求附近设备权限。听远处广播建议用手机麦克风，切换到耳机麦可能影响音质。",
                     checked = state.scenarioControl.allowPocketHeadsetMicFallback
                 ) {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onUpdateControl { control -> control.copy(allowPocketHeadsetMicFallback = it) }
+                    if (it && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                        headsetAccess.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                    } else {
+                        onUpdateControl { control -> control.copy(allowPocketHeadsetMicFallback = it) }
+                    }
                 }
             }
         }
