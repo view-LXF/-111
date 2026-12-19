@@ -4,7 +4,13 @@ package com.echoguard.app.core.domain
 enum class MonitoringMode(val label: String, val durationMs: Long? = null) {
     CONTINUOUS("持续守护"),
     TIMED("定时 30 分钟", 30 * 60_000L),
-    FIRST_HIT("命中 1 次即停");
+    FIRST_HIT("命中 1 次即停"),
+    QUIET_WAIT("安静等候");
+
+    /** Environmental sounds are controlled separately. Never play automatic task audio in quiet mode. */
+    val playTaskAudio: Boolean get() = this != QUIET_WAIT
+    val showLiveText: Boolean get() = this != QUIET_WAIT
+    val endsWithoutTasks: Boolean get() = this == QUIET_WAIT
 
     fun deadline(startElapsedMs: Long): Long? = durationMs?.let { startElapsedMs + it }
 

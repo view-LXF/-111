@@ -90,6 +90,7 @@ import com.echoguard.app.ui.screens.PitchLabScreen
 import com.echoguard.app.ui.screens.TransparencyScreen
 import com.echoguard.app.ui.screens.WearSpatialScreen
 import com.echoguard.app.ui.screens.listeningTargets
+import com.echoguard.app.state.endWaitIfEmpty
 import com.echoguard.app.ui.theme.EchoDarkWpsHexSet
 import com.echoguard.app.ui.theme.EchoFontStyle
 import com.echoguard.app.ui.theme.EchoGuardTheme
@@ -623,7 +624,12 @@ private fun EchoGuardRootScreen(
                                         scope.launch {
                                             snackbarHostState.currentSnackbarData?.dismiss()
                                             val result = snackbarHostState.showSnackbar(
-                                                message = if (ambientOnly) "$message，麦克风仍在监听" else message,
+                                                message = when {
+                                                    ambientOnly && uiState.monitoringMode.endsWithoutTasks ->
+                                                        "$message，安静等候停止"
+                                                    ambientOnly -> "$message，麦克风仍在监听"
+                                                    else -> message
+                                                },
                                                 actionLabel = "撤销",
                                                 duration = SnackbarDuration.Short
                                             )
@@ -649,7 +655,12 @@ private fun EchoGuardRootScreen(
                                             if (ended == null) {
                                                 snackbarHostState.showSnackbar("该提醒已失效，未更改任务")
                                             } else {
-                                                val suffix = if (viewModel.uiState.value.isMonitoring) "，麦克风仍在监听" else ""
+                                                val latest = viewModel.uiState.value
+                                                val suffix = when {
+                                                    latest.endWaitIfEmpty() -> "，安静等候停止"
+                                                    latest.isMonitoring -> "，麦克风仍在监听"
+                                                    else -> ""
+                                                }
                                                 val result = snackbarHostState.showSnackbar(
                                                     message = "已结束「" + ended.keyword + "」" + suffix,
                                                     actionLabel = "撤销", duration = SnackbarDuration.Short

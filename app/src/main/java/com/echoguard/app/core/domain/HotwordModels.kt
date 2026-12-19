@@ -152,7 +152,8 @@ data class AlertEvent(
     val suggestedNextKeyword: String? = null,
     val suggestedNextCategory: TaskCategory? = null,
     val audioDurationSec: Float = 0f,
-    val detectedTask: WatchTask? = null
+    val detectedTask: WatchTask? = null,
+    val silentByChoice: Boolean = false
 )
 
 /** 校准记录（展示用户点击“误报”后系统自适应上调阈值的闭环依据）。 */

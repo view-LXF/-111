@@ -66,7 +66,7 @@ class SystemAlertNotifier(context: Context) {
         )
 
         val categoryTag = when (event.level) {
-            MatchLevel.HIGH_CONFIDENCE -> "目标声音已识别，可核对原声"
+            MatchLevel.HIGH_CONFIDENCE -> if (event.silentByChoice) "安静等候 · 点击核对原声" else "目标声音已识别，可核对原声"
             MatchLevel.FUZZY_SUSPECT -> "未打断音乐 · 抬腕或点击核对原声"
             MatchLevel.HAZARD_SIREN -> "环境声音提醒，请留意周围"
         }

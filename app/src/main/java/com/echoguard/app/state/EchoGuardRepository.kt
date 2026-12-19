@@ -499,7 +499,13 @@ class EchoGuardRepository(context: Context) {
         speechAlerts = SpeechAlertSession(_uiState.value.monitoringMode)
         captureSession += 1
         reviewQueue.clearWaiting()
-        _uiState.update { it.copy(isMonitoring = active, lastError = if (active) null else it.lastError, inputRouteLabel = if (active) "正在连接麦克风" else "未监听") }
+        _uiState.update { state ->
+            val quiet = active && !state.monitoringMode.showLiveText
+            state.copy(isMonitoring = active, lastError = if (active) null else state.lastError,
+                inputRouteLabel = if (active) "正在连接麦克风" else "未监听",
+                livePartialSubtitle = if (quiet) "" else state.livePartialSubtitle,
+                subtitles = if (quiet) emptyList() else state.subtitles)
+        }
         speechTracker.reset()
         speechEngine.resetSession()
         wasAiAwake = false
@@ -664,7 +670,8 @@ class EchoGuardRepository(context: Context) {
                 if (result.primaryText.isNotBlank() || result.isFinal) utterancePrimaryText = result.primaryText
                 speechTracker.reconcilePrimaryText(result.primaryText, result.isFinal)
                 result.matchEvaluations.forEach { speechTracker.offer(it, frame.endSample) }
-                val instantWakes = speechTracker.pollInstantWake(frame.endSample)
+                val instantWakes = if (!_uiState.value.monitoringMode.playTaskAudio) emptyList()
+                else speechTracker.pollInstantWake(frame.endSample)
                     .filter { m -> _uiState.value.tasks.any {
                         it === m.task && it.isActive && !it.isExpired() && !it.manualReviewOnly &&
                             _uiState.value.scenarioControl.allows(it.category)
@@ -687,7 +694,7 @@ class EchoGuardRepository(context: Context) {
                 } else {
                     result.text
                 }
-                if (displayText.isNotBlank()) appendSubtitle(displayText, isFinal, DataProvenance.REAL_DEVICE_SENSOR)
+                if (displayText.isNotBlank()) appendSubtitle(displayText, isFinal, DataProvenance.REAL_DEVICE_SENSOR, frame.session)
                 else if (isFinal) _uiState.update { it.copy(livePartialSubtitle = "") }
             }
         } else if (wasAiAwake) {
@@ -701,7 +708,7 @@ class EchoGuardRepository(context: Context) {
             utterancePrimaryText = flushed?.primaryText.orEmpty()
             speechTracker.reconcilePrimaryText(utterancePrimaryText, true)
             if (flushed != null) {
-                appendSubtitle(flushed.text, true, DataProvenance.REAL_DEVICE_SENSOR)
+                appendSubtitle(flushed.text, true, DataProvenance.REAL_DEVICE_SENSOR, frame.session)
                 flushed.matchEvaluations.forEach { speechTracker.offer(it, frame.endSample) }
                 utteranceHasVoice = true
             }
@@ -742,7 +749,8 @@ class EchoGuardRepository(context: Context) {
         }
         val numeric = currentTasks.filter { QueueNumberMatcher.isNumberTask(it) }.take(8)
         val now = android.os.SystemClock.elapsedRealtime()
-        val doDialect = control.enableDialectReview && dialectSpeechEngine.isReady
+        val doDialect = control.enableDialectReview && dialectSpeechEngine.isReady &&
+            (state.monitoringMode.showLiveText || currentTasks.any { it.id !in notifiedTaskIds })
         val doNoise = control.enableNoiseReview && numeric.any { it.id !in notifiedTaskIds } && now - lastNoiseReviewAt >= 8000
         if ((!doDialect && !doNoise) || !scope.isActive) return
         val raw = audioBuffer.readRange(maxOf(start, frame.endSample - 120_000), frame.endSample)
@@ -891,7 +899,8 @@ class EchoGuardRepository(context: Context) {
             suggestedNextKeyword = changeSuggestion?.keyword,
             suggestedNextCategory = changeSuggestion?.category,
             audioDurationSec = rawClip.size / 16000f,
-            detectedTask = source
+            detectedTask = source,
+            silentByChoice = source != null && !_uiState.value.monitoringMode.playTaskAudio
         )
 
         val session = speechAlerts
@@ -916,7 +925,10 @@ class EchoGuardRepository(context: Context) {
 
         // 等本次提醒播完再结束服务，旧会话的播放回调不能关闭新会话。
         scope.launch {
-            if (dispatchLevel == MatchLevel.HIGH_CONFIDENCE) {
+            if (session !== speechAlerts ||
+                (expectedCaptureSession != null && expectedCaptureSession != captureSession) ||
+                (expectedDemoGeneration != null && expectedDemoGeneration != demoGeneration.get())) return@launch
+            if (dispatchLevel == MatchLevel.HIGH_CONFIDENCE && !event.silentByChoice) {
                 val playCopy = if (enhancedClip.isNotEmpty()) enhancedClip.copyOf() else rawClip.copyOf()
                 try {
                     duckingPlayer.playRetroactiveVoiceClip(playCopy, useSpectralEnhance = false)
@@ -1664,9 +1676,13 @@ class EchoGuardRepository(context: Context) {
         }
     }
 
-    private fun appendSubtitle(text: String, isFinal: Boolean, provenance: DataProvenance) {
+    private fun appendSubtitle(text: String, isFinal: Boolean, provenance: DataProvenance,
+                               expectedSession: Long? = null) {
         val now = System.currentTimeMillis()
         _uiState.update { state ->
+            if (provenance == DataProvenance.REAL_DEVICE_SENSOR &&
+                (!state.isMonitoring || !state.monitoringMode.showLiveText || expectedSession != captureSession))
+                return@update state
             if (!isFinal) {
                 state.copy(livePartialSubtitle = text)
             } else {
@@ -1688,7 +1704,8 @@ class EchoGuardRepository(context: Context) {
     @Synchronized
     private fun appendReferenceSubtitle(text: String, expectedSession: Long, expectedGeneration: Long, queuedAt: Long) {
         if (expectedSession != captureSession || expectedGeneration != noiseReviewGeneration.get() ||
-            !_uiState.value.isMonitoring || !_uiState.value.scenarioControl.enableDialectReview ||
+            !_uiState.value.isMonitoring || !_uiState.value.monitoringMode.showLiveText ||
+            !_uiState.value.scenarioControl.enableDialectReview ||
             android.os.SystemClock.elapsedRealtime() - queuedAt > 12_000) return
         val now = System.currentTimeMillis()
         _uiState.update { state ->
@@ -1759,3 +1776,9 @@ internal fun restoredTasks(current: List<WatchTask>, removed: List<WatchTask>, n
     removed.filter { old ->
         !old.isExpired(nowMs) && current.none { it.id == old.id || it.keyword.equals(old.keyword, ignoreCase = true) }
     }.map { it.copy() } + current
+
+/** No foreground capture when a task-bound session has no actual matching target. */
+internal fun EchoGuardRepository.UiState.endWaitIfEmpty(nowMs: Long = System.currentTimeMillis()): Boolean =
+    monitoringMode.endsWithoutTasks && tasks.none {
+        it.isActive && !it.isExpired(nowMs) && scenarioControl.allows(it.category)
+    }

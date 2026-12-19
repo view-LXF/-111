@@ -189,6 +189,7 @@ private fun RecentAlertCard(
             color = c.textSecondary, fontSize = 13.sp)
         if (event.detectedTask != null) {
             val reason = when {
+                event.silentByChoice -> "安静等候中，任务命中不会自动播放。"
                 event.detectedTask.manualReviewOnly -> "已设置人工核对，只显示提示。"
                 event.processingLabel.isNotBlank() -> "这条来自辅助识别，请以原声为准。"
                 event.level == MatchLevel.FUZZY_SUSPECT -> "识别结果有疑问，请核对原声。"

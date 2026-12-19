@@ -226,7 +226,12 @@ fun HomeScreen(
     }
 
     val toggleListen: () -> Unit = {
-        if (listening && state.recentEvents.isNotEmpty()) confirmStop = true else onToggleMonitoring()
+        when {
+            !listening && state.monitoringMode.endsWithoutTasks && targets.active.isEmpty() ->
+                Toast.makeText(ctx, "安静等候需要至少一个已启用的监听词", Toast.LENGTH_SHORT).show()
+            listening && state.recentEvents.isNotEmpty() -> confirmStop = true
+            else -> onToggleMonitoring()
+        }
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -862,7 +867,8 @@ private fun HeroMonitorCard(
             Text(when (mode) {
                 MonitoringMode.CONTINUOUS -> "手动停止麦克风"
                 MonitoringMode.TIMED -> "开启 30 分钟后停止并清空回放"
-                MonitoringMode.FIRST_HIT -> "确认命中后播完即停，清空回放"
+                MonitoringMode.FIRST_HIT -> "自动提醒播完即停，清空回放"
+                MonitoringMode.QUIET_WAIT -> "仅显示命中语句，不自动播报。任务全部结束或暂停后停麦。环境警报仍按设置运行。"
             }, color = c.consoleMuted, fontSize = if (elder) 14.sp else 12.sp, modifier = Modifier.padding(vertical = 8.dp))
         }
         Spacer(Modifier.height(6.dp))

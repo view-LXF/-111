@@ -33,6 +33,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.BufferOverflow
 import com.echoguard.app.state.EchoGuardRepository
+import com.echoguard.app.state.endWaitIfEmpty
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -50,7 +51,7 @@ class EchoGuardAudioService : Service() {
     private var timerJob: Job? = null
     private var captureJob: Job? = null
     private var processingJob: Job? = null
-    private var captureEpoch = 0L
+    @Volatile private var captureEpoch = 0L
     private var frames: Channel<EchoGuardRepository.CapturedFrame>? = null
     @Volatile private var activeRecorder: AudioRecord? = null
     private var notificationObserveJob: Job? = null
@@ -74,6 +75,13 @@ class EchoGuardAudioService : Service() {
             return START_NOT_STICKY
         }
 
+        val repo = (application as EchoGuardApplication).repository
+        if (repo.uiState.value.endWaitIfEmpty()) {
+            repo.reportError("安静等候需先添加并启用至少一个监听词")
+            if (repo.uiState.value.isMonitoring) stopMonitoringInternal()
+            stopSelfResult(startId)
+            return START_NOT_STICKY
+        }
         createNotificationChannel()
         val notification = buildNotification("15秒内存循环已就绪")
         try {
@@ -92,8 +100,8 @@ class EchoGuardAudioService : Service() {
             return START_NOT_STICKY
         }
 
-        startNotificationSyncLoop()
         startAudioCaptureLoop()
+        startNotificationSyncLoop()
         // 限时会话被系统回收后不能按默认的持续监听模式重启。
         val mode = (application as EchoGuardApplication).repository.uiState.value.monitoringMode
         return if (mode == MonitoringMode.CONTINUOUS) START_STICKY else START_NOT_STICKY
@@ -104,7 +112,8 @@ class EchoGuardAudioService : Service() {
         val repo = (application as EchoGuardApplication).repository
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        notificationObserveJob = serviceScope.launch {
+        val epoch = captureEpoch
+        notificationObserveJob = serviceScope.launch(Dispatchers.Main) {
             repo.uiState
                 .map { it.tasks to it.scenarioControl }
                 .distinctUntilChanged()
@@ -113,7 +122,16 @@ class EchoGuardAudioService : Service() {
                 }
                 .distinctUntilChanged()
                 .collect { activeKeywords ->
-                    val summary = if (activeKeywords.isEmpty()) {
+                    if (!isActive || epoch != captureEpoch) return@collect
+                    val state = repo.uiState.value
+                    if (state.endWaitIfEmpty()) {
+                        stopMonitoringInternal()
+                        stopSelf()
+                        return@collect
+                    }
+                    val summary = if (state.monitoringMode == MonitoringMode.QUIET_WAIT) {
+                        "安静等候中，关注 " + activeKeywords.size + " 项。全部结束后自动停麦"
+                    } else if (activeKeywords.isEmpty()) {
                         "15秒内存循环已就绪"
                     } else {
                         "关注：${activeKeywords.joinToString("、")} · 15秒内存循环"
@@ -284,9 +302,10 @@ class EchoGuardAudioService : Service() {
             .setSmallIcon(R.drawable.ic_stat_echoguard)
             .setContentTitle("听界 · 正在监听")
             .setContentText(contentText)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setOngoing(true)
             .setContentIntent(openPending)
-            .addAction(android.R.drawable.ic_media_pause, "暂停", stopPending)
+            .addAction(android.R.drawable.ic_media_pause, "停止监听", stopPending)
             .build()
     }
 

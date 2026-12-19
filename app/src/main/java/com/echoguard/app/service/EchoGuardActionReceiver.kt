@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.echoguard.app.EchoGuardApplication
+import com.echoguard.app.state.endWaitIfEmpty
 
 /**
  * 接收系统悬浮通知栏上的跨应用快捷动作，无需切回 App 即可完成重听原声、误报校准或核销排号。
@@ -22,6 +23,7 @@ class EchoGuardActionReceiver : BroadcastReceiver() {
                 val completed = repo.completeAlertTask(eventId)
                 val message = when {
                     completed == null -> "该提醒已失效，未更改任务"
+                    repo.uiState.value.endWaitIfEmpty() -> "已结束最后一项，安静等候停止"
                     repo.uiState.value.isMonitoring -> "已结束此项，麦克风仍在监听"
                     else -> "已结束此项"
                 }
