@@ -16,12 +16,13 @@ def encode(value):
     return base64.b64encode(value.encode('utf8')).decode()
 
 
-def evaluate(proc,row,keyword):
-    outputs=replay.exchange(proc,'compare',keyword,*[encode(row[k]) for k in FIELDS]).split('\t')
-    if len(outputs)!=len(ARMS):
+def evaluate(proc,row,keyword,letters=False):
+    arms=ARMS+('letters',) if letters else ARMS
+    outputs=replay.exchange(proc,'letters' if letters else 'compare',keyword,*[encode(row[k]) for k in FIELDS]).split('\t')
+    if len(outputs)!=len(arms):
         raise RuntimeError(f'Unexpected scorer output: {outputs}')
     decisions={}
-    for arm,output in zip(ARMS,outputs):
+    for arm,output in zip(arms,outputs):
         decision,path,retried=output.split(',')
         if decision not in ('AUTO','REVIEW','MISS'):
             raise ValueError(output)

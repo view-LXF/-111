@@ -11,6 +11,7 @@ data class NoiseReviewResult(
     val filteredAlternatives: List<String> = emptyList()
 ) {
     val label: String get() = when (path) {
+        "queue_prefix" -> "字母和数字经两路识别核对，请确认原声"
         "queue_retry" -> "降噪慢速重读得到完整号码，请听原声核对"
         "queue_pair" -> "原声与降噪版读号一致，请听原声核对"
         "consensus" -> "候选结果复核，仅供核对"
@@ -23,7 +24,7 @@ object NoiseReviewPipeline {
         transcribe: (ShortArray) -> String, alternatives: (ShortArray) -> List<String>,
         queueDecoder: ((ShortArray) -> String)? = null,
         strictQueue: Boolean = false, dialectText: String = "",
-        retryDecoder: ((ShortArray) -> String)? = null): NoiseReviewResult {
+        letterReview: Boolean = false, retryDecoder: ((ShortArray) -> String)? = null): NoiseReviewResult {
         val filtered = NoiseReviewFilter.process(raw)
         return try {
             val inputs = Inputs(
@@ -36,7 +37,7 @@ object NoiseReviewPipeline {
                     try { decode(slower) } finally { slower.fill(0) }
                 } }
             )
-            decide(primary, tasks, now, strictQueue, dialectText, inputs)
+            decide(primary, tasks, now, strictQueue, dialectText, inputs, letterReview)
         } finally { filtered.fill(0) }
     }
 
@@ -50,7 +51,7 @@ object NoiseReviewPipeline {
     )
 
     internal fun decide(primary: String, tasks: List<WatchTask>, now: Long, strictQueue: Boolean,
-        dialectText: String, inputs: Inputs): NoiseReviewResult {
+        dialectText: String, inputs: Inputs, letterReview: Boolean = false): NoiseReviewResult {
         val reviewed = inputs.cleanedText()
         val ordinary = NoiseReviewPolicy.choose(primary, reviewed, tasks, now)
             ?.takeIf { !strictQueue || QueueGuard.acceptsReview(primary, reviewed, it.task) }
@@ -65,21 +66,31 @@ object NoiseReviewPipeline {
         }
         val miss = NoiseReviewResult(reviewedText = reviewed, rawAlternatives = rawCandidates,
             filteredAlternatives = filteredCandidates)
+        // All fallback paths share the same decoded views, including blank results.
+        val rawFixed by lazy(LazyThreadSafetyMode.NONE) { inputs.fixed?.invoke(false).orEmpty() }
+        val cleanFixed by lazy(LazyThreadSafetyMode.NONE) { inputs.fixed?.invoke(true).orEmpty() }
+        val slow by lazy(LazyThreadSafetyMode.NONE) { inputs.retry?.invoke().orEmpty() }
         if (inputs.fixed != null && QueueCallReview.canCheck(primary, tasks, now)) {
-            val rawCall = inputs.fixed.invoke(false)
+            val rawCall = rawFixed
             val code = QueueCallReview.identifier(rawCall)
             if (code != null && tasks.any { QueueCallReview.eligible(it, now) && it.keyword.trim().equals(code, true) }) {
-                val match = QueueCallReview.choose(primary, rawCall, inputs.fixed.invoke(true), tasks, now)
+                val match = QueueCallReview.choose(primary, rawCall, cleanFixed, tasks, now)
                 if (match != null && (!strictQueue || !QueueGuard.conflict(primary, match.task))) {
                     // Preserve primary subtitles instead of presenting the constrained output as a quote.
                     return miss.copy(match = match, reviewedText = primary, path = "queue_pair")
                 }
             }
         }
-        if (!strictQueue || inputs.retry == null ||
-            tasks.none { QueueGuard.canRetry(primary, dialectText, it, now) }) return miss
-        val second = inputs.retry.invoke()
-        val retry = QueueGuard.chooseRetry(primary, dialectText, second, tasks, now) ?: return miss
-        return miss.copy(match = retry, reviewedText = second, path = "queue_retry")
+        if (!strictQueue) return miss
+        if (inputs.retry != null && tasks.any { QueueGuard.canRetry(primary, dialectText, it, now) }) {
+            val retry = QueueGuard.chooseRetry(primary, dialectText, slow, tasks, now)
+            if (retry != null) return miss.copy(match = retry, reviewedText = slow, path = "queue_retry")
+        }
+        if (!letterReview || inputs.fixed == null || dialectText.isBlank()) return miss
+        val check = QueuePrefixReview.choose(
+            primary, dialectText, tasks, now, { if (it) cleanFixed else rawFixed },
+            if (inputs.retry != null) ({ slow }) else null
+        ) ?: return miss
+        return miss.copy(match = check, reviewedText = check.matchedSnippet, path = "queue_prefix")
     }
 }

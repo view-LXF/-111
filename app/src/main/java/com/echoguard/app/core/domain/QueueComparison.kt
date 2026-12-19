@@ -27,6 +27,7 @@ data class QueueVerdict(val decision: QueueDecision, val path: String, val attem
         "denoise" -> "降噪后读到了号码"
         "consensus" -> "两组候选中都有该号码"
         "queue_pair" -> "固定词表两次读号相同"
+        "queue_prefix" -> "辅助识别和固定词表的完整字母与数字相符"
         "queue_retry" -> "降噪慢速重读得到完整号码"
         "other" -> "转写中有明确的其他号码"
         "incomplete" -> "缺前缀、数字不全或不是叫号"
@@ -37,7 +38,7 @@ data class QueueVerdict(val decision: QueueDecision, val path: String, val attem
 /** Full-utterance benchmark. It does not model microphone/VAD or streaming early cues. */
 object QueueComparison {
     fun decide(observation: QueueObservation, keyword: String, strict: Boolean,
-               retry: Boolean = true, mainOnly: Boolean = false): QueueVerdict {
+               retry: Boolean = true, mainOnly: Boolean = false, letterReview: Boolean = false): QueueVerdict {
         val task = WatchTask("trial", keyword, TaskCategory.QUEUE_NUMBER, createdAtMs = 0, expiresAtMs = null)
         val tasks = listOf(task)
         val primary = observation.primary
@@ -55,7 +56,7 @@ object QueueComparison {
             { if (it) observation.fixedClean else observation.fixed },
             if (retry) ({ attempted = true; observation.retry }) else null
         )
-        val result = NoiseReviewPipeline.decide(primary, tasks, 0, strict, observation.dialect, inputs)
+        val result = NoiseReviewPipeline.decide(primary, tasks, 0, strict, observation.dialect, inputs, letterReview)
         if (result.match != null) return QueueVerdict(QueueDecision.REVIEW, result.path, attempted)
         val reason = when {
             !strict -> "none"
