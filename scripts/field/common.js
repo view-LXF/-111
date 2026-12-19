@@ -48,7 +48,7 @@ function verify(table,complete,fromCsv=false) {
     check(same(row.slice(0,5),DATA.meta[i]),code+' 的场景、说话人、目标或顺序有变化。')
     for(const j of [5,7]){
       check(DATA.outcomes.includes(row[j])||(!complete&&!row[j]),code+' 的 '+(j===5?'A':'B')+' 结果为空或有误。')
-      check(!row[j+1]||(['自动','核对'].includes(row[j])&&/^[0-9]{1,8}$/.test(row[j+1])),code+' 的延时应为非负整数毫秒，未提示时请留空。')
+      check(!row[j+1]||(['自动','核对'].includes(row[j])&&/^[0-9]{1,8}$/.test(row[j+1])),code+' 的延时应为不超过八位的非负整数毫秒，未提示时请留空。')
     }
     const rec=row.slice(5)
     // Only the spreadsheet export adds a protective apostrophe. Cache text is raw.

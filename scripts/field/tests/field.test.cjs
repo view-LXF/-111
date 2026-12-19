@@ -53,7 +53,7 @@ afterEach(async () => {
   await context.close()
   assert.deepEqual(errors, [])
 })
-after(async () => { await browser.close() })
+after(async () => { await browser?.close() })
 
 test('frozen plan, empty backup and role separation stay intact', async () => {
   await page.goto(record)
@@ -246,6 +246,25 @@ test('incomplete, misplaced or invalid outcome and latency fields cannot score',
     assert((await page.innerText('#source')).includes(message))
     assert(await page.isHidden('#results'))
     assert.equal(await page.locator('#out').count(), 0)
+  }
+})
+
+test('both scorers enforce the same eight-digit limit in either arm', async () => {
+  await page.goto(score)
+  for (const column of [6, 8]) {
+    const csv = await page.evaluate(column => {
+      const rows = tableFor(DATA.meta.map(() => ['自动','','核对','','']))
+      rows.at(-1)[column] = '99999999'
+      return writeCsv(rows)
+    }, column)
+    assert.doesNotThrow(() => cliScore(csv))
+    await page.setInputFiles('#pick', sample(csv))
+    await page.waitForSelector('#summary table')
+    const tooLong = csv.replace('99999999', '100000000')
+    assert.throws(() => cliScore(tooLong), /毫秒/)
+    await page.setInputFiles('#pick', sample(tooLong))
+    await page.waitForFunction(() => el('toast').textContent.includes('延时'))
+    assert(await page.isHidden('#results'))
   }
 })
 

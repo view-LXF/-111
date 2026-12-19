@@ -68,8 +68,8 @@ def score(path):
             for result, latency in [(row[5],row[6]), (row[7],row[8])]:
                 if result not in OUTCOMES:
                     raise SystemExit(row[0] + ' 请填写自动、核对或无。空白不算漏检。')
-                if latency and (result == '无' or not latency.isascii() or not latency.isdecimal()):
-                    raise SystemExit(row[0] + ' 仅有提示时可填非负整数毫秒数。')
+                if latency and (result == '无' or len(latency) > 8 or not latency.isascii() or not latency.isdecimal()):
+                    raise SystemExit(row[0] + ' 仅有提示时可填不超过八位的非负整数毫秒数。')
             records.append((truth, row))
     if expected:
         raise SystemExit('仍缺 %d 条记录。' % len(expected))
