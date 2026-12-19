@@ -10,6 +10,10 @@ import android_score
 import nearfield
 import platforms
 import window_probe
+import emulator
+import shared_display
+import back_to_back
+import recall_window
 
 DATA = ROOT / 'docs/experiments'
 HERE = Path(__file__).resolve().parent
@@ -48,6 +52,15 @@ def read_checks():
     check(air['device']==offline['device'], 'Different Android build or device')
     print('PASS  speaker order, source files, recorded levels and group totals', flush=True)
 
+    run([sys.executable,'-B','-X','utf8',HERE/'paired_robustness.py','--verify'],cwd=ROOT,check=True)
+    emulator.audit(read(DATA/'emulator/results.json'))
+    print('PASS  emulator OCR, notification, reminder stop and resource counts', flush=True)
+    manual=DATA/'recall'
+    check(shared_display.calculate(manual/'readings.json')==read(manual/'shared.json'),'Manual comparison drift')
+    back_to_back.audit(read(manual/'two-calls.json'))
+    recall_window.audit(read(manual/'adaptive.json'))
+    print('PASS  manual readings, tap timing, two-call and de-identified speech counts', flush=True)
+
 
 def kotlin_checks(source):
     classes = ROOT/'app/build/tmp/kotlin-classes/debugUnitTest/com/echoguard/app/ReviewReplay.class'
@@ -84,6 +97,10 @@ def kotlin_checks(source):
         compare('score',v/'frozen-score.json','--observations',v/'observations.json','--manifest',v/'roles.json')
         compare('delivery',v/'delivery.json','--roles')
         compare('delivery',v/'current.json','--current')
+        c=DATA/'recall'
+        compare('shared_display',c/'shared.json','--readings',c/'readings.json')
+        back_to_back.audit(read(c/'two-calls.json'),True)
+        print('PASS  recall/two-calls.json', flush=True)
         d = DATA/'digital'
         window_probe.calculate(d/'probe.json',d/'observations.json',out)
         check(read(out)==read(d/'score.json'),'Signal study mismatch')

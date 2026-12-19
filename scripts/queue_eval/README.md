@@ -9,9 +9,10 @@ python -X utf8 -m unittest discover -s scripts/queue_eval
 python -X utf8 scripts/queue_eval/verify_all.py
 python -X utf8 scripts/queue_eval/platforms.py
 python -X utf8 scripts/queue_eval/report.py --output build/desktop.html
+python -X utf8 scripts/queue_eval/field_report.py --folder build/mobile
 ~~~
 
-第一行只用程序构造的测试数据检查校验器。第二行核对样本摘要与关联、Android 配对、20 次外放以及公开朗读库的逐条计数。第三行在相同 324 个输入上对照手机流式路径和 Windows 整句路径，按号码汇总。最后一行生成可离线查看的桌面报告。若有源码整包的冻结合成音频，加上参数 --dev benchmark-audio --challenge benchmark-audio/clean 可试听原声，带背景的样本播放同一条无混音原句。
+第一行只用程序构造的测试数据检查校验器。第二行核对样本摘要与关联、Android 配对、20 次外放以及公开朗读库的逐条计数。第三行在相同 324 个输入上对照手机流式路径和 Windows 整句路径，按号码汇总。第四行生成可离线查看的桌面报告。最后一行生成手机版实测页和两张 CSV 表。若有源码整包的冻结合成音频，加上参数 --dev benchmark-audio --challenge benchmark-audio/clean 可试听原声，带背景的样本播放同一条无混音原句。
 
 ## 二、用生产规则重新判定合成样本
 
@@ -32,6 +33,9 @@ python -X utf8 scripts/queue_eval/verify_all.py --kotlin
 | 改完窗口和 D 的歧义后还能否复现 | [576 条新合成组](../../docs/experiments/roles/PROTOCOL.md) | score.py、delivery.py |
 | 旁人念数字会不会触发 | [480 段公开朗读](../../docs/experiments/ordinary-speech/README.md) | ordinary.py verify，只复算去标识结果 |
 | 一台真机处理相同录音会怎样 | [Android 对照](../../docs/experiments/android-pairs/PROTOCOL.md) | android_score.py、platforms.py |
+| 某个号码是否决定了结果 | [36 个号码敏感性分析](../../docs/experiments/paired-robustness/README.md) | paired_robustness.py --verify，按音色分层、整组重抽和逐一剔除 |
+| 按晚了，或一次有两个排号怎么办 | [读号窗口](../../docs/experiments/recall/README.md) | recall.py、shared_display.py、back_to_back.py |
+| 能否停麦、隔离旧通知、清除回放 | [模拟器回归](../../docs/experiments/emulator/README.md) | emulator.py |
 | 扬声器到麦克风之间是否还有效 | [20 次外放](../../docs/experiments/android-pairs/AIR.md) | nearfield.py verify，仅核查导出记录 |
 
 不同清单使用不同目的、样本结构和版本。注意区分自动提醒、提醒本人核对、无提示。不要把多个版本、相同原句的衍生录音或同一输入上的多次任务判定合并成独立真人样本。
@@ -66,6 +70,18 @@ $csc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 python -X utf8 scripts/queue_eval/capture.py --runtime benchmark-runtime --corpus data/holdout --manifest data/holdout/holdout.json --output data/observations.json --workers 4
 python -X utf8 scripts/queue_eval/score.py --observations data/observations.json --manifest data/holdout/holdout.json --output data/decisions.json
 ~~~
+
+若已按[公开朗读筛选方法](../../docs/experiments/ordinary-speech/PROTOCOL.md)获得开发集，以下命令只在本机提取文件并测试主动读号。单句对照对公开朗读仅记录各窗口是否出现号码。使用 2 个工作进程以及新的中间目录。
+
+~~~powershell
+python -X utf8 scripts/queue_eval/ordinary.py prepare --archive data/dev_set.tar.gz --folder data/ordinary
+python -X utf8 scripts/queue_eval/recall.py --runtime benchmark-runtime --holdout data/holdout --ordinary data/ordinary --cache data/recall-cache --output data/readings.json
+python -X utf8 scripts/queue_eval/shared_display.py --readings data/readings.json --output data/shared.json
+python -X utf8 scripts/queue_eval/back_to_back.py --runtime benchmark-runtime --clean benchmark-audio/clean --output data/two-calls.json
+python -X utf8 scripts/queue_eval/recall_window.py --holdout data/holdout --ordinary data/ordinary --output data/adaptive.json
+~~~
+
+最后一行对照仓库冻结的原始解码输入摘要。它在本地把 7 秒窗口的原始 PCM 交给 Kotlin 判断应取多长，再使用相应的已冻结解码结果。没有原始音频时，verify_all.py 只复核已记录的选窗和计数。加 --kotlin 会另外重放合成样音已保存的文字识别结果。
 
 ## 四、重新跑手机
 

@@ -1,0 +1,446 @@
+{
+  "api": 35,
+  "abi": "x86_64",
+  "revision": "22a865b",
+  "apkSha256": "15fd5fa9b39ee5ae9ac84c0fa555b7eabb3567ca5bc56b9a1bced24c722239ae",
+  "runs": [
+    {
+      "suite": "subsystems",
+      "initMs": 5210,
+      "data": {
+        "ticketOcr": [
+          {
+            "sampleType": "MILK_TEA_RECEIPT",
+            "elapsedMs": 3506,
+            "matchedExpected": true,
+            "exactCandidates": true,
+            "candidateKeywords": [
+              "A38"
+            ],
+            "candidateCategories": [
+              "QUEUE_NUMBER"
+            ]
+          },
+          {
+            "sampleType": "RAILWAY_TICKET",
+            "elapsedMs": 2347,
+            "matchedExpected": true,
+            "exactCandidates": true,
+            "candidateKeywords": [
+              "上海站",
+              "南京南站",
+              "12B检票口",
+              "G7012"
+            ],
+            "candidateCategories": [
+              "STATION_GATE",
+              "STATION_GATE",
+              "STATION_GATE",
+              "STATION_GATE"
+            ]
+          },
+          {
+            "sampleType": "HOSPITAL_QUEUE",
+            "elapsedMs": 2141,
+            "matchedExpected": true,
+            "exactCandidates": true,
+            "candidateKeywords": [
+              "B106"
+            ],
+            "candidateCategories": [
+              "QUEUE_NUMBER"
+            ]
+          }
+        ],
+        "pairingAndCrypto": {
+          "displayCodeFormatOk": true,
+          "uriParsedHostOk": true,
+          "uriParsedCodeOk": true,
+          "roundtripTrials": 50,
+          "roundtripPassed": 50,
+          "roundtrip50Ms": 47,
+          "firstDecodeOk": true,
+          "replayRejected": true,
+          "tamperRejected": true,
+          "expiredRejected": true
+        },
+        "sensorsAndPocketFilter": {
+          "pocketSimulationSwitched": true,
+          "pocketSimulationRestored": true,
+          "filterCutoffHz": 200,
+          "attenuation60HzDb": -20.958307904089732,
+          "gain1000HzDb": -0.006782662942735945
+        },
+        "ringBufferAndReplay": {
+          "eventGenerated": true,
+          "hasCachedAudio": true,
+          "audioDurationSec": 4.35,
+          "ringBufferKb": 468.75,
+          "diskRecordingCount": 0,
+          "privateDirAudioFiles": 0,
+          "replayTriggered": true,
+          "replayStoppedCleanly": true
+        },
+        "manualCheck": [
+          {
+            "source": "control_a38",
+            "elapsedMs": 1286,
+            "windowMs": 4850,
+            "signal": "PRESENT",
+            "main": [
+              "A38"
+            ],
+            "aux": [
+              "A38"
+            ],
+            "auxUsed": true,
+            "noSideEffects": true,
+            "shared": "A38",
+            "details": false
+          },
+          {
+            "source": "control_a380",
+            "elapsedMs": 2011,
+            "windowMs": 5000,
+            "signal": "PRESENT",
+            "main": [
+              "A380"
+            ],
+            "aux": [
+              "A380"
+            ],
+            "auxUsed": true,
+            "noSideEffects": true,
+            "shared": "A380",
+            "details": false
+          },
+          {
+            "source": "a38_noisy",
+            "elapsedMs": 3984,
+            "windowMs": 5000,
+            "signal": "PRESENT",
+            "main": [],
+            "aux": [
+              "38"
+            ],
+            "auxUsed": true,
+            "noSideEffects": true,
+            "shared": "",
+            "details": true
+          },
+          {
+            "source": "control_b38",
+            "elapsedMs": 1048,
+            "windowMs": 4840,
+            "signal": "PRESENT",
+            "main": [
+              "38"
+            ],
+            "aux": [
+              "38"
+            ],
+            "auxUsed": true,
+            "noSideEffects": true,
+            "shared": "38",
+            "details": false
+          },
+          {
+            "source": "control_38",
+            "elapsedMs": 992,
+            "windowMs": 4640,
+            "signal": "PRESENT",
+            "main": [
+              "38"
+            ],
+            "aux": [
+              "38"
+            ],
+            "auxUsed": true,
+            "noSideEffects": true,
+            "shared": "38",
+            "details": false
+          },
+          {
+            "source": "zero",
+            "elapsedMs": 2,
+            "windowMs": 2000,
+            "signal": "ZERO",
+            "main": [],
+            "aux": [],
+            "auxUsed": false,
+            "noSideEffects": true,
+            "shared": "",
+            "details": false
+          }
+        ]
+      },
+      "resources": {
+        "uid_rx_bytes": 0,
+        "uid_tx_bytes": 0,
+        "process_cpu_ms": 31850,
+        "wall_duration_ms": 26699,
+        "end_pss_kib": 509261
+      }
+    },
+    {
+      "suite": "quiet-wait",
+      "initMs": 1835,
+      "data": {
+        "runs": [
+          {
+            "reason": "pause",
+            "ready_ms": 878,
+            "stop_observed_ms": 54,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "remove",
+            "ready_ms": 729,
+            "stop_observed_ms": 54,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "disable",
+            "ready_ms": 746,
+            "stop_observed_ms": 52,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "expire",
+            "ready_ms": 728,
+            "stop_observed_ms": 38,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "notification",
+            "ready_ms": 794,
+            "stop_observed_ms": 56,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          }
+        ]
+      },
+      "resources": {
+        "uid_rx_bytes": 0,
+        "uid_tx_bytes": 0,
+        "process_cpu_ms": 7473,
+        "wall_duration_ms": 22530,
+        "end_pss_kib": 437267
+      }
+    },
+    {
+      "suite": "notification-actions",
+      "initMs": 1398,
+      "data": {
+        "source": "bundled_a38",
+        "events": 3,
+        "uniquePendingIntents": true,
+        "staleActionRejected": true,
+        "completedOnlyCurrent": true,
+        "feedbackCount": 1,
+        "noLiveCaptions": true,
+        "silentPolicy": true
+      },
+      "resources": {
+        "uid_rx_bytes": 0,
+        "uid_tx_bytes": 0,
+        "process_cpu_ms": 11184,
+        "wall_duration_ms": 10500,
+        "end_pss_kib": 498335
+      }
+    },
+    {
+      "suite": "quiet-wait",
+      "initMs": 1975,
+      "data": {
+        "runs": [
+          {
+            "reason": "pause",
+            "ready_ms": 1148,
+            "stop_observed_ms": 53,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "remove",
+            "ready_ms": 796,
+            "stop_observed_ms": 53,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "disable",
+            "ready_ms": 852,
+            "stop_observed_ms": 52,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "expire",
+            "ready_ms": 792,
+            "stop_observed_ms": 34,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "notification",
+            "ready_ms": 795,
+            "stop_observed_ms": 59,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          }
+        ]
+      },
+      "resources": {
+        "uid_rx_bytes": 0,
+        "uid_tx_bytes": 0,
+        "process_cpu_ms": 10146,
+        "wall_duration_ms": 23052,
+        "end_pss_kib": 436207
+      }
+    },
+    {
+      "suite": "notification-actions",
+      "initMs": 1425,
+      "data": {
+        "source": "bundled_a38",
+        "events": 3,
+        "uniquePendingIntents": true,
+        "staleActionRejected": true,
+        "completedOnlyCurrent": true,
+        "feedbackCount": 1,
+        "noLiveCaptions": true,
+        "silentPolicy": true
+      },
+      "resources": {
+        "uid_rx_bytes": 0,
+        "uid_tx_bytes": 0,
+        "process_cpu_ms": 8928,
+        "wall_duration_ms": 8165,
+        "end_pss_kib": 476163
+      }
+    },
+    {
+      "suite": "quiet-wait",
+      "initMs": 1839,
+      "data": {
+        "runs": [
+          {
+            "reason": "pause",
+            "ready_ms": 1116,
+            "stop_observed_ms": 55,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "remove",
+            "ready_ms": 789,
+            "stop_observed_ms": 56,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "disable",
+            "ready_ms": 745,
+            "stop_observed_ms": 163,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "expire",
+            "ready_ms": 783,
+            "stop_observed_ms": 34,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          },
+          {
+            "reason": "notification",
+            "ready_ms": 789,
+            "stop_observed_ms": 55,
+            "continuedAfterFirst": true,
+            "resumedAfterClear": true,
+            "stopped": true,
+            "bufferEmpty": true,
+            "notificationGone": true,
+            "staleFrameRejected": true
+          }
+        ]
+      },
+      "resources": {
+        "uid_rx_bytes": 0,
+        "uid_tx_bytes": 0,
+        "process_cpu_ms": 8866,
+        "wall_duration_ms": 22672,
+        "end_pss_kib": 436573
+      }
+    }
+  ],
+  "summary": {
+    "stopChecks": 15,
+    "minStopMs": 34,
+    "maxStopMs": 163,
+    "totalRx": 0,
+    "totalTx": 0,
+    "largestEndPssKiB": 509261
+  }
+}

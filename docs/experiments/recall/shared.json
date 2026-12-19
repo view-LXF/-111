@@ -1,0 +1,59 @@
+{
+  "readingsSha256Lf": "74fe924c4405b4b6dd4f06dd93e1f74a89fb2a761d386c5d34ce18fd01fe20f7",
+  "counts": {
+    "early": {
+      "unique": 38,
+      "mixed": 0,
+      "digits": 27,
+      "other": 2,
+      "empty": 221,
+      "shownNonCall": 0,
+      "spuriousTarget": 0
+    },
+    "late": {
+      "unique": 0,
+      "mixed": 0,
+      "digits": 0,
+      "other": 0,
+      "empty": 288,
+      "shownNonCall": 0,
+      "spuriousTarget": 0
+    },
+    "extended": {
+      "unique": 39,
+      "mixed": 0,
+      "digits": 28,
+      "other": 2,
+      "empty": 219,
+      "shownNonCall": 0,
+      "spuriousTarget": 0
+    }
+  },
+  "wrong": {
+    "early": [
+      {
+        "id": "v1_08_bare_quiet",
+        "expected": "95",
+        "shown": "955"
+      },
+      {
+        "id": "v2_14_positive_quiet",
+        "expected": "96",
+        "shown": "966"
+      }
+    ],
+    "late": [],
+    "extended": [
+      {
+        "id": "v1_08_bare_quiet",
+        "expected": "95",
+        "shown": "955"
+      },
+      {
+        "id": "v2_14_positive_quiet",
+        "expected": "96",
+        "shown": "966"
+      }
+    ]
+  }
+}
