@@ -28,7 +28,7 @@ textarea{resize:vertical}
 label{display:grid;gap:6px;color:var(--dim);font-size:14px}
 select,input{font-size:15px;color:var(--ink)}
 [hidden]{display:none!important}
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--deep);color:white;border-radius:12px;max-width:min(530px,92%);min-width:min(300px,90vw);padding:13px 20px;box-shadow:0 10px 36px #0f48462b;z-index:10;text-align:center}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--deep);color:white;border-radius:12px;max-width:min(530px,92%);min-width:min(300px,90vw);padding:13px 20px;box-shadow:0 10px 36px #0f48462b;z-index:10;text-align:center;pointer-events:none}
 section,.panel,aside{border:1px solid var(--line);border-radius:20px;background:white;padding:24px;min-width:0}
 .hero{display:grid;gap:8px;margin-bottom:20px}
 .eyebrow{color:var(--green);font-size:13px;font-weight:700;letter-spacing:.075em}
@@ -51,13 +51,19 @@ progress::-webkit-progress-bar{background:#dbe6df}progress::-webkit-progress-val
 .pass{border:1px solid var(--line);border-radius:14px;padding:17px 15px;background:#fff;min-width:0}
 .pass[data-block=B]{background:#f4fbf7;border-color:#c7ded4}
 .pass h3{display:flex;align-items:center;gap:9px}
+.pass h3 small{margin-left:auto;font-weight:500}
 .pass .letter{font-size:16px;display:inline-grid;place-items:center;color:white;background:#425861;border-radius:8px;width:29px;height:29px}
 .pass[data-block=B] .letter{background:var(--green)}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
 .choices button{padding:9px 3px;min-height:49px;font-size:16px}
 .choices button[aria-pressed=true],.choices button[aria-pressed=true]:hover:not(:disabled){background:var(--deep);color:white;border:1px solid var(--deep);box-shadow:0 0 0 2px white,0 0 0 3px var(--deep)}
-.latency{display:flex;align-items:center;justify-content:space-between;gap:9px}
-.latency input{width:114px;background:white;text-align:right}
+.measure,.latency{display:flex;align-items:center;gap:5px}
+.measure{justify-content:space-between}
+.latency{min-width:0;white-space:nowrap}
+.latency input{width:108px;background:white;text-align:right;padding-inline:6px}
+button.undo{flex:none;padding:6px 4px;font-size:13px}
+#warning{margin-top:12px}
+#source{overflow-wrap:anywhere}
 input:disabled{background:#f3f5f3;color:#70827d}
 .actions{margin-top:19px;border-top:1px solid var(--line);padding-top:18px;gap:9px}
 .actions button{min-height:45px}
@@ -116,7 +122,8 @@ main.wrap{margin-top:19px}
 .pass h3{font-size:16px}
 .choices{margin:11px 0}
 .choices button{min-height:43px}
-.latency input{padding:7px 10px}
+.latency input{padding:7px 5px}
+select,input,textarea{font-size:16px}
 aside.side,section,.panel{padding:16px}
 section.recordpane{padding:0}
 .side{gap:12px}

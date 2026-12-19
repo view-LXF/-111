@@ -7,7 +7,7 @@ main.innerHTML='<div class="hero"><h1>播报稿</h1><p>请按自己的日常语�
   '<section class="speaker" aria-live="polite"><div id="id" class="eyebrow"></div><div id="spoken"></div></section>'+
   '<div class="actions"><button id="prev">上一句</button><span id="serial"></span><button id="next" class="primary">下一句</button></div>'+
   '<div class="listread" id="list"></div><div class="note no-print" style="margin-top:20px">取得同意后，由主持人另行录音并按编号命名。本页只提供朗读文本。</div>'
-function redraw(k){
+function redraw(k,showScript=true){
   index=k
   const [id,s,p,text]=lines[index]
   el('scene').value=groups.indexOf(s);el('person').value=speakers.indexOf(p)
@@ -22,6 +22,7 @@ function redraw(k){
     small.textContent=lines[j][0]
     b.append(small,lines[j][3]);b.onclick=()=>redraw(j);el('list').append(b)
   }
+  if(showScript)reveal(document.querySelector('.speaker'))
 }
 el('prev').onclick=()=>redraw(index-1)
 el('next').onclick=()=>redraw(index+1)
@@ -35,4 +36,4 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')el('next').click()
   if(e.key==='ArrowLeft')el('prev').click()
 })
-redraw(0)
+redraw(0,false)

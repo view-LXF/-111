@@ -11,6 +11,10 @@ function toast(msg) {
   toastId=setTimeout(()=>el('toast').hidden=true,5700)
 }
 function check(ok,msg){if(!ok)throw new Error(msg)}
+function reveal(panel){
+  const box=panel.getBoundingClientRect()
+  if(box.top<0||box.bottom>innerHeight)panel.scrollIntoView({block:'start'})
+}
 function parse(text) {
   const rows=[],row=[]
   let field='',quoted=false,closed=false
@@ -31,8 +35,9 @@ function parse(text) {
   if(field||closed||row.length){end();rows.push(row)}
   return rows
 }
-function verify(table,complete) {
+function verify(table,complete,fromCsv=false) {
   const same=(a,b)=>a.length===b.length&&a.every((s,j)=>s===b[j])
+  check(Array.isArray(table)&&table.every(r=>Array.isArray(r)&&r.every(s=>typeof s==='string')),'记录中有无法读取的字段。')
   check(table.length&&same(table[0],DATA.columns),'表头有改动。请选择本套件的 UTF-8 现场记录 CSV。')
   check(table.length===DATA.meta.length+1,'需要完整的 '+DATA.meta.length+' 行表格，未完成的试次保留空白行。')
   const byId=new Map(DATA.meta.map((m,i)=>[m[0],i])),seen=new Set(),out=[]
@@ -45,11 +50,12 @@ function verify(table,complete) {
       check(DATA.outcomes.includes(row[j])||(!complete&&!row[j]),code+' 的 '+(j===5?'A':'B')+' 结果为空或有误。')
       check(!row[j+1]||(['自动','核对'].includes(row[j])&&/^[0-9]{1,8}$/.test(row[j+1])),code+' 的延时应为非负整数毫秒，未提示时请留空。')
     }
-    // A spreadsheet escape may add one apostrophe to a full-length note.
-    if(row[9].length===241&&/^'\s*[=+\-@＝＋－＠]/u.test(row[9]))row[9]=row[9].slice(1)
-    check(row[9].length<=240,code+' 的备注超过 240 字。')
+    const rec=row.slice(5)
+    // Only the spreadsheet export adds a protective apostrophe. Cache text is raw.
+    if(fromCsv&&/^'+\s*[=+\-@＝＋－＠]/u.test(rec[4]))rec[4]=rec[4].slice(1)
+    check(rec[4].length<=240,code+' 的备注超过 240 字。')
     seen.add(code)
-    out[i]=row.slice(5)
+    out[i]=rec
   }
   return out
 }
@@ -57,7 +63,7 @@ function tableFor(data) { return [DATA.columns,...data.map((rec,i)=>DATA.meta[i]
 function writeCsv(rows){
   return '\uFEFF'+rows.map(row=>row.map(s=>{
     let text=String(s)
-    if(/^\s*[=+\-@＝＋－＠]/u.test(text))text="'"+text
+    if(/^'*\s*[=+\-@＝＋－＠]/u.test(text))text="'"+text
     return '"'+text.replaceAll('"','""')+'"'
   }).join(',')).join('\r\n')+'\r\n'
 }
@@ -66,17 +72,27 @@ function download(name,rows){
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(url),10000)
 }
-function fileHandler(complete,accept) {
+function fileHandler(complete,accept,onError) {
+  let latest=0
   pick.onchange=async()=>{
     const file=pick.files[0]
     pick.value=''
     if(!file)return
+    const request=++latest
+    el('toast').hidden=true
     try {
       check(file.size<1024*1024,'文件超过 1 MB，请选择现场记录 CSV。')
-      const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
-      const data=verify(parse(text),complete)
+      const buffer=await file.arrayBuffer()
+      if(request!==latest)return
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(buffer)
+      const data=verify(parse(text),complete,true)
       accept(data,file.name)
-    }catch(e){toast(e instanceof TypeError?'请用 UTF-8 编码保存 CSV。':e.message)}
+    }catch(e){
+      if(request!==latest)return
+      const message=e instanceof TypeError?'请用 UTF-8 编码保存 CSV。':e.message
+      if(onError)onError(message)
+      toast(message)
+    }
   }
 }
 function keyFree(e){

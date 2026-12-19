@@ -71,7 +71,11 @@ el('open').onclick=()=>pick.click()
 pick.addEventListener('change',()=>{
   if(!pick.files.length)return
   el('results').hidden=true
-  el('source').textContent='等待通过全部检查'
+  el('source').className=''
+  el('source').textContent='正在检查现场记录…'
   tools.replaceChildren()
 })
-fileHandler(true,show)
+fileHandler(true,show,message=>{
+  el('source').className='note alert'
+  el('source').textContent='未评分。'+message
+})
