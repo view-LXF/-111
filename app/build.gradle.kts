@@ -22,7 +22,10 @@ android {
 
     // Separate install and launcher name for paired field trials.
     val paired = providers.gradleProperty("competitionInstall").orNull == "true"
+    val national = providers.gradleProperty("nationalInstall").orNull == "true"
+    require(!(national && paired)) { "Choose only one of nationalInstall and competitionInstall" }
     if (paired) sourceSets["debug"].res.srcDir("src/competition/res")
+    if (national) sourceSets["debug"].res.srcDir("src/national/res")
 
     buildTypes {
         release {
@@ -34,7 +37,12 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         debug {
-            applicationIdSuffix = if (paired) ".competition" else ".pixel"
+            applicationIdSuffix = when {
+                national -> ".national"
+                paired -> ".competition"
+                else -> ".pixel"
+            }
+            if (national) versionNameSuffix = "-national"
             isMinifyEnabled = false
         }
     }

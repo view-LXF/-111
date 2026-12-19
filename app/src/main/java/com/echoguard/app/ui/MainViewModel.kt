@@ -12,6 +12,8 @@ import com.echoguard.app.EchoGuardApplication
 import com.echoguard.app.core.ai.SampleTicketBitmapGenerator
 import com.echoguard.app.core.domain.ExtractedTaskCandidate
 import com.echoguard.app.core.domain.HazardDirection
+import com.echoguard.app.core.ai.QueueSource
+import com.echoguard.app.core.ai.ProbeResult
 import com.echoguard.app.core.domain.TaskCategory
 import com.echoguard.app.core.domain.MonitoringMode
 import com.echoguard.app.core.domain.WatchTask
@@ -124,6 +126,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun testDirectionalAlert(direction: HazardDirection) =
         repo.testDirectionalAlert(direction)
 
+    suspend fun probeQueue(source: QueueSource): ProbeResult = repo.probeQueue(source)
+    fun previewQueueSample(source: QueueSource) = repo.previewQueueSample(source)
     fun runQueueComparison() = repo.runQueueComparison()
 
     fun runPitchScenario1() = repo.runPitchScenario1AntiInterference()

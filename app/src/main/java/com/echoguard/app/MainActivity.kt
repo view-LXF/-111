@@ -675,6 +675,8 @@ private fun EchoGuardRootScreen(
                                             viewModel.runSampleTicketOcr(sample)
                                         },
                                         onQueueComparison = viewModel::runQueueComparison,
+                                        onProbe = viewModel::probeQueue,
+                                        onPreview = viewModel::previewQueueSample,
                                         onRunScenario1 = { viewModel.runPitchScenario1() },
                                         onRunScenario2 = { viewModel.runPitchScenario2() },
                                         onRunDialectDemo = { viewModel.runPitchScenarioDialect() },

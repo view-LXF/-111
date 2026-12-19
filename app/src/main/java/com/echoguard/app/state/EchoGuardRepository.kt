@@ -47,6 +47,10 @@ import com.echoguard.app.core.domain.SpeechAlertSession
 import com.echoguard.app.service.EchoGuardAudioService
 import com.echoguard.app.core.domain.PickupMode
 import com.echoguard.app.core.domain.PinyinFuzzyMatcher
+import com.echoguard.app.core.ai.QueueProbe
+import com.echoguard.app.core.ai.QueueSource
+import kotlinx.coroutines.withContext
+import com.echoguard.app.core.ai.ProbeResult
 import com.echoguard.app.core.domain.TaskCategory
 import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.core.domain.applyTaskEdit
@@ -159,6 +163,7 @@ class EchoGuardRepository(context: Context) {
         val isOcrRunning: Boolean = false,
         val pitchLogLines: List<String> = emptyList(),
         val queueDemoRows: List<QueueDemoRow> = emptyList(),
+        val probeEpoch: Long = 0L,
         val lastError: String? = null,
         val inputRouteLabel: String = "未监听",
         val processingDroppedFrames: Long = 0L,
@@ -485,6 +490,7 @@ class EchoGuardRepository(context: Context) {
 
     @Synchronized
     fun setMonitoringActive(active: Boolean) {
+        if (active && _uiState.value.activePlaybackTag?.startsWith("preview:") == true) stopAudioPlayback()
         monitorSession += 1
         speechAlerts = SpeechAlertSession(_uiState.value.monitoringMode)
         captureSession += 1
@@ -1080,6 +1086,7 @@ class EchoGuardRepository(context: Context) {
         floatingCapsule.dismiss()
         _uiState.update {
             it.copy(
+                probeEpoch = it.probeEpoch + 1,
                 bufferedSeconds = 0f,
                 waveformBars = List(36) { 0.04f },
                 subtitles = emptyList(),
@@ -1309,7 +1316,7 @@ class EchoGuardRepository(context: Context) {
 
     /** 清空实验室逐帧运行日志。 */
     fun clearPitchLogs() {
-        _uiState.update { it.copy(pitchLogLines = emptyList(), queueDemoRows = emptyList()) }
+        _uiState.update { it.copy(pitchLogLines = emptyList(), queueDemoRows = emptyList(), probeEpoch = it.probeEpoch + 1) }
     }
 
     /** 清空历史阈值校准记录。 */
@@ -1413,6 +1420,47 @@ class EchoGuardRepository(context: Context) {
                 }
             } finally { _uiState.update { it.copy(isDemoRunning = false) } }
         } }
+    }
+
+    /** 只分析已有环形缓存或固定样音，不创建任务、发通知或写文件。 */
+    suspend fun probeQueue(source: QueueSource): ProbeResult = withContext(Dispatchers.Default) {
+        check(demoMutex.tryLock()) { "其他实验正在运行" }
+        val epoch = _uiState.value.probeEpoch
+        val session = captureSession
+        val live = source == QueueSource.BUFFER
+        val started = android.os.SystemClock.elapsedRealtime()
+        fun current(): Boolean = epoch == _uiState.value.probeEpoch && (!live ||
+            (_uiState.value.isMonitoring && session == captureSession &&
+                android.os.SystemClock.elapsedRealtime() - started < 15_000))
+        try {
+            _uiState.update { it.copy(isDemoRunning = true) }
+            check(_uiState.value.areModelsReady && current()) { "请等待模型就绪，现场对照需先开始监听" }
+            val pcm = source.asset?.let {
+                loadAssetWavPcm16k("demo_clips/$it.wav") ?: error("样音加载失败")
+            } ?: audioBuffer.readLastMillis(5_000)
+            try {
+                check(pcm.size >= 8_000) { "缓存不足半秒，请播报后再试" }
+                val dialect = dialectSpeechEngine.takeIf {
+                    it.isReady && _uiState.value.scenarioControl.enableDialectReview
+                }
+                QueueProbe.decode(pcm, speechEngine, dialect, ::current)
+            } finally { pcm.fill(0) }
+        } finally {
+            _uiState.update { it.copy(isDemoRunning = false) }
+            demoMutex.unlock()
+        }
+    }
+
+    fun previewQueueSample(source: QueueSource) {
+        val asset = source.asset ?: return
+        val tag = "preview:$asset"
+        if (_uiState.value.activePlaybackTag == tag) {
+            stopAudioPlayback()
+            return
+        }
+        if (_uiState.value.isMonitoring) return
+        val clip = loadAssetWavPcm16k("demo_clips/$asset.wav") ?: return reportError("样音加载失败")
+        playClipWithTag(tag, clip, useSpectralEnhance = false, zeroAfterPlay = true)
     }
 
     /** 复用已加载的模型，各解码器只处理内置样音，不写入真实提醒或用户任务。 */

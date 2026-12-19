@@ -31,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echoguard.app.core.ai.SampleTicketBitmapGenerator
+import com.echoguard.app.core.ai.QueueSource
+import com.echoguard.app.core.ai.ProbeResult
 import com.echoguard.app.core.domain.HazardDirection
 import com.echoguard.app.state.EchoGuardRepository
 import com.echoguard.app.ui.components.EchoCard
@@ -48,6 +50,8 @@ fun PitchLabScreen(
     onToggleTheme: () -> Unit = {},
     onOpenStylePalette: () -> Unit = {},
     onQueueComparison: () -> Unit,
+    onProbe: suspend (QueueSource) -> ProbeResult,
+    onPreview: (QueueSource) -> Unit,
     onRunScenario1: () -> Unit,
     onRunScenario2: () -> Unit,
     onRunScenario3: (HazardDirection) -> Unit,
@@ -70,6 +74,10 @@ fun PitchLabScreen(
                 onToggleTheme = onToggleTheme,
                 onOpenStylePalette = onOpenStylePalette
             )
+        }
+
+        item {
+            QueueProbeCard(state, onProbe, onPreview)
         }
 
         item {
