@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>听界 · 叫号识别实验</title>
+<style>
+:root{--ink:#142f33;--dim:#4b6266;--teal:#066859;--sea:#087568;--foam:#e1f3ec;--sand:#f8e9d3;--rust:#a14922;--edge:#d6e1dd;--paper:#fff;--bg:#f2f6f4;--deep:#123c3d;--round:19px;color-scheme:light}
+*{box-sizing:border-box} html{scroll-padding-top:12px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 "Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:4px}button,input,select{color:inherit;font:inherit;line-height:1.35}button,summary,select{cursor:pointer}button:disabled{opacity:.44;cursor:default}
+button,select,input{border:1px solid var(--edge);background:white;border-radius:10px;padding:10px 13px;min-height:43px}button:hover:not(:disabled){border-color:var(--sea);color:var(--teal);background:#f8fcf9}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #dd862e;outline-offset:3px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.35;letter-spacing:-.025em}h1{font-size:clamp(29px,3.6vw,43px);font-weight:750;margin:12px 0}h2{font-size:23px}h3{font-size:17px}small,.sub{font-size:13px;color:var(--dim)}.sub{line-height:1.65}.dim{color:var(--dim)} strong,b{font-weight:700} .mono,code{font:13px/1.55 Consolas,monospace;overflow-wrap:anywhere}
+main,.bar{width:min(1170px,calc(100% - 80px));margin:auto}main{padding:35px 0 48px}header{background:#fff;border-bottom:1px solid var(--edge)}.bar,.brand,nav,.hline,.split,.pillbar,.stamp,.statline,.pair,.tabs{display:flex;align-items:center}.hline,.split,.bar{justify-content:space-between;gap:16px}.bar{min-height:74px}.brand{gap:11px;font-size:19px;font-weight:750}.brand em{font-size:12px;letter-spacing:.09em;font-weight:650;font-style:normal;color:var(--teal)}.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--deep);color:#acedd7}.stamp{font-size:13px;font-weight:650;letter-spacing:.04em;color:var(--teal);gap:8px}.stamp:before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#148371;box-shadow:0 0 0 4px #def1e9;margin-left:4px}
+nav{gap:24px}nav a{font-size:14px;text-decoration:none;color:var(--dim);font-weight:600}nav a:hover{text-decoration:underline}nav button{font-size:14px;display:flex;align-items:center;gap:8px}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:24px}.intro p{color:var(--dim)} .tabs{padding:5px;border-radius:14px;background:#dfe9e4;flex-shrink:0}.tabs button{background:transparent;border:0;min-height:39px;font-size:14px;font-weight:600;color:var(--dim);border-radius:10px}.tabs button[aria-pressed=true]{background:white;color:var(--deep);box-shadow:0 1px 4px #294a4324}
+.metrics,.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.box{border:1px solid var(--edge);background:var(--paper);padding:24px 26px;border-radius:var(--round);min-width:0}.metric{padding:24px 27px 22px}.metric:first-child{color:#fff;background:var(--deep);border-color:var(--deep)}.metric:first-child .sub,.metric:first-child .dim{color:#c3e2dd}.metric h2{font-size:18px;font-weight:650}.metric .badge{background:#e4f1eb;color:#165c4f}.metric:first-child .badge{background:#265454;color:#b6f1dc}
+.badge,.tag{display:inline-block;border-radius:8px;white-space:nowrap;padding:5px 10px;background:#edf1f0;color:#445b60;font-size:13px;font-weight:650}.tag{padding:4px 8px;font-size:12px}.tag.yes{color:var(--teal);background:var(--foam)}.tag.warn{color:var(--rust);background:var(--sand)}.tag.no{color:#5e6870;background:#eaf0ef}
+.statline{gap:16px;margin:14px 0 16px;align-items:baseline}.big{font-size:49px;line-height:1.1;font-weight:720;letter-spacing:-.04em}.den{font-size:24px;font-weight:500;letter-spacing:-.01em}.pct{font-size:18px}
+.compare{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;margin-top:7px;font-size:13px}.meter{height:10px;overflow:hidden;border-radius:3px;background:#edf1ef;display:flex}.metric:first-child .meter{background:#325958}.meter span{height:100%;display:block;background:#387e74}.metric:first-child .meter span{background:#4ed2a5}.meter span.review{background:#89bab0}.metric:first-child .meter span.review{background:#a8e2d1}.meter span.old,.metric:first-child .meter span.old{background:#97aba7}
+.metric .compare b{min-width:42px;text-align:right;font-weight:600}.metric .sub{margin-top:15px}.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px;gap:12px}.fact{display:flex;gap:13px;align-items:center;text-align:left;padding:16px;border-radius:15px}.fact strong{font-size:27px;color:var(--sea)}.fact.cost strong{color:var(--rust)}.fact span{flex:1;font-size:14px}.fact i{color:#59716c;font-style:normal}.footnote{font-size:14px;margin:15px 2px 0;line-height:1.65;color:var(--dim)}
+section{margin:35px 0 0}section>.hline{margin-bottom:16px;flex-wrap:wrap}.duo{grid-template-columns:1.1fr 1fr}.box h3+.sub{margin-top:5px}.groupTitle{font-weight:650;margin:21px 0 6px}.bars{margin-top:12px}.group{margin-top:15px}.line{display:grid;grid-template-columns:84px 1fr 78px;gap:10px;align-items:center;font-size:14px;margin:6px 0}.line .meter{height:12px}.line b{text-align:right}.muted{color:#56716e;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}th{font-weight:600;text-align:left;color:var(--dim);font-size:13px}th,td{padding:12px 8px;border-bottom:1px solid #e0e9e5;text-align:right}th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}tbody tr:last-child td{border:0}.tablewrap{overflow-x:auto;margin:12px 0 0}.note{background:#ecf5f1;color:#184d46;border-radius:11px;font-size:14px;padding:13px 16px;margin-top:15px}.warnnote{color:#754521;background:#fff3e2}details{margin-top:15px}summary{font-weight:650;padding:5px 0}details[open] summary{margin-bottom:12px} .block{margin-top:16px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 13px}.controls select,.controls input{font-size:14px;min-width:0}.controls input{flex:1;min-width:180px}.controls .focus{background:var(--deep);color:white}.workspace{display:grid;grid-template-columns:minmax(320px,.78fr) minmax(0,1.22fr);gap:16px}.results{padding:0;display:flex;flex-direction:column;overflow:hidden}.resbar{padding:13px 17px;font-size:14px;border-bottom:1px solid var(--edge)}.navsmall{display:flex;align-items:center;gap:7px}.navsmall button{min-width:37px;min-height:36px;padding:4px 8px}.reslist{height:521px;overflow:auto}.reslist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #e1e9e5;border-radius:0;padding:13px 16px;border-left:4px solid transparent}.reslist button[aria-current=true]{background:#e8f4ed;border-left-color:#16836d}.reslist button:focus-visible{outline-offset:-3px}.reslist p{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:5px;color:var(--dim)}.code{font-size:18px;letter-spacing:.01em;font-weight:700;display:inline-block;margin-right:8px}.count{font-size:13px;color:var(--dim)}.reslist .split{gap:5px}.empty{text-align:center;padding:30px;color:var(--dim)}.evidence{padding:22px;overflow-wrap:anywhere}.evidence h3{font-size:23px}.ref{display:block;font-weight:630;line-height:1.65;font-size:17px;margin-top:4px}.eyebrow{font-size:12px;font-weight:650;letter-spacing:.05em;color:var(--teal)}.subtitle{font-size:14px;color:var(--dim);line-height:1.6}.audio{border-radius:12px;border:1px solid var(--edge);padding:12px 14px;margin:16px 0}.audio button{font-size:13px;color:var(--teal);width:100%;text-align:center;min-height:40px;margin-top:8px}audio{display:block;height:34px;width:100%;margin:9px 0 3px}.transcript{display:grid;grid-template-columns:88px minmax(0,1fr);font-size:14px;margin-top:7px;gap:8px}.transcript>span{color:var(--dim)}.transcript>b{font-weight:500}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.pair{gap:12px;margin:16px 0;align-items:stretch}.verdict{flex:1;min-width:0;border-radius:11px;padding:13px 15px;background:#eff3f2}.verdict.strict{background:#e3f2ea}.verdict strong{font-size:19px;display:block;margin:2px 0 4px}.evidence details{font-size:14px}.evidence .mono{font-size:12px;color:var(--dim)}
+.method{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 35px}.method p{margin-top:8px;color:var(--dim);font-size:14px;line-height:1.75}.method h3{font-size:16px}footer{padding:24px 0 0;color:var(--dim);font-size:13px}footer a{margin-left:10px}.hidemobile{display:inline}button.pill{font-size:14px;padding:6px 12px;min-height:36px}.slot{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+@media(max-width:960px){main,.bar{width:calc(100% - 36px)}.intro{align-items:flex-start;flex-direction:column}.duo{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.workspace{grid-template-columns:300px 1fr}.metric,.box{padding:18px}.results{padding:0}.fact{padding:12px}.hidemobile{display:none}.metric .hline{align-items:flex-start;flex-direction:column;gap:7px}nav{gap:14px}.transcript{grid-template-columns:72px 1fr}.verdict{padding:11px}.controls input{min-width:160px}.bar nav a:first-child{display:none}}
+@media(max-width:740px){.metrics,.workspace,.method{grid-template-columns:1fr}.metrics{gap:12px}.bar{min-height:64px}.bar a{display:none}.brand{font-size:17px}.brand em{font-size:10px}.mark{width:37px;height:37px}.big{font-size:44px}.intro{gap:12px;margin-bottom:14px}.tabs{width:100%}.tabs button{flex:1;padding:8px 5px}main{padding-top:24px}.hline{gap:8px}.metric .hline{flex-direction:row;align-items:center}.metric h2{font-size:16px}.metric .badge{font-size:12px;padding:4px 6px}section{margin-top:27px}h2{font-size:21px}.facts{gap:8px}.fact{gap:7px}.fact span{font-size:13px}.fact strong{font-size:23px}.sub{font-size:12px}.line{grid-template-columns:78px 1fr 62px;gap:7px}.controls>*{flex:1 0 46%}.controls input{flex-basis:70%;min-width:100px}.controls .pill{flex:0 0 auto}.reslist{height:185px}.slot{gap:6px}.navsmall button{min-height:40px}.method{gap:20px}th,td{font-size:13px;padding:10px 6px}footer a{margin:0}.evidence{padding:16px}.pair{gap:8px}.transcript{font-size:14px}.intro .dim{font-size:14px}#details{scroll-margin-top:9px}nav button{padding:9px;font-size:13px} .evidence h3{font-size:20px} .method h3{font-size:16px}}
+@media(max-width:380px){main,.bar{width:calc(100% - 24px)}.fact i{display:none}.metric{padding:15px}.brand em{display:none}.box{padding:14px}.results{padding:0}.metric .hline{flex-wrap:wrap}.tag{padding:4px 6px}}
+@media print{body{background:white;color:#111;font-size:11pt}header,.controls,.results,.audio,nav,.tabs,.pill,.facts i,footer{display:none!important}main{width:100%;padding:0}.metric:first-child{background:#fff;color:#111;border-color:var(--edge)}.metric:first-child .sub,.metric:first-child .dim{color:#344}.metrics,.facts,.method{break-inside:avoid}.workspace{grid-template-columns:1fr}.metric,.fact,.meter{print-color-adjust:exact}.box{break-inside:avoid;padding:14px}section{margin-top:18px}.big{font-size:34px}h1{font-size:28px}.fact{padding:9px}.fact span{font-size:11px}a{color:inherit}details{display:none}}
+</style></head>
+<body>
+<header id="top"><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><svg width="28" height="25" viewBox="0 0 28 25"><path d="M2 11v3m6-9v15M14 2v21M20 7v11m6-8v5" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round"/></svg></span>听界 <em>ECHOGUARD</em></div>
+<nav aria-label="报告导航"><a href="#scenes">分组结果</a><a href="#samples">逐条核对</a><a href="#protocol">实验方法</a><button id="export" title="导出当前筛选范围的逐条结果"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>导出 CSV</button></nav></div></header>
+<main>
+<div class="intro"><div><div class="stamp">离线实验报告　/　Windows 整句回放</div><h1>哪些叫号值得提醒？</h1><p id="note" class="dim"></p></div><div class="tabs" aria-label="实验数据集"><button id="hold" aria-pressed="true">留出集 324</button><button id="dev" aria-pressed="false">开发集 169</button></div></div>
+<div id="summary" aria-live="polite"></div>
+<section id="scenes"><div class="hline"><h2 id="sceneTitle">分组看表现</h2><span class="sub">同一段录音，前后两种判定</span></div>
+<div id="breakdown"></div></section>
+<section id="samples"><div class="hline"><h2>逐条核对</h2><span class="sub" id="sampleHint">点击样本可查原稿、识别结果与判断路径</span></div>
+<div class="controls">
+<select id="slice" aria-label="结果类型"></select>
+<select id="scene" aria-label="音频场景"></select>
+<select id="voice" aria-label="合成音色"></select>
+<select id="kind" aria-label="样本类型"></select>
+<input type="search" id="query" placeholder="搜排号、原稿或编号" aria-label="搜排号、原稿或编号"><button class="pill" id="reset">重置</button></div>
+<div class="workspace">
+<div class="box results"><div class="split resbar"><span class="count" role="status" id="count"></span><div class="navsmall"><button id="prev" aria-label="上一条">←</button><button id="next" aria-label="下一条">→</button></div></div><div class="reslist" id="list"></div></div>
+<article id="details" class="box evidence" aria-live="polite"></article>
+</div></section>
+<section id="protocol"><div class="hline"><h2>怎样读这份报告</h2><a href="#top">回到开头 ↑</a></div>
+<div class="box method">
+<div><h3>两种策略共享解码结果</h3><p>先用 Windows 版 Vosk 和 Dolphin 识别，再交给 Kotlin 规则判断。识别环节不接收目标号码、标签和原稿。固定词表只含通用数字、字母读音与叫号短语。近似匹配包含上版的辅助识别、降噪、候选一致和固定词表复核。严格核对增加完整性判断和受限重读。</p></div>
+<div><h3>提示与打断分开计数</h3><p>“提示”包含自动提醒和仅供人工核对。每条最多计一次。干扰句收到任一提示都计错。辅助路径只允许人工核对。自动表示规则的判定，音乐是否被打断、手机响应速度和耗电都需要另测。</p></div>
+<div><h3>36 个目标，108 句合成原声</h3><p>留出集中每个号码各有真叫号、近号和结构干扰。每句重复用于无混音、食堂 8 dB 和车站 4 dB。地点、信噪比同时变化，不能分离它们的影响。复用原声和底噪，324 条并非 324 次独立现场试验。标签依据合成原稿，未经真人逐条盲听。</p></div>
+<div><h3>留出的是号码和语句</h3><p>开发用 113 条历史样音和 56 条扩展样音。36 个留出号码均未出现在开发集。Yaoyao、Kangkang 在旧样本中也出现过，各自绑定不同号码，不能用来证明对陌生说话人的泛化效果。开发集里非标准排号按原回放协议单列，不能代表所有场景。</p></div>
+<div><h3>怎样复算</h3><p>样本清单冻结于 1215511，规则冻结于 dfa6dbc，原始输出保存在 29d6574。旧版 6254cf4 的决定与路径经独立编译逐一核对。源码包中 <code>scripts/queue_eval</code> 含复算脚本，<code>docs/experiments/queue-guard</code> 含逐条转写、音频摘要和实验协议。</p></div>
+<div><h3>环境声来源与音频边界</h3><p>J. Thiemann、N. Ito、E. Vincent 的 <a href="https://doi.org/10.5281/zenodo.1227121" rel="noreferrer" target="_blank">DEMAND 环境录音库</a>，PCAFETER 与 PSTATION 第 8 通道。录音仅用于本地裁剪、混音，报告未嵌入这两段录音及混音。页面不上传数据，只有手动打开来源链接才需要联网。</p></div>
+</div></section>
+<footer>听界 · 排号实验　/　合成语音与预录底噪　/　所有比例均限定在所示样本中。</footer>
+</main>
+<script>
+'use strict';
+const DATA=@@DATA@@;
+const CLIPS=@@CLIPS@@;
+const $=id=>document.getElementById(id), fmt=(a,n)=>n?(100*a/n).toFixed(1)+'%':'—';
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const scenes={quiet:'无混音',pcafe:'食堂 8 dB',pstation:'车站 4 dB',clean:'清晰',noise8:'扩展带噪 8 dB',weak:'弱音',noisy:'带噪',noisy8db:'带噪 8 dB',confusion:'近似干扰',everyday:'日常表达',fresh:'新增干扰'};
+const kinds={positive:'完整叫号',near:'相邻号码',bare:'缺少前缀',prefix:'不同前缀',window:'窗口编号',longer:'更长号码',amount:'人数',pos_clean:'清晰叫号',pos_weak:'弱音叫号',pos_noisy:'带噪叫号',pos_noisy8db:'带噪叫号 8 dB',neg_confusion:'相似干扰',neg_everyday:'日常用语',neg_fresh:'新干扰',pos_noise8:'扩展带噪叫号',neg_noise8:'扩展带噪干扰',neg_clean:'扩展清晰干扰'};
+const paths={main:'主转写',dialect:'辅助识别',denoise:'降噪复核',consensus:'候选一致',queue_pair:'固定词表两次核对',queue_retry:'降噪后慢速重读',other:'出现冲突号码或用途',incomplete:'前缀、边界或叫号语义不足',none:'缺少匹配证据'};
+const label={AUTO:'自动提醒',REVIEW:'人工核对',MISS:'保持安静'};
+const on=(r,a='guard')=>r[a].result!=='MISS',hit=(rs,a='guard')=>rs.filter(r=>on(r,a)).length;
+const levels=(rs,a)=>['AUTO','REVIEW','MISS'].map(k=>rs.filter(r=>r[a].result===k).length);
+const groups={all:['全部结果',()=>true],gain:['找回的叫号',r=>r.positive&&!on(r,'baseline')&&on(r)],lost:['新增漏检',r=>r.positive&&on(r,'baseline')&&!on(r)],blocked:['拦下的误提示',r=>!r.positive&&on(r,'baseline')&&!on(r)],false:['仍有误提示',r=>!r.positive&&on(r)],miss:['全部漏检',r=>r.positive&&!on(r)],unheard:['三种环境都漏检',r=>r.positive&&never.has(r.target)],auto:['自动提醒',r=>r.guard.result==='AUTO'],review:['人工核对',r=>r.guard.result==='REVIEW'],retry:['尝试慢速重读',r=>r.guard.retried],correct:['正确保持安静',r=>!r.positive&&!on(r)]};
+let dev=false,rows=[],never=new Set(),current=[],index=-1;
+const voiceName=v=>v==='legacy'?'Huihui Desktop':v==='BuiltIn'?'项目内置':v.replace('Microsoft ','');
+const options=(id,entries)=>$(id).innerHTML=entries.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');
+const unique=(rs,k)=>[...new Set(rs.map(r=>r[k]))];
+function meter(x,n,old=false,second=0){
+ return '<div class="meter" aria-hidden="true"><span class="'+(old?'old':'')+'" style="width:'+100*x/n+'%"></span><span class="review" style="width:'+100*second/n+'%"></span></div>';
+}
+function metric(rs,positive){
+ const n=rs.length, [a,b,c]=levels(rs,'guard'),z=hit(rs,'baseline'),y=a+b,d=y-z;
+ const bar=(name,num,old)=>'<div class="compare"><span>'+name+'</span>'+meter(old?num:a,n,old,old?0:b)+'<b>'+num+' 条</b></div>';
+ const dir=d===0?'持平':(d>0?'多 ':'少 ')+Math.abs(d)+' 条';
+ return '<article class="box metric"><div class="hline"><h2>'+(positive?'真叫号得到提示':'干扰句触发误提示')+'</h2><span class="badge">比上版'+dir+'</span></div><div class="statline"><div class="big">'+y+' <span class="den dim">/ '+n+'</span></div><span class="pct">'+fmt(y,n)+'</span></div>'+bar('上版',z,true)+bar('严格',y,false)+'<p class="sub">'+(positive?'自动提醒 '+a+'　人工核对 '+b+'　漏检 '+c:'误自动 '+a+'　误核对 '+b+'　正确安静 '+c)+'</p></article>';
+}
+function rowLine(name,set,arm){
+ const count=hit(set,arm);
+ return '<div class="line"><span class="muted">'+name+'</span>'+meter(count,set.length,arm==='baseline')+'<b>'+count+' / '+set.length+'</b></div>';
+}
+function table(header,body){
+ return '<div class="tablewrap"><table><thead><tr>'+header.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function displayStats(){
+ const pos=rows.filter(r=>r.positive),neg=rows.filter(r=>!r.positive);
+ const byTarget=unique(pos,'target').map(t=>[t,hit(pos.filter(r=>r.target===t))]);
+ never=new Set(byTarget.filter(p=>p[1]===0).map(p=>p[0]));
+ $('note').textContent=dev?'历史 113 条与扩展 56 条用于开发，单列结果，避免与留出集混算。':'36 个新号码 · 108 句合成语音 · 无混音、食堂和车站三种条件';
+ const facts=['gain','lost','blocked','false'].map(k=>'<button class="fact '+(['lost','false'].includes(k)?'cost':'')+'" data-show="'+k+'"><strong>'+rows.filter(groups[k][1]).length+'</strong><span>'+groups[k][0]+'</span><i aria-hidden="true">↗</i></button>').join('');
+ $('summary').innerHTML='<div class="metrics">'+metric(pos,true)+metric(neg,false)+'</div><div class="facts">'+facts+'</div><p class="footnote">'+(dev?'开发集真叫号整体少收到 1 条提示。旧版 8 条误提示均为人工核对，新版在本组全部拦下。':'自动提醒从 24 条降到 22 条，人工核对从 40 条增至 57 条。提示净增 15 条。')+' 这些数字只描述整句回放，实际手机流式表现须另测。</p>';
+ const by=(rs,s)=>rs.filter(r=>(dev?r.run:r.scene)===s);
+ const categories=dev?[['old','历史样音'],['extra','扩展样音']]:[['quiet','无混音'],['pcafe','食堂 · 8 dB'],['pstation','车站 · 4 dB']];
+ const bars=categories.map(([s,name])=>{const p=by(pos,s),n=by(neg,s);return '<div class="group"><div class="split"><b>'+name+'</b><span class="muted">误提示 '+hit(n,'baseline')+' → '+hit(n)+' / '+n.length+'</span></div>'+rowLine('上版',p,'baseline')+rowLine('严格核对',p,'guard')+'</div>'}).join('');
+ const alg=[['main','只用主转写'],['baseline','上版完整流程'],['strict','严格，关闭重读'],['guard','严格，允许重读']];
+ const perf=table(['策略','真自动','真核对','漏检','误自动','误核对'],alg.map(([k,name])=>[name,...levels(pos,k),...levels(neg,k).slice(0,2)]));
+ const perVoice=unique(rows,'voice').map(v=>{
+  const p=pos.filter(r=>r.voice===v),n=neg.filter(r=>r.voice===v);
+  return [v==='legacy'?'Huihui Desktop':v,hit(p,'baseline')+' → '+hit(p)+' / '+p.length,hit(n,'baseline')+' → '+hit(n)+' / '+n.length];
+ });
+ const confusers=unique(neg,'kind').map(k=>{let p=neg.filter(r=>r.kind===k);return [kinds[k]||k,p.length,hit(p,'baseline'),hit(p)];});
+ const split='<div class="duo"><div>'+table(['干扰类型','条数','上版误提示','严格误提示'],confusers)+'</div><div>'+table(['音色标记','真提示','误提示'],perVoice)+'</div></div>';
+ $('breakdown').innerHTML='<div class="duo"><div class="box"><h3>真叫号得到提示</h3><p class="sub">横条以每组的真叫号总数为分母</p>'+bars+'</div><div class="box"><h3>哪一步有用？</h3><p class="sub">“真”对应目标叫号，“误”对应干扰句</p>'+perf+'<p class="note">严格策略共尝试慢速重读 '+rows.filter(r=>r.guard.retried).length+' 次，额外找回 '+(hit(pos)-hit(pos,'strict'))+' 条真叫号。所有辅助识别都只给核对提示。</p></div></div>'+
+ (dev?'':'<div class="box block"><div class="hline"><h3>同一号码能否反复识别？</h3><button class="pill" data-show="unheard">查漏检</button></div><p class="footnote">36 个号码里，'+byTarget.filter(p=>p[1]===3).length+' 个在三种条件下都收到提示，'+never.size+' 个在三种条件下都漏检。全漏号码为 <b>'+esc([...never].join('、'))+'</b>。同一号码只用一种音色和一句原稿，结果也受措辞和合成发音影响。</p></div>')+
+ '<details class="box"><summary>展开干扰类型和音色分组</summary>'+split+'<p class="sub">箭头前为上版，后为严格核对。音色分组对应不同号码组合，不用于比较音色优劣。</p></details>';
+}
+function changeDataset(isDev){
+ dev=isDev;rows=DATA.filter(r=>dev?r.run!=='unseen':r.run==='unseen');
+ $('hold').setAttribute('aria-pressed',String(!dev));$('dev').setAttribute('aria-pressed',String(dev));
+ displayStats();
+ options('slice',Object.entries(groups).filter(([k])=>!dev||k!=='unheard').map(([k,[title,pred]])=>[k,title+'  '+rows.filter(pred).length]));
+ const choices=(k,title,name)=>options(k,[['',title],...unique(rows,k).map(v=>[v,name(v)])]);
+ choices('scene','全部场景',v=>scenes[v]||v);choices('voice','全部音色',v=>v==='legacy'?'Huihui Desktop':v);choices('kind','全部类型',v=>kinds[v]||v);
+ reset('all',dev?'new_07_clean':'v2_09_longer_pstation');
+}
+function reset(slice='all',choice=''){
+ $('slice').value=slice;
+ for(const k of ['kind','voice','scene','query'])$(k).value='';
+ applyFilters(choice);
+}
+function applyFilters(choice=''){
+ const q=$('query').value.trim().toLowerCase();
+ const pred=groups[$('slice').value][1];
+ current=rows.filter(r=>pred(r)&&['scene','kind','voice'].every(k=>!$(k).value||r[k]===$(k).value)&&(!q||[r.id,r.target,r.reference,r.evidence.main,r.evidence.dialect].join(' ').toLowerCase().includes(q)));
+ $('export').disabled=!current.length;
+ $('list').innerHTML=current.map((r,i)=>{
+   const fail=r.positive!==on(r),status=fail?(r.positive?'漏检':'误提示'):(r.positive?'收到提示':'正确安静');
+   return '<button data-row="'+i+'"><div class="split"><span><span class="code">'+esc(r.target)+'</span><span class="count">'+esc(scenes[r.scene]||r.scene)+'</span></span><span class="tag '+(fail?'warn':r.positive?'yes':'no')+'">'+status+'</span></div><p>'+esc(r.reference||r.evidence.main||r.id)+'</p></button>';
+ }).join('')||'<div class="empty">没有符合条件的样本</div>';
+ select(current.length?Math.max(0,current.findIndex(r=>r.id===choice)):-1);
+}
+function select(i){
+ const old=$('list').querySelector('[aria-current=true]');if(old)old.removeAttribute('aria-current');
+ index=i;
+ $('count').textContent=current.length?'第 '+(i+1)+' / '+current.length+' 条':'0 条样本';
+ $('prev').disabled=i<=0;$('next').disabled=i<0||i>=current.length-1;
+ if(i<0){$('details').innerHTML='<div class="empty">请调整筛选条件，或使用重置。</div>';return}
+ const active=$('list').children[i];active.setAttribute('aria-current','true');
+ const list=$('list'),ar=active.getBoundingClientRect(),lr=list.getBoundingClientRect();
+ if(ar.top<lr.top||ar.bottom>lr.bottom)list.scrollTop+=ar.top-lr.top-(lr.height-ar.height)/2;
+ const r=current[i],a=r.evidence,clean=r.run==='unseen'&&r.scene!=='quiet',clip=CLIPS[r.base];
+ const verdict=(key,title)=>'<div class="verdict '+(key==='guard'?'strict':'')+'"><div class="sub">'+title+'</div><strong>'+label[r[key].result]+'</strong><div class="sub">'+esc(paths[r[key].path]||r[key].path)+'</div></div>';
+ const line=(name,value)=>'<div class="transcript"><span>'+name+'</span><b>'+esc(value||'未识别出文本')+'</b></div>';
+ const mismatch=r.positive!==on(r);
+ let explanation=r.positive?(on(r)?(on(r,'baseline')?'两种策略都给出了提示。':'上版漏检，严格核对通过辅助路径找回了这条叫号。'):(on(r,'baseline')?'这是新增漏检。原策略有提示，严格核对放弃了它。':'两种策略均漏检。这一条仍然没有可靠的判断依据。')):(on(r)?'这条干扰句仍造成误提示。':(on(r,'baseline')?'严格核对拦下了上版的误提示。':'两种策略均保持安静。'));
+ if(r.id==='v2_09_longer_pstation')explanation='剩下的一次误自动。原句叫的是 A4060，主转写少了最后一个零。辅助转写读出了长号，但这一版主路径直接通过，未再比较两段结果。';
+ const origin=r.run==='old'?'历史回放':r.run==='extra'?'扩展样音':'留出样本';
+ $('details').innerHTML='<div class="split"><h3>监听 '+esc(r.target)+'</h3><span class="tag '+(mismatch?'warn':'yes')+'">'+(r.positive?'真叫号':'干扰句')+' · '+esc(kinds[r.kind]||r.kind)+'</span></div>'+
+ '<div class="sub" style="margin-top:5px">'+origin+'　'+esc(scenes[r.scene]||r.scene)+'　'+esc(voiceName(r.voice))+'　'+(r.duration/1000).toFixed(2)+' 秒</div>'+
+ '<div class="audio"><div class="eyebrow">'+(r.reference?'合成原稿':'样本标识')+'</div><div class="ref">'+esc(r.reference||r.id)+'</div>'+
+ (clip?'<audio controls preload="metadata" aria-label="试听'+(clean?'无噪声参考原句':'样本录音')+'" src="data:audio/wav;base64,'+clip+'"></audio>':'')+
+ '<div class="sub">'+(clip?(clean?'试听为同一原句的无噪声版本。下方判断使用带噪音频。':'试听与评分使用相同音频。'):'当前报告仅嵌入文字记录。')+'</div></div>'+
+ line('主转写',a.main)+line('辅助转写',a.dialect)+(r.guard.retried?line('慢速重读',a.retry):'')+
+ '<div class="pair">'+verdict('baseline','上版 · 近似匹配')+verdict('guard','新版 · 严格核对')+'</div>'+
+ '<div class="note '+(mismatch?'warnnote':'')+'">'+esc(explanation)+'</div>'+
+ '<details><summary>展开其他转写与复算信息</summary><p class="sub">以下结果提前计算以便比较，实际运行会在已有结论时停止。受限词表输出可能补出原声中没有的词。</p>'+
+ line('降噪转写',a.clean)+line('原声候选',a.nb.join(' / '))+line('降噪候选',a.nbClean.join(' / '))+
+ line('固定词表',a.fixed)+line('降噪词表',a.fixedClean)+(!r.guard.retried?line('慢速预计算',a.retry):'')+
+ line('仅主识别',label[r.main.result])+line('关闭重读',label[r.strict.result])+
+ '<p class="sub" style="margin-top:10px">评分 WAV 文件与 SHA-256</p><p class="mono">'+esc(r.audio)+'<br>'+esc(r.sha)+'</p></details><p class="mono" style="margin-top:13px">'+esc(r.id)+'</p>';
+}
+function exportCsv(){
+ if(!current.length)return;
+ const headers=['样本','分组','条件','类型','音色','目标','真实标签','合成原稿','主转写','辅助转写','仅主识别','上版','上版路径','严格不重读','严格核对','严格路径','使用重读','波形文件','WAV SHA-256'];
+ const data=current.map(r=>[r.id,r.run,scenes[r.scene],kinds[r.kind],r.voice,r.target,r.positive?'真叫号':'干扰句',r.reference,r.evidence.main,r.evidence.dialect,label[r.main.result],label[r.baseline.result],paths[r.baseline.path],label[r.strict.result],label[r.guard.result],paths[r.guard.path],r.guard.retried?'是':'否',r.audio,r.sha]);
+ const quote=v=>{let s=String(v??'');if(/^\s*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const csv='\ufeff'+[headers,...data].map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ a.href=url;a.download='EchoGuard-'+(dev?'dev':'holdout')+'-'+current.length+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$('hold').onclick=()=>changeDataset(false);$('dev').onclick=()=>changeDataset(true);
+$('next').onclick=()=>{if(index+1<current.length)select(index+1)};$('prev').onclick=()=>{if(index>0)select(index-1)};
+$('list').onclick=e=>{const b=e.target.closest('[data-row]');if(!b)return;select(Number(b.dataset.row));if(window.innerWidth<=740)$('details').scrollIntoView({block:'start'})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;reset(b.dataset.show);$('samples').scrollIntoView({block:'start'});$('slice').focus({preventScroll:true})});
+$('reset').onclick=()=>reset();$('export').onclick=exportCsv;
+for(const k of ['slice','kind','scene','voice'])$(k).onchange=()=>applyFilters();
+$('query').oninput=()=>applyFilters();
+changeDataset(false);
+</script></body></html>
