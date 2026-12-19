@@ -40,7 +40,7 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}.nums{font-variant-
 #notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:min(580px,94%);width:max-content;padding:13px 19px;background:#173f3b;color:white;border-radius:10px;box-shadow:0 4px 12px #1f282823;z-index:5}
 @media(max-width:850px){.grid{grid-template-columns:1fr;gap:15px}aside{position:static;grid-row:1}.track{display:flex;gap:0;justify-content:space-between;padding:0;margin:0}.track li{border:0;gap:6px;padding:0;font-size:14px}.track small,.desktop{display:none}aside.panel{padding:15px}.track strong{font-size:12px;width:26px;height:26px}.two{gap:12px}}
 @media(max-width:560px){h1{font-size:clamp(22px,6.4vw,30px)}main{padding:24px 0}header{padding:13px 0}.two{grid-template-columns:1fr}.brand{font-size:18px}.track strong{display:none}.track li{font-size:13px;padding-bottom:3px}.track [aria-current]{border-bottom:3px solid var(--green)}nav button{padding:6px 8px;font-size:14px}.row,.end{gap:8px}.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.picks label{font-size:14px;padding:9px 6px;gap:6px}h2{font-size:21px}.panel{padding:16px}.picks input{width:17px;height:17px}table{font-size:13px}td,th{padding:7px 4px}button{padding:8px 11px}.grid{margin-top:20px}}
-@media print{header,nav,aside,footer,.end button,.row button,.remove,#notice,#interview,#intake,#rows,#storeTip{display:none!important}body,html,:root{background:white;border:0}.panel{border:0;padding:0}main{padding:0}h1{font-size:25px}h2{font-size:19px}.wrap{width:100%}table{break-inside:avoid}h2,h3{break-after:avoid}body:not(.printing) main{display:none}}
+@media print{header,nav,aside,footer,.end button,.row button,.remove,#notice,#expiry,#interview,#intake,#rows,#storeTip{display:none!important}body,html,:root{background:white;border:0}.panel{border:0;padding:0}main{padding:0}h1{font-size:25px}h2{font-size:19px}.wrap{width:100%}table{break-inside:avoid}h2,h3{break-after:avoid}body:not(.printing) main{display:none}}
 </style>
 </head>
 <body>
@@ -53,6 +53,7 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}.nums{font-variant-
 <h1 id="heading" tabindex="-1">等餐时，怎么确认叫到你？</h1>
 <p id="lead">先听参与者讲一次真实经历，再请对方操作手机。全程用虚构号码，无需开启麦克风。</p>
 </section>
+<p id="expiry" role="status" class="callout warn" hidden></p>
 <div id="interview" class="grid">
 <form autocomplete="off" id="form" class="panel" novalidate>
 <section data-step="0">
@@ -83,7 +84,7 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}.nums{font-variant-
 </section>
 <section data-step="2" hidden>
 <h2>让参与者自己操作</h2>
-<small>只读绿色区域的问题。参与者提出求助后，可给一次提示。分别标记独立完成、帮助后完成、尝试未成或跳过。</small>
+<small>只读绿色区域的问题，先观察再记录。参与者求助后可给一次提示。首次反应与最终完成情况分开，没看清就保留“未观察”。</small>
 <div id="tasks"></div>
 <div class="rule"><label>实际卡在哪里　<small>可选。记动作，避免记录身份或屏幕中的私人内容。</small><textarea id="friction" maxlength="180"></textarea></label></div>
 </section>
@@ -133,16 +134,24 @@ const tasks=[
  ['只保存号码','你在等 D27 号取餐。请把它记到听界里，先别让手机听周围的声音。完成后，告诉我手机现在有没有在收音。','选排号，D27 出现在待开启列表，能说出尚未监听。点了开启或进入授权弹窗不算独立完成。若误点，拒绝收音并停止。','可提示在首页输入 D27，选择取餐排号后只保存。'],
  ['区分相邻号码','你仍在等 D27。请在音频实验室用“相邻号”做一次识别对照。看完屏幕，说说接下来你会怎么做。','按实际界面判断。参与者能说明 D27 和 D29 不同，未把邻号当作自己，且知道不确定时应查看现场屏幕。若未得到有效对照，选设备异常。','可提示从设置进入音频实验室，选相邻号和 D27，点识别并对照。不要点试听。'],
  ['理解不完整号码','换个情境。假设你在等 A38，手机只读出了 38，你会怎么做？','口述情境。主动表示还不能确认字母、会查看屏幕或询问工作人员才算完成。直接去取 A38 不算。','可追问“怎样确认是自己的号码”。若参与者由此补充正确做法，计提示后完成。'],
- ['结束这次等候','你已经拿到餐了。请结束刚才保存的 D27 任务，并告诉我在哪里确认。','在首页删除这项模拟任务并能指出它已消失。不能据此判断真实监听的停麦速度。','可提示回到首页，找到 D27 右边的删除按钮。']
+ ['结束这次等候','你已经拿到餐了。请结束刚才保存的 D27 任务，并告诉我在哪里确认。','在首页删除这项模拟任务并能指出它已消失。如果第一项未保存 D27，当前没有可删任务，选跳过。设备故障选设备异常。不能据此判断真实监听的停麦速度。','可提示回到首页，找到 D27 右边的删除按钮。']
 ]
 const outcomes=['独立完成','提示后完成','尝试未成','跳过','设备异常']
+const attempted=value=>outcomes.slice(0,3).includes(value)
+const comparable=(a,b,key)=>attempted(a[key])&&attempted(b[key])
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const today=()=>{const d=new Date();return [d.getFullYear(),...([d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')))].join('-')}
 const limit={story:180,friction:180,feedback:180,plan:160,revision:160}
 const taskKeys=tasks.map((_,i)=>'task'+i)
-const fields=['code','build','until','consent','publish','clean',...Object.keys(labels),...Object.keys(limit),...taskKeys]
-const version='echoguard-usability-1'
+const observations=[
+ {key:'startReaction',task:0,question:'只保存时，提示前是否误触监听？',risk:'误点开启或进入授权',options:['未观察','未误点','误点开启或进入授权']},
+ {key:'partialReaction',task:2,question:'只看到 38，对方最先怎么判断？',risk:'直接认成 A38',options:['未观察','先核实字母或查看叫号屏','直接认成 A38','其他回答']}
+]
+const legacyFields=['code','build','until','consent','publish','clean',...Object.keys(labels),...Object.keys(limit),...taskKeys]
+const fields=[...legacyFields,...observations.map(o=>o.key)]
+const legacyVersion='echoguard-usability-1'
+const version='echoguard-usability-2'
 const empty='未提供'
 let rows=[],idx=0,retest='',dirty=false,formDirty=false,timer,seq=0
 for(const [k,opts] of Object.entries(labels)){
@@ -150,6 +159,27 @@ for(const [k,opts] of Object.entries(labels)){
 }
 $('tasks').innerHTML=tasks.map(([title,prompt,rule,help],i)=>'<article><h3>'+ (i+1)+'　'+title+'</h3><blockquote>'+prompt+'</blockquote><details><summary>主持人判据与统一提示</summary><p>'+rule+'</p><p>'+help+'</p></details><fieldset style="margin-top:16px"><legend class="help">任务 '+(i+1)+' 的实际结果</legend><div class="picks">'+outcomes.map((v,j)=>'<label><input name="task'+i+'" type="radio" value="'+v+'" required>'+v+'</label>').join('')+'</div></fieldset></article>').join('')
 function msg(s){clearTimeout(timer);$('notice').hidden=false;$('notice').textContent=s;timer=setTimeout(()=>$('notice').hidden=true,5800)}
+// Do not infer an error (or its absence) from eventual task completion.
+function refreshObservation(o){
+ const active=attempted($('form').elements.namedItem('task'+o.task).value)
+ const select=$(o.key)
+ if(!active)select.selectedIndex=0
+ select.disabled=!active
+ select.closest('label').hidden=!active
+}
+for(const o of observations){
+ const article=$('tasks').children[o.task]
+ const field=document.createElement('label')
+ field.style.cssText='display:block;margin-top:16px'
+ field.textContent='主持人记录　'+o.question
+ const select=document.createElement('select')
+ select.id=o.key
+ select.append(...o.options.map(v=>new Option(v,v)))
+ field.append(select)
+ article.append(field)
+ article.addEventListener('change',()=>refreshObservation(o))
+ refreshObservation(o)
+}
 function getRow(){
  const r={}
  for(const key of fields){
@@ -166,6 +196,12 @@ function validDate(x){
  return new Date(x).toISOString().slice(0,10)===x
 }
 function dateOk(x){return validDate(x)&&x>today()}
+function verifyObservation(r,o){
+ const result=r['task'+o.task],value=r[o.key]
+ check(o.options.includes(value),'请核对首次反应的选项。')
+ check(attempted(result)||value===o.options[0],'跳过或设备异常不记录首次反应。')
+ check(result!==outcomes[0]||value!==o.risk,'任务 '+(o.task+1)+' 的首次反应与独立完成冲突，请根据现场情况核对。')
+}
 function verifyOne(r){
  check(r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===fields.length&&fields.every(k=>Object.hasOwn(r,k)),'字段与试用表不符。')
  check(r.consent===true&&r.clean===true&&typeof r.publish==='boolean','缺少记录同意或清理确认。')
@@ -176,6 +212,7 @@ function verifyOne(r){
   check(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}|\d{7,}|https?:\/\/|身份证|[学工]号\s*[:：]/i.test(r[k]),'笔记中可能含联系方式或能识别身份的内容，请删除。')
  }
  for(const k of taskKeys)check(outcomes.includes(r[k]),'请为每个任务选择实际情况。未尝试可选跳过。')
+ for(const o of observations)verifyObservation(r,o)
  for(const [k,opts] of Object.entries(labels))check(opts.includes(r[k]),'请补齐选项。没有回答可选未提供。')
  check(!labels.source.slice(2).includes(r.source)||(r.need===empty&&!r.story),'未访谈时，经历及其描述应留空。')
 }
@@ -223,6 +260,7 @@ function move(n){
  window.scrollTo(0,0)
 }
 function showStore(view){
+ expireDue()
  $('interview').hidden=$('intake').hidden=view
  $('store').hidden=!view
  $('new').setAttribute('aria-pressed',!view)
@@ -234,6 +272,7 @@ function showStore(view){
 }
 function fresh(prev){
  $('form').reset()
+ observations.forEach(refreshObservation)
  $('code').readOnly=!!prev
  $('code').value=prev?prev.code:''
  $('revisionLabel').hidden=!prev
@@ -249,7 +288,31 @@ function fresh(prev){
  idx=0
  updateSource()
 }
+// The earliest promised deletion date applies to both rounds of one code.
+// Recheck on use as a suspended tab may not wake at local midnight.
+function expireDue(){
+ const due=new Set(rows.filter(r=>!dateOk(r.until)).map(r=>r.code))
+ const draftDue=due.has(retest)||((formDirty||retest)&&validDate($('until').value)&&!dateOk($('until').value))
+ if(!due.size&&!draftDue)return false
+ rows=rows.filter(r=>!due.has(r.code))
+ if(due.size)dirty=rows.length>0
+ seq++
+ if(draftDue){fresh();if(!$('interview').hidden)move(0)}
+ $('expiry').hidden=false
+ $('expiry').textContent='已清除到期代号的所有轮次或到期草稿。请重新备份其余记录，并清理磁盘旧副本及相关汇总。'
+ render()
+ return !!draftDue
+}
+function scheduleDateCheck(){
+ const d=new Date()
+ d.setHours(24,0,0,50)
+ setTimeout(()=>{expireDue();scheduleDateCheck()},Math.max(50,d.getTime()-Date.now()))
+}
+window.addEventListener('focus',expireDue)
+window.addEventListener('pageshow',expireDue)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)expireDue()})
 function proceed(){
+ if(expireDue())return
  $('code').value=$('code').value.trim().toUpperCase()
  $('build').value=$('build').value.trim().toLowerCase()
  const items=document.querySelectorAll('[data-step="'+idx+'"] input,[data-step="'+idx+'"] select,[data-step="'+idx+'"] textarea')
@@ -264,6 +327,9 @@ function proceed(){
    check(!prior||retest===r.code,'代号已用。请更换代号，或在记录页选择同人复测。')
    if(retest)check(prior&&r.revision&&prior.build!==r.build,'复测须注明实际改动并使用不同版本。')
   }
+  if(idx===2)for(const o of observations){
+   try{verifyObservation(r,o)}catch(e){$(o.key).focus();throw e}
+  }
   if(idx<3){formDirty=true;move(idx+1);return}
   validate([...rows,r])
   rows.push(r);dirty=true;seq++
@@ -272,7 +338,7 @@ function proceed(){
   msg('本轮已存入页面。关闭前请导出内部备份。')
  }catch(e){msg(e.message)}
 }
-$('form').addEventListener('input',()=>{formDirty=true;seq++})
+$('form').addEventListener('input',()=>{formDirty=true;seq++;$('notice').hidden=true})
 $('form').onsubmit=e=>e.preventDefault()
 $('forward').onclick=proceed
 $('back').onclick=()=>{
@@ -285,8 +351,10 @@ function summary(){
  const valid=rows.filter(r=>r.publish&&dateOk(r.until))
  if(!valid.length)return ['# 尚无可公开的试用记录','尚未采集可公开的记录，或未获展示同意。空白不能计为失败或成功。']
  const first=valid.filter(r=>!r.revision),second=valid.filter(r=>r.revision)
- const paired=second.map(r=>[first.find(x=>x.code===r.code),r]).filter(([a])=>a)
- out.push('经单独同意的参与者共 '+new Set(valid.map(x=>x.code)).size+' 人。可用初测 '+first.length+' 轮，复测 '+second.length+' 轮，其中可配对 '+paired.length+' 人。')
+ const initialByCode=new Map(first.map(r=>[r.code,r]))
+ const repeated=second.map(r=>[initialByCode.get(r.code),r]).filter(([a])=>a)
+ const paired=repeated.filter(([a,b])=>taskKeys.some(k=>comparable(a,b,k)))
+ out.push('经单独同意的参与者共 '+new Set(valid.map(x=>x.code)).size+' 人。可用初测 '+first.length+' 轮，复测 '+second.length+' 轮。两轮均同意公开计数的有 '+repeated.length+' 人，至少一项任务可配对 '+paired.length+' 人。')
  out.push('按实际安装包分列。独立完成率以独立完成、提示后完成和尝试未成之和为分母。跳过和设备异常另列。')
  const block=(r,k,title)=>{const parts=labels[k].map(x=>[x,r.filter(row=>row[k]===x).length]).filter(([,n])=>n>0);out.push(title+'为'+parts.map(([x,n])=>x+' '+n+' 人').join('，')+'。')}
  for(const [title,group] of [['初次试用',first],['改后复测',second]]){
@@ -296,6 +364,12 @@ function summary(){
    block(data,'source','经历来源')
    block(data,'need','首要情况')
    block(data,'priority','反馈分类')
+   for(const o of observations){
+    const tried=data.filter(r=>attempted(r['task'+o.task]))
+    const observed=tried.filter(r=>r[o.key]!==o.options[0])
+    const risks=observed.filter(r=>r[o.key]===o.risk).length
+    out.push('首次反应（提示前）　'+o.risk+'　'+(observed.length?risks+' / '+observed.length+' 人':'无可用观察')+'。已尝试但未观察 '+(tried.length-observed.length)+' 人。')
+   }
    out.push('| 任务 | 独立 / 尝试 | 提示后 | 未成 | 跳过 | 异常 |\n|---|---:|---:|---:|---:|---:|\n'+taskKeys.map((k,i)=>{
     const [a,b,c,d,e]=outcomes.map(v=>data.filter(r=>r[k]===v).length)
     return '| '+tasks[i][0]+' | '+(a+b+c?a+' / '+(a+b+c):'无尝试')+' | '+[b,c,d,e].join(' | ')+' |'
@@ -311,12 +385,20 @@ function summary(){
    out.push('| 任务 | 可比较 | 转为独立 | 不再独立 | 仍独立 | 仍需帮助或未成 |\n|---|---:|---:|---:|---:|---:|\n'+taskKeys.map((k,i)=>{
     const tally=[0,0,0,0]
     for(const [a,b] of group){
-     if(outcomes.indexOf(a[k])>2||outcomes.indexOf(b[k])>2)continue
+     if(!comparable(a,b,k))continue
      tally[(a[k]===outcomes[0]?2:0)+(b[k]===outcomes[0]?1:0)]++
     }
     const [nn,ny,yn,yy]=tally
     return '| '+tasks[i][0]+' | '+[nn+ny+yn+yy,ny,yn,yy,nn].join(' | ')+' |'
    }).join('\n'))
+   for(const o of observations){
+    const both=group.filter(([a,b])=>comparable(a,b,'task'+o.task)&&a[o.key]!==o.options[0]&&b[o.key]!==o.options[0])
+    if(!both.length){out.push(o.risk+'　两轮均有首次反应记录的可比人数为 0。');continue}
+    const beforeOnly=both.filter(([a,b])=>a[o.key]===o.risk&&b[o.key]!==o.risk).length
+    const afterOnly=both.filter(([a,b])=>a[o.key]!==o.risk&&b[o.key]===o.risk).length
+    const repeated=both.filter(pair=>pair.every(r=>r[o.key]===o.risk)).length
+    out.push(o.risk+'　可比较 '+both.length+' 人。其中仅初测出现 '+beforeOnly+' 人，仅复测出现 '+afterOnly+' 人，两轮都出现 '+repeated+' 人，两轮均未出现 '+(both.length-beforeOnly-afterOnly-repeated)+' 人。')
+   }
   }
  }
  out.push('## 如何解读')
@@ -350,10 +432,10 @@ function render(){
      if(!dateOk(x.until))return '<p class="callout warn">该轮已到删除日，请清理本页记录和所有副本。</p>'
      return '<details class="rule"><summary>'+(x.revision?'复测':'初测')+'　'+x.build+'　<span class="flag">'+(x.publish?'允许公开计数':'仅内部')+'</span>　'+x.until+' 前删除</summary>'+
       '<p>'+esc(x.source)+'，'+esc(x.need)+'。'+esc(x.story)+'</p><p>'+tasks.map(([title],i)=>title+'　'+esc(x['task'+i])).join('<br>')+'</p>'+
-      [['实际改动',x.revision],['观察',x.friction],['反馈',x.priority+'　'+x.feedback],['拟改进',x.plan]].filter(([,v])=>v).map(([k,v])=>'<p>'+k+'　'+esc(v)+'</p>').join('')+'</details>'
+      [['实际改动',x.revision],...observations.map(o=>['首次反应 · '+tasks[o.task][0],x[o.key]]),['观察',x.friction],['反馈',x.priority+'　'+x.feedback],['拟改进',x.plan]].filter(([,v])=>v).map(([k,v])=>'<p>'+k+'　'+esc(v)+'</p>').join('')+'</details>'
     }).join('')
   const again=article.querySelector('[data-retest]')
-  if(again)again.onclick=()=>{if(canReplace()){fresh(r);showStore(false)}}
+  if(again)again.onclick=()=>{expireDue();if(rows.includes(r)&&canReplace()){fresh(r);showStore(false)}}
   article.querySelector('[data-delete]').onclick=()=>{
    if(!confirm('撤回 '+r.code+' 所有轮次并重新汇总？还需清除以前导出的相关副本。'))return
    rows=rows.filter(x=>x.code!==r.code)
@@ -378,6 +460,7 @@ $('erase').onclick=()=>{
 }
 $('export').onclick=()=>{
  try{
+  expireDue()
   validate(rows)
   check(rows.length,'没有可导出的记录。')
   save('听界-内部试用备份-'+rows.length+'轮.json',JSON.stringify({version,rows},null,2),'application/json')
@@ -386,10 +469,12 @@ $('export').onclick=()=>{
  }catch(e){msg(e.message)}
 }
 $('report').onclick=()=>{
+ expireDue()
  if(!rows.some(r=>r.publish&&dateOk(r.until))){render();return}
  save('听界-匿名试用汇总.md',summary().join('\n\n')+'\n','text/markdown;charset=utf-8')
 }
 $('print').onclick=()=>{
+ expireDue()
  render()
  if($('print').disabled)return
  document.body.classList.add('printing')
@@ -403,9 +488,15 @@ $('pick').onchange=async()=>{
  if(!f)return
  const token=++seq
  try{
-  check(f.size<4*1024*1024,'备份文件过大。')
+  check(f.size<12*1024*1024,'备份文件过大。')
   const obj=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer()))
-  check(obj&&obj.version===version&&Object.keys(obj).length===2&&obj.rows?.length>0,'文件格式不符或内容为空。')
+  check(obj&&[version,legacyVersion].includes(obj.version)&&Object.keys(obj).length===2&&Array.isArray(obj.rows)&&obj.rows.length>0&&obj.rows.length<=2000,'文件格式不符或内容为空。')
+  if(obj.version===legacyVersion){
+   for(const r of obj.rows){
+    check(r&&Object.keys(r).length===legacyFields.length&&legacyFields.every(k=>Object.hasOwn(r,k)),'旧版试用表字段不符。')
+    for(const o of observations)r[o.key]=o.options[0]
+   }
+  }
   const due=new Set(obj.rows.filter(x=>validDate(x?.until)&&!dateOk(x.until)).map(x=>x.code))
   if(due.size){
    obj.rows=obj.rows.filter(x=>!due.has(x.code))
@@ -415,11 +506,12 @@ $('pick').onchange=async()=>{
   check(token===seq,'导入时本页内容发生变化，请重新选择文件。')
   if(due.size&&!confirm('备份中有 '+due.size+' 个代号的记录已到期，将整人排除。请重新导出后删除旧备份和副本。继续？'))return
   if((rows.length||formDirty||retest)&&!confirm('导入 '+obj.rows.length+' 轮将替换本页全部记录和草稿，不会合并。确认已备份并替换？'))return
-  rows=obj.rows;dirty=false;fresh();showStore(true);msg('已导入 '+rows.length+' 轮。')
+  rows=obj.rows;dirty=due.size>0;fresh();showStore(true);msg('已导入 '+rows.length+' 轮。'+(obj.version===legacyVersion?'旧表的首次反应均标为未观察。':''))
  }catch(e){msg(e instanceof SyntaxError||e instanceof TypeError?'请选择本工具导出的 UTF-8 JSON 文件。':e.message)}
 }
 window.addEventListener('beforeunload',e=>{if(dirty||formDirty){e.preventDefault();e.returnValue=''}})
 fresh();showStore(false)
+scheduleDateCheck()
 </script>
 </body>
 </html>

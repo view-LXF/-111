@@ -16,7 +16,7 @@
 </style></head>
 <body><div class="wrap" id="top">
 <header><a class="identity" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#006b5f"/><path d="M8 18v4m6-10v16m6-21v26m6-20v14m6-10v6" stroke="#c7f5d4" stroke-width="3.3" stroke-linecap="round"/></svg>听界<small>叫号实测</small></a>
-<nav aria-label="页面目录"><a href="#search">逐条查验</a><a href="#radio">外放收音</a><a href="#engineering">运行表现</a><a id="kitNav" href="#kit">项目材料</a></nav></header>
+<nav aria-label="页面目录"><a href="#search">逐条查验</a><a href="#radio">外放收音</a><a href="#engineering">运行表现</a><a id="kitNav" href="#kit">项目材料</a><a id="trialNav" hidden>现场试用 ↗</a></nav></header>
 <main>
 <div class="hero"><div>
 <div class="kicker">ANDROID 实测　/　36 个排号</div>
@@ -169,11 +169,14 @@ for (const [name,x,y] of D.studies){
 }
 if(!D.bundle.length){$('kitNav').hidden=true}else{
  $('kit').hidden=false;
- const names=[['安装听界','ARM64 调试版，独立包名'],['操作演示','MP4，实际操作录屏'],['答辩演示文稿','PPTX，含讲稿和数据依据'],['源码与模型','ZIP，含构建与复核说明'],['现场试用表','8 分钟访谈与操作，记录表为空'],['真人播报对照','144 句配对工具，尚无受试者结果'],['桌面叫号实验','493 条记录，可试听合成原句'],['累计修改','相对 71f03d1 的 Git 补丁']];
- D.bundle.forEach((file,i)=>{
+ D.bundle.forEach(file=>{
    const link=document.createElement('a');link.href=file;
-   if(i<names.length){
-    link.innerHTML='<strong>'+esc(names[i][0])+' ↗</strong><small>'+esc(names[i][1])+'</small>';$('links').append(link)
+   if(file==='现场试用.html'){
+    $('trialNav').href=file;$('trialNav').hidden=false
+   }
+   const copy=D.materials[file];
+   if(copy){
+    link.innerHTML='<strong>'+esc(copy[0])+' ↗</strong><small>'+esc(copy[1])+'</small>';$('links').append(link)
    }else{
     link.textContent=file.split('/').pop().slice(3,-5);$('docs').append(link)
    }

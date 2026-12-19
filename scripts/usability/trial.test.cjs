@@ -130,6 +130,116 @@ test('现场试用全程离线',async t=>{
   assert.equal(await p.isVisible('#summary'),true)
   assert.doesNotMatch(await p.innerText('body'),/U01|构造的测试笔记|2099-/)
   assert.deepEqual(errors,[])
+  await p.emulateMedia({media:'screen'})
+  await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+ })
+ await t.test('先观察再评分，误触、误判与提示后完成分开统计',async()=>{
+  await click('another');await fill('U03','bb231fef',true)
+  await p.selectOption('#source',{index:4});await next()
+  assert.equal(await p.isVisible('#startReaction'),false)
+  const set=(i,j)=>p.locator('input[name=task'+i+']').nth(j).check()
+  await set(0,0);await set(1,1);await set(2,2);await set(3,3)
+  await p.selectOption('#startReaction',{index:2})
+  await p.selectOption('#partialReaction',{index:2})
+  await next()
+  assert.match(await p.innerText('#notice'),/冲突/)
+  await set(0,1)
+  await set(2,4)
+  assert.equal(await p.isVisible('#partialReaction'),false)
+  await set(2,2)
+  assert.equal(await p.inputValue('#partialReaction'),'未观察')
+  await p.selectOption('#partialReaction',{index:2})
+  for(const width of [320,390,768,1280]){
+   await p.setViewportSize({width,height:900})
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'task overflow '+width)
+  }
+  await shot('reactions');await next()
+  await p.selectOption('#priority',{index:8});await p.check('#clean');await next()
+  const report=await download('report')
+  assert.match(report,/误点开启或进入授权　1 \/ 1 人/)
+  assert.match(report,/直接认成 A38　1 \/ 1 人/)
+  assert.match(report,/无可用观察。已尝试但未观察 1 人/)
+  assert.doesNotMatch(report,/U03|U01|构造的测试/)
+  const saved=JSON.parse(await download('export'))
+  assert.equal(saved.rows.at(-1).partialReaction,'直接认成 A38')
+  const event=saved.rows.at(-1)
+  const pair={version:saved.version,rows:[
+   event,{...event,build:'dd1234ef',revision:'修改文字',startReaction:'未误点',partialReaction:'未观察'},
+   {...event,code:'U05',startReaction:'未误点'},{...event,code:'U05',build:'dd1234ef',revision:'修改文字'},
+   {...event,code:'U08'},{...event,code:'U08',build:'dd1234ef',revision:'修改文字',publish:false}]}
+  p.once('dialog',d=>d.accept());await importJson(pair)
+  await p.waitForFunction(()=>document.getElementById('counter').textContent==='6')
+  const comparison=await download('report')
+  assert.match(comparison,/误点开启或进入授权　可比较 2 人。其中仅初测出现 1 人，仅复测出现 1 人/)
+  assert.match(comparison,/直接认成 A38　可比较 1 人。其中仅初测出现 0 人，仅复测出现 0 人，两轮都出现 1 人/)
+  assert.doesNotMatch(comparison,/U08|修改文字|U03/)
+  const old=structuredClone(backup)
+  old.version='echoguard-usability-1'
+  delete old.rows[0].startReaction;delete old.rows[0].partialReaction
+  p.once('dialog',d=>d.accept());await importJson(old)
+  await p.waitForFunction(()=>document.getElementById('counter').textContent==='1')
+  assert.match(await download('report'),/误点开启或进入授权　无可用观察/)
+  assert.equal(JSON.parse(await download('export')).rows[0].startReaction,'未观察')
+ })
+ await t.test('初测与复测没有共同尝试时，可配对人数为零，逐项遍历所有结果组合',async()=>{
+  const categories=['独立完成','提示后完成','尝试未成','跳过','设备异常']
+  const pair=(code,pre,post)=>{
+   const row=(v,again)=>({
+    ...backup.rows[0],code,build:again?'cc2211ff':'cc2211aa',revision:again?'修改示例':'',
+    task0:categories[v[0]],task1:categories[v[1]],task2:categories[v[2]],task3:categories[v[3]]})
+   return [row(pre,false),row(post,true)]
+  }
+  const replace=async rows=>{
+   p.once('dialog',d=>d.accept())
+   await importJson({version:backup.version,rows})
+   await p.waitForFunction(n=>document.getElementById('counter').textContent===String(n),rows.length)
+   return download('report')
+  }
+  const none=await replace(pair('U50',[0,3,3,3],[3,0,4,3]))
+  assert.match(none,/两轮均同意公开计数的有 1 人，至少一项任务可配对 0 人/)
+  assert.doesNotMatch(none,/同人前后变化/)
+  // For each of the four tasks, hold the other three skipped and try all 25 state pairs.
+  const rows=[]
+  for(let k=0;k<4;k++)for(let x=0;x<5;x++)for(let y=0;y<5;y++){
+   const a=[3,3,3,3],b=a.slice()
+   a[k]=x;b[k]=y
+   rows.push(...pair('U'+String(rows.length/2).padStart(2,'0'),a,b))
+  }
+  const report=await replace(rows)
+  assert.match(report,/两轮均同意公开计数的有 100 人，至少一项任务可配对 36 人/)
+  assert.equal(report.split('| 9 | 2 | 2 | 1 | 4 |').length-1,4)
+  assert.deepEqual(errors,[])
+ })
+ await t.test('跨过复测的删除日，同人两轮一起移除，不阻断其他人保存',async()=>{
+  await p.clock.setFixedTime(new Date(2030,2,1,11))
+  const earlier={...backup.rows[0],until:'2030-03-09'}
+  const mixed={version:backup.version,rows:[earlier,
+    {...earlier,revision:'复测',build:'abcabcab',until:'2030-03-02'},
+    {...earlier,code:'U02',build:'de234f56'}]}
+  p.once('dialog',d=>d.accept());await importJson(mixed)
+  await p.waitForFunction(()=>document.getElementById('counter').textContent==='3')
+  await click('another');await fill('U03','bbaa76fe',true)
+  await p.clock.setFixedTime(new Date(2030,2,2,0,0,1))
+  await p.evaluate(()=>window.dispatchEvent(new Event('focus')))
+  assert.equal(await p.innerText('#counter'),'1')
+  assert.equal(await p.inputValue('#code'),'U03')
+  await task([1,0,2,3])
+  const report=await download('report')
+  assert.match(report,/共 2 人/)
+  assert.doesNotMatch(report,/abcabcab|abcde123/)
+  assert.deepEqual(JSON.parse(await download('export')).rows.map(x=>x.code),['U02','U03'])
+  await p.locator('[data-retest]').first().click()
+  await fill('U02','bcdef654',true,true)
+  await p.fill('#story','应被清除的到期草稿')
+  await p.clock.setFixedTime(new Date(2030,2,9,1))
+  await next()
+  assert.equal(await p.innerText('#counter'),'1')
+  assert.equal(await p.inputValue('#story'),'')
+  assert.equal(await p.inputValue('#code'),'')
+  assert.equal(await p.isVisible('#expiry'),true)
+  await click('view')
+  assert.deepEqual(JSON.parse(await download('export')).rows.map(x=>x.code),['U03'])
+  assert.deepEqual(errors,[]);assert.deepEqual(remote,[])
  })
  }finally{await b.close()}
 })
