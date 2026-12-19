@@ -114,6 +114,10 @@ def validate_result(inst_args: dict[str, str], events: list[dict], status: str, 
         raise RuntimeError(f"Incomplete Android run (adb {code}, {status or 'no final status'}). Check recorded output.")
     if len([e for e in events if e.get("event") == "ready"]) != 1:
         raise RuntimeError("Expected one Android ready event")
+    if inst_args["mode"] == "notification_actions":
+        results = [e for e in events if e.get("event") == "action_result"]
+        if len(results)!=1 or results[0].get("feedbackCount")!=1:
+            raise RuntimeError("Missing notification check")
     if inst_args["mode"] == "quiet_wait":
         res = [e for e in events if e.get("event") == "quiet_wait_result"]
         if len(res)!=1 or [v["reason"] for v in res[0]["runs"]]!=["pause","remove","disable","expire","notification"]:
@@ -247,6 +251,9 @@ def main() -> None:
     p_sub = sub.add_parser("subsystems")
     p_sub.add_argument("--output", type=Path, required=True)
 
+    p_actions = sub.add_parser("notification-actions", help="Exercise actions with synthetic PCM and real notifications")
+    p_actions.add_argument("--output", type=Path, required=True)
+
     p_quiet = sub.add_parser("quiet-wait", help="Real microphone service, use only with consent on an empty .experiment install")
     p_quiet.add_argument("--output", type=Path, required=True)
 
@@ -297,6 +304,11 @@ def main() -> None:
             args.output,
             {"mode": "subsystems", "count": "1"},
         )
+    elif args.command == "notification-actions":
+        if args.package != "com.echoguard.app.experiment":
+            parser.error("Use an empty .experiment installation with notification permission")
+        run_instrument(args.adb, args.transport, args.package, args.output,
+                       {"mode": "notification_actions", "count": "3"})
     elif args.command == "quiet-wait":
         if args.package != "com.echoguard.app.experiment":
             parser.error("Use an empty .experiment installation with microphone and notification permissions")

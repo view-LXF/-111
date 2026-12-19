@@ -185,6 +185,10 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                     runNearfieldSuite()
                 }
                 "subsystems" -> runSubsystemsSuite(repo)
+                "notification_actions" -> {
+                    check(screen != null && targetContext.packageName == "com.echoguard.app.experiment")
+                    runActionSuite(repo)
+                }
                 "quiet_wait" -> {
                     check(screen != null) { "Foreground activity required" }
                     check(targetContext.packageName == "com.echoguard.app.experiment") { "Use the experimental app" }
@@ -674,6 +678,94 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         }
 
         emit(out)
+    }
+
+    /** In-process synthetic PCM with real Android notifications. No AudioRecord instance. */
+    private fun runActionSuite(repo: EchoGuardRepository) {
+        val before = repo.uiState.value
+        check(!before.isMonitoring && before.tasks.isEmpty() && before.recentEvents.isEmpty() &&
+            before.calibrationHistory.isEmpty() && !before.isLanSyncEnabled) { "Requires a clean test install" }
+        val nm = targetContext.getSystemService(NotificationManager::class.java)
+        check(nm.areNotificationsEnabled())
+        updateScreen("听界    通知操作测试\n\n正在注入合成的 A38 样本。\n不使用麦克风。")
+        fun waitFor(note: String, ready: () -> Boolean) {
+            val until = now() + 8_000
+            while (!ready() && now() < until) Thread.sleep(50)
+            check(ready()) { "Failed $note" }
+        }
+        fun posted(id: String) = nm.activeNotifications.firstOrNull { it.tag == "alert/$id" }
+        val kind = TaskCategory.QUEUE_NUMBER
+        fun call(): String {
+            val ids = repo.uiState.value.recentEvents.map { it.id }
+            val bytes = targetContext.assets.open("demo_clips/control_a38.wav").use { it.readBytes() }
+            val pcm = try { readWavPcm(bytes) } finally { bytes.fill(0) }
+            try {
+                val silence = ShortArray(800)
+                repeat(40) { repo.onAudioFrameCaptured(silence, 800) }
+                for (i in pcm.indices step 800) {
+                    val part = pcm.copyOfRange(i, minOf(i + 800, pcm.size))
+                    try { repo.onAudioFrameCaptured(part, part.size) } finally { part.fill(0) }
+                }
+                repeat(44) { repo.onAudioFrameCaptured(silence, 800) }
+            } finally { pcm.fill(0) }
+            fun event() = repo.uiState.value.recentEvents.firstOrNull { it.id !in ids && it.keyword == "A38" }
+            waitFor("A38 notification") { event()?.let { posted(it.id) } != null }
+            val ev = checkNotNull(event())
+            val state = repo.uiState.value
+            check(state.subtitles.isEmpty() && state.livePartialSubtitle.isEmpty() && ev.hasCachedAudio)
+            check(state.activePlaybackTag == null && ev.silentByChoice)
+            check(posted(ev.id)?.notification?.actions?.size == 3)
+            return ev.id
+        }
+        fun action(id: String, title: String) = checkNotNull(posted(id)).notification.actions
+            .single { it.title.toString() == title }.actionIntent
+        fun add() {
+            repo.addWatchTask("A38", kind, null, "action_probe")
+        }
+        try {
+            repo.selectMonitoringMode(MonitoringMode.QUIET_WAIT)
+            repo.updateScenarioControl { it.copy(enableQueueAndStation = true, enableTrafficHazard = false) }
+            add()
+            repo.setMonitoringActive(true)
+            val original = call()
+            val stale = action(original, "结束此项")
+            val oldId = repo.uiState.value.tasks.single().id
+            repo.updateWatchTask(oldId, "A39", kind, null)
+            add()
+            val next = call()
+            val finish = action(next, "结束此项")
+            check(stale != finish)
+            stale.send()
+            waitFor("stale alert dismissed") { posted(original) == null }
+            check(repo.uiState.value.tasks.map { it.keyword }.toSet() == setOf("A39", "A38"))
+            check(posted(next) != null)
+            finish.send()
+            waitFor("finish current only") { repo.uiState.value.tasks.singleOrNull()?.keyword == "A39" }
+            check(repo.uiState.value.tasks.single().id == oldId)
+            add()
+            val last = call()
+            val wrong = action(last, "标记误报")
+            wrong.send()
+            waitFor("feedback") { repo.uiState.value.calibrationHistory.size == 1 }
+            wrong.send()
+            waitFor("duplicate rejected") { repo.uiState.value.lastError?.contains("已处理") == true }
+            val result = repo.uiState.value
+            check(result.calibrationHistory.single().id == last)
+            check(result.tasks.single { it.keyword == "A38" }.manualReviewOnly)
+            check(!result.tasks.single { it.keyword == "A39" }.manualReviewOnly)
+            check(result.subtitles.isEmpty() && result.livePartialSubtitle.isEmpty())
+            repo.clearError()
+            emit(JSONObject().put("event", "action_result").put("source","bundled_a38")
+                .put("events", 3).put("uniquePendingIntents", true).put("staleActionRejected", true)
+                .put("completedOnlyCurrent", true).put("feedbackCount", result.calibrationHistory.size)
+                .put("noLiveCaptions", true).put("silentPolicy", true))
+        } finally {
+            repo.setMonitoringActive(false)
+            repo.removeWatchTasks(repo.uiState.value.tasks.filter { it.note == "action_probe" }.map { it.id }.toSet())
+            repo.clearCalibrationHistory()
+            repo.selectMonitoringMode(before.monitoringMode)
+            repo.updateScenarioControl { before.scenarioControl }
+        }
     }
 
     /** Real foreground service. Only run in an empty experimental install with prior mic permission. */
