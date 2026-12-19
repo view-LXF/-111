@@ -153,6 +153,25 @@ class PairValidation(unittest.TestCase):
         self.assertEqual(sum(x.size for x in rows),648)
         self.assertEqual(sum(x.size for x in runner.schedule('development')),338)
 
+    def test_reverse_replays_one_full_target_per_voice_and_format(self):
+        probe = runner.schedule('reverse')
+        self.assertEqual(len(probe), 12)
+        self.assertTrue({arm.file() for arm in probe}.isdisjoint(arm.file() for arm in runner.schedule('holdout')))
+        self.assertEqual(len({arm.file() for arm in probe}), len(probe))
+        cases = runner.manifest('holdout')
+        seen = set()
+        for first, second in zip(probe[::2], probe[1::2]):
+            self.assertEqual(first.start, second.start)
+            base = runner.schedule('holdout')[2 * (first.start // 81)]
+            self.assertEqual([first.strict, second.strict], [not base.strict, base.strict])
+            subset = cases[first.start:first.start + first.size]
+            self.assertEqual((first.size,second.size), (9,9))
+            self.assertEqual(len({c['target'] for c in subset}), 1)
+            sample = subset[0]
+            name = sample['target']
+            seen.add((sample['voice'], 'digits' if name.isdigit() else len(name)))
+        self.assertEqual(len(seen), 6)
+
     def test_live_commands_fail_before_writing_or_touching_adb(self):
         for mode in ('nearfield', 'quiet_wait', 'locked_service'):
             for pkg, consent in ((runner.PACKAGE, 'false'), ('com.echoguard.app.pixel', 'true')):

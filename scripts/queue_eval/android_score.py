@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import re
 from statistics import median
-from paired_phone import manifest, schedule, validate, check, read
+from paired_phone import STAGES, manifest, schedule, validate, check, read
 from phone_measurement import bounded, check_device, check_measurement, unsigned
 
 METRICS = ('stream_ms','review_ms','total_ms','pss_kib','max_frame_ms')
@@ -94,7 +94,7 @@ def score(folder, stage, pairs=None):
 
 def audit(doc):
     check(set(doc)=={'device','stage','complete','runs','groups','performance','rows'}, 'Unexpected public field')
-    check(doc['stage'] in ('holdout','development') and type(doc['complete']) is bool, 'Study metadata')
+    check(doc['stage'] in STAGES and type(doc['complete']) is bool, 'Study metadata')
     info=doc['device']
     check_device(info)
     expected = schedule(doc['stage'])
@@ -135,7 +135,7 @@ def audit(doc):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--stage', choices=('holdout','development'), default='holdout')
+    p.add_argument('--stage', choices=STAGES, default='holdout')
     p.add_argument('--folder', type=Path)
     p.add_argument('--pairs', type=int,help='Partial result only, count of complete paired blocks')
     target=p.add_mutually_exclusive_group(required=True)

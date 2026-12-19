@@ -13,6 +13,8 @@ from phone_measurement import check_measurement
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = 'com.echoguard.app.experiment'
+STAGES = ('holdout', 'development', 'reverse')
+ORDER_PROBE = ((0, 'A73'), (72, 'A317'), (108, '42'), (162, 'A46'), (234, 'A406'), (270, '51'))
 _spec = importlib.util.spec_from_file_location('phone', ROOT/'scripts/run-phone-experiments.py')
 phone = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(phone)
@@ -24,13 +26,14 @@ class Arm:
     start: int
     size: int
     strict: bool
+    prefix: str = ''
 
     def args(self):
         return dict(mode='offline', suite=self.suite, first=str(self.start), count=str(self.size),
                     strictQueue=str(self.strict).lower(), letterReview='false')
 
     def file(self):
-        return '%s-%03d-%s.jsonl' % (self.suite, self.start, 'on' if self.strict else 'off')
+        return self.prefix + '%s-%03d-%s.jsonl' % (self.suite, self.start, 'on' if self.strict else 'off')
 
 
 def schedule(stage):
@@ -42,6 +45,16 @@ def schedule(stage):
     if stage == 'development':
         return [Arm('legacy', 0, 113, False), Arm('legacy', 0, 113, True),
                 Arm('extra', 0, 56, True), Arm('extra', 0, 56, False)]
+    if stage == 'reverse':
+        samples = manifest('holdout')
+        result = []
+        for i, target in ORDER_PROBE:
+            check({s['target'] for s in samples[i:i+9]} == {target}, 'Order probe target shifted')
+            # Reverse the two arms of the original 81-file block for this entire target.
+            strict_first = i // 81 % 2 == 0
+            for strict in (strict_first, not strict_first):
+                result.append(Arm('holdout', i, 9, strict, 'reverse-'))
+        return result
     raise ValueError(stage)
 
 
@@ -95,7 +108,7 @@ def identity(args, transport):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage', required=True, choices=('smoke','holdout','development'))
+    parser.add_argument('--stage', required=True, choices=('smoke', *STAGES))
     parser.add_argument('--serial', required=True)
     parser.add_argument('--apk', required=True, type=Path)
     parser.add_argument('--adb', default='adb')
@@ -117,6 +130,7 @@ def main():
             continue
         print('Starting', saved.name, flush=True)
         temp = saved.with_suffix('.partial')
+        check(identity(args, transport) == actual, 'Device or installed APK changed between arms')
         phone.run_instrument(args.adb, transport, PACKAGE, temp, arm.args())
         ready, _, _ = validate(temp, arm)
         check(all(ready[k]==actual[k] for k in ('model','api','abi')), 'Runtime device does not match')
