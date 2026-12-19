@@ -24,10 +24,13 @@ android {
     val paired = providers.gradleProperty("competitionInstall").orNull == "true"
     val national = providers.gradleProperty("nationalInstall").orNull == "true"
     require(!(national && paired)) { "Choose only one of nationalInstall and competitionInstall" }
-    if (paired) sourceSets["debug"].res.srcDir("src/competition/res")
-    if (national) sourceSets["debug"].res.srcDir("src/national/res")
     // Explicitly opt in to local research audio. Never add it to a normal APK.
     val research = providers.gradleProperty("experimentAssets").orNull == "true"
+    when {
+        research -> sourceSets["debug"].res.srcDir("src/experiment/res")
+        national -> sourceSets["debug"].res.srcDir("src/national/res")
+        paired -> sourceSets["debug"].res.srcDir("src/competition/res")
+    }
     if (research) {
         val assets = layout.buildDirectory.dir("queue-evaluation").get().asFile
         require(assets.resolve("regression").isDirectory) { "Run scripts/queue_eval/android_assets.py first" }

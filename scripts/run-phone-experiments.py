@@ -125,6 +125,8 @@ def validate_result(inst_args: dict[str, str], events: list[dict], status: str, 
             raise RuntimeError("Wrong suite or invalid Android decision")
         if r.get("strictQueue") != (inst_args["strictQueue"] == "true"):
             raise RuntimeError("Android queue policy does not match command")
+        if r.get("letterReview", False) != (inst_args.get("letterReview") == "true"):
+            raise RuntimeError("Android letter review does not match command")
 
 
 def run_instrument(
@@ -227,6 +229,7 @@ def main() -> None:
     p_off = sub.add_parser("offline")
     p_off.add_argument("--suite", default="bundled")
     p_off.add_argument("--strict-queue", default="on", choices=("on","off"))
+    p_off.add_argument("--letter-review", default="off", choices=("on","off"))
     p_off.add_argument("--first", type=int, default=0)
     p_off.add_argument("--count", type=int, required=True)
     p_off.add_argument("--output", type=Path, required=True)
@@ -252,6 +255,8 @@ def main() -> None:
         args.transport = "serial:" + args.serial
     if args.command == "offline" and (args.first < 0 or args.count < 1):
         parser.error("--first must be nonnegative and --count positive")
+    if args.command == "offline" and args.letter_review == "on" and args.strict_queue == "off":
+        parser.error("Letter review requires strict queue matching")
     clips_dir = args.repo_root / "app/src/main/assets/demo_clips"
 
     if args.command == "offline":
@@ -261,7 +266,8 @@ def main() -> None:
             args.package,
             args.output,
             {"mode": "offline", "suite": args.suite, "first": str(args.first), "count": str(args.count),
-             "strictQueue": str(args.strict_queue == "on").lower()},
+             "strictQueue": str(args.strict_queue == "on").lower(),
+             "letterReview": str(args.letter_review == "on").lower()},
         )
     elif args.command == "nearfield":
         clip_paths = [clips_dir / f"{name}.wav" for name in args.clips]

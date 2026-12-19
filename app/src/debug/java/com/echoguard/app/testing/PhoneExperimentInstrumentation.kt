@@ -93,6 +93,7 @@ class PhoneExperimentActivity : Activity() {
 class PhoneExperimentInstrumentation : Instrumentation() {
 
     private var strictQueue = true
+    private var letterReview = false
     private var mode = "offline"
     private var suite = "cases"
     private var first = 0
@@ -115,6 +116,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
     override fun onCreate(args: Bundle?) {
         super.onCreate(args)
         strictQueue = args?.getString("strictQueue") != "false"
+        letterReview = args?.getString("letterReview") == "true"
         mode = args?.getString("mode") ?: "offline"
         suite = args?.getString("suite") ?: "cases"
         first = args?.getString("first")?.toIntOrNull() ?: 0
@@ -162,6 +164,9 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                     .put("package", targetContext.packageName)
                     .put("abi", Build.SUPPORTED_ABIS.firstOrNull())
                     .put("strictQueue", strictQueue)
+                    .put("letterReview", letterReview)
+                    .put("version", com.echoguard.app.BuildConfig.VERSION_NAME)
+                    .put("pss_kib", Debug.getPss())
                     .put("api", Build.VERSION.SDK_INT)
             )
 
@@ -229,7 +234,12 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             val cat = if (parts.size >= 3) TaskCategory.valueOf(parts[2]) else {
                 if (kw == "MU5101") TaskCategory.STATION_GATE else TaskCategory.QUEUE_NUMBER
             }
-            updateScreen("EchoGuard 离线回归\n\n$suite  (${i - first + 1} / $count)\n\n目标   $kw")
+            val policy = when {
+                !strictQueue -> "原匹配规则"
+                letterReview -> "严格核对与字母复核"
+                else -> "严格核对"
+            }
+            updateScreen("听界    离线测试\n\n$suite    ${i - first + 1} / $count\n\n目标号    $kw\n规则        $policy\n\n正在处理内置样本。\n本轮不使用麦克风。")
 
             val isWave = parts.size >= 5
             val asset = when {
@@ -245,7 +255,8 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                     check(hash.equals(parts[4], ignoreCase = true)) { "Sample hash mismatch at $i" }
                     val speech = readWavPcm(bytes)
                     require(speech.isNotEmpty()) { "Empty WAV at $i" }
-                    // Reuse legacy leading and trailing silence, never feed the target to a decoder.
+                    // Keep the same lead/trail as the legacy trials. The stream uses the active
+                    // watch task as on the device. Expected labels never enter recognition.
                     try { speech.copyInto(ShortArray(speech.size + 32_000 + 35_200), 32_000) }
                     finally { speech.fill(0) }
                 } else {
@@ -345,7 +356,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
     ) {
         val begin = now()
         val tracker = SpeechEventTracker(strictQueue = { strictQueue })
-        item.put("strictQueue", strictQueue)
+        item.put("strictQueue", strictQueue).put("letterReview", letterReview)
         val gate = TwoStageVadGate()
         val booster = FarFieldAudioBooster()
         engine.resetSession()
@@ -429,7 +440,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             } else if (now() - startReview < 6000) {
                 val review = NoiseReviewPipeline.run(primary, speech, tasks, nowMs,
                     engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives, engine::transcribeQueueCall,
-                    strictQueue = strictQueue, dialectText = txt, retryDecoder = dialect::transcribe)
+                    strictQueue = strictQueue, dialectText = txt, letterReview = letterReview, retryDecoder = dialect::transcribe)
                 if (review.match != null) {
                     path = review.path
                     matchedKeywords.add(review.match.task.keyword)
@@ -453,6 +464,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             .put("total_ms", stop - begin)
             .put("frames", (pcm.size + 799) / 800)
             .put("active", active)
+            .put("input_ms", (pcm.size - (if (isMic) 0 else 67_200)) / 16)
             .put("audio_ms", pcm.size / 16)
             .put("first_input_ms", firstMs)
             .put("max_frame_ms", peakFrameMs)
