@@ -36,6 +36,7 @@ import kotlinx.coroutines.isActive
 import com.echoguard.app.core.audio.TwoStageVadGate
 import com.echoguard.app.core.domain.BroadcastChangeDetector
 import com.echoguard.app.core.audio.AlertAudioCache
+import com.echoguard.app.core.audio.AudioFrameTimeline
 import com.echoguard.app.core.domain.AlertEvent
 import com.echoguard.app.core.domain.AlertAction
 import com.echoguard.app.core.domain.AlertResolution
@@ -239,9 +240,8 @@ class EchoGuardRepository(context: Context) {
     @Volatile private var captureSession = 0L
     @Volatile private var monitorSession = 0L
     @Volatile private var speechAlerts = SpeechAlertSession(MonitoringMode.CONTINUOUS)
-    private var lastProcessedSample = 0L
+    private val audioTimeline = AudioFrameTimeline()
     private var wasAiAwake = false
-    private var lastHazardSample = 0L
     private val inferenceLock = Any()
     private val demoGeneration = AtomicLong()
     private val playbackUiToken = AtomicLong()
@@ -268,7 +268,6 @@ class EchoGuardRepository(context: Context) {
     private var utteranceHasVoice = false
     data class CapturedFrame(val samples: ShortArray, val endSample: Long, val session: Long)
 
-    @Volatile private var lastHazardTriggerMs = 0L
     private val environmentRequests = Channel<Unit>(Channel.CONFLATED)
     @Volatile private var waveformVisible = false
 
@@ -507,7 +506,6 @@ class EchoGuardRepository(context: Context) {
         speechTracker.reset()
         speechEngine.resetSession()
         wasAiAwake = false
-        lastProcessedSample = 0
         utteranceStartSample = 0
 
         utterancePrimaryText = ""
@@ -589,7 +587,12 @@ class EchoGuardRepository(context: Context) {
 
     private fun processCapturedFrameInternal(frame: CapturedFrame) {
         if (speechAlerts.finishing || !_uiState.value.isMonitoring || frame.session != captureSession || frame.samples.isEmpty()) return
-        if (lastProcessedSample != 0L && frame.endSample - frame.samples.size != lastProcessedSample) {
+        val boundary = audioTimeline.begin(frame.session, frame.endSample, frame.samples.size)
+        if (boundary != AudioFrameTimeline.Boundary.CONTIGUOUS) {
+            // Serialize resets with in-flight inference. A fresh buffer may start at the same
+            // sample offset as the last frame of the previous session.
+            if (boundary == AudioFrameTimeline.Boundary.START) vadGate.reset()
+            highPassFilter.reset()
             speechEngine.resetSession()
             speechTracker.reset()
             farFieldBooster.reset()
@@ -599,7 +602,7 @@ class EchoGuardRepository(context: Context) {
             utterancePrimaryText = ""
             utteranceHasVoice = false
         }
-        lastProcessedSample = frame.endSample
+        if (frame.session != captureSession) return
         val nowMs = System.currentTimeMillis()
         val elapsedMs = android.os.SystemClock.elapsedRealtime()
         val scenario = _uiState.value.scenarioControl
@@ -627,23 +630,21 @@ class EchoGuardRepository(context: Context) {
 
         // Sound-event detection runs asynchronously off the speech inference lock.
         if (scenario.enableTrafficHazard && hazardClassifier.isReady && decision.rmsDb > -55 &&
-            frame.endSample - lastHazardSample >= 8000 && nowMs - lastHazardTriggerMs > 4000 &&
-            hazardBusy.compareAndSet(false, true)) {
-            lastHazardSample = frame.endSample
+            audioTimeline.shouldCheckSound(elapsedMs) && hazardBusy.compareAndSet(false, true)) {
+            audioTimeline.startedCheck()
             val window = audioBuffer.readRange(frame.endSample - 15600, frame.endSample)
             val expectedSession = frame.session
             scope.launch(Dispatchers.Default) {
-                try {
-                    val hazard = hazardClassifier.classify(window)
-                    if (!hazardClassifier.isReady) reportError("环境声音识别暂不可用，叫号识别仍在运行")
-                    if (hazard?.isHazard == true && expectedSession == captureSession && _uiState.value.isMonitoring) {
-                        lastHazardTriggerMs = System.currentTimeMillis()
-                        dispatchHazardEvent(hazard.label, hazard.confidence, HazardDirection.CENTER, DataProvenance.REAL_DEVICE_SENSOR, expectedSession)
-                    }
-                } finally {
-                    window.fill(0)
-                    hazardBusy.set(false)
+                if (expectedSession != captureSession) return@launch
+                val hazard = hazardClassifier.classify(window)
+                if (expectedSession != captureSession || !_uiState.value.isMonitoring) return@launch
+                if (!hazardClassifier.isReady) reportError("环境声音识别暂不可用，叫号识别仍在运行")
+                if (hazard?.isHazard == true) {
+                    dispatchHazardEvent(hazard.label, hazard.confidence, HazardDirection.CENTER, DataProvenance.REAL_DEVICE_SENSOR, expectedSession)
                 }
+            }.invokeOnCompletion {
+                window.fill(0)
+                hazardBusy.set(false)
             }
         }
 
@@ -680,7 +681,9 @@ class EchoGuardRepository(context: Context) {
                     } }
                 if (instantWakes.isNotEmpty() && frame.session == captureSession) {
                     val primaryWake = instantWakes.first()
-                    _uiState.update { it.copy(livePartialSubtitle = "⚡ 秒级唤醒【${primaryWake.task.keyword}】· 正在截取整句原声") }
+                    _uiState.update {
+                        if (frame.session != captureSession || !it.isMonitoring || !it.monitoringMode.showLiveText) it
+                        else it.copy(livePartialSubtitle = "⚡ 秒级唤醒【${primaryWake.task.keyword}】· 正在截取整句原声") }
                     scope.launch {
                         if (!speechAlerts.finishing && frame.session == captureSession &&
                             _uiState.value.tasks.any { it === primaryWake.task && it.isActive && !it.isExpired() &&
@@ -962,6 +965,7 @@ class EchoGuardRepository(context: Context) {
     ) {
         if (expectedSession != null && (captureSession != expectedSession || !_uiState.value.isMonitoring ||
                 !_uiState.value.scenarioControl.enableTrafficHazard)) return
+        if (expectedSession != null) audioTimeline.noteAlert(expectedSession, android.os.SystemClock.elapsedRealtime())
         val pct = (confidence * 100).roundToInt()
         val tail = audioBuffer.readLastMillis(1500L)
         val event = AlertEvent(
