@@ -75,13 +75,14 @@ class PairValidation(unittest.TestCase):
                 rows.append(dict(block=block,strict=strict,order=i,clip=clip,positive=clip in air.LABELS,
                     wavSha256=h,speaker_ms=2100,decision='MISS',stream='MISS',path='none',
                     capture_ms=7001,input_type=15,max_dbfs=-62,floor_dbfs=-64,clipped=0,cues=0,high=0,
-                    review=0,total_ms=5,stream_ms=3,review_ms=2,first_input_ms=-1,pss_kib=123))
+                    review=0,total_ms=5,stream_ms=3,review_ms=2,first_input_ms=-1,pss_kib=123,
+                    active=8,frames=140,max_frame_ms=1))
         doc=dict(device=air.read(self.folder/'device.json'),target='A38',uniqueSourceClips=5,
                  rows=rows,summary=air.summarize(rows))
         air.audit(doc)
         self.assertEqual(len(doc['summary']['baseline']['quietOrLowContrast']),10)
         for k,v in [('primary','private'),('clip','wrong'),('positive',False),('decision','AUTO'),
-                    ('speaker_ms',0),('max_dbfs',2),('total_ms',55),('strict',True),('wavSha256','0'*64)]:
+                    ('speaker_ms',0),('active',141),('max_dbfs',2),('total_ms',55),('strict',True),('wavSha256','0'*64)]:
             with self.subTest(k=k):
                 changed=json.loads(json.dumps(doc))
                 changed['rows'][0][k]=v

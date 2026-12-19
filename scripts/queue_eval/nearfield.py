@@ -15,7 +15,8 @@ CLIPS = ['control_a38','control_a380','control_b38','a38_noisy','control_38']
 LABELS = {'control_a38','a38_noisy'}
 SCHEDULE = [('a1',False,CLIPS), ('b1',True,CLIPS), ('b2',True,CLIPS[::-1]), ('a2',False,CLIPS[::-1])]
 ATTRS = ('decision','stream','path','capture_ms','input_type','max_dbfs','floor_dbfs','clipped',
-         'cues','high','review','total_ms','stream_ms','review_ms','first_input_ms','pss_kib')
+         'cues','high','review','total_ms','stream_ms','review_ms','first_input_ms','pss_kib',
+         'active','frames','max_frame_ms')
 
 
 def config(strict):
@@ -110,7 +111,8 @@ def audit(doc):
         check(all(type(r[k]) is int and r[k]>=0 for k in
                   ('cues','high','review','clipped','stream_ms','review_ms','total_ms')) and
               r['total_ms']==r['stream_ms']+r['review_ms'] and r['pss_kib']>0 and
-              r['capture_ms']>0 and r['speaker_ms']>0 and r['clipped']<=112000,'Timing or count')
+              r['capture_ms']>0 and r['speaker_ms']>0 and r['clipped']<=112000 and
+              0<=r['active']<=r['frames']==140 and r['max_frame_ms']>=0,'Timing or count')
         check(all(-91<=r[k]<=0 for k in ('floor_dbfs','max_dbfs')), 'Invalid dBFS')
         stream='AUTO' if r['cues']+r['high'] else 'REVIEW' if r['review'] else 'MISS'
         check(r['stream']==stream and (r['path']=='none' or stream=='MISS') and
