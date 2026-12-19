@@ -33,3 +33,9 @@ python scripts/queue_eval/crossed.py --folder benchmark-audio/crossed
 python scripts/queue_eval/capture.py --runtime benchmark-runtime --corpus benchmark-audio/crossed --manifest docs/experiments/pronunciation/unique.json --output app/build/crossed-observations.json
 python scripts/queue_eval/cross_score.py --observations docs/experiments/pronunciation/observations.json --output app/build/crossed-check.json
 ~~~
+
+## 字母补充核对的后续诊断
+
+在这批已知问题的样本上加入字母补充核对，168 条去重的真叫号里有提示的从 69 条增至 82 条。新增的 13 条均为人工核对，自动提醒维持 18 条。696 条负例判断中仍为 1 条误自动和 1 条误核对。负例包括 24 段序数词音频和换监听目标后的 672 次判断。详见[逐项结果](letter-score.json)。
+
+这项改动受本批数据启发。另做的[餐厅背景声复验](../restaurant/README.md)中没有新增真核对，因此默认关闭。
