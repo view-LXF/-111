@@ -171,7 +171,7 @@ class LocalStateStore(context: Context) {
     }
 
     companion object {
-        private const val PREFS_NAME = "echoguard_prefs"
+        internal const val PREFS_NAME = "echoguard_prefs"
         private const val KEY_TASKS = "watch_tasks_v1"
         private const val KEY_CALIBRATION = "calibration_history_v1"
         private const val KEY_SCENARIO = "scenario_control_v1"

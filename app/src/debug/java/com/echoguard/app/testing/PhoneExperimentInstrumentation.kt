@@ -37,6 +37,7 @@ import com.echoguard.app.core.domain.TaskCategory
 import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.service.EchoGuardAudioService
 import com.echoguard.app.state.EchoGuardRepository
+import com.echoguard.app.state.LocalStateStore
 import com.echoguard.shared.AuthenticatedSyncCodec
 import com.echoguard.shared.PairingQrCodec
 import kotlinx.coroutines.runBlocking
@@ -219,11 +220,25 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         } catch (t: Throwable) {
             output.putString("error", t.stackTraceToString().take(2000))
         } finally {
+            // finish() may immediately terminate this process. Drain apply() on the test
+            // thread so the next instrumentation never sees a half-cleaned fixture.
+            if (mode in setOf("notification_actions", "quiet_wait", "subsystems", "locked_service")) {
+                runCatching { flushTestPreferences() }.onFailure { error ->
+                    if (success) output.putString("error", "Test cleanup failed: " + error.message)
+                    success = false
+                }
+            }
             screen?.let { act ->
                 runCatching { runOnMainSync { if (!act.isFinishing) act.finish() } }
             }
             finish(if (success) Activity.RESULT_OK else Activity.RESULT_CANCELED, output)
         }
+    }
+
+    @Suppress("ApplySharedPref")
+    private fun flushTestPreferences() {
+        val prefs = targetContext.getSharedPreferences(LocalStateStore.PREFS_NAME, Context.MODE_PRIVATE)
+        check(prefs.edit().commit()) { "Pending preference writes failed" }
     }
 
     private fun updateScreen(text: String) {
@@ -778,6 +793,9 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             repo.clearCalibrationHistory()
             repo.selectMonitoringMode(before.monitoringMode)
             repo.updateScenarioControl { before.scenarioControl }
+            check(repo.uiState.value.tasks.isEmpty() && repo.uiState.value.calibrationHistory.isEmpty()) {
+                "Notification suite left test data"
+            }
         }
     }
 
@@ -843,7 +861,14 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                 val after = repo.uiState.value
                 check(!after.isMonitoring && after.bufferedSeconds == 0f && after.subtitles.isEmpty() &&
                     after.livePartialSubtitle.isEmpty() && after.recentEvents.isEmpty() &&
-                    after.activeCapsuleEvent == null && after.activePlaybackTag == null && after.lastError == null)
+                    after.activeCapsuleEvent == null && after.activePlaybackTag == null && after.lastError == null) {
+                    val errorKind = after.lastError?.substringBefore("：")?.take(30)
+                    "$reason stopped incorrectly. active=" + after.isMonitoring +
+                        " seconds=" + after.bufferedSeconds + " subtitles=" + after.subtitles.size +
+                        " partial=" + after.livePartialSubtitle.isNotEmpty() + " events=" + after.recentEvents.size +
+                        " capsule=" + (after.activeCapsuleEvent != null) + " playback=" + (after.activePlaybackTag != null) +
+                        " error=" + errorKind
+                }
                 check(repo.captureSessionToken() != oldToken)
                 check(repo.captureAudioFrame(ShortArray(800), 800, oldToken) == null)
                 if (deadline != null) check(after.tasks.isEmpty())
@@ -860,6 +885,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             repo.removeWatchTasks(ids)
             repo.updateScenarioControl { initial.scenarioControl }
             repo.selectMonitoringMode(initial.monitoringMode)
+            check(repo.uiState.value.tasks.isEmpty()) { "Quiet suite left test data" }
         }
         emit(JSONObject().put("event", "quiet_wait_result").put("runs", results))
     }
