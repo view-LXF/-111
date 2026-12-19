@@ -42,6 +42,33 @@ data class QueueClues internal constructor(
             return a.filter(Char::isDigit).takeIf { it == b.filter(Char::isDigit) }
         }
 
+        private const val SHORT_SAMPLES = 5 * 16_000
+        private const val PAUSE_SAMPLES = 2 * 16_000
+        private const val QUIET_POWER = 6775L // -52 dBFS, mean square PCM16
+
+        /** Never splice utterances or trim the end. Look further back only after two
+         * quiet seconds, at least 12 dB below an earlier block within the last five.
+         * Continuous playback stays on the shorter window to limit prior calls. */
+        internal fun windowSamples(samples: ShortArray): Int {
+            val n = samples.size
+            if (n <= SHORT_SAMPLES) return n
+            var before = 0L
+            var tail = 0L
+            for (end in n downTo n - SHORT_SAMPLES + 1 step 1600) {
+                var sum = 0L
+                for (i in end - 1600 until end) {
+                    val sample = samples[i].toLong()
+                    sum += sample * sample
+                }
+                if (end > n - PAUSE_SAMPLES) {
+                    if (sum >= QUIET_POWER * 1600) return SHORT_SAMPLES
+                    tail = maxOf(tail, sum)
+                } else before = maxOf(before, sum)
+            }
+            return if (before >= QUIET_POWER * 1600 && before >= tail * 16)
+                minOf(n, WINDOW_MS.toInt() * 16) else SHORT_SAMPLES
+        }
+
         /** Do not paste the prefix of a saved task onto a bare digit sequence. */
         internal fun extract(text: String): List<String> =
             QueueNumberMatcher.extract(text).asSequence()
@@ -61,7 +88,7 @@ data class QueueClues internal constructor(
                     val value = samples[i].toLong()
                     energy += value * value
                 }
-                if (energy >= 6775L * (end - start)) return Signal.PRESENT
+                if (energy >= QUIET_POWER * (end - start)) return Signal.PRESENT
                 if (energy > 0) nonzero = true
             }
             return if (nonzero) Signal.LOW else Signal.ZERO
@@ -69,16 +96,21 @@ data class QueueClues internal constructor(
 
         internal fun read(samples: ShortArray, startedMs: Long, checkActive: () -> Unit,
                           first: (ShortArray) -> String, second: ((ShortArray) -> String)?): QueueClues {
+            var part: ShortArray? = null
             try {
                 checkActive()
-                val signal = signal(samples)
+                val size = windowSamples(samples)
+                val pcm = if (size == samples.size) samples else samples
+                    .copyOfRange(samples.size - size, samples.size).also { part = it }
+                val signal = signal(pcm)
                 val silent = signal == Signal.ZERO
-                val one = if (silent) emptyList() else extract(first(samples))
+                val one = if (silent) emptyList() else extract(first(pcm))
                 checkActive()
-                val two = if (silent) null else second?.let { extract(it(samples)) }
+                val two = if (silent) null else second?.let { extract(it(pcm)) }
                 checkActive()
-                return QueueClues(one, two, signal, samples.size / 16L, startedMs + LIFETIME_MS)
+                return QueueClues(one, two, signal, pcm.size / 16L, startedMs + LIFETIME_MS)
             } finally {
+                part?.fill(0)
                 samples.fill(0)
             }
         }

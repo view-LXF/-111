@@ -83,11 +83,11 @@ internal fun CallReadout(ready: Boolean, onRead: suspend () -> QueueClues) {
                 ) {
                     Icon(Icons.Rounded.Subtitles, contentDescription = null, tint = colors.textPrimary)
                     Spacer(Modifier.width(8.dp))
-                    Text("看刚才 " + QueueClues.WINDOW_MS / 1000 + " 秒的排号",
+                    Text("看刚才的排号",
                         fontSize = if (elder) 19.sp else 16.sp,
                         color = if (ready) colors.textPrimary else colors.textSecondary, fontWeight = FontWeight.Bold)
                 }
-                Text("只看已有缓存，不播放声音。可能包含前一位的号码。",
+                Text("取最近 5 秒，停顿时最多取 7 秒。可能包含前一位的号码，不播放声音。",
                     color = colors.textSecondary, fontSize = if (elder) 15.sp else 12.sp)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {

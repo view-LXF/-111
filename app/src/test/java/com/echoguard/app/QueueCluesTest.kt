@@ -66,6 +66,21 @@ class QueueCluesTest {
         assertEquals("025",QueueClues.sharedReading(listOf("B025"),listOf("025")))
     }
 
+    @Test fun keepExtraHistoryOnlyAfterAQuietTailWithClearContrast() {
+        fun recent(body: Int, tail: Int): ShortArray =
+            ShortArray(7 * 16_000) { (if (it < 5 * 16_000) body else tail).toShort() }
+        assertEquals(5 * 16_000, QueueClues.windowSamples(recent(1000, 1000)))
+        assertEquals(5 * 16_000, QueueClues.windowSamples(recent(84, 80)))
+        assertEquals(5 * 16_000, QueueClues.windowSamples(recent(2000, 300)))
+        assertEquals(5 * 16_000, QueueClues.windowSamples(recent(0, 0)))
+        assertEquals(7 * 16_000, QueueClues.windowSamples(recent(800, 20)))
+        assertEquals(6003, QueueClues.windowSamples(ShortArray(6003)))
+        val clip = recent(700, 700)
+        val result = QueueClues.read(clip, 0, {}, { part -> assertEquals(80000, part.size); "请B38号取件" }, null)
+        assertEquals(5000L, result.windowMs)
+        assertTrue(clip.all { it == 0.toShort() })
+    }
+
     @Test fun lateTapStillIncludesFourSecondsOfAnnouncement() {
         val ring = com.echoguard.app.core.audio.CircularAudioBuffer()
         val call = ShortArray(4 * 16_000) { 230 }
@@ -73,6 +88,7 @@ class QueueCluesTest {
         ring.write(ShortArray(3 * 16_000))
         val clip = ring.readLastMillis(QueueClues.WINDOW_MS)
         assertEquals(7 * 16_000, clip.size)
+        assertEquals(7 * 16_000, QueueClues.windowSamples(clip))
         assertArrayEquals(call, clip.copyOfRange(0, call.size))
         ring.clear()
         assertTrue(ring.readLastMillis(QueueClues.WINDOW_MS).isEmpty())

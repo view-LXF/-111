@@ -14,11 +14,15 @@ object ReviewReplay {
         System.`in`.bufferedReader(Charsets.UTF_8).forEachLine { line ->
             val fields = line.split('\t')
             when (fields[0]) {
-                "filter", "views" -> {
+                "filter", "views", "window" -> {
                     val bytes = Base64.getDecoder().decode(fields[1])
                     val input = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
                     val samples = ShortArray(input.remaining())
                     input.get(samples)
+                    if (fields[0] == "window") {
+                        println(QueueClues.windowSamples(samples))
+                        return@forEachLine
+                    }
                     input.rewind()
                     val filtered = NoiseReviewFilter.process(samples)
                     input.put(filtered)
