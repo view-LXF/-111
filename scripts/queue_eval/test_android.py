@@ -42,7 +42,12 @@ class PairValidation(unittest.TestCase):
         self.assertEqual([29.0,None],data['runs'][0]['batteryC'])
         with self.assertRaises(FileNotFoundError):
             scores.score(self.folder,'holdout')
-        data['rows'][1]['guard']['decision']='AUTO'
+        for extra in (data,data['device'],data['runs'][0],data['rows'][0],data['rows'][1]['guard']):
+            extra['host_time']='private'
+            with self.assertRaises(ValueError):
+                scores.audit(data)
+            del extra['host_time']
+        data['rows'][1]['guard']['decision']="AUTO"
         with self.assertRaises(ValueError):
             scores.audit(data)
 

@@ -92,12 +92,20 @@ def score(folder, stage, pairs=None):
 
 
 def audit(doc):
+    check(set(doc)=={'device','stage','complete','runs','groups','performance','rows'}, 'Unexpected public field')
+    check(doc['stage'] in ('holdout','development') and type(doc['complete']) is bool, 'Study metadata')
+    info=doc['device']
+    check(set(info)=={'model','api','abi','apkSha256','device'} and info['device'] in ('phone','emulator')
+          and re.fullmatch('[a-f0-9]{64}',info['apkSha256']), 'Device metadata')
     expected = schedule(doc['stage'])
     runs = doc['runs']
     check(len(runs)>0 and len(runs)%2==0 and len(runs)<=len(expected)
           and doc['complete']==(len(runs)==len(expected)), 'Run count')
     exp = []
     for record,arm in zip(runs,expected):
+        check(set(record)=={'suite','start','count','policy','init_ms','ready_pss_kib','batteryC','privateLogSha256'}
+              and record['init_ms']>=0 and record['ready_pss_kib']>0 and len(record['batteryC'])==2
+              and re.fullmatch('[a-f0-9]{64}',record['privateLogSha256']), 'Invalid public run record')
         check((record['suite'],record['start'],record['count'],record['policy'])==
               (arm.suite,arm.start,arm.size,'guard' if arm.strict else 'baseline'),'Block schedule')
         if not arm.strict:
@@ -107,6 +115,8 @@ def audit(doc):
     rows=doc['rows']
     check(len(rows)==len(exp), 'Number of pairs')
     for row,(suite,i,c) in zip(rows,exp):
+        check(set(row)=={'suite','id','i','wavSha256','target','kind','scene','positive','audio_ms','input_ms',*ARMS},
+              'Unexpected pair field')
         check(row['suite']==suite and row['i']==i and row['id']==c['id'] and
               row['wavSha256']==c['audioSha256'].lower() and row['kind']==c['kind']
               and row['positive']==c['kind'].startswith('pos') and row['target']==c['target']
@@ -114,6 +124,8 @@ def audit(doc):
         check(row['audio_ms']==row['input_ms']+4200 and row['input_ms']>0, 'Padding')
         for a in ARMS:
             m=row[a]
+            check(set(m)==set(KEEP) and all(type(m[k]) is int and m[k]>=0 for k in
+                ('cues','high','review','frames','active',*METRICS)),'Unexpected measurement or invalid count')
             check(m['stream']==('AUTO' if m['cues']+m['high'] else 'REVIEW' if m['review'] else 'MISS')
                   and m['decision']==(m['stream'] if m['path'] in ('none','timeout') else 'REVIEW')
                   and (m['path']=='none' or m['stream']=='MISS'), 'Decision')
