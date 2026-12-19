@@ -122,6 +122,15 @@ def validate_result(inst_args: dict[str, str], events: list[dict], status: str, 
         res = [e for e in events if e.get("event") == "quiet_wait_result"]
         if len(res)!=1 or [v["reason"] for v in res[0]["runs"]]!=["pause","remove","disable","expire","notification"]:
             raise RuntimeError("Missing quiet-wait checks")
+    if inst_args["mode"] == "nearfield":
+        n = int(inst_args["count"])
+        for name in ("play", "result"):
+            if [r.get("i") for r in events if r["event"] == name] != list(range(n)):
+                raise RuntimeError("Incomplete nearfield "+name)
+        for row in events:
+            if row["event"] == "result" and (row.get("decision") not in {"AUTO","REVIEW","MISS"} or
+                    row.get("strictQueue") != (inst_args["strictQueue"]=="true") or row.get("primary") is not None):
+                raise RuntimeError("Wrong nearfield mode or result")
     if inst_args["mode"] != "offline":
         return
     results = [e for e in events if e.get("event") == "result"]
@@ -244,6 +253,7 @@ def main() -> None:
 
     p_mic = sub.add_parser("nearfield")
     p_mic.add_argument("--targets", default="A38")
+    p_mic.add_argument("--strict-queue", default="on", choices=("on","off"))
     p_mic.add_argument("--clips", nargs="*", default=DEFAULT_NEARFIELD_CLIPS)
     p_mic.add_argument("--scale", type=float, default=1.0)
     p_mic.add_argument("--output", type=Path, required=True)
@@ -284,15 +294,19 @@ def main() -> None:
              "letterReview": str(args.letter_review == "on").lower()},
         )
     elif args.command == "nearfield":
+        if not args.clips or not 0 < args.scale <= 1:
+            parser.error("--clips cannot be empty and --scale must be greater than zero and at most one")
         clip_paths = [clips_dir / f"{name}.wav" for name in args.clips]
         for p in clip_paths:
-            assert p.is_file(), f"Missing clip: {p}"
+            if p.parent.resolve()!=clips_dir.resolve() or not p.is_file():
+                parser.error("Use an existing bundled WAV")
         run_instrument(
             args.adb,
             args.transport,
             args.package,
             args.output,
-            {"mode": "nearfield", "targets": args.targets, "first": "0", "count": str(len(clip_paths))},
+            {"mode": "nearfield", "targets": args.targets, "first": "0", "count": str(len(clip_paths)),
+             "strictQueue": str(args.strict_queue=="on").lower(), "letterReview": "false"},
             clips=clip_paths,
             scale=args.scale,
         )
