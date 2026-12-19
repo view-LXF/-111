@@ -1,6 +1,7 @@
 package com.echoguard.app
 
 import com.echoguard.app.core.audio.NoiseReviewFilter
+import com.echoguard.app.core.audio.QueueRetryAudio
 import com.echoguard.app.core.domain.*
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -13,14 +14,23 @@ object ReviewReplay {
         System.`in`.bufferedReader(Charsets.UTF_8).forEachLine { line ->
             val fields = line.split('\t')
             when (fields[0]) {
-                "filter" -> {
+                "filter", "views" -> {
                     val bytes = Base64.getDecoder().decode(fields[1])
                     val input = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
                     val samples = ShortArray(input.remaining())
                     input.get(samples)
                     input.rewind()
-                    input.put(NoiseReviewFilter.process(samples))
-                    println(Base64.getEncoder().encodeToString(bytes))
+                    val filtered = NoiseReviewFilter.process(samples)
+                    input.put(filtered)
+                    val first = Base64.getEncoder().encodeToString(bytes)
+                    if (fields[0] == "filter") {
+                        println(first)
+                    } else {
+                        val slow = QueueRetryAudio.slower(filtered)
+                        val data = ByteBuffer.allocate(slow.size * 2).order(ByteOrder.LITTLE_ENDIAN)
+                        data.asShortBuffer().put(slow)
+                        println(first + "\t" + Base64.getEncoder().encodeToString(data.array()))
+                    }
                 }
                 "score" -> {
                     val (_, keyword, primary, raw, filtered) = fields

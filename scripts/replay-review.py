@@ -42,16 +42,23 @@ class Decoder:
         self.standard = function('recognizer_new', p, p, f)
         self.restricted = function('recognizer_new_grm', p, p, f, s)
         self.accept = function('recognizer_accept_waveform', i, p, s, i)
+        self.max_alternatives = function('recognizer_set_max_alternatives', None, p, i)
         self.result = function('recognizer_result', s, p)
         self.final = function('recognizer_final_result', s, p)
         self.free = function('recognizer_free', None, p)
         self.close = function('model_free', None, p)
 
-    def decode(self, pcm, grammar=None):
+    def decode(self, pcm, grammar=None, *, alternatives=False, join=False):
         rec = self.restricted(self.model, 16000, grammar) if grammar else self.standard(self.model, 16000)
         if not rec:
             raise RuntimeError('Vosk recognizer unavailable')
         try:
+            if alternatives:
+                self.max_alternatives(rec, 3)
+
+            def texts(result):
+                value = json.loads(result)
+                return [v.get('text', '') for v in value.get('alternatives', [value])]
             parts = []
             for offset in range(0, len(pcm), 3200):
                 frame = pcm[offset:offset + 3200]
@@ -59,9 +66,13 @@ class Decoder:
                 if status < 0:
                     raise RuntimeError('Vosk waveform rejected')
                 if status:
-                    parts.append(json.loads(self.result(rec)).get('text', ''))
-            parts.append(json.loads(self.final(rec)).get('text', ''))
+                    parts.extend(texts(self.result(rec)))
+            parts.extend(texts(self.final(rec)))
             parts = [p.replace(' ', '') for p in parts if p.strip()]
+            if alternatives:
+                return list(dict.fromkeys(parts))[:24]
+            if join:
+                return ''.join(parts)
             return parts[0] if len(parts) == 1 else ''
         finally:
             self.free(rec)
