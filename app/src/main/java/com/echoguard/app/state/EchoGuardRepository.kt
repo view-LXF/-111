@@ -35,6 +35,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.isActive
 import com.echoguard.app.core.audio.TwoStageVadGate
 import com.echoguard.app.core.domain.BroadcastChangeDetector
+import com.echoguard.app.core.audio.AlertAudioCache
 import com.echoguard.app.core.domain.AlertEvent
 import com.echoguard.app.core.domain.AlertAction
 import com.echoguard.app.core.domain.AlertResolution
@@ -222,13 +223,12 @@ class EchoGuardRepository(context: Context) {
     )
 
     /** 最近 5 条提醒事件的内存声学快照：(原始带噪片段, STFT 频域降噪后片段)，严禁写盘。 */
-    private val eventAudioSnapshots = LinkedHashMap<String, Pair<ShortArray, ShortArray>>()
+    private val eventAudioSnapshots = AlertAudioCache(android.os.SystemClock::elapsedRealtime)
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     private val speechTracker = SpeechEventTracker(strictQueue = { _uiState.value.scenarioControl.strictQueue })
-    private val snapshotTimes = HashMap<String, Long>()
     private val demoMutex = Mutex()
     private var bootstrapJob: Job? = null
     private val ocrRequest = AtomicLong()
@@ -325,13 +325,7 @@ class EchoGuardRepository(context: Context) {
                 if (!uiState.value.needsMaintenance()) uiState.first { it.needsMaintenance() }
                 delay(1000)
                 val now = System.currentTimeMillis()
-                synchronized(eventAudioSnapshots) {
-                    snapshotTimes.filterValues { now - it > 15_000 }.keys.toList().forEach { id ->
-                        eventAudioSnapshots.remove(id)?.let { it.first.fill(0); it.second.fill(0) }
-                        snapshotTimes.remove(id)
-                    }
-                }
-                val available = synchronized(eventAudioSnapshots) { eventAudioSnapshots.keys.toSet() }
+                val available = eventAudioSnapshots.available()
                 val hadCapsule = uiState.value.activeCapsuleEvent != null
                 val peer = crossDeviceSyncBus.connectedPeer()
                 _uiState.update { state ->
@@ -580,12 +574,13 @@ class EchoGuardRepository(context: Context) {
         _uiState.update { it.copy(processingDroppedFrames = it.processingDroppedFrames + 1) }
     }
 
-    fun onAudioFrameCaptured(rawSamples: ShortArray, length: Int, detectedDirection: HazardDirection = HazardDirection.CENTER) {
+    fun onAudioFrameCaptured(rawSamples: ShortArray, length: Int) {
         captureAudioFrame(rawSamples, length)?.let(::processCapturedFrame)
     }
 
     fun processCapturedFrame(frame: CapturedFrame) {
-        synchronized(inferenceLock) { processCapturedFrameInternal(frame) }
+        try { synchronized(inferenceLock) { processCapturedFrameInternal(frame) } }
+        finally { frame.samples.fill(0) }
     }
 
     private fun processCapturedFrameInternal(frame: CapturedFrame) {
@@ -661,11 +656,14 @@ class EchoGuardRepository(context: Context) {
                 utteranceHasVoice = false
             }
             if (decision.isEnergetic) utteranceHasVoice = true
-            val input = if (!wasAiAwake) {
-                val head = audioBuffer.readRange(frame.endSample - 4800, frame.endSample)
-                if (scenario.enableFarFieldBoost) FarFieldAudioBooster.boostWindow(head, preGain) else head
-            } else working
-            val result = speechEngine.processAudioFrame(input, input.size, tasks)
+            val head = if (wasAiAwake) working else audioBuffer.readRange(frame.endSample - 4800, frame.endSample)
+            val input = if (!wasAiAwake && scenario.enableFarFieldBoost)
+                FarFieldAudioBooster.boostWindow(head, preGain) else head
+            val result = try { speechEngine.processAudioFrame(input, input.size, tasks) }
+            finally {
+                if (head !== working) head.fill(0)
+                if (input !== head) input.fill(0)
+            }
             if (result != null && frame.session == captureSession) {
                 if (result.primaryText.isNotBlank() || result.isFinal) utterancePrimaryText = result.primaryText
                 speechTracker.reconcilePrimaryText(result.primaryText, result.isFinal)
@@ -910,7 +908,7 @@ class EchoGuardRepository(context: Context) {
             return false
         }
         val stopAfterPlayback = session.finishing
-        saveEventSnapshot(event.id, rawClip, enhancedClip)
+        eventAudioSnapshots.put(event.id, rawClip, enhancedClip)
 
         _uiState.update { state ->
             state.copy(
@@ -929,9 +927,9 @@ class EchoGuardRepository(context: Context) {
                 (expectedCaptureSession != null && expectedCaptureSession != captureSession) ||
                 (expectedDemoGeneration != null && expectedDemoGeneration != demoGeneration.get())) return@launch
             if (dispatchLevel == MatchLevel.HIGH_CONFIDENCE && !event.silentByChoice) {
-                val playCopy = if (enhancedClip.isNotEmpty()) enhancedClip.copyOf() else rawClip.copyOf()
+                val playCopy = eventAudioSnapshots.copy(event.id, enhanced = true) ?: ShortArray(0)
                 try {
-                    duckingPlayer.playRetroactiveVoiceClip(playCopy, useSpectralEnhance = false)
+                    if (playCopy.isNotEmpty()) duckingPlayer.playRetroactiveVoiceClip(playCopy, useSpectralEnhance = false)
                 } finally {
                     playCopy.fill(0)
                     if (stopAfterPlayback) launch(Dispatchers.Main.immediate) {
@@ -975,7 +973,7 @@ class EchoGuardRepository(context: Context) {
             audioDurationSec = tail.size / 16000f
         )
         if (tail.isNotEmpty()) {
-            saveEventSnapshot(event.id, tail, SpectralVoiceEnhancer.enhance(tail))
+            eventAudioSnapshots.put(event.id, tail, SpectralVoiceEnhancer.enhance(tail))
         }
 
         _uiState.update { state ->
@@ -991,19 +989,6 @@ class EchoGuardRepository(context: Context) {
         scope.launch {
             if (expectedSession == null || (expectedSession == captureSession && _uiState.value.isMonitoring)) {
                 duckingPlayer.playDirectionalHazardAlert(direction)
-            }
-        }
-    }
-
-    private fun saveEventSnapshot(eventId: String, raw: ShortArray, enhanced: ShortArray) {
-        if (raw.isEmpty()) return
-        synchronized(eventAudioSnapshots) {
-            eventAudioSnapshots[eventId] = raw to enhanced
-            snapshotTimes[eventId] = System.currentTimeMillis()
-            while (eventAudioSnapshots.size > 5) {
-                val eldestKey = eventAudioSnapshots.keys.firstOrNull() ?: break
-                eventAudioSnapshots.remove(eldestKey)?.let { it.first.fill(0); it.second.fill(0) }
-                snapshotTimes.remove(eldestKey)
             }
         }
     }
@@ -1025,7 +1010,9 @@ class EchoGuardRepository(context: Context) {
         _uiState.update { it.copy(activePlaybackTag = tag) }
         scope.launch {
             try {
-                duckingPlayer.playRetroactiveVoiceClip(clip, useSpectralEnhance = useSpectralEnhance)
+                if (playbackUiToken.get() == token) {
+                    duckingPlayer.playRetroactiveVoiceClip(clip, useSpectralEnhance = useSpectralEnhance)
+                }
             } finally {
                 if (zeroAfterPlay) clip.fill(0)
                 if (playbackUiToken.get() == token) {
@@ -1036,15 +1023,14 @@ class EchoGuardRepository(context: Context) {
     }
 
     /** 重听指定历史触发事件的“STFT 降噪版”或“原始带噪环境音”对比片段（再次点击同一按钮可停止）。 */
+    @Synchronized
     fun replayEventAudio(eventId: String, useEnhanced: Boolean) {
         val tag = "$eventId:${if (useEnhanced) "enh" else "raw"}"
         if (_uiState.value.activePlaybackTag == tag) {
             stopAudioPlayback()
             return
         }
-        val clip = synchronized(eventAudioSnapshots) {
-            eventAudioSnapshots[eventId]?.let { (if (useEnhanced) it.second else it.first).copyOf() }
-        }
+        val clip = eventAudioSnapshots.copy(eventId, useEnhanced)
         if (clip != null && clip.isNotEmpty()) {
             // 快照中 second 已经经过增强，因此传 useSpectralEnhance = false 避免二次处理
             playClipWithTag(tag, clip, useSpectralEnhance = false, zeroAfterPlay = true)
@@ -1103,11 +1089,7 @@ class EchoGuardRepository(context: Context) {
         utterancePrimaryText = ""
         utteranceHasVoice = false
         audioBuffer.clear()
-        synchronized(eventAudioSnapshots) {
-            eventAudioSnapshots.values.forEach { it.first.fill(0); it.second.fill(0) }
-            eventAudioSnapshots.clear()
-            snapshotTimes.clear()
-        }
+        eventAudioSnapshots.clear()
         speechTracker.reset()
         duckingPlayer.stopPlayback()
         systemAlertNotifier.clearAlerts()
@@ -1750,6 +1732,7 @@ class EchoGuardRepository(context: Context) {
     fun release() {
         noiseReviewGeneration.incrementAndGet()
         reviewQueue.clearWaiting()
+        clearAudioRingBuffer()
         scope.cancel()
         runCatching { appContext.unregisterReceiver(airplaneReceiver) }
         floatingCapsule.dismiss()

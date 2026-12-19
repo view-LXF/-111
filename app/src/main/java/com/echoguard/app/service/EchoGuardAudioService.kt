@@ -163,8 +163,9 @@ class EchoGuardAudioService : Service() {
                 }
             }
         }
-        val queue = Channel<EchoGuardRepository.CapturedFrame>(16, BufferOverflow.DROP_OLDEST) {
-            if (repo.uiState.value.isMonitoring) repo.onProcessingFrameDropped()
+        val queue = Channel<EchoGuardRepository.CapturedFrame>(16, BufferOverflow.DROP_OLDEST) { frame ->
+            frame.samples.fill(0)
+            if (epoch == captureEpoch && repo.uiState.value.isMonitoring) repo.onProcessingFrameDropped()
         }
         frames = queue
         processingJob = serviceScope.launch(Dispatchers.Default) {
@@ -183,6 +184,7 @@ class EchoGuardAudioService : Service() {
                     val agc = if (!requestHeadset && AutomaticGainControl.isAvailable()) {
                         runCatching { AutomaticGainControl.create(recorder.audioSessionId)?.apply { enabled = true } }.getOrNull()
                     } else null
+                    val buffer = ShortArray(800)
                     try {
                         recorder.startRecording()
                         val input = recorder.routedDevice
@@ -190,13 +192,15 @@ class EchoGuardAudioService : Service() {
                             (Build.VERSION.SDK_INT >= 31 && input?.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
                         repo.setInputRoute(if (headset) "耳机麦克风（近讲降噪会削弱远处声音）" else
                             if (requestHeadset) "手机机身麦克风（耳机输入未生效）" else "手机机身麦克风（远场拾音中）")
-                        val buffer = ShortArray(800)
                         while (isActive && requestHeadset == repo.uiState.value.isScoFallbackActive) {
                             val count = recorder.read(buffer, 0, buffer.size)
                             if (count < 0) error("麦克风读取失败，错误码 " + count)
-                            if (count > 0) repo.captureAudioFrame(buffer, count, monitorToken)?.let { queue.trySend(it) }
+                            if (count > 0) repo.captureAudioFrame(buffer, count, monitorToken)?.let { frame ->
+                                if (queue.trySend(frame).isFailure) frame.samples.fill(0)
+                            }
                         }
                     } finally {
+                        buffer.fill(0)
                         if (activeRecorder === recorder) activeRecorder = null
                         runCatching { agc?.release() }
                         runCatching { recorder.stop() }
