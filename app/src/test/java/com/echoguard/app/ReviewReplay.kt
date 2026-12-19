@@ -52,6 +52,12 @@ object ReviewReplay {
                     ) else verdicts
                     println(output.joinToString("\t") { it.decision.name + "," + it.path + "," + it.attemptedRetry })
                 }
+                "clues" -> {
+                    println(fields.drop(1).map {
+                        val text = String(Base64.getDecoder().decode(it), Charsets.UTF_8)
+                        QueueClues.extract(text).joinToString(",")
+                    }.joinToString("\t"))
+                }
                 "skip" -> {
                     val task = WatchTask("probe", fields[1], TaskCategory.QUEUE_NUMBER, expiresAtMs = null)
                     val text = String(Base64.getDecoder().decode(fields[2]), Charsets.UTF_8)

@@ -48,7 +48,7 @@ class Decoder:
         self.free = function('recognizer_free', None, p)
         self.close = function('model_free', None, p)
 
-    def decode(self, pcm, grammar=None, *, alternatives=False, join=False):
+    def decode(self, pcm, grammar=None, *, alternatives=False, join=False, separator=""):
         rec = self.restricted(self.model, 16000, grammar) if grammar else self.standard(self.model, 16000)
         if not rec:
             raise RuntimeError('Vosk recognizer unavailable')
@@ -72,7 +72,7 @@ class Decoder:
             if alternatives:
                 return list(dict.fromkeys(parts))[:24]
             if join:
-                return ''.join(parts)
+                return separator.join(parts)
             return parts[0] if len(parts) == 1 else ''
         finally:
             self.free(rec)

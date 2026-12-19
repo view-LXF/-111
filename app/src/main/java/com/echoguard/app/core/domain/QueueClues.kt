@@ -1,0 +1,73 @@
+package com.echoguard.app.core.domain
+
+/**
+ * Explicit, on-screen recall. Neither recognizer receives a watched number. Only short
+ * identifiers with a call context leave the decoder. This type cannot dispatch an alert.
+ */
+data class QueueClues internal constructor(
+    val primary: List<String>,
+    val secondary: List<String>?,
+    val signal: Signal,
+    val windowMs: Long,
+    val expiresAtMs: Long
+) {
+    enum class Signal { ZERO, LOW, PRESENT }
+
+    val codes: List<String> get() = (primary + secondary.orEmpty()).distinct()
+    val hint: String get() = when {
+        signal == Signal.ZERO -> "没有收到声音。若周围有声，请检查麦克风开关。"
+        codes.isEmpty() && signal == Signal.LOW -> "收音很轻。若正在叫号，请靠近广播或移开遮挡。"
+        codes.isEmpty() -> "没读清排号，仍可能叫过。请查看叫号屏。"
+        codes.size > 1 -> "读到了不同号码，请看叫号屏核实。"
+        codes.single().first().isDigit() -> "只读到数字，字母无法确认。请看叫号屏。"
+        else -> "这是识别线索，可能听错。请以现场叫号为准。"
+    }
+
+    fun remainingMs(nowMs: Long): Long = (expiresAtMs - nowMs).coerceIn(0L, LIFETIME_MS)
+
+    companion object {
+        const val LIFETIME_MS = 15_000L
+        const val WINDOW_MS = 5_000L
+
+        /** Do not paste the prefix of a saved task onto a bare digit sequence. */
+        internal fun extract(text: String): List<String> =
+            QueueNumberMatcher.extract(text).asSequence()
+                .filter { it.digits.length in 2..5 && it.suffix.isEmpty() && it.prefix.length <= 1 &&
+                    it.isRightBoundaryClosed && it.hasCallEvidence && !it.isDestinationContext &&
+                    !it.hasPlaceSuffix && !it.repeatedPlaceMarker && !it.isCasualContext }
+                .map { (if (it.ambiguousCall) "" else it.prefix) + it.digits }
+                .distinct().take(3).toList()
+
+        /** Largest 100 ms RMS vs the default -52 dBFS gate. No speech or distance inference. */
+        internal fun signal(samples: ShortArray): Signal {
+            var nonzero = false
+            for (start in samples.indices step 1600) {
+                val end = minOf(start + 1600, samples.size)
+                var energy = 0L
+                for (i in start until end) {
+                    val value = samples[i].toLong()
+                    energy += value * value
+                }
+                if (energy >= 6775L * (end - start)) return Signal.PRESENT
+                if (energy > 0) nonzero = true
+            }
+            return if (nonzero) Signal.LOW else Signal.ZERO
+        }
+
+        internal fun read(samples: ShortArray, startedMs: Long, checkActive: () -> Unit,
+                          first: (ShortArray) -> String, second: ((ShortArray) -> String)?): QueueClues {
+            try {
+                checkActive()
+                val signal = signal(samples)
+                val silent = signal == Signal.ZERO
+                val one = if (silent) emptyList() else extract(first(samples))
+                checkActive()
+                val two = if (silent) null else second?.let { extract(it(samples)) }
+                checkActive()
+                return QueueClues(one, two, signal, samples.size / 16L, startedMs + LIFETIME_MS)
+            } finally {
+                samples.fill(0)
+            }
+        }
+    }
+}

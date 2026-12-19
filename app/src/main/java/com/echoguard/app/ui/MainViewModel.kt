@@ -128,6 +128,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun testDirectionalAlert(direction: HazardDirection) =
         repo.testDirectionalAlert(direction)
 
+    suspend fun readRecentCalls() = repo.readRecentCalls()
+
     suspend fun probeQueue(source: QueueSource): ProbeResult = repo.probeQueue(source)
     fun previewQueueSample(source: QueueSource) = repo.previewQueueSample(source)
     fun runQueueComparison() = repo.runQueueComparison()

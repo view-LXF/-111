@@ -221,7 +221,12 @@ class OfflineSpeechEngine {
     }
 
     /** New full-vocabulary recognizer. The caller may run it on a separate bounded worker. */
-    fun transcribePrimaryPcm(pcm: ShortArray): String {
+    fun transcribePrimaryPcm(pcm: ShortArray): String = transcribeSegments(pcm, "")
+
+    /** The user-initiated reading must not concatenate digits from two Vosk finals. */
+    fun readCallSegments(pcm: ShortArray): String = transcribeSegments(pcm, "。")
+
+    private fun transcribeSegments(pcm: ShortArray, separator: String): String {
         val rec = synchronized(this) { model?.let { Recognizer(it, 16_000f) } } ?: return ""
         // Vosk recognizers retain a native model reference after construction.
         try {
@@ -238,7 +243,7 @@ class OfflineSpeechEngine {
                 offset = end
             }
             extractJsonField(rec.finalResult, "text").takeIf { it.isNotBlank() }?.let(parts::add)
-            return parts.joinToString("").replace(" ", "").trim()
+            return parts.joinToString(separator).replace(" ", "").trim()
         } finally { rec.close() }
     }
 

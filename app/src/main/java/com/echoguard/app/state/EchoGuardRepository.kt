@@ -33,8 +33,11 @@ import com.echoguard.app.core.domain.BoundedReviewQueue
 import com.echoguard.app.core.domain.ReviewTiming
 import com.echoguard.app.core.domain.QueueNumberMatcher
 import com.echoguard.app.core.domain.QueueDelivery
+import com.echoguard.app.core.domain.QueueClues
+import com.echoguard.app.core.domain.QueueGuard
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import com.echoguard.app.core.audio.TwoStageVadGate
 import com.echoguard.app.core.domain.BroadcastChangeDetector
 import com.echoguard.app.core.audio.AlertAudioCache
@@ -1443,6 +1446,42 @@ class EchoGuardRepository(context: Context) {
                 }
             } finally { _uiState.update { it.copy(isDemoRunning = false) } }
         } }
+    }
+
+    /** Read-only. Snapshot at tap time. A queued coroutine must not sample later speech. */
+    suspend fun readRecentCalls(): QueueClues {
+        check(demoMutex.tryLock()) { "另一项核对正在进行" }
+        val start = android.os.SystemClock.elapsedRealtime()
+        val session = captureSession
+        val epoch = _uiState.value.probeEpoch
+        fun checkWindow() {
+            val state = _uiState.value
+            check(state.isMonitoring && state.areModelsReady && session == captureSession &&
+                epoch == state.probeEpoch && android.os.SystemClock.elapsedRealtime() - start < QueueClues.LIFETIME_MS &&
+                state.scenarioControl.enableQueueAndStation &&
+                state.tasks.any { it.isActive && !it.isExpired() && QueueGuard.key(it) != null })
+        }
+        try {
+            val pcm = synchronized(this) {
+                checkWindow()
+                audioBuffer.readLastMillis(QueueClues.WINDOW_MS)
+            }
+            try {
+                check(pcm.size >= 8_000) { "至少需要半秒声音" }
+                return withContext(Dispatchers.Default) {
+                    val decoder = dialectSpeechEngine.takeIf {
+                        _uiState.value.scenarioControl.enableDialectReview && it.isReady
+                    }
+                    QueueClues.read(pcm, start, { ensureActive(); checkWindow() },
+                        speechEngine::readCallSegments, decoder?.let { it::transcribe })
+                }
+            } finally {
+                // Also cover cancellation before the background block starts.
+                pcm.fill(0)
+            }
+        } finally {
+            demoMutex.unlock()
+        }
     }
 
     /** 只分析已有环形缓存或固定样音，不创建任务、发通知或写文件。 */
