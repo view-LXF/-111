@@ -51,7 +51,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{font-weight:600;text
 <div><h3>两种策略共享解码结果</h3><p>先用 Windows 版 Vosk 和 Dolphin 识别，再交给 Kotlin 规则判断。识别环节不接收目标号码、标签和原稿。固定词表只含通用数字、字母读音与叫号短语。近似匹配包含上版的辅助识别、降噪、候选一致和固定词表复核。严格核对增加完整性判断和受限重读。</p></div>
 <div><h3>提示与打断分开计数</h3><p>“提示”包含自动提醒和仅供人工核对。每条最多计一次。干扰句收到任一提示都计错。辅助路径只允许人工核对。自动表示规则的判定，音乐是否被打断、手机响应速度和耗电都需要另测。</p></div>
 <div><h3>36 个目标，108 句合成原声</h3><p>留出集中每个号码各有真叫号、近号和结构干扰。每句重复用于无混音、食堂 8 dB 和车站 4 dB。地点、信噪比同时变化，不能分离它们的影响。复用原声和底噪，324 条并非 324 次独立现场试验。标签依据合成原稿，未经真人逐条盲听。</p></div>
-<div><h3>留出的是号码和语句</h3><p>开发用 113 条历史样音和 56 条扩展样音。36 个留出号码均未出现在开发集。Yaoyao、Kangkang 在旧样本中也出现过，各自绑定不同号码，不能用来证明对陌生说话人的泛化效果。开发集里非标准排号按原回放协议单列，不能代表所有场景。</p></div>
+<div><h3>留出的是号码和语句</h3><p>开发用 113 条历史记录和 56 条扩展样音。历史记录对应 94 个不同的源文件，25 个带噪标签中有 19 个与清晰版本同源。这里按源文件直接播放，没有重建当时的加噪过程。36 个留出号码均未出现在开发集。两种音色都在开发集出现过，不能据此判断陌生说话人的表现。</p></div>
 <div><h3>怎样复算</h3><p>样本清单冻结于 1215511，规则冻结于 dfa6dbc，原始输出保存在 29d6574。旧版 6254cf4 的决定与路径经独立编译逐一核对。源码包中 <code>scripts/queue_eval</code> 含复算脚本，<code>docs/experiments/queue-guard</code> 含逐条转写、音频摘要和实验协议。</p></div>
 <div><h3>环境声来源与音频边界</h3><p>J. Thiemann、N. Ito、E. Vincent 的 <a href="https://doi.org/10.5281/zenodo.1227121" rel="noreferrer" target="_blank">DEMAND 环境录音库</a>，PCAFETER 与 PSTATION 第 8 通道。录音仅用于本地裁剪、混音，报告未嵌入这两段录音及混音。页面不上传数据，只有手动打开来源链接才需要联网。</p></div>
 </div></section>
@@ -94,7 +94,7 @@ function displayStats(){
  const pos=rows.filter(r=>r.positive),neg=rows.filter(r=>!r.positive);
  const byTarget=unique(pos,'target').map(t=>[t,hit(pos.filter(r=>r.target===t))]);
  never=new Set(byTarget.filter(p=>p[1]===0).map(p=>p[0]));
- $('note').textContent=dev?'历史 113 条与扩展 56 条用于开发，单列结果，避免与留出集混算。':'36 个新号码 · 108 句合成语音 · 无混音、食堂和车站三种条件';
+ $('note').textContent=dev?'历史 113 条来自 94 个不同源文件。19 个带噪标签与清晰版共用原声，标签不表示试听时已加噪。扩展 56 条单列。':'36 个新号码 · 108 句合成语音 · 无混音、食堂和车站三种条件';
  const facts=['gain','lost','blocked','false'].map(k=>'<button class="fact '+(['lost','false'].includes(k)?'cost':'')+'" data-show="'+k+'"><strong>'+rows.filter(groups[k][1]).length+'</strong><span>'+groups[k][0]+'</span><i aria-hidden="true">↗</i></button>').join('');
  $('summary').innerHTML='<div class="metrics">'+metric(pos,true)+metric(neg,false)+'</div><div class="facts">'+facts+'</div><p class="footnote">'+(dev?'开发集真叫号整体少收到 1 条提示。旧版 8 条误提示均为人工核对，新版在本组全部拦下。':'自动提醒从 24 条降到 22 条，人工核对从 40 条增至 57 条。提示净增 15 条。')+' 这些数字只描述整句回放，实际手机流式表现须另测。</p>';
  const by=(rs,s)=>rs.filter(r=>(dev?r.run:r.scene)===s);

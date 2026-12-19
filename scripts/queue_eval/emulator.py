@@ -66,11 +66,14 @@ def summary(runs):
     stops=[]
     stats=[]
     for row in runs:
+        check(set(row) == {'suite','initMs','data','resources'} and
+              type(row['initMs']) is int, 'Unexpected Android run fields')
         name=row['suite']
         r=row['data']
         check(clean(name,r)==r,'Unexpected columns')
         m=row['resources']
-        check(len(m)==5 and all(type(x) is int and x>=0 for x in m.values()) and
+        check(set(m)=={'uid_rx_bytes','uid_tx_bytes','process_cpu_ms','wall_duration_ms','end_pss_kib'}
+              and all(type(x) is int and x>=0 for x in m.values()) and
               min(row['initMs'],m['process_cpu_ms'],m['wall_duration_ms'],m['end_pss_kib'])>0, 'Measurements')
         stats.append(m)
         if name=='quiet-wait':
@@ -120,6 +123,7 @@ def summary(runs):
 
 
 def audit(doc):
+    check(set(doc)=={'revision','apkSha256','api','abi','runs','summary'},'Unexpected emulator fields')
     check(re.fullmatch('[0-9a-f]{7,40}',doc['revision']) and re.fullmatch('[0-9a-f]{64}',doc['apkSha256'])
           and doc['api']==35 and doc['abi']=='x86_64','Build metadata')
     check(doc['summary']==summary(doc['runs']), 'Aggregate mismatch')

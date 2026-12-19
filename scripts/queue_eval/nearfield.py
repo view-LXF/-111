@@ -5,10 +5,10 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import statistics
-import re
 import wave
 
 from paired_phone import ROOT, PACKAGE, phone, identity, check, read
+from phone_measurement import bounded, check_device, check_measurement, unsigned
 
 SAMPLES = ROOT/'app/src/main/assets/demo_clips'
 CLIPS = ['control_a38','control_a380','control_b38','a38_noisy','control_38']
@@ -96,8 +96,7 @@ def summarize(rows):
 def audit(doc):
     """Recompute the de-identified table using packaged source WAVs. No mic or ADB."""
     check(set(doc)=={'device','target','uniqueSourceClips','summary','rows'}, 'Unexpected top-level field')
-    check(set(doc['device'])=={'model','api','abi','apkSha256','device'} and
-          re.fullmatch('[a-f0-9]{64}',doc['device']['apkSha256']), 'Device metadata')
+    check_device(doc['device'])
     rows=doc['rows']
     check(doc['target']=='A38' and doc['uniqueSourceClips']==len(set(CLIPS)), 'Coverage')
     expected=[(block,strict,i,clip) for block,strict,clips in SCHEDULE for i,clip in enumerate(clips)]
@@ -108,15 +107,12 @@ def audit(doc):
         check((r['block'],r['order'],r['clip'])==(block,i,clip) and r['strict'] is strict
               and r['positive'] is (clip in LABELS),'Trial order or label')
         check(sha256((SAMPLES/(clip+'.wav')).read_bytes()).hexdigest()==r['wavSha256'], 'Audio source')
-        check(all(type(r[k]) is int and r[k]>=0 for k in
-                  ('cues','high','review','clipped','stream_ms','review_ms','total_ms')) and
-              r['total_ms']==r['stream_ms']+r['review_ms'] and r['pss_kib']>0 and
-              r['capture_ms']>0 and r['speaker_ms']>0 and r['clipped']<=112000 and
-              0<=r['active']<=r['frames']==140 and r['max_frame_ms']>=0,'Timing or count')
-        check(all(-91<=r[k]<=0 for k in ('floor_dbfs','max_dbfs')), 'Invalid dBFS')
-        stream='AUTO' if r['cues']+r['high'] else 'REVIEW' if r['review'] else 'MISS'
-        check(r['stream']==stream and (r['path']=='none' or stream=='MISS') and
-              r['decision']==(stream if r['path'] in ('none','timeout') else 'REVIEW'),'Decision')
+        check_measurement(r, strict)
+        check(all(unsigned(r[k]) for k in ('clipped','speaker_ms','capture_ms','order')) and
+              type(r['input_type']) is int and r['input_type'] >= -1 and
+              r['capture_ms'] > 0 and r['speaker_ms'] > 0 and r['clipped'] <= 112000 and
+              r['frames'] == 140, 'Capture timing or count')
+        check(all(bounded(r[k], -91, 0) for k in ('floor_dbfs','max_dbfs')), 'Invalid dBFS')
     check(summarize(rows)==doc['summary'],'Summary changed')
 
 

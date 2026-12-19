@@ -7,6 +7,7 @@ import json
 import android_score as scores
 import paired_phone as runner
 import nearfield as air
+import emulator
 
 
 class PairValidation(unittest.TestCase):
@@ -26,7 +27,7 @@ class PairValidation(unittest.TestCase):
                 records.append(dict(event='result',mode='offline',suite=arm.suite,i=i,id=c['id'],
                     strictQueue=arm.strict,letterReview=False,wavSha256=c['audioSha256'].lower(),
                     target=c['target'],decision=decision,stream=decision,path='none',
-                    cues=0,high=high,review=0,frames=110,active=26,first_input_ms=-1,
+                    cues=0,high=high,review=0,frames=110,active=26,first_input_ms=3500 if high else -1,
                     input_ms=1300,audio_ms=5500,total_ms=6,stream_ms=5,review_ms=1,
                     pss_kib=22,max_frame_ms=3,primary='never publish',host_time='private'))
             records.extend([dict(event='instrument',text='INSTRUMENTATION_CODE: -1'),dict(event='end',battery='')])
@@ -67,6 +68,54 @@ class PairValidation(unittest.TestCase):
         with self.assertRaises(ValueError):
             runner.validate(path,arm)
 
+    def test_public_pair_rejects_bad_values_even_when_summary_recomputed(self):
+        original = scores.score(self.folder, 'holdout', 1)
+        for update in (
+            dict(first_input_ms={'host_time': 'private'}),
+            dict(first_input_ms=5501),
+            dict(first_input_ms=True),
+            dict(path='typo', decision='REVIEW'),
+            dict(path='dialect', decision='REVIEW', review_ms=6001, total_ms=6006),
+            dict(path='timeout'),
+            dict(path='queue_retry', decision='REVIEW'),
+            dict(path='queue_prefix', decision='REVIEW'),
+            dict(review_ms=6050, total_ms=6055)
+        ):
+            with self.subTest(update=update):
+                doc=json.loads(json.dumps(original))
+                doc['rows'][0]['baseline'].update(update)
+                doc.update(scores.summarize(doc['rows']))
+                with self.assertRaises(ValueError):
+                    scores.audit(doc)
+        # The original protocol accepts a review completed exactly at the limit.
+        row=original['rows'][0]['baseline']
+        row.update(path='dialect',decision='REVIEW',review_ms=6000,total_ms=6005)
+        original.update(scores.summarize(original['rows']))
+        scores.audit(original)
+        row.update(path='timeout',decision='MISS',review_ms=6001,total_ms=6006)
+        original.update(scores.summarize(original['rows']))
+        scores.audit(original)
+
+    def test_android_metadata_and_emulator_are_allowlisted(self):
+        data = scores.score(self.folder,'holdout',1)
+        for mapping,key,value in ((data['device'],'model',{'serial':'private'}),
+                                  (data['device'],'abi','x86_64/private'),
+                                  (data['device'],'api',False),
+                                  (data['runs'][0],'batteryC',[22,{'private':1}]),
+                                  (data['runs'][0],'batteryC',[float('nan'),31])):
+            with self.subTest(key=key):
+                old=mapping[key]
+                mapping[key]=value
+                with self.assertRaises(ValueError):
+                    scores.audit(data)
+                mapping[key]=old
+        doc=runner.read(runner.ROOT/'docs/experiments/emulator/results.json')
+        for obj in (doc,doc['runs'][0],doc['runs'][0]['resources']):
+            obj['host_time']='private'
+            with self.assertRaises(ValueError):
+                emulator.audit(doc)
+            del obj['host_time']
+
     def test_air_summary_does_not_need_microphone(self):
         rows=[]
         for block,strict,clips in air.SCHEDULE:
@@ -82,12 +131,18 @@ class PairValidation(unittest.TestCase):
         air.audit(doc)
         self.assertEqual(len(doc['summary']['baseline']['quietOrLowContrast']),10)
         for k,v in [('primary','private'),('clip','wrong'),('positive',False),('decision','AUTO'),
+                    ('first_input_ms',{'private':1}),('input_type',{'private':1}),('max_dbfs',True),
                     ('speaker_ms',0),('active',141),('max_dbfs',2),('total_ms',55),('strict',True),('wavSha256','0'*64)]:
             with self.subTest(k=k):
                 changed=json.loads(json.dumps(doc))
                 changed['rows'][0][k]=v
                 with self.assertRaises(ValueError):
                     air.audit(changed)
+        altered=json.loads(json.dumps(doc))
+        altered['rows'][0].update(path='mystery',decision='REVIEW')
+        altered['summary']=air.summarize(altered['rows'])
+        with self.assertRaises(ValueError):
+            air.audit(altered)
         doc['summary']['baseline']['positive']['MISS']=0
         with self.assertRaises(ValueError):
             air.audit(doc)

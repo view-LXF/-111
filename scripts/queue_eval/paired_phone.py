@@ -9,6 +9,7 @@ import re
 import subprocess
 
 from report import check, read, RUNS
+from phone_measurement import check_measurement
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = 'com.echoguard.app.experiment'
@@ -70,13 +71,8 @@ def validate(path, arm):
     for actual, sample in zip(data, selected):
         check(actual['id']==sample['id'] and actual['target']==sample['target'] and
               actual['wavSha256']==sample['audioSha256'].lower(), 'Sample mismatch at '+sample['id'])
-        check(actual['input_ms']>0 and actual['audio_ms']-actual['input_ms']==4200 and
-              actual['total_ms']==actual['stream_ms']+actual['review_ms'] and
-              actual['pss_kib']>0 and actual['frames']>=actual['active']>=0, 'Invalid measurement')
-        stream = 'AUTO' if actual['high']+actual['cues'] else 'REVIEW' if actual['review'] else 'MISS'
-        check(actual['stream']==stream, 'Incorrect stream action')
-        final = 'REVIEW' if actual['path'] not in ('none','timeout') else stream
-        check(final==actual['decision'] and (actual['path']=='none' or stream=='MISS'), 'Decision mismatch')
+        check(actual['input_ms'] > 0 and actual['audio_ms'] - actual['input_ms'] == 4200, 'Invalid padding')
+        check_measurement(actual, arm.strict)
         check(actual['letterReview'] is False and actual['mode']=='offline', 'Unexpected treatment')
     return ready, data, (records[0]['battery'], records[-1]['battery'])
 

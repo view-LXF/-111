@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from statistics import median
 from paired_phone import manifest, schedule, validate, check, read
+from phone_measurement import bounded, check_device, check_measurement, unsigned
 
 METRICS = ('stream_ms','review_ms','total_ms','pss_kib','max_frame_ms')
 KEEP = ('decision','stream','path','cues','high','review','frames','active','first_input_ms',*METRICS)
@@ -95,8 +96,7 @@ def audit(doc):
     check(set(doc)=={'device','stage','complete','runs','groups','performance','rows'}, 'Unexpected public field')
     check(doc['stage'] in ('holdout','development') and type(doc['complete']) is bool, 'Study metadata')
     info=doc['device']
-    check(set(info)=={'model','api','abi','apkSha256','device'} and info['device'] in ('phone','emulator')
-          and re.fullmatch('[a-f0-9]{64}',info['apkSha256']), 'Device metadata')
+    check_device(info)
     expected = schedule(doc['stage'])
     runs = doc['runs']
     check(len(runs)>0 and len(runs)%2==0 and len(runs)<=len(expected)
@@ -104,7 +104,10 @@ def audit(doc):
     exp = []
     for record,arm in zip(runs,expected):
         check(set(record)=={'suite','start','count','policy','init_ms','ready_pss_kib','batteryC','privateLogSha256'}
-              and record['init_ms']>=0 and record['ready_pss_kib']>0 and len(record['batteryC'])==2
+              and unsigned(record['init_ms']) and unsigned(record['ready_pss_kib']) and record['ready_pss_kib']>0
+              and unsigned(record['start']) and unsigned(record['count'])
+              and isinstance(record['batteryC'],list) and len(record['batteryC'])==2
+              and all(t is None or bounded(t,-100,150) for t in record['batteryC'])
               and re.fullmatch('[a-f0-9]{64}',record['privateLogSha256']), 'Invalid public run record')
         check((record['suite'],record['start'],record['count'],record['policy'])==
               (arm.suite,arm.start,arm.size,'guard' if arm.strict else 'baseline'),'Block schedule')
@@ -121,16 +124,12 @@ def audit(doc):
               row['wavSha256']==c['audioSha256'].lower() and row['kind']==c['kind']
               and row['positive']==c['kind'].startswith('pos') and row['target']==c['target']
               and row['scene']==c.get('scene',c['kind'].split('_',1)[-1]), 'Pair metadata')
-        check(row['audio_ms']==row['input_ms']+4200 and row['input_ms']>0, 'Padding')
+        check(unsigned(row['audio_ms']) and unsigned(row['input_ms']) and unsigned(row['i'])
+              and row['audio_ms']==row['input_ms']+4200 and row['input_ms']>0, 'Padding')
         for a in ARMS:
             m=row[a]
-            check(set(m)==set(KEEP) and all(type(m[k]) is int and m[k]>=0 for k in
-                ('cues','high','review','frames','active',*METRICS)),'Unexpected measurement or invalid count')
-            check(m['stream']==('AUTO' if m['cues']+m['high'] else 'REVIEW' if m['review'] else 'MISS')
-                  and m['decision']==(m['stream'] if m['path'] in ('none','timeout') else 'REVIEW')
-                  and (m['path']=='none' or m['stream']=='MISS'), 'Decision')
-            check(m['stream_ms']+m['review_ms']==m['total_ms'] and m['pss_kib']>0 and
-                  all(m[k]>=0 for k in METRICS) and m['frames']>=m['active']>=0, 'Metrics')
+            check(set(m)==set(KEEP),'Unexpected measurement')
+            check_measurement(m, a == 'guard')
     check(all(doc[k]==v for k,v in summarize(rows).items()),'Summary has changed')
 
 
