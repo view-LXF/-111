@@ -83,4 +83,43 @@ class HotwordSemanticParserTest {
         assertTrue(items.map { it.keyword }.toSet() == setOf("G123", "12B检票口"))
         assertTrue(items.all { it.category == TaskCategory.STATION_GATE })
     }
+
+    private fun keywords(s: String) = HotwordSemanticParser.parse(s).map { it.keyword }
+
+    @Test fun receiptQuantityIsNotAPickupCode() {
+        val ocr = "取餐码: A38\n商品: 多肉葡萄(少冰少甜) x1\n商品：果茶 X 2"
+        assertTrue(keywords(ocr).toString(), keywords(ocr) == listOf("A38"))
+        assertTrue(keywords("取餐码：A38\n奶茶\nx1") == listOf("A38"))
+        assertTrue(keywords("取餐号：X1\n果茶 x2") == listOf("X1"))
+        assertTrue(keywords("X38") == listOf("X38"))
+        assertTrue(keywords("x1") == listOf("X1"))
+    }
+
+    @Test fun railwayInstructionsAreNotNames() {
+        val rail = "G7012 上海站 -> 南京南站\n检票口: 12B\n候车提醒: 请注意站台及检票口变更广播"
+        val expected = setOf("G7012", "上海站", "南京南站", "12B检票口")
+        assertTrue(keywords(rail).toString(), keywords(rail).toSet() == expected)
+        assertTrue(keywords("请注意站台\n请留意站内广播\n请在站外等候").isEmpty())
+        assertTrue("上海虹桥站" in keywords("上海虹桥站 站台 3"))
+        assertTrue("深圳北站" in keywords("深圳北站站台 2"))
+    }
+
+    @Test fun completeLabelledQueueNumberCanHaveFiveDigits() {
+        assertTrue(keywords("取件码：D02184") == listOf("D02184"))
+        assertTrue(keywords("取餐号：A123456").isEmpty())
+        assertTrue(keywords("排号：Ａ０３８") == listOf("A038"))
+        assertTrue(keywords("检票口：１２Ｂ") == listOf("12B检票口"))
+    }
+
+    @Test fun distinguishTrainFromQueueOnlyWhenInputIsAmbiguous() {
+        for (word in listOf("D27", "c09", "Ｋ１５", " G7012 ", "Z1")) {
+            assertTrue(word, HotwordSemanticParser.ambiguousTravelCode(word))
+        }
+        for (word in listOf("A38", "12B检票口", "C12345", "MU5101", "D27号", "D-38", "B106")) {
+            assertTrue(word, !HotwordSemanticParser.ambiguousTravelCode(word))
+        }
+        assertTrue(HotwordSemanticParser.prefixCaution("Ｄ２７号")!!.contains("第"))
+        assertTrue(HotwordSemanticParser.prefixCaution("h-001")!!.contains("H"))
+        assertTrue(HotwordSemanticParser.prefixCaution("HR 服务") == null)
+    }
 }

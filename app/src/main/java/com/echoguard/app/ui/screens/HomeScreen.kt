@@ -47,7 +47,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.echoguard.app.core.domain.MonitoringMode
-import com.echoguard.app.core.domain.HotwordSemanticParser.quickCategory
+import com.echoguard.app.core.domain.HotwordSemanticParser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
@@ -148,6 +148,7 @@ fun HomeScreen(
     val list = rememberLazyListState()
 
     var quickInput by rememberSaveable { mutableStateOf("") }
+    var ambiguousCode by rememberSaveable { mutableStateOf<String?>(null) }
     var defaultCategory by rememberSaveable { mutableStateOf(TaskCategory.QUEUE_NUMBER) }
     var sceneTitle by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
@@ -214,14 +215,21 @@ fun HomeScreen(
         }
     }
 
+    fun addConfirmedCode(code: String, category: TaskCategory) {
+        addQuick(code, category, category.defaultTtlMinutes)
+        ambiguousCode = null
+        quickInput = ""
+        Toast.makeText(ctx, "已添加「$code」", Toast.LENGTH_SHORT).show()
+    }
+
     val submitQuickInput: () -> Unit = {
-        val kw = quickInput.trim()
-        if (kw.isNotEmpty()) {
+        val raw = quickInput.trim()
+        if (raw.isNotEmpty()) {
             focus.clearFocus()
-            val cat = quickCategory(kw)
-            addQuick(kw, cat, cat.defaultTtlMinutes)
-            quickInput = ""
-            Toast.makeText(ctx, "已添加监听词：$kw", Toast.LENGTH_SHORT).show()
+            val category = HotwordSemanticParser.quickCategory(raw)
+            val code = if (category == TaskCategory.CUSTOM) raw else HotwordSemanticParser.halfWidthCode(raw)
+            if (HotwordSemanticParser.ambiguousTravelCode(code)) ambiguousCode = code.uppercase()
+            else addConfirmedCode(code, category)
         }
     }
 
@@ -345,6 +353,13 @@ fun HomeScreen(
                     onRemoveTask = { onRemoveTasks(listOf(it)) },
                     onClearAll = { confirmClear = true }
                 )
+            }
+
+            val cautions = targets.active.filter { it.category == TaskCategory.QUEUE_NUMBER }
+                .mapNotNull { HotwordSemanticParser.prefixCaution(it.keyword) }.distinct()
+            if (cautions.isNotEmpty()) item("prefix_caution") {
+                Text(if (cautions.size == 1) cautions.first() else "D 和 H 的读音容易混淆，请同时留意现场叫号屏。",
+                    color = c.textSecondary, fontSize = if (elder) 16.sp else 13.sp, lineHeight = 21.sp)
             }
 
             // ==================== 2. 输入 + 识票模块（标准双列 7:5 / 长辈极简卡） ====================
@@ -740,11 +755,33 @@ fun HomeScreen(
         }
     }
 
+    ambiguousCode?.let { code ->
+        AlertDialog(
+            onDismissRequest = { ambiguousCode = null },
+            title = { Text("你在等 $code 的什么提醒？") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("同一串字母和数字既可能是排号，也可能是车次。")
+                    HotwordSemanticParser.prefixCaution(code)?.let { Text(it, color = c.textSecondary) }
+                    TextButton(onClick = { addConfirmedCode(code, TaskCategory.QUEUE_NUMBER) },
+                        modifier = Modifier.fillMaxWidth()) { Text("取餐或就诊排号（60 分钟）") }
+                    TextButton(onClick = { addConfirmedCode(code, TaskCategory.STATION_GATE) },
+                        modifier = Modifier.fillMaxWidth()) { Text("列车车次（180 分钟）") }
+                }
+            },
+            confirmButton = { TextButton(onClick = { ambiguousCode = null }) { Text("返回修改") } }
+        )
+    }
+
     if (confirmClear && state.tasks.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text("清空全部 ${state.tasks.size} 个监听词？") },
-            text = { Text(if (listening) "清空后麦克风仍会监听环境声。" else "将移除所有监听词，包括已暂停的词。") },
+            text = { Text(when {
+                !listening -> "将移除所有监听词，包括已暂停的词。"
+                state.monitoringMode.endsWithoutTasks -> "安静等候将结束，麦克风会停止监听，回放缓存也会清空。"
+                else -> "清空后麦克风仍会监听环境声。"
+            }) },
             confirmButton = { TextButton(onClick = {
                 confirmClear = false
                 onRemoveTasks(state.tasks)

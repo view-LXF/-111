@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echoguard.app.core.domain.ExtractedTaskCandidate
+import com.echoguard.app.core.domain.HotwordSemanticParser
 import com.echoguard.app.core.domain.TaskCategory
 import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.state.EchoGuardRepository
@@ -128,12 +129,16 @@ internal fun TaskComposer(
     val permanent = category == TaskCategory.PERSONAL_NAME
     val ttl = if (permanent) null else minutes.toIntOrNull()?.takeIf { it in 1..1440 }
     val allowed = state.scenarioControl.allows(category)
-    val duplicate = state.tasks.any { it.id != initial?.id && it.keyword.equals(keyword.trim(), true) }
+    val word = when (category) {
+        TaskCategory.QUEUE_NUMBER, TaskCategory.STATION_GATE -> HotwordSemanticParser.halfWidthCode(keyword.trim())
+        else -> keyword.trim()
+    }
+    val duplicate = state.tasks.any { it.id != initial?.id && it.keyword.equals(word, true) }
     val valid = keyword.isNotBlank() && (permanent || ttl != null)
     val submit: () -> Unit = {
         if (valid) {
             focus.clearFocus()
-            onSave(keyword.trim(), category, ttl)
+            onSave(word, category, ttl)
             if (inline) keyword = ""
         }
     }
@@ -271,6 +276,9 @@ internal fun TaskComposer(
                 shape = fieldShape
             )
         }
+        if (category == TaskCategory.QUEUE_NUMBER) {
+            HotwordSemanticParser.prefixCaution(word)?.let { Text(it, color = c.textSecondary, fontSize = 14.sp) }
+        }
         if (duplicate) Text("已有相同内容，保存会合并任务并更新时长。", color = c.textSecondary, fontSize = 14.sp)
         if (!allowed) Text("此类别的提醒已关闭。保存后请到设置开启。", color = c.amber, fontSize = 14.sp)
         Button(onClick = submit, enabled = valid, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
@@ -292,7 +300,7 @@ internal fun TaskComposer(
         }
         if (remaining.size > 1 && onSaveAndContinue != null) {
             TextButton(enabled = valid, onClick = {
-                onSaveAndContinue(keyword.trim(), category, ttl)
+                onSaveAndContinue(word, category, ttl)
                 done = done + selected
                 select(remaining.first { it != selected })
             }) { Text("保存并核对下一项") }
