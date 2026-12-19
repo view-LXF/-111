@@ -24,22 +24,31 @@ object NoiseReviewPipeline {
         transcribe: (ShortArray) -> String, alternatives: (ShortArray) -> List<String>,
         queueDecoder: ((ShortArray) -> String)? = null,
         strictQueue: Boolean = false, dialectText: String = "",
-        letterReview: Boolean = false, retryDecoder: ((ShortArray) -> String)? = null): NoiseReviewResult {
+        letterReview: Boolean = false, retryDecoder: ((ShortArray) -> String)? = null,
+        mayContinue: () -> Boolean = { true }): NoiseReviewResult {
+        if (!mayContinue()) return NoiseReviewResult(path = "cancelled")
         if (strictQueue && QueueDelivery.skipNoise(primary, tasks, now, letterReview))
             return NoiseReviewResult(path = "contradiction")
+        // A native call already in progress has to finish. Never start the next one for
+        // a stopped session or let a result past the deadline after a long decode.
         val filtered = NoiseReviewFilter.process(raw)
         return try {
             val inputs = Inputs(
-                cleanedText = { transcribe(filtered) },
-                rawCandidates = { alternatives(raw) },
-                cleanCandidates = { alternatives(filtered) },
-                fixed = queueDecoder?.let { decode -> { clean -> decode(if (clean) filtered else raw) } },
+                cleanedText = { if (mayContinue()) transcribe(filtered) else "" },
+                rawCandidates = { if (mayContinue()) alternatives(raw) else emptyList() },
+                cleanCandidates = { if (mayContinue()) alternatives(filtered) else emptyList() },
+                fixed = queueDecoder?.let { decode -> { clean ->
+                    if (mayContinue()) decode(if (clean) filtered else raw) else ""
+                } },
                 retry = retryDecoder?.let { decode -> {
-                    val slower = QueueRetryAudio.slower(filtered)
-                    try { decode(slower) } finally { slower.fill(0) }
+                    if (!mayContinue()) "" else {
+                        val slower = QueueRetryAudio.slower(filtered)
+                        try { if (mayContinue()) decode(slower) else "" } finally { slower.fill(0) }
+                    }
                 } }
             )
-            decide(primary, tasks, now, strictQueue, dialectText, inputs, letterReview)
+            val result = decide(primary, tasks, now, strictQueue, dialectText, inputs, letterReview)
+            if (mayContinue()) result else NoiseReviewResult(path = "cancelled")
         } finally { filtered.fill(0) }
     }
 

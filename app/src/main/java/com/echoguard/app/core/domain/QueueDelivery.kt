@@ -32,6 +32,13 @@ internal object QueueDelivery {
         return match.copy(confidence = score, level = MatchLevel.FUZZY_SUSPECT)
     }
 
+    /** Quiet mode has no reference subtitles. A conflicting primary also blocks both
+     * DialectReviewPolicy branches, including corroboratesPrefix. Check *all* tasks before
+     * skipping that decoder, even if noise review itself is limited to eight numbers. */
+    fun skipQuietReview(mode: MonitoringMode, strict: Boolean, primary: String, tasks: List<WatchTask>,
+        now: Long, letterReview: Boolean): Boolean =
+        mode == MonitoringMode.QUIET_WAIT && strict && skipNoise(primary, tasks, now, letterReview)
+
     /** Skip only if every active task is blocked by all earlier and later noise-review paths.
      * The optional letter path can corroborate an ordinal, so it cannot take this shortcut. */
     fun skipNoise(primary: String, tasks: List<WatchTask>, now: Long, letterReview: Boolean): Boolean {

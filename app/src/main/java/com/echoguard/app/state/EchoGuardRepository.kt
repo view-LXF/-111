@@ -30,6 +30,7 @@ import com.echoguard.app.core.domain.QueueCallReview
 import com.echoguard.app.core.audio.NoiseReviewFilter
 import com.echoguard.app.core.domain.DialectReviewPolicy
 import com.echoguard.app.core.domain.BoundedReviewQueue
+import com.echoguard.app.core.domain.ReviewTiming
 import com.echoguard.app.core.domain.QueueNumberMatcher
 import com.echoguard.app.core.domain.QueueDelivery
 import java.util.concurrent.atomic.AtomicBoolean
@@ -753,13 +754,16 @@ class EchoGuardRepository(context: Context) {
             state.tasks.any { it == task && it.isActive && !it.isExpired() } &&
                 control.allows(task.category)
         }
+        val wallNow = System.currentTimeMillis()
+        if (QueueDelivery.skipQuietReview(state.monitoringMode, control.strictQueue, primary,
+                currentTasks, wallNow, control.useLetterReview)) return
         val numeric = currentTasks.filter { QueueNumberMatcher.isNumberTask(it) }.take(8)
         val now = android.os.SystemClock.elapsedRealtime()
         val doDialect = control.enableDialectReview && dialectSpeechEngine.isReady &&
             (state.monitoringMode.showLiveText || currentTasks.any { it.id !in notifiedTaskIds })
         val doNoise = control.enableNoiseReview && numeric.any { it.id !in notifiedTaskIds } &&
-            now - lastNoiseReviewAt >= 8000 && !(control.strictQueue &&
-                QueueDelivery.skipNoise(primary, numeric, System.currentTimeMillis(), control.useLetterReview))
+            ReviewTiming.canStartNoise(lastNoiseReviewAt, now) && !(control.strictQueue &&
+                QueueDelivery.skipNoise(primary, numeric, wallNow, control.useLetterReview))
         if ((!doDialect && !doNoise) || !scope.isActive) return
         val raw = audioBuffer.readRange(maxOf(start, frame.endSample - 120_000), frame.endSample)
         if (raw.size < 8_000) { raw.fill(0); return }
@@ -791,7 +795,7 @@ class EchoGuardRepository(context: Context) {
     private fun runSupplementaryReview(request: SupplementaryRequest) {
         fun stillRelevant(): Boolean = scope.isActive && request.generation == noiseReviewGeneration.get() &&
             request.session == captureSession && _uiState.value.isMonitoring &&
-            android.os.SystemClock.elapsedRealtime() - request.queuedAt <= 12_000
+            ReviewTiming.fresh(request.queuedAt, android.os.SystemClock.elapsedRealtime())
         if (!stillRelevant()) return
         val handled = request.notifiedTaskIds.toMutableSet()
         val strict = _uiState.value.scenarioControl.strictQueue
@@ -812,7 +816,7 @@ class EchoGuardRepository(context: Context) {
                     dispatchSpeechMatchEvent(match.task, dialectText, match.confidence, MatchLevel.FUZZY_SUSPECT,
                         DataProvenance.REAL_DEVICE_SENSOR, request.raw.copyOf(), "方言辅助识别，仅供核对",
                         expectedCaptureSession = request.session, expectedReviewGeneration = request.generation,
-                        expectedReviewEndSample = request.endSample)
+                        expectedReviewEndSample = request.endSample, reviewQueuedAt = request.queuedAt)
                     handled.add(match.task.id)
                 }
             }
@@ -824,6 +828,7 @@ class EchoGuardRepository(context: Context) {
                     speechEngine::transcribePrimaryPcm, speechEngine::transcribePrimaryAlternatives,
                     speechEngine::transcribeQueueCall, strictQueue = strict, dialectText = dialectText,
                     letterReview = _uiState.value.scenarioControl.useLetterReview,
+                    mayContinue = ::stillRelevant,
                     retryDecoder = { samples ->
                         if (stillRelevant() && request.useDialect && _uiState.value.scenarioControl.enableDialectReview)
                             dialectSpeechEngine.transcribe(samples) else ""
@@ -834,7 +839,7 @@ class EchoGuardRepository(context: Context) {
                         DataProvenance.REAL_DEVICE_SENSOR, request.raw.copyOf(),
                         review.label,
                         expectedCaptureSession = request.session, expectedReviewGeneration = request.generation,
-                        expectedReviewEndSample = request.endSample)
+                        expectedReviewEndSample = request.endSample, reviewQueuedAt = request.queuedAt)
                     if (dispatched) _uiState.update { it.copy(noiseReviewMatches = it.noiseReviewMatches + 1) }
                 }
             } finally { _uiState.update { it.copy(isNoiseReviewRunning = false) } }
@@ -846,7 +851,7 @@ class EchoGuardRepository(context: Context) {
         val now = android.os.SystemClock.elapsedRealtime()
         if (!scope.isActive || request.session != captureSession || request.generation != noiseReviewGeneration.get() ||
             !_uiState.value.isMonitoring || !_uiState.value.scenarioControl.enableNoiseReview ||
-            now - request.queuedAt > 12_000 || now - lastNoiseReviewAt < 8000) return false
+            !ReviewTiming.fresh(request.queuedAt, now) || !ReviewTiming.canStartNoise(lastNoiseReviewAt, now)) return false
         lastNoiseReviewAt = now
         _uiState.update { it.copy(isNoiseReviewRunning = true, noiseReviewAttempts = it.noiseReviewAttempts + 1) }
         return true
@@ -864,7 +869,8 @@ class EchoGuardRepository(context: Context) {
         expectedCaptureSession: Long? = null,
         expectedDemoGeneration: Long? = null,
         expectedReviewGeneration: Long? = null,
-        expectedReviewEndSample: Long? = null
+        expectedReviewEndSample: Long? = null,
+        reviewQueuedAt: Long? = null
     ): Boolean {
         if (provenance == DataProvenance.REAL_DEVICE_SENSOR &&
             _uiState.value.tasks.none { it.id == task.id && it.isActive && !it.isExpired() }) {
@@ -878,6 +884,7 @@ class EchoGuardRepository(context: Context) {
         if ((expectedCaptureSession != null && expectedCaptureSession != captureSession) ||
             (expectedDemoGeneration != null && expectedDemoGeneration != demoGeneration.get()) ||
             (expectedReviewGeneration != null && expectedReviewGeneration != noiseReviewGeneration.get()) ||
+            (reviewQueuedAt != null && !ReviewTiming.fresh(reviewQueuedAt, android.os.SystemClock.elapsedRealtime())) ||
             (provenance == DataProvenance.REAL_DEVICE_SENSOR && _uiState.value.tasks.none {
                 it === task && it.isActive && !it.isExpired() && _uiState.value.scenarioControl.allows(it.category)
             })) { rawClip.fill(0); enhancedClip.fill(0); return false }
@@ -1703,7 +1710,7 @@ class EchoGuardRepository(context: Context) {
         if (expectedSession != captureSession || expectedGeneration != noiseReviewGeneration.get() ||
             !_uiState.value.isMonitoring || !_uiState.value.monitoringMode.showLiveText ||
             !_uiState.value.scenarioControl.enableDialectReview ||
-            android.os.SystemClock.elapsedRealtime() - queuedAt > 12_000) return
+            !ReviewTiming.fresh(queuedAt, android.os.SystemClock.elapsedRealtime())) return
         val now = System.currentTimeMillis()
         _uiState.update { state ->
             val entry = SubtitleEntryWithMeta(UUID.randomUUID().toString(), text, now, true, DataProvenance.REAL_DEVICE_SENSOR)

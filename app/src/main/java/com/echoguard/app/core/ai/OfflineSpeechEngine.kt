@@ -230,10 +230,11 @@ class OfflineSpeechEngine {
             while (offset < pcm.size) {
                 val end = minOf(offset + 1600, pcm.size)
                 val frame = pcm.copyOfRange(offset, end)
-                if (rec.acceptWaveForm(frame, frame.size)) {
-                    extractJsonField(rec.result, "text").takeIf { it.isNotBlank() }?.let(parts::add)
-                }
-                frame.fill(0)
+                try {
+                    if (rec.acceptWaveForm(frame, frame.size)) {
+                        extractJsonField(rec.result, "text").takeIf { it.isNotBlank() }?.let(parts::add)
+                    }
+                } finally { frame.fill(0) }
                 offset = end
             }
             extractJsonField(rec.finalResult, "text").takeIf { it.isNotBlank() }?.let(parts::add)
