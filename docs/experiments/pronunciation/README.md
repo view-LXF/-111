@@ -7,3 +7,29 @@
 - 总计 192 个真叫号条件和 24 个序数干扰条件。合成后、解码前校验发现 D 的两种输入方式在所有 24 组配对中都生成相同 WAV。按文件 SHA-256 去重，只解码 192 个不同文件。逐个保留相同声音对应的条件标签。报告同时列条件数和去重数，不能把相同文件当成额外独立证据。
 - 对每个去重的真叫号再分别换成 3 个同数字异前缀和 1 个相邻号码，复用同一转写，测量换目标时的误提示。它们是反事实判断，不能计作新增语音。
 - 分组比较完整提示数、自动与人工核对、序数误提示和反事实误提示。没有真人喇叭、麦克风和跨设备行为。录音标签依据合成输入，未经真人发音验收。
+
+## 观察结果
+
+| 去重后的真叫号 | 语音数 | 上版有提示 | 严格自动 | 严格核对 | 严格漏检 |
+|---|---:|---:|---:|---:|---:|
+| A | 48 | 25 | 8 | 16 | 24 |
+| B | 48 | 39 | 10 | 25 | 13 |
+| D | 24 | 21 | 0 | 6 | 18 |
+| H | 48 | 19 | 0 | 4 | 44 |
+| 合计 | 168 | 104 | 18 | 51 | 99 |
+
+严格版提示 69/168，上版 104/168，损失 35 条。按读法分，带单位数字从 62/84 降至 33/84，逐字读号从 42/84 降至 36/84。若将完全重合的 D 号以两个条件计，真叫号从 125/192 降至 75/192。主结论使用去重口径。
+
+- 24 段序数干扰中，上版 21 条误核对，严格版 1 条误核对，均无误自动。不能直接把“第”改写为 D。
+- 504 次同数字异前缀复算中，上版 1 次误自动、165 次误核对，严格版 1 次误自动、0 次误核对。剩余的误自动出现在 H48 的中文近音读法上，主转写把它读成 A48。168 次相邻号复算从 18 次误核对降至 0。
+- A 的两种合成方式差异很大。拉丁字母输入 0/24 给出提示，中文近音 24/24。有的合成器会把拉丁字母读成与中文近音截然不同的发音。不能把差异全部归因于规则，更不能把它解释成真人用户的结果。
+
+## 重放
+
+在工程根目录中运行。Windows 依赖安装见排号实验说明。可跳过语音生成和解码，直接用现成的 observations.json 执行最后一步。score.json 包含逐条件、去重和换目标后的结果。
+
+~~~powershell
+python scripts/queue_eval/crossed.py --folder benchmark-audio/crossed
+python scripts/queue_eval/capture.py --runtime benchmark-runtime --corpus benchmark-audio/crossed --manifest docs/experiments/pronunciation/unique.json --output app/build/crossed-observations.json
+python scripts/queue_eval/cross_score.py --observations docs/experiments/pronunciation/observations.json --output app/build/crossed-check.json
+~~~
