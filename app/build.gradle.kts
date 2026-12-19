@@ -3,6 +3,12 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// The jury build must never inherit debug-only instrumentation, launchers, or audio fixtures.
+// Keeping -PexperimentAssets separate preserves the opt-in, isolated experiment package.
+val national = providers.gradleProperty("nationalInstall").orNull == "true"
+val research = providers.gradleProperty("experimentAssets").orNull == "true"
+val demoOnly = national && !research
+
 android {
     namespace = "com.echoguard.app"
     compileSdk = 35
@@ -22,13 +28,11 @@ android {
 
     // Separate install and launcher name for paired field trials.
     val paired = providers.gradleProperty("competitionInstall").orNull == "true"
-    val national = providers.gradleProperty("nationalInstall").orNull == "true"
     require(!(national && paired)) { "Choose only one of nationalInstall and competitionInstall" }
     // Explicitly opt in to local research audio. Never add it to a normal APK.
-    val research = providers.gradleProperty("experimentAssets").orNull == "true"
     when {
         research -> sourceSets["debug"].res.srcDir("src/experiment/res")
-        national -> sourceSets["debug"].res.srcDir("src/national/res")
+        demoOnly -> sourceSets["debug"].setRoot("src/national")
         paired -> sourceSets["debug"].res.srcDir("src/competition/res")
     }
     if (research) {
@@ -137,6 +141,8 @@ dependencies {
     implementation("com.belerweb:pinyin4j:2.5.1")
 
     testImplementation("junit:junit:4.13.2")
-    debugImplementation("androidx.compose.ui:ui-tooling")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    if (!demoOnly) {
+        debugImplementation("androidx.compose.ui:ui-tooling")
+        debugImplementation("androidx.compose.ui:ui-test-manifest")
+    }
 }
