@@ -62,7 +62,7 @@ internal fun OpeningFrame(t: Float, skip: () -> Unit) {
             }, verticalAlignment = Alignment.CenterVertically) {
                 PixelIcon(Motif.Lantern, modifier = Modifier.size(44.dp, 54.dp))
                 Spacer(Modifier.width(8.dp))
-                PixelIcon(Motif.Seal, c.textPrimary, Modifier.size(102.dp, 48.dp), description = "听界")
+                PixelIcon(Motif.Seal, Modifier.size(102.dp, 48.dp), c.textPrimary, description = "听界")
             }
             Spacer(Modifier.height(30.dp))
             Canvas(Modifier.widthIn(max = 490.dp).fillMaxWidth(.94f).aspectRatio(2.25f)) {

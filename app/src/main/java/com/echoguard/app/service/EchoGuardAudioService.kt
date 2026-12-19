@@ -18,6 +18,9 @@ import android.media.MediaRecorder
 import android.media.audiofx.AutomaticGainControl
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
+import com.echoguard.app.core.domain.MonitoringMode
+import kotlinx.coroutines.delay
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.echoguard.app.EchoGuardApplication
@@ -44,6 +47,7 @@ import kotlinx.coroutines.launch
 class EchoGuardAudioService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var timerJob: Job? = null
     private var captureJob: Job? = null
     private var processingJob: Job? = null
     private var captureEpoch = 0L
@@ -90,7 +94,9 @@ class EchoGuardAudioService : Service() {
 
         startNotificationSyncLoop()
         startAudioCaptureLoop()
-        return START_STICKY
+        // 限时会话被系统回收后不能按默认的持续监听模式重启。
+        val mode = (application as EchoGuardApplication).repository.uiState.value.monitoringMode
+        return if (mode == MonitoringMode.CONTINUOUS) START_STICKY else START_NOT_STICKY
     }
 
     private fun startNotificationSyncLoop() {
@@ -100,10 +106,10 @@ class EchoGuardAudioService : Service() {
 
         notificationObserveJob = serviceScope.launch {
             repo.uiState
-                .map { it.tasks }
+                .map { it.tasks to it.scenarioControl }
                 .distinctUntilChanged()
-                .map { tasks ->
-                    tasks.filter { it.isActive && !it.isExpired() }.map { it.keyword }
+                .map { (tasks, control) ->
+                    tasks.filter { it.isActive && !it.isExpired() && control.allows(it.category) }.map { it.keyword }
                 }
                 .distinctUntilChanged()
                 .collect { activeKeywords ->
@@ -123,6 +129,22 @@ class EchoGuardAudioService : Service() {
         val epoch = ++captureEpoch
         repo.setMonitoringActive(true)
         val monitorToken = repo.captureSessionToken()
+        val deadline = repo.uiState.value.monitoringMode.deadline(SystemClock.elapsedRealtime())
+        timerJob?.cancel()
+        if (deadline != null) {
+            timerJob = serviceScope.launch(Dispatchers.Main) {
+                // elapsedRealtime 包含息屏休眠时间，切换页面或重复启动不会重置计时。
+                while (isActive) {
+                    val remaining = deadline - SystemClock.elapsedRealtime()
+                    if (remaining <= 0L) break
+                    delay(minOf(remaining, 1000L))
+                }
+                if (isActive && epoch == captureEpoch) {
+                    stopMonitoringInternal()
+                    stopSelf()
+                }
+            }
+        }
         val queue = Channel<EchoGuardRepository.CapturedFrame>(16, BufferOverflow.DROP_OLDEST) {
             if (repo.uiState.value.isMonitoring) repo.onProcessingFrameDropped()
         }
@@ -203,6 +225,8 @@ class EchoGuardAudioService : Service() {
 
     private fun stopMonitoringInternal() {
         captureEpoch++
+        timerJob?.cancel()
+        timerJob = null
         captureJob?.cancel()
         runCatching { activeRecorder?.stop() }
         captureJob = null

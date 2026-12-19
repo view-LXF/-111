@@ -63,8 +63,6 @@ private val TaskCategory.hint: String
 @Composable
 internal fun TaskSheet(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val c = EchoTheme.colors
-    val controlShape = echoControlShape()
-    val fieldShape = echoFieldShape()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -88,6 +86,7 @@ internal fun TaskSheet(title: String, onDismiss: () -> Unit, content: @Composabl
 internal fun TaskComposer(
     state: EchoGuardRepository.UiState,
     initial: WatchTask? = null,
+    defaultCategory: TaskCategory = TaskCategory.QUEUE_NUMBER,
     candidates: List<ExtractedTaskCandidate> = emptyList(),
     rawText: String = "",
     inline: Boolean = false,
@@ -104,7 +103,7 @@ internal fun TaskComposer(
     val remaining = candidates.indices.filterNot { it in done }
     var keyword by rememberSaveable { mutableStateOf(initial?.keyword ?: first?.keyword.orEmpty()) }
     var category by rememberSaveable {
-        mutableStateOf(initial?.category ?: first?.category ?: TaskCategory.QUEUE_NUMBER)
+        mutableStateOf(initial?.category ?: first?.category ?: defaultCategory)
     }
     var minutes by rememberSaveable {
         mutableStateOf((initial?.expiresAtMs?.let { remainingMinutesForEditor(it, System.currentTimeMillis()) }

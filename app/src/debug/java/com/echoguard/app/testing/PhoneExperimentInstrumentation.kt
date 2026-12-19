@@ -1,5 +1,6 @@
 package com.echoguard.app.testing
 
+import java.lang.ref.WeakReference
 import android.app.Activity
 import android.app.Instrumentation
 import android.app.NotificationManager
@@ -54,7 +55,8 @@ import kotlin.math.sqrt
 class PhoneExperimentActivity : Activity() {
     companion object {
         @Volatile
-        var current: PhoneExperimentActivity? = null
+        private var resumed = WeakReference<PhoneExperimentActivity>(null)
+        val current: PhoneExperimentActivity? get() = resumed.get()
     }
 
     lateinit var statusLabel: TextView
@@ -65,18 +67,18 @@ class PhoneExperimentActivity : Activity() {
         statusLabel = TextView(this).apply {
             textSize = 19f
             setPadding(64, 180, 64, 60)
-            text = "EchoGuard 真机评测 · 正在初始化离线模型"
+            setText(com.echoguard.app.R.string.experiment_initializing)
         }
         setContentView(statusLabel)
     }
 
     override fun onResume() {
         super.onResume()
-        current = this
+        resumed = WeakReference(this)
     }
 
     override fun onPause() {
-        current = null
+        if (current === this) resumed.clear()
         super.onPause()
     }
 }

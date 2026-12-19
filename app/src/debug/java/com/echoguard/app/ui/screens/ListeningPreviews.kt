@@ -39,7 +39,8 @@ private fun HomePreview(
             HomeScreen(
                 state = state, isDarkTheme = dark, onToggleMonitoring = {}, onReplay5s = {},
                 onCameraOcrClick = {}, onGalleryOcrClick = {}, onDismissOcrResult = {},
-                onAddTask = { _, _, _ -> }, onToggleTask = {}, onRemoveTask = {}, onOpenSettings = {}
+                onAddTask = { _, _, _ -> }, onToggleTask = {}, onRemoveTasks = {}, onOpenSettings = {},
+                onSelectMode = {}, onReplayEvent = {}
             )
         }
     }

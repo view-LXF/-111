@@ -1,5 +1,6 @@
 package com.echoguard.app
 
+import com.echoguard.app.ui.imageSampleSize
 import com.echoguard.app.ui.theme.EchoFontStyle
 import com.echoguard.app.ui.theme.EchoUiAppearance
 import com.echoguard.app.ui.theme.EchoVisualStyle
@@ -49,5 +50,12 @@ class ThemeStyleTest {
         assertEquals(40, EchoWpsPaletteHex.size)
         assertTrue(EchoFontStyle.fromKey("serif") == EchoFontStyle.SERIF)
         assertTrue(EchoWallpaperPreset.fromKey("sakura") == EchoWallpaperPreset.SAKURA)
+    }
+
+    @Test fun olderDevicesSubsampleBeforeLoadingLargeImages() {
+        assertEquals(1, imageSampleSize(1024, 1440))
+        assertEquals(2, imageSampleSize(2880, 1440))
+        assertEquals(4, imageSampleSize(4096, 1440))
+        assertEquals(4, imageSampleSize(8000, 2048))
     }
 }

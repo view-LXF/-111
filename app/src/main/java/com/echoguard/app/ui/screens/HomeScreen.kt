@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -34,7 +33,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.Mic
@@ -45,6 +44,10 @@ import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Train
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import com.echoguard.app.core.domain.MonitoringMode
+import com.echoguard.app.core.domain.HotwordSemanticParser.quickCategory
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
@@ -53,7 +56,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -100,7 +103,7 @@ private data class QuickSceneSpec(
     val elderTitle: String,
     val subtitle: String,
     val elderSubtitle: String,
-    val keyword: String,
+    val example: String,
     val category: TaskCategory,
     val icon: ImageVector,
     val iconBg: Color,
@@ -128,7 +131,9 @@ fun HomeScreen(
     onAddTask: (String, TaskCategory, Int?) -> Unit,
     onUpdateTask: (String, String, TaskCategory, Int?) -> Unit = { _, kw, cat, ttl -> onAddTask(kw, cat, ttl) },
     onToggleTask: (String) -> Unit,
-    onRemoveTask: (String) -> Unit,
+    onRemoveTasks: (List<WatchTask>) -> Unit,
+    onSelectMode: (MonitoringMode) -> Unit,
+    onReplayEvent: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onRetryModels: () -> Unit = {},
     onResetTaskReview: (String) -> Unit = {},
@@ -143,7 +148,9 @@ fun HomeScreen(
     val list = rememberLazyListState()
 
     var quickInput by rememberSaveable { mutableStateOf("") }
-    var listenModeIdx by rememberSaveable { mutableIntStateOf(0) }
+    var defaultCategory by rememberSaveable { mutableStateOf(TaskCategory.QUEUE_NUMBER) }
+    var sceneTitle by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
     var showEditor by rememberSaveable { mutableStateOf(false) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     val editing = state.tasks.firstOrNull { it.id == editingId }
@@ -154,21 +161,12 @@ fun HomeScreen(
     val listening = state.isMonitoring
     val showOcr = !state.isOcrRunning && (state.pendingOcrCandidates.isNotEmpty() || state.lastOcrRawText.isNotBlank())
 
-    val listenModes = remember {
-        listOf(
-            Triple("持续守护", "一直帮您听", "端侧离线"),
-            Triple("定时 30 分钟", "听 30 分钟", "30 分钟后自动关闭"),
-            Triple("命中 1 次即停", "听到 1 次就停", "触发提醒后自动暂停")
-        )
-    }
-    val curMode = listenModes[listenModeIdx % listenModes.size]
-
     val scenes = remember(c) {
         listOf(
             QuickSceneSpec(
                 title = "高铁出行", elderTitle = "坐高铁出行",
                 subtitle = "车次 · 检票口", elderSubtitle = "听车次检票口",
-                keyword = "G1205", category = TaskCategory.STATION_GATE,
+                example = "G1205", category = TaskCategory.STATION_GATE,
                 icon = Icons.Rounded.Train,
                 iconBg = Color(0xFFFCE7F3), iconFg = Color(0xFFEC4899),
                 elderBg = c.brand
@@ -176,28 +174,36 @@ fun HomeScreen(
             QuickSceneSpec(
                 title = "医院候诊", elderTitle = "去医院看病",
                 subtitle = "叫号 · 诊室", elderSubtitle = "听叫号和诊室",
-                keyword = "A042", category = TaskCategory.QUEUE_NUMBER,
+                example = "A042", category = TaskCategory.QUEUE_NUMBER,
                 icon = Icons.Rounded.MedicalServices,
                 iconBg = Color(0xFFD1FAE5), iconFg = Color(0xFF10B981),
                 elderBg = c.emerald
             ),
             QuickSceneSpec(
-                title = "居家安全", elderTitle = "在家防敲门",
-                subtitle = "敲门 · 门铃", elderSubtitle = "听门铃和报警",
-                keyword = "敲门声", category = TaskCategory.CUSTOM,
-                icon = Icons.Rounded.Home,
+                title = "姓名提醒", elderTitle = "听人叫我",
+                subtitle = "姓名 · 称呼", elderSubtitle = "听到名字提醒",
+                example = "小明", category = TaskCategory.PERSONAL_NAME,
+                icon = Icons.Rounded.Person,
                 iconBg = Color(0xFFFFE4E6), iconFg = Color(0xFFF43F5E),
                 elderBg = c.accent
             ),
             QuickSceneSpec(
                 title = "排队取餐", elderTitle = "排队取餐",
                 subtitle = "取餐号提醒", elderSubtitle = "听窗口叫取餐",
-                keyword = "318", category = TaskCategory.QUEUE_NUMBER,
+                example = "318", category = TaskCategory.QUEUE_NUMBER,
                 icon = Icons.Rounded.LocalCafe,
                 iconBg = Color(0xFFF3E8FF), iconFg = Color(0xFFA855F7),
                 elderBg = c.amber
             )
         )
+    }
+
+    val scene = scenes.firstOrNull { it.title == sceneTitle }
+    fun openEditor(id: String? = null, preset: QuickSceneSpec? = null, category: TaskCategory = TaskCategory.QUEUE_NUMBER) {
+        defaultCategory = preset?.category ?: category
+        editingId = id
+        sceneTitle = preset?.title
+        showEditor = true
     }
 
     val addQuick: (String, TaskCategory, Int?) -> Unit = { word, category, minutes ->
@@ -212,9 +218,8 @@ fun HomeScreen(
         val kw = quickInput.trim()
         if (kw.isNotEmpty()) {
             focus.clearFocus()
-            val cat = if (kw.any { it.isDigit() }) TaskCategory.QUEUE_NUMBER else TaskCategory.CUSTOM
-            val ttl = if (listenModeIdx == 1) 30 else cat.defaultTtlMinutes
-            addQuick(kw, cat, ttl)
+            val cat = quickCategory(kw)
+            addQuick(kw, cat, cat.defaultTtlMinutes)
             quickInput = ""
             Toast.makeText(ctx, "已添加监听词：$kw", Toast.LENGTH_SHORT).show()
         }
@@ -288,28 +293,6 @@ fun HomeScreen(
                     ) {
                         ElderModePill(elderMode = elder, onToggle = onToggleElderMode)
                         if (!elder) {
-                            Surface(
-                                onClick = { listenModeIdx = (listenModeIdx + 1) % listenModes.size },
-                                shape = echoControlShape(),
-                                color = c.cardBg,
-                                border = BorderStroke(echoBorderWidth(), c.cardBorder),
-                                modifier = Modifier.height(38.dp).echoArcadeShadow(6.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 9.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    EchoStatusDot(color = c.amber, size = 7.dp)
-                                    Text(
-                                        text = curMode.first,
-                                        color = c.textPrimary,
-                                        fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
                             ThemeStyleButton(onClick = onOpenStylePalette)
                             DayNightButton(dark = isDarkTheme, toggle = onToggleTheme)
                         }
@@ -350,14 +333,12 @@ fun HomeScreen(
                 HeroMonitorCard(
                     state = state,
                     activeCount = targets.active.size,
-                    modeSubtitle = curMode.third,
+                    onSelectMode = onSelectMode,
                     onToggleListen = toggleListen,
                     onReplay5s = onReplay5s,
-                    onEditTask = { id -> editingId = id; showEditor = true },
-                    onRemoveTask = onRemoveTask,
-                    onClearAll = {
-                        state.tasks.forEach { onRemoveTask(it.id) }
-                    }
+                    onEditTask = { openEditor(id = it) },
+                    onRemoveTask = { onRemoveTasks(listOf(it)) },
+                    onClearAll = { confirmClear = true }
                 )
             }
 
@@ -384,7 +365,7 @@ fun HomeScreen(
                                     onClick = {
                                         val clip = clipboard.getText()?.text?.trim().orEmpty()
                                         if (clip.isNotBlank()) {
-                                            quickInput = clip.take(20)
+                                            quickInput = clip.take(40)
                                             Toast.makeText(ctx, "已读取剪贴板，点 + 添加", Toast.LENGTH_SHORT).show()
                                         } else {
                                             Toast.makeText(ctx, "剪贴板暂无文本", Toast.LENGTH_SHORT).show()
@@ -421,7 +402,7 @@ fun HomeScreen(
                                         }
                                         BasicTextField(
                                             value = quickInput,
-                                            onValueChange = { quickInput = it.take(24) },
+                                            onValueChange = { quickInput = it.take(40) },
                                             singleLine = true,
                                             textStyle = TextStyle(
                                                 color = c.textPrimary,
@@ -466,7 +447,7 @@ fun HomeScreen(
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Black,
                                     color = c.brand,
-                                    modifier = Modifier.clickable { editingId = null; showEditor = true }
+                                    modifier = Modifier.clickable { openEditor() }
                                 )
                             }
                             Spacer(Modifier.height(10.dp))
@@ -522,6 +503,7 @@ fun HomeScreen(
                     EchoCard(contentPadding = PaddingValues(16.dp)) {
                         Surface(
                             onClick = onCameraOcrClick,
+                            enabled = !state.isOcrRunning,
                             shape = echoControlShape(),
                             color = c.brand,
                             border = BorderStroke(2.dp, c.cardBorder),
@@ -536,7 +518,10 @@ fun HomeScreen(
                                 Text("拍照认票据号码", fontSize = 17.sp, fontWeight = FontWeight.Black, color = c.onBrand)
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
+                        TextButton(onClick = onGalleryOcrClick, enabled = !state.isOcrRunning,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text(if (state.isOcrRunning) "正在识别票据…" else "从相册选择票据", fontSize = 17.sp)
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -554,7 +539,7 @@ fun HomeScreen(
                                     }
                                     BasicTextField(
                                         value = quickInput,
-                                        onValueChange = { quickInput = it.take(24) },
+                                        onValueChange = { quickInput = it.take(40) },
                                         singleLine = true,
                                         textStyle = TextStyle(color = c.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold),
                                         cursorBrush = SolidColor(c.brand),
@@ -589,16 +574,16 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = if (elder) "常用场景（点一下就加上）" else style.sceneTitle,
+                            text = if (elder) "选场景，再填写" else style.sceneTitle,
                             fontSize = if (elder) 16.sp else 13.5.sp,
                             fontWeight = FontWeight.Black,
                             color = c.textPrimary
                         )
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.clickable { editingId = null; showEditor = true }
+                            modifier = Modifier.clickable { openEditor(category = TaskCategory.CUSTOM) }
                         ) {
-                            Text(if (elder) "自定义" else "全部", fontSize = if (elder) 14.sp else 12.sp, fontWeight = FontWeight.Bold, color = c.brand)
+                            Text("自定义", fontSize = if (elder) 14.sp else 12.sp, fontWeight = FontWeight.Bold, color = c.brand)
                             Icon(Icons.Rounded.ChevronRight, null, Modifier.size(16.dp), tint = c.brand)
                         }
                     }
@@ -607,10 +592,7 @@ fun HomeScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                             pair.forEach { sc ->
                                 Surface(
-                                    onClick = {
-                                        addQuick(sc.keyword, sc.category, sc.category.defaultTtlMinutes)
-                                        Toast.makeText(ctx, "已加入「${sc.title}」监听：${sc.keyword}", Toast.LENGTH_SHORT).show()
-                                    },
+                                    onClick = { openEditor(preset = sc) },
                                     shape = echoCardShape(),
                                     color = c.cardBg,
                                     border = BorderStroke(echoBorderWidth(), c.cardBorder),
@@ -689,7 +671,7 @@ fun HomeScreen(
                     Spacer(Modifier.height(8.dp))
                     if (state.recentEvents.isEmpty()) {
                         Text(
-                            text = if (listening) "正在端侧安静守候，命中叫号或提醒后会在此显示并支持 5 秒原声回放。"
+                            text = if (listening) "正在端侧安静守候，命中叫号或提醒后会在此显示，可在 15 秒内回放对应片段。"
                             else "暂无提醒。输入号码或点上方场景卡添加监听词，开启监听后即可实时捕获广播。",
                             fontSize = if (elder) 14.5.sp else 12.5.sp,
                             lineHeight = 19.sp,
@@ -727,14 +709,15 @@ fun HomeScreen(
                                                 )
                                             }
                                         }
-                                        if (state.bufferedSeconds > 0f || state.activePlaybackTag == "last5s") {
+                                        val playingEvent = state.activePlaybackTag == "${ev.id}:enh"
+                                        if (ev.playbackRemainingMs(now) > 0 || playingEvent) {
                                             Surface(
-                                                onClick = onReplay5s,
+                                                onClick = { onReplayEvent(ev.id) },
                                                 shape = echoControlShape(),
                                                 color = c.brand
                                             ) {
                                                 Text(
-                                                    text = if (state.activePlaybackTag == "last5s") "停止" else "回放",
+                                                    text = if (playingEvent) "停止" else "回放",
                                                     color = c.onBrand,
                                                     fontSize = 11.5.sp,
                                                     fontWeight = FontWeight.Bold,
@@ -750,6 +733,22 @@ fun HomeScreen(
                 }
             }
         }
+    }
+
+    if (confirmClear && state.tasks.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("清空全部 ${state.tasks.size} 个监听词？") },
+            text = { Text(if (listening) "清空后麦克风仍会监听环境声。" else "将移除所有监听词，包括已暂停的词。") },
+            confirmButton = { TextButton(onClick = {
+                confirmClear = false
+                onRemoveTasks(state.tasks)
+            }) { Text("清空") } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("取消") } }
+        )
+    }
+    LaunchedEffect(state.tasks.isEmpty()) {
+        if (state.tasks.isEmpty()) confirmClear = false
     }
 
     if (confirmStop && listening) {
@@ -768,24 +767,47 @@ fun HomeScreen(
     }
 
     if (showEditor && (editingId == null || editing != null)) {
-        TaskSheet(if (editing == null) "添加监听词" else "修改监听词", onDismiss = { showEditor = false }) {
-            TaskComposer(state, initial = editing, focusOnOpen = editing == null) { word, category, ttl ->
+        TaskSheet(scene?.title ?: if (editing == null) "添加监听词" else "修改监听词", onDismiss = { showEditor = false }) {
+            if (editing != null) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onToggleTask(editing.id) }) {
+                        Text(if (editing.isActive) "暂停此词" else "启用此词")
+                    }
+                    if (editing.manualReviewOnly) {
+                        TextButton(onClick = { onResetTaskReview(editing.id) }) { Text("恢复自动提醒") }
+                    }
+                }
+            }
+            if (scene != null) Text("请输入您要听的内容，例如「${scene.example}」。", color = c.textSecondary)
+            TaskComposer(state, initial = editing, defaultCategory = defaultCategory,
+                focusOnOpen = editing == null) { word, category, ttl ->
                 if (editing == null) addQuick(word, category, ttl)
                 else onUpdateTask(editing.id, word, category, ttl)
                 showEditor = false
             }
         }
     } else if (showOcr) {
-        TaskSheet("核对票据", onDismiss = onDismissOcrResult) {
-            TaskComposer(
-                state,
-                candidates = state.pendingOcrCandidates,
-                rawText = state.lastOcrRawText,
-                onSaveAndContinue = addQuick
-            ) { word, category, ttl ->
-                addQuick(word, category, ttl)
-                onDismissOcrResult()
-            }
+        key(state.lastOcrRawText, state.pendingOcrCandidates) {
+            OcrReviewSheet(state, onDismissOcrResult, addQuick)
+        }
+    }
+}
+
+@Composable
+private fun OcrReviewSheet(
+    state: EchoGuardRepository.UiState,
+    onDismissOcrResult: () -> Unit,
+    addQuick: (String, TaskCategory, Int?) -> Unit
+) {
+    TaskSheet("核对票据", onDismiss = onDismissOcrResult) {
+        TaskComposer(
+            state,
+            candidates = state.pendingOcrCandidates,
+            rawText = state.lastOcrRawText,
+            onSaveAndContinue = addQuick
+        ) { word, category, ttl ->
+            addQuick(word, category, ttl)
+            onDismissOcrResult()
         }
     }
 }
@@ -795,11 +817,11 @@ fun HomeScreen(
 private fun HeroMonitorCard(
     state: EchoGuardRepository.UiState,
     activeCount: Int,
-    modeSubtitle: String,
+    onSelectMode: (MonitoringMode) -> Unit,
     onToggleListen: () -> Unit,
     onReplay5s: () -> Unit,
     onEditTask: (String) -> Unit,
-    onRemoveTask: (String) -> Unit,
+    onRemoveTask: (WatchTask) -> Unit,
     onClearAll: () -> Unit
 ) {
     val c = EchoTheme.colors
@@ -807,6 +829,8 @@ private fun HeroMonitorCard(
     val elder = EchoTheme.isElder
     val listening = state.isMonitoring
     val playing = state.activePlaybackTag == "last5s"
+    val mode = state.monitoringMode
+    var showModes by remember { mutableStateOf(false) }
     val subtitle = state.livePartialSubtitle.ifBlank { state.subtitles.firstOrNull()?.text.orEmpty() }
 
     EchoCard(
@@ -814,6 +838,34 @@ private fun HeroMonitorCard(
         borderColor = c.cardBorder,
         contentPadding = PaddingValues(14.dp)
     ) {
+        FlowRow(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box {
+                Surface(
+                    onClick = { showModes = true },
+                    enabled = !listening,
+                    shape = echoControlShape(),
+                    color = c.cardBgSoft
+                ) {
+                    Text(if (listening) mode.label else "${mode.label} ▾", color = c.textPrimary,
+                        fontSize = if (elder) 16.sp else 13.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                }
+                DropdownMenu(expanded = showModes && !listening, onDismissRequest = { showModes = false }) {
+                    MonitoringMode.entries.forEach { option ->
+                        DropdownMenuItem(text = { Text(option.label) }, onClick = {
+                            showModes = false
+                            onSelectMode(option)
+                        })
+                    }
+                }
+            }
+            Text(when (mode) {
+                MonitoringMode.CONTINUOUS -> "手动停止麦克风"
+                MonitoringMode.TIMED -> "开启 30 分钟后停止并清空回放"
+                MonitoringMode.FIRST_HIT -> "确认命中后播完即停，清空回放"
+            }, color = c.consoleMuted, fontSize = if (elder) 14.sp else 12.sp, modifier = Modifier.padding(vertical = 8.dp))
+        }
+        Spacer(Modifier.height(6.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -839,8 +891,8 @@ private fun HeroMonitorCard(
                 }
                 if (!elder) {
                     Text(
-                        text = if (listening) "已缓存 ${state.bufferedSeconds.toInt().coerceIn(0, 15)} 秒 · $modeSubtitle"
-                        else "15 秒内存缓存 · $modeSubtitle",
+                        text = if (listening) "已缓存 ${state.bufferedSeconds.toInt().coerceIn(0, 15)} 秒 · 端侧离线"
+                        else "15 秒内存缓存 · 端侧离线",
                         color = c.consoleMuted,
                         fontSize = 11.5.sp
                     )
@@ -1007,7 +1059,8 @@ private fun HeroMonitorCard(
                             task = task,
                             elder = elder,
                             onClick = { onEditTask(task.id) },
-                            onRemove = { onRemoveTask(task.id) }
+                            blocked = !state.scenarioControl.allows(task.category),
+                            onRemove = { onRemoveTask(task) }
                         )
                     }
                 }
@@ -1028,6 +1081,7 @@ private fun HeroMonitorCard(
 @Composable
 private fun KeywordChip(
     task: WatchTask,
+    blocked: Boolean,
     elder: Boolean,
     onClick: () -> Unit,
     onRemove: () -> Unit
@@ -1047,20 +1101,25 @@ private fun KeywordChip(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
-                text = task.keyword,
-                color = chipText,
-                fontSize = if (elder) 15.sp else 12.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1
-            )
+            Column(Modifier.weight(1f, fill = false)) {
+                Text(task.keyword, color = chipText, fontSize = if (elder) 15.sp else 13.sp,
+                    fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val status = when {
+                    !task.isActive -> "已暂停"
+                    blocked -> "类别已关闭"
+                    task.manualReviewOnly -> "仅提示核对"
+                    else -> task.expiresAtMs?.let { formatDeadline(it) } ?: "长期保留"
+                }
+                Text(status, color = chipText, fontSize = if (elder) 13.sp else 11.sp)
+            }
             Icon(
                 imageVector = Icons.Rounded.Close,
                 contentDescription = "删除 ${task.keyword}",
                 tint = chipText.copy(alpha = 0.7f),
                 modifier = Modifier
-                    .size(if (elder) 17.dp else 14.dp)
                     .clickable(onClick = onRemove)
+                    .padding(8.dp)
+                    .size(if (elder) 20.dp else 16.dp)
             )
         }
     }

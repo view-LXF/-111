@@ -60,4 +60,27 @@ class HotwordSemanticParserTest {
         assertTrue(flightCandidates.any { it.keyword == "B08登机口" && it.category == TaskCategory.STATION_GATE })
         assertTrue(flightCandidates.any { it.keyword == "MU5101" && it.category == TaskCategory.STATION_GATE })
     }
+
+    @Test fun travelCodesTouchingChineseTextAreNotQueueNumbers() {
+        val items = HotwordSemanticParser.parse("高铁G1205次，航班MU5101已开始登机")
+        for (code in listOf("G1205", "MU5101")) {
+            assertTrue(items.any { it.keyword == code && it.category == TaskCategory.STATION_GATE })
+        }
+    }
+
+    @Test fun explicitQueueLabelBeatsAmbiguousTrainPrefix() {
+        val items = HotwordSemanticParser.parse("取餐号：C09")
+        assertTrue(items.single().let { it.keyword == "C09" && it.category == TaskCategory.QUEUE_NUMBER })
+    }
+
+    @Test fun preservesWaitingRoomLabelAndRejectsPartialCodes() {
+        val items = HotwordSemanticParser.parse("候车室：3A，取件码 12345678，检票口 ABC123456")
+        assertTrue(items.map { it.keyword } == listOf("3A候车室"))
+    }
+
+    @Test fun trainImmediatelyBeforeGateLabelDoesNotConsumeTheGate() {
+        val items = HotwordSemanticParser.parse("高铁G123 检票口 12B")
+        assertTrue(items.map { it.keyword }.toSet() == setOf("G123", "12B检票口"))
+        assertTrue(items.all { it.category == TaskCategory.STATION_GATE })
+    }
 }

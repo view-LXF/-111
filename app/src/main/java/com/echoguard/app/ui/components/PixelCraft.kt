@@ -150,8 +150,8 @@ internal enum class Motif(val rows: List<String>) {
 @Composable
 internal fun PixelIcon(
     motif: Motif,
+    modifier: Modifier,
     tint: Color = EchoTheme.colors.textPrimary,
-    modifier: Modifier = Modifier.size(24.dp),
     description: String? = null
 ) {
     val rows = motif.rows
