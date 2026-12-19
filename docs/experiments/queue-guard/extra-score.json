@@ -1,0 +1,2010 @@
+{
+  "manifestSha256Lf": "91ac06e8de30b8eb942d3e23ce4eeed055642ab6f5e70a1cbb216b4490960530",
+  "observationsSha256Lf": "42b4eb3df7eb49c61e86611216aa0c4db38bf12d090250afc345038d6e598d88",
+  "groups": {
+    "all/pos": {
+      "n": 24,
+      "counts": {
+        "main": {
+          "AUTO": 4,
+          "MISS": 13,
+          "REVIEW": 7
+        },
+        "baseline": {
+          "AUTO": 4,
+          "MISS": 8,
+          "REVIEW": 12
+        },
+        "strict": {
+          "AUTO": 4,
+          "REVIEW": 12,
+          "MISS": 8
+        },
+        "guard": {
+          "AUTO": 4,
+          "REVIEW": 13,
+          "MISS": 7
+        }
+      },
+      "recovered": [
+        "new_00_noise8",
+        "new_10_noise8",
+        "new_12_noise8",
+        "new_16_noise8",
+        "new_18_clean"
+      ],
+      "removed": [
+        "new_02_clean",
+        "new_04_noise8",
+        "new_08_noise8",
+        "new_14_clean"
+      ],
+      "retries": 4,
+      "paths": {
+        "main": 4,
+        "dialect": 10,
+        "other": 4,
+        "queue_retry": 1,
+        "denoise": 1,
+        "incomplete": 2,
+        "none": 1,
+        "consensus": 1
+      }
+    },
+    "scene/clean/pos": {
+      "n": 12,
+      "counts": {
+        "main": {
+          "AUTO": 4,
+          "REVIEW": 5,
+          "MISS": 3
+        },
+        "baseline": {
+          "AUTO": 4,
+          "REVIEW": 7,
+          "MISS": 1
+        },
+        "strict": {
+          "AUTO": 4,
+          "MISS": 2,
+          "REVIEW": 6
+        },
+        "guard": {
+          "AUTO": 4,
+          "MISS": 2,
+          "REVIEW": 6
+        }
+      },
+      "recovered": [
+        "new_18_clean"
+      ],
+      "removed": [
+        "new_02_clean",
+        "new_14_clean"
+      ],
+      "retries": 1,
+      "paths": {
+        "main": 4,
+        "other": 1,
+        "dialect": 5,
+        "incomplete": 1,
+        "consensus": 1
+      }
+    },
+    "type/pos_clean/pos": {
+      "n": 12,
+      "counts": {
+        "main": {
+          "AUTO": 4,
+          "REVIEW": 5,
+          "MISS": 3
+        },
+        "baseline": {
+          "AUTO": 4,
+          "REVIEW": 7,
+          "MISS": 1
+        },
+        "strict": {
+          "AUTO": 4,
+          "MISS": 2,
+          "REVIEW": 6
+        },
+        "guard": {
+          "AUTO": 4,
+          "MISS": 2,
+          "REVIEW": 6
+        }
+      },
+      "recovered": [
+        "new_18_clean"
+      ],
+      "removed": [
+        "new_02_clean",
+        "new_14_clean"
+      ],
+      "retries": 1,
+      "paths": {
+        "main": 4,
+        "other": 1,
+        "dialect": 5,
+        "incomplete": 1,
+        "consensus": 1
+      }
+    },
+    "voice/legacy/pos": {
+      "n": 24,
+      "counts": {
+        "main": {
+          "AUTO": 4,
+          "MISS": 13,
+          "REVIEW": 7
+        },
+        "baseline": {
+          "AUTO": 4,
+          "MISS": 8,
+          "REVIEW": 12
+        },
+        "strict": {
+          "AUTO": 4,
+          "REVIEW": 12,
+          "MISS": 8
+        },
+        "guard": {
+          "AUTO": 4,
+          "REVIEW": 13,
+          "MISS": 7
+        }
+      },
+      "recovered": [
+        "new_00_noise8",
+        "new_10_noise8",
+        "new_12_noise8",
+        "new_16_noise8",
+        "new_18_clean"
+      ],
+      "removed": [
+        "new_02_clean",
+        "new_04_noise8",
+        "new_08_noise8",
+        "new_14_clean"
+      ],
+      "retries": 4,
+      "paths": {
+        "main": 4,
+        "dialect": 10,
+        "other": 4,
+        "queue_retry": 1,
+        "denoise": 1,
+        "incomplete": 2,
+        "none": 1,
+        "consensus": 1
+      }
+    },
+    "scene/noise8/pos": {
+      "n": 12,
+      "counts": {
+        "main": {
+          "MISS": 10,
+          "REVIEW": 2
+        },
+        "baseline": {
+          "MISS": 7,
+          "REVIEW": 5
+        },
+        "strict": {
+          "REVIEW": 6,
+          "MISS": 6
+        },
+        "guard": {
+          "REVIEW": 7,
+          "MISS": 5
+        }
+      },
+      "recovered": [
+        "new_00_noise8",
+        "new_10_noise8",
+        "new_12_noise8",
+        "new_16_noise8"
+      ],
+      "removed": [
+        "new_04_noise8",
+        "new_08_noise8"
+      ],
+      "retries": 3,
+      "paths": {
+        "dialect": 5,
+        "queue_retry": 1,
+        "other": 3,
+        "denoise": 1,
+        "incomplete": 1,
+        "none": 1
+      }
+    },
+    "type/pos_noise8/pos": {
+      "n": 12,
+      "counts": {
+        "main": {
+          "MISS": 10,
+          "REVIEW": 2
+        },
+        "baseline": {
+          "MISS": 7,
+          "REVIEW": 5
+        },
+        "strict": {
+          "REVIEW": 6,
+          "MISS": 6
+        },
+        "guard": {
+          "REVIEW": 7,
+          "MISS": 5
+        }
+      },
+      "recovered": [
+        "new_00_noise8",
+        "new_10_noise8",
+        "new_12_noise8",
+        "new_16_noise8"
+      ],
+      "removed": [
+        "new_04_noise8",
+        "new_08_noise8"
+      ],
+      "retries": 3,
+      "paths": {
+        "dialect": 5,
+        "queue_retry": 1,
+        "other": 3,
+        "denoise": 1,
+        "incomplete": 1,
+        "none": 1
+      }
+    },
+    "all/neg": {
+      "n": 32,
+      "counts": {
+        "main": {
+          "MISS": 30,
+          "REVIEW": 2
+        },
+        "baseline": {
+          "MISS": 28,
+          "REVIEW": 4
+        },
+        "strict": {
+          "MISS": 32
+        },
+        "guard": {
+          "MISS": 32
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "new_03_noise8",
+        "new_07_clean",
+        "new_11_noise8",
+        "new_19_clean"
+      ],
+      "retries": 4,
+      "paths": {
+        "other": 24,
+        "none": 8
+      }
+    },
+    "scene/clean/neg": {
+      "n": 16,
+      "counts": {
+        "main": {
+          "MISS": 14,
+          "REVIEW": 2
+        },
+        "baseline": {
+          "MISS": 14,
+          "REVIEW": 2
+        },
+        "strict": {
+          "MISS": 16
+        },
+        "guard": {
+          "MISS": 16
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "new_07_clean",
+        "new_19_clean"
+      ],
+      "retries": 1,
+      "paths": {
+        "other": 13,
+        "none": 3
+      }
+    },
+    "type/neg_clean/neg": {
+      "n": 16,
+      "counts": {
+        "main": {
+          "MISS": 14,
+          "REVIEW": 2
+        },
+        "baseline": {
+          "MISS": 14,
+          "REVIEW": 2
+        },
+        "strict": {
+          "MISS": 16
+        },
+        "guard": {
+          "MISS": 16
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "new_07_clean",
+        "new_19_clean"
+      ],
+      "retries": 1,
+      "paths": {
+        "other": 13,
+        "none": 3
+      }
+    },
+    "voice/legacy/neg": {
+      "n": 32,
+      "counts": {
+        "main": {
+          "MISS": 30,
+          "REVIEW": 2
+        },
+        "baseline": {
+          "MISS": 28,
+          "REVIEW": 4
+        },
+        "strict": {
+          "MISS": 32
+        },
+        "guard": {
+          "MISS": 32
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "new_03_noise8",
+        "new_07_clean",
+        "new_11_noise8",
+        "new_19_clean"
+      ],
+      "retries": 4,
+      "paths": {
+        "other": 24,
+        "none": 8
+      }
+    },
+    "scene/noise8/neg": {
+      "n": 16,
+      "counts": {
+        "main": {
+          "MISS": 16
+        },
+        "baseline": {
+          "MISS": 14,
+          "REVIEW": 2
+        },
+        "strict": {
+          "MISS": 16
+        },
+        "guard": {
+          "MISS": 16
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "new_03_noise8",
+        "new_11_noise8"
+      ],
+      "retries": 3,
+      "paths": {
+        "other": 11,
+        "none": 5
+      }
+    },
+    "type/neg_noise8/neg": {
+      "n": 16,
+      "counts": {
+        "main": {
+          "MISS": 16
+        },
+        "baseline": {
+          "MISS": 14,
+          "REVIEW": 2
+        },
+        "strict": {
+          "MISS": 16
+        },
+        "guard": {
+          "MISS": 16
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "new_03_noise8",
+        "new_11_noise8"
+      ],
+      "retries": 3,
+      "paths": {
+        "other": 11,
+        "none": 5
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "new_00_clean",
+      "target": "A67",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_00_noise8",
+      "target": "A67",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_01_clean",
+      "target": "A67",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_01_noise8",
+      "target": "A67",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_02_clean",
+      "target": "B43",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_02_noise8",
+      "target": "B43",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "queue_retry",
+        "retried": true
+      }
+    },
+    {
+      "id": "new_03_clean",
+      "target": "B43",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_03_noise8",
+      "target": "B43",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "new_04_clean",
+      "target": "C81",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_04_noise8",
+      "target": "C81",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_05_clean",
+      "target": "C81",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_05_noise8",
+      "target": "C81",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_06_clean",
+      "target": "D27",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_06_noise8",
+      "target": "D27",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "denoise",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "denoise",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_07_clean",
+      "target": "D27",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_07_noise8",
+      "target": "D27",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_08_clean",
+      "target": "F52",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_08_noise8",
+      "target": "F52",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "new_09_clean",
+      "target": "F52",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "new_09_noise8",
+      "target": "F52",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_10_clean",
+      "target": "K96",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_10_noise8",
+      "target": "K96",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_11_clean",
+      "target": "K96",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_11_noise8",
+      "target": "K96",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_12_clean",
+      "target": "L04",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_12_noise8",
+      "target": "L04",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_13_clean",
+      "target": "L04",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_13_noise8",
+      "target": "L04",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "new_14_clean",
+      "target": "H39",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "new_14_noise8",
+      "target": "H39",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "new_15_clean",
+      "target": "H39",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_15_noise8",
+      "target": "H39",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "new_16_clean",
+      "target": "6831",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_16_noise8",
+      "target": "6831",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_17_clean",
+      "target": "6831",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_17_noise8",
+      "target": "6831",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_18_clean",
+      "target": "4072",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_18_noise8",
+      "target": "4072",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_19_clean",
+      "target": "4072",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_19_noise8",
+      "target": "4072",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_20_clean",
+      "target": "2506",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "consensus",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "consensus",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "consensus",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_20_noise8",
+      "target": "2506",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_21_clean",
+      "target": "2506",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_21_noise8",
+      "target": "2506",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_22_clean",
+      "target": "7319",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_22_noise8",
+      "target": "7319",
+      "kind": "pos_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_23_clean",
+      "target": "7319",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_23_noise8",
+      "target": "7319",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_24_clean",
+      "target": "43",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_24_noise8",
+      "target": "43",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_25_clean",
+      "target": "81",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_25_noise8",
+      "target": "81",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_26_clean",
+      "target": "67",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_26_noise8",
+      "target": "67",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_27_clean",
+      "target": "27",
+      "kind": "neg_clean",
+      "scene": "clean",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "new_27_noise8",
+      "target": "27",
+      "kind": "neg_noise8",
+      "scene": "noise8",
+      "voice": "legacy",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    }
+  ]
+}
