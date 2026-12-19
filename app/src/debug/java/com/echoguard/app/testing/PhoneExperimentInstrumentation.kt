@@ -515,6 +515,11 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         // 1. 端侧 ML Kit 中文票据 OCR 实测
         val ocrEngine = TicketOcrEngine()
         val ocrArray = JSONArray()
+        val fullOcr = mapOf(
+            SampleTicketBitmapGenerator.SampleType.MILK_TEA_RECEIPT to setOf("A38"),
+            SampleTicketBitmapGenerator.SampleType.RAILWAY_TICKET to setOf("上海站", "南京南站", "12B检票口", "G7012"),
+            SampleTicketBitmapGenerator.SampleType.HOSPITAL_QUEUE to setOf("B106")
+        )
         val expectedOcrTargets = mapOf(
             SampleTicketBitmapGenerator.SampleType.MILK_TEA_RECEIPT to "A38",
             SampleTicketBitmapGenerator.SampleType.RAILWAY_TICKET to "12B",
@@ -530,12 +535,15 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                 val kws = res.candidates.map { it.keyword }
                 val cats = res.candidates.map { it.category.name }
                 val expectedKw = expectedOcrTargets.getValue(sampleType)
+                val expected = fullOcr.getValue(sampleType)
+                val exact = kws.size == expected.size && kws.toSet() == expected
                 ocrArray.put(
                     JSONObject()
                         .put("sampleType", sampleType.name)
                         .put("elapsedMs", elapsed)
                         .put("expectedKeyword", expectedKw)
                         .put("matchedExpected", kws.any { it.contains(expectedKw, ignoreCase = true) })
+                        .put("exactCandidates", exact)
                         .put("candidateKeywords", JSONArray(kws))
                         .put("candidateCategories", JSONArray(cats))
                 )
@@ -544,6 +552,11 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             ocrEngine.release()
         }
         out.put("ticketOcr", ocrArray)
+        if (targetContext.packageName == "com.echoguard.app.experiment") {
+            check((0 until ocrArray.length()).all { ocrArray.getJSONObject(it).getBoolean("exactCandidates") }) {
+                "Unexpected or missing identifiers on a sample ticket"
+            }
+        }
 
         // 2. 纯离线 QR 编码与 AES-256-CBC + HMAC-SHA256 跨端加密实测
         val code = AuthenticatedSyncCodec.generateCode()
@@ -699,6 +712,9 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                     .put("replayTriggered", replayStarted)
                     .put("replayStoppedCleanly", replayStopped)
             )
+            if (targetContext.packageName == "com.echoguard.app.experiment") {
+                out.put("manualCheck", readSyntheticClips(repo))
+            }
         } finally {
             repo.stopAudioPlayback()
             repo.setMonitoringActive(false)
@@ -706,6 +722,40 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         }
 
         emit(out)
+    }
+
+    /** Inject into the existing ring only. Do not start AudioRecord or run an automatic match. */
+    private fun readSyntheticClips(repo: EchoGuardRepository): JSONArray {
+        val checks = JSONArray()
+        for (source in listOf("control_a38", "control_a380", "a38_noisy", "control_b38", "control_38", "zero")) {
+            repo.clearAudioRingBuffer()
+            val original = repo.uiState.value
+            val pcm = if (source == "zero") ShortArray(16_000) else {
+                val bytes = targetContext.assets.open("demo_clips/$source.wav").use { it.readBytes() }
+                try { readWavPcm(bytes) } finally { bytes.fill(0) }
+            }
+            try {
+                checkNotNull(repo.captureAudioFrame(pcm, pcm.size)).samples.fill(0)
+                val silence = ShortArray(16_000)
+                checkNotNull(repo.captureAudioFrame(silence, silence.size)).samples.fill(0)
+                val t0 = now()
+                val reading = runBlocking { repo.readRecentCalls() }
+                val elapsed = now() - t0
+                val state = repo.uiState.value
+                check(state.activePlaybackTag == null && state.recentEvents.isEmpty() &&
+                    state.subtitles.isEmpty() && state.livePartialSubtitle.isEmpty() &&
+                    original.tasks == state.tasks && original.calibrationHistory == state.calibrationHistory)
+                check(source != "zero" || reading.codes.isEmpty())
+                checks.put(JSONObject().put("source", source).put("elapsedMs", elapsed)
+                    .put("windowMs", reading.windowMs).put("signal", reading.signal.name)
+                    .put("main", JSONArray(reading.primary)).put("aux", JSONArray(reading.secondary.orEmpty()))
+                    .put("auxUsed", reading.secondary != null).put("noSideEffects", true))
+            } finally {
+                pcm.fill(0)
+                repo.clearAudioRingBuffer()
+            }
+        }
+        return checks
     }
 
     /** In-process synthetic PCM with real Android notifications. No AudioRecord instance. */

@@ -588,6 +588,7 @@ private fun EchoGuardRootScreen(
                                         }
                                     },
                                     onReplay5s = { viewModel.replayLast5Seconds(useEnhanced = true) },
+                                    onReadCalls = viewModel::readRecentCalls,
                                     onCameraOcrClick = {
                                         val camGranted = ContextCompat.checkSelfPermission(
                                             ctx,

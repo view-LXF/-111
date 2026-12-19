@@ -38,6 +38,7 @@ private fun HomePreview(
         EchoScreenBackground {
             HomeScreen(
                 state = state, isDarkTheme = dark, onToggleMonitoring = {}, onReplay5s = {},
+                onReadCalls = { error("预览不读取音频") },
                 onCameraOcrClick = {}, onGalleryOcrClick = {}, onDismissOcrResult = {},
                 onAddTask = { _, _, _ -> }, onToggleTask = {}, onRemoveTasks = {}, onOpenSettings = {},
                 onSelectMode = {}, onReplayEvent = {}

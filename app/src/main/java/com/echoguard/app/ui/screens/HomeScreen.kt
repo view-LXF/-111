@@ -47,6 +47,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.echoguard.app.core.domain.MonitoringMode
+import com.echoguard.app.core.domain.QueueClues
+import com.echoguard.app.core.domain.QueueGuard
 import com.echoguard.app.core.domain.HotwordSemanticParser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -125,6 +127,7 @@ fun HomeScreen(
     onOpenNotificationSettings: () -> Unit = {},
     onToggleMonitoring: () -> Unit,
     onReplay5s: () -> Unit,
+    onReadCalls: suspend () -> QueueClues,
     onCameraOcrClick: () -> Unit,
     onGalleryOcrClick: () -> Unit,
     onDismissOcrResult: () -> Unit,
@@ -349,6 +352,8 @@ fun HomeScreen(
                     onSelectMode = onSelectMode,
                     onToggleListen = toggleListen,
                     onReplay5s = onReplay5s,
+                    onReadCalls = onReadCalls,
+                    queueTasks = targets.active.filter { QueueGuard.key(it) != null },
                     onEditTask = { openEditor(id = it) },
                     onRemoveTask = { onRemoveTasks(listOf(it)) },
                     onClearAll = { confirmClear = true }
@@ -859,9 +864,11 @@ private fun OcrReviewSheet(
 private fun HeroMonitorCard(
     state: EchoGuardRepository.UiState,
     activeCount: Int,
+    queueTasks: List<WatchTask>,
     onSelectMode: (MonitoringMode) -> Unit,
     onToggleListen: () -> Unit,
     onReplay5s: () -> Unit,
+    onReadCalls: suspend () -> QueueClues,
     onEditTask: (String) -> Unit,
     onRemoveTask: (WatchTask) -> Unit,
     onClearAll: () -> Unit
@@ -1072,6 +1079,12 @@ private fun HeroMonitorCard(
                         Text(if (playing) "停止重听" else "重听刚才 5 秒原声", fontSize = 16.sp, fontWeight = FontWeight.Black, color = c.onBrand)
                     }
                 }
+            }
+        }
+
+        if (listening && queueTasks.isNotEmpty()) {
+            key(state.probeEpoch, queueTasks, state.scenarioControl.enableDialectReview) {
+                CallReadout(state.areModelsReady && state.bufferedSeconds >= .5f && !state.isDemoRunning, onReadCalls)
             }
         }
 
