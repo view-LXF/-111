@@ -66,7 +66,7 @@ class LocalStateStore(context: Context) {
     }
 
     /** 保存当前任务列表。 */
-    fun saveTasks(tasks: List<WatchTask>) {
+    fun saveTasks(tasks: List<WatchTask>, records: List<CalibrationRecord>? = null) {
         runCatching {
             val arr = JSONArray()
             tasks.forEach { t ->
@@ -84,7 +84,9 @@ class LocalStateStore(context: Context) {
                 }
                 arr.put(obj)
             }
-            prefs.edit().putString(KEY_TASKS, arr.toString()).apply()
+            val editor = prefs.edit().putString(KEY_TASKS, arr.toString())
+            if (records != null) editor.putString(KEY_CALIBRATION, encodeHistory(records))
+            editor.apply()
         }
     }
 
@@ -109,22 +111,24 @@ class LocalStateStore(context: Context) {
 
     /** 保存校准历史。 */
     fun saveCalibrationHistory(records: List<CalibrationRecord>) {
-        runCatching {
-            val arr = JSONArray()
-            records.take(20).forEach { r ->
-                arr.put(
-                    JSONObject().apply {
-                        put("id", r.id)
-                        put("keyword", r.keyword)
-                        put("action", r.action)
-                        put("thresholdBefore", r.thresholdBefore.toDouble())
-                        put("thresholdAfter", r.thresholdAfter.toDouble())
-                        put("timestampMs", r.timestampMs)
-                    }
-                )
-            }
-            prefs.edit().putString(KEY_CALIBRATION, arr.toString()).apply()
+        runCatching { prefs.edit().putString(KEY_CALIBRATION, encodeHistory(records)).apply() }
+    }
+
+    private fun encodeHistory(records: List<CalibrationRecord>): String {
+        val arr = JSONArray()
+        records.take(20).forEach { r ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", r.id)
+                    put("keyword", r.keyword)
+                    put("action", r.action)
+                    put("thresholdBefore", r.thresholdBefore.toDouble())
+                    put("thresholdAfter", r.thresholdAfter.toDouble())
+                    put("timestampMs", r.timestampMs)
+                }
+            )
         }
+        return arr.toString()
     }
 
     /** 加载场景可控开关与 VAD 门限。 */
@@ -138,6 +142,8 @@ class LocalStateStore(context: Context) {
                 enableTrafficHazard = obj.optBoolean("enableTrafficHazard", true),
                 allowPocketHeadsetMicFallback = obj.optBoolean("allowPocketHeadsetMicFallback", false),
                 enableNoiseReview = obj.optBoolean("enableNoiseReview", true),
+                strictQueue = obj.optBoolean("strictQueue", true),
+                letterReview = obj.optBoolean("letterReview", false),
                 enableDialectReview = obj.optBoolean("enableDialectReview", true),
                 vadSensitivityDb = obj.optDouble("vadSensitivityDb", -52.0).toFloat(),
                 enableFarFieldBoost = obj.optBoolean("enableFarFieldBoost", true)
@@ -154,6 +160,8 @@ class LocalStateStore(context: Context) {
                 put("enableTrafficHazard", state.enableTrafficHazard)
                 put("allowPocketHeadsetMicFallback", state.allowPocketHeadsetMicFallback)
                 put("enableNoiseReview", state.enableNoiseReview)
+                put("strictQueue", state.strictQueue)
+                put("letterReview", state.letterReview)
                 put("enableDialectReview", state.enableDialectReview)
                 put("vadSensitivityDb", state.vadSensitivityDb.toDouble())
                 put("enableFarFieldBoost", state.enableFarFieldBoost)
@@ -163,7 +171,7 @@ class LocalStateStore(context: Context) {
     }
 
     companion object {
-        private const val PREFS_NAME = "echoguard_prefs"
+        internal const val PREFS_NAME = "echoguard_prefs"
         private const val KEY_TASKS = "watch_tasks_v1"
         private const val KEY_CALIBRATION = "calibration_history_v1"
         private const val KEY_SCENARIO = "scenario_control_v1"

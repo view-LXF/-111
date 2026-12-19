@@ -38,8 +38,10 @@ private fun HomePreview(
         EchoScreenBackground {
             HomeScreen(
                 state = state, isDarkTheme = dark, onToggleMonitoring = {}, onReplay5s = {},
+                onReadCalls = { error("预览不读取音频") },
                 onCameraOcrClick = {}, onGalleryOcrClick = {}, onDismissOcrResult = {},
-                onAddTask = { _, _, _ -> }, onToggleTask = {}, onRemoveTask = {}, onOpenSettings = {}
+                onAddTask = { _, _, _ -> }, onToggleTask = {}, onRemoveTasks = {}, onOpenSettings = {},
+                onSelectMode = {}, onReplayEvent = {}
             )
         }
     }
@@ -93,7 +95,7 @@ private fun ReviewPreview() {
             AlertsScreen(
                 state = waitingState().copy(recentEvents = listOf(event), livePartialSubtitle = ""),
                 isDarkTheme = false, onToggleTheme = {}, onGoHome = {}, onReplay2s = {},
-                onFeedback = { _, _ -> }, onReplayEvent = { _, _ -> }, onApplySuggestedChange = {}
+                onFeedback = { _, _ -> }, onReplayEvent = { _, _ -> }, onApplySuggestedChange = {}, onComplete = {}
             )
         }
     }

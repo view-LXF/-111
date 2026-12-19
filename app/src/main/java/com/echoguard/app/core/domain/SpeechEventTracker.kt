@@ -10,7 +10,8 @@ class SpeechEventTracker(
     private val preRollMs: Long = 2650,
     private val tailSilenceMs: Long = 550,
     private val maxWaitMs: Long = 2600,
-    private val cooldownMs: Long = 6000
+    private val cooldownMs: Long = 6000,
+    private val strictQueue: () -> Boolean = { false }
 ) {
     data class Completed(
         val match: PinyinFuzzyMatcher.MatchEvaluation,
@@ -47,7 +48,9 @@ class SpeechEventTracker(
         while (iterator.hasNext()) {
             val item = iterator.next().value
             if (QueueNumberMatcher.isNumberTask(item.match.task)) {
-                val revised = QueueNumberMatcher.match(text, item.match.task)
+                val revised = QueueNumberMatcher.match(text, item.match.task)?.let {
+                    if (strictQueue()) QueueDelivery.primary(it) else it
+                }
                 if (revised == null && (isFinal || hasNumbers)) iterator.remove()
                 else if (revised != null && rank(revised.level) < rank(item.match.level)) item.match = revised
             } else {
@@ -70,6 +73,11 @@ class SpeechEventTracker(
 
     @Synchronized
     fun offer(match: PinyinFuzzyMatcher.MatchEvaluation, endSample: Long) {
+        val accepted = if (strictQueue()) QueueDelivery.primary(match) ?: return else match
+        enqueue(accepted, endSample)
+    }
+
+    private fun enqueue(match: PinyinFuzzyMatcher.MatchEvaluation, endSample: Long) {
         val key = match.task.id
         val existing = pending[key]
         if (existing != null) {
@@ -99,7 +107,7 @@ class SpeechEventTracker(
     fun pollInstantWake(endSample: Long): List<PinyinFuzzyMatcher.MatchEvaluation> {
         val woken = ArrayList<PinyinFuzzyMatcher.MatchEvaluation>()
         for (item in pending.values) {
-            if (item.instantNotified || item.match.level != MatchLevel.HIGH_CONFIDENCE) continue
+            if (endSample < item.triggerSample || item.instantNotified || item.match.level != MatchLevel.HIGH_CONFIDENCE) continue
             val locked = isRightBoundaryLocked(item.match)
             if (locked) {
                 item.instantNotified = true
@@ -111,7 +119,8 @@ class SpeechEventTracker(
     }
 
     private fun isRightBoundaryLocked(match: PinyinFuzzyMatcher.MatchEvaluation): Boolean {
-        return QueueNumberMatcher.hasClosedTargetBoundary(match.matchedSnippet, match.task)
+        return QueueNumberMatcher.hasClosedTargetBoundary(match.matchedSnippet, match.task) &&
+            (!strictQueue() || QueueGuard.canWakeEarly(match))
     }
 
     @Synchronized
@@ -124,6 +133,8 @@ class SpeechEventTracker(
             val item = entry.value
             val timedOut = endSample - item.triggerSample >= samples(maxWaitMs)
             val quietTail = endSample - lastVoiceEnd >= samples(tailSilenceMs)
+            // A tentative review can still become a window label or a longer number.
+            if (!isFinal && strictQueue() && !QueueGuard.canWakeEarly(item.match)) continue
             if (isFinal || quietTail || timedOut) {
                 val clipEnd = minOf(endSample, lastVoiceEnd + samples(250))
                     .coerceAtLeast(item.triggerSample)

@@ -1,0 +1,238 @@
+{
+  "roles": {
+    "referenceSha256Lf": "c45d57f2cd97b768f460385c0f198417e3450029bff0bad31e7b1e84ee8a1da7",
+    "groups": {
+      "all/pos": {
+        "n": 192,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 21,
+          "MISS": 170
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 22,
+          "MISS": 170
+        },
+        "changes": [
+          "s129_b93_pos_arrival_quiet"
+        ],
+        "skippedNoise": 5
+      },
+      "scene/quiet/pos": {
+        "n": 96,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 14,
+          "MISS": 81
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 15,
+          "MISS": 81
+        },
+        "changes": [
+          "s129_b93_pos_arrival_quiet"
+        ],
+        "skippedNoise": 0
+      },
+      "type/pos_call/pos": {
+        "n": 96,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 13,
+          "MISS": 83
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 13,
+          "MISS": 83
+        },
+        "changes": [],
+        "skippedNoise": 5
+      },
+      "scene/presto/pos": {
+        "n": 96,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 7,
+          "MISS": 89
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 7,
+          "MISS": 89
+        },
+        "changes": [],
+        "skippedNoise": 5
+      },
+      "type/pos_arrival/pos": {
+        "n": 96,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 8,
+          "MISS": 87
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 9,
+          "MISS": 87
+        },
+        "changes": [
+          "s129_b93_pos_arrival_quiet"
+        ],
+        "skippedNoise": 0
+      },
+      "all/neg": {
+        "n": 384,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 4,
+          "MISS": 379
+        },
+        "delivery": {
+          "AUTO": 1,
+          "REVIEW": 4,
+          "MISS": 379
+        },
+        "changes": [],
+        "skippedNoise": 18
+      },
+      "scene/quiet/neg": {
+        "n": 192,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 3,
+          "MISS": 188
+        },
+        "delivery": {
+          "AUTO": 1,
+          "REVIEW": 3,
+          "MISS": 188
+        },
+        "changes": [],
+        "skippedNoise": 6
+      },
+      "type/neg_window/neg": {
+        "n": 96,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 2,
+          "MISS": 93
+        },
+        "delivery": {
+          "AUTO": 1,
+          "REVIEW": 2,
+          "MISS": 93
+        },
+        "changes": [],
+        "skippedNoise": 3
+      },
+      "scene/presto/neg": {
+        "n": 192,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 1,
+          "MISS": 191
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 1,
+          "MISS": 191
+        },
+        "changes": [],
+        "skippedNoise": 12
+      },
+      "type/neg_counter/neg": {
+        "n": 96,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 96
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 96
+        },
+        "changes": [],
+        "skippedNoise": 5
+      },
+      "type/neg_longer/neg": {
+        "n": 96,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 96
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 96
+        },
+        "changes": [],
+        "skippedNoise": 0
+      },
+      "type/neg_prefix/neg": {
+        "n": 96,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 2,
+          "MISS": 94
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 2,
+          "MISS": 94
+        },
+        "changes": [],
+        "skippedNoise": 10
+      }
+    },
+    "changes": [
+      {
+        "id": "s129_b93_pos_arrival_quiet",
+        "positive": true,
+        "kind": "pos_arrival",
+        "scene": "quiet",
+        "target": "B93",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      }
+    ],
+    "skipped": [
+      "s000_d328_neg_prefix_quiet",
+      "s000_d328_neg_prefix_presto",
+      "s000_h325_neg_prefix_presto",
+      "s000_a753_neg_prefix_presto",
+      "s043_a65_pos_call_presto",
+      "s043_a65_neg_prefix_quiet",
+      "s043_a65_neg_prefix_presto",
+      "s043_b93_pos_call_presto",
+      "s043_b93_neg_counter_presto",
+      "s043_l72_neg_prefix_presto",
+      "s043_f313_neg_prefix_presto",
+      "s043_h325_neg_prefix_quiet",
+      "s043_h325_neg_prefix_presto",
+      "s043_695_neg_counter_presto",
+      "s086_a65_neg_window_quiet",
+      "s086_b93_neg_counter_presto",
+      "s086_d61_pos_call_presto",
+      "s086_f313_pos_call_presto",
+      "s086_h325_neg_counter_presto",
+      "s086_695_neg_window_quiet",
+      "s129_m49_neg_window_quiet",
+      "s129_f313_pos_call_presto",
+      "s129_h325_neg_counter_presto"
+    ]
+  }
+}

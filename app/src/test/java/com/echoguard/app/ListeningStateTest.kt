@@ -7,6 +7,8 @@ import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.state.EchoGuardRepository.ScenarioControlState
 import com.echoguard.app.state.EchoGuardRepository.UiState
 import com.echoguard.app.state.needsMaintenance
+import com.echoguard.app.state.restoredTasks
+import com.echoguard.app.core.domain.HotwordSemanticParser.quickCategory
 import com.echoguard.app.ui.screens.formatDeadline
 import com.echoguard.app.ui.screens.listeningTargets
 import com.echoguard.app.ui.screens.playbackRemainingMs
@@ -96,5 +98,24 @@ class ListeningStateTest {
         assertEquals(true, idle.copy(recentEvents = listOf(event)).needsMaintenance())
         assertEquals(true, idle.copy(activeCapsuleEvent = event).needsMaintenance())
         assertEquals(false, idle.copy(recentEvents = listOf(event.copy(hasCachedAudio = false))).needsMaintenance())
+    }
+
+    @Test fun bulkUndoPreservesStateAndSkipsExpiredOrRecreatedTasks() {
+        val paused = name.copy(isActive = false, manualReviewOnly = true)
+        val removed = listOf(number, paused)
+        assertEquals(removed, restoredTasks(emptyList(), removed, 1000))
+        assertEquals(listOf(paused), restoredTasks(emptyList(), removed, 2000))
+        val replacement = number.copy(id = "new", keyword = "a38")
+        assertEquals(listOf(paused, replacement), restoredTasks(listOf(replacement), removed, 1000))
+    }
+
+    @Test fun quickEntryRecognizesTravelCodesAndKeepsTheOriginalKeyword() {
+        assertEquals(TaskCategory.STATION_GATE, quickCategory("g1205"))
+        assertEquals(TaskCategory.STATION_GATE, quickCategory("检票口12B"))
+        assertEquals(TaskCategory.STATION_GATE, quickCategory("MU5101"))
+        assertEquals(TaskCategory.STATION_GATE, quickCategory("12B检票口"))
+        assertEquals(TaskCategory.QUEUE_NUMBER, quickCategory("A042"))
+        assertEquals(TaskCategory.QUEUE_NUMBER, quickCategory("318"))
+        assertEquals(TaskCategory.CUSTOM, quickCategory("开始上课"))
     }
 }

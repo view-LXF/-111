@@ -1,11 +1,8 @@
 package com.echoguard.app.ui
 
 import android.app.Application
-import android.graphics.Bitmap
-import android.graphics.ImageDecoder
 import android.net.Uri
-import android.os.Build
-import android.provider.MediaStore
+import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +12,10 @@ import com.echoguard.app.EchoGuardApplication
 import com.echoguard.app.core.ai.SampleTicketBitmapGenerator
 import com.echoguard.app.core.domain.ExtractedTaskCandidate
 import com.echoguard.app.core.domain.HazardDirection
+import com.echoguard.app.core.ai.QueueSource
+import com.echoguard.app.core.ai.ProbeResult
 import com.echoguard.app.core.domain.TaskCategory
+import com.echoguard.app.core.domain.MonitoringMode
 import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.service.EchoGuardAudioService
 import com.echoguard.app.state.EchoGuardRepository
@@ -30,6 +30,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         (application as EchoGuardApplication).repository
 
     val uiState: StateFlow<EchoGuardRepository.UiState> = repo.uiState
+
+    fun selectMonitoringMode(mode: MonitoringMode) = repo.selectMonitoringMode(mode)
 
     fun toggleMonitoring(currentlyMonitoring: Boolean) {
         val ctx = getApplication<Application>()
@@ -60,6 +62,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun submitFeedback(eventId: String, accurate: Boolean) =
         repo.submitEventFeedback(eventId, accurate)
 
+    fun completeAlertTask(eventId: String) = repo.completeAlertTask(eventId)
+
     fun applySuggestedChange(eventId: String) =
         repo.applySuggestedTaskChange(eventId)
 
@@ -68,12 +72,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleTask(taskId: String) = repo.toggleTaskActive(taskId)
 
-    fun removeTask(taskId: String) = repo.removeWatchTask(taskId)
+    fun removeTasks(ids: Set<String>) = repo.removeWatchTasks(ids)
 
     fun updateTask(taskId: String, keyword: String, category: TaskCategory, ttlMinutes: Int?) =
         repo.updateWatchTask(taskId, keyword, category, ttlMinutes)
 
-    fun restoreTask(task: WatchTask) = repo.restoreWatchTask(task)
+    fun restoreTasks(tasks: List<WatchTask>) = repo.restoreWatchTasks(tasks)
 
     fun clearPitchLogs() = repo.clearPitchLogs()
 
@@ -82,32 +86,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun processImageUriForOcr(uri: Uri) {
         val ctx = getApplication<Application>()
         viewModelScope.launch {
-            val bitmap = runCatching { withContext(Dispatchers.IO) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { decoder, info, _ ->
-                        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                        val scale = maxOf(info.size.width, info.size.height) / 2048f
-                        if (scale > 1f) decoder.setTargetSize(
-                            (info.size.width / scale).toInt().coerceAtLeast(1),
-                            (info.size.height / scale).toInt().coerceAtLeast(1)
-                        )
-                    }
-                } else {
-                    @Suppress("DEPRECATION")
-                    val original = MediaStore.Images.Media.getBitmap(ctx.contentResolver, uri)
-                    val ratio = 2048f / maxOf(original.width, original.height)
-                    if (ratio < 1) {
-                        val scaled = Bitmap.createScaledBitmap(
-                            original,
-                            (original.width * ratio).toInt().coerceAtLeast(1),
-                            (original.height * ratio).toInt().coerceAtLeast(1),
-                            true
-                        )
-                        if (scaled !== original) original.recycle()
-                        scaled
-                    } else original
-                }
-            } }.getOrElse { repo.reportError("无法读取票据图片：" + it.message); return@launch }
+            val bitmap = try {
+                withContext(Dispatchers.IO) { ctx.contentResolver.decodeImage(uri, 2048) }
+            } catch (error: Exception) {
+                discardCapture(uri)
+                if (error is CancellationException) throw error
+                repo.reportError("无法读取票据图片：" + error.message)
+                return@launch
+            }
             repo.runOfflineTicketOcr(bitmap).invokeOnCompletion { discardCapture(uri) }
         }
     }
@@ -141,6 +127,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun testDirectionalAlert(direction: HazardDirection) =
         repo.testDirectionalAlert(direction)
+
+    suspend fun readRecentCalls() = repo.readRecentCalls()
+
+    suspend fun probeQueue(source: QueueSource): ProbeResult = repo.probeQueue(source)
+    fun previewQueueSample(source: QueueSource) = repo.previewQueueSample(source)
+    fun runQueueComparison() = repo.runQueueComparison()
 
     fun runPitchScenario1() = repo.runPitchScenario1AntiInterference()
 

@@ -40,7 +40,10 @@ def iso_now() -> str:
 def adb_cmd(adb: str, transport: str | None, *args: str) -> list[str]:
     base = [adb]
     if transport:
-        base += ["-t", transport]
+        if transport.startswith("serial:"):
+            base += ["-s", transport.removeprefix("serial:")]
+        else:
+            base += ["-t", transport]
     return base + list(args)
 
 
@@ -105,6 +108,50 @@ def query_wakefulness(adb: str, transport: str | None) -> str:
     return adb_check(adb, transport, "shell", "dumpsys power | grep mWakefulness=").strip()
 
 
+def validate_result(inst_args: dict[str, str], events: list[dict], status: str, code: int) -> None:
+    """The adb client can exit 0 even if the Android instrumentation itself failed."""
+    if code or status != "INSTRUMENTATION_CODE: -1":
+        raise RuntimeError(f"Incomplete Android run (adb {code}, {status or 'no final status'}). Check recorded output.")
+    if len([e for e in events if e.get("event") == "ready"]) != 1:
+        raise RuntimeError("Expected one Android ready event")
+    if inst_args["mode"] == "notification_actions":
+        results = [e for e in events if e.get("event") == "action_result"]
+        if len(results)!=1 or results[0].get("feedbackCount")!=1:
+            raise RuntimeError("Missing notification check")
+    if inst_args["mode"] == "quiet_wait":
+        res = [e for e in events if e.get("event") == "quiet_wait_result"]
+        if len(res)!=1 or [v["reason"] for v in res[0]["runs"]]!=["pause","remove","disable","expire","notification"]:
+            raise RuntimeError("Missing quiet-wait checks")
+    if inst_args["mode"] == "nearfield":
+        n = int(inst_args["count"])
+        for name in ("play", "result"):
+            if [r.get("i") for r in events if r["event"] == name] != list(range(n)):
+                raise RuntimeError("Incomplete nearfield "+name)
+        for row in events:
+            if row["event"] == "result" and (row.get("decision") not in {"AUTO","REVIEW","MISS"} or
+                    row.get("strictQueue") != (inst_args["strictQueue"]=="true") or row.get("primary") is not None):
+                raise RuntimeError("Wrong nearfield mode or result")
+    if inst_args["mode"] != "offline":
+        return
+    results = [e for e in events if e.get("event") == "result"]
+    first, count = int(inst_args["first"]), int(inst_args["count"])
+    if [r.get("i") for r in results] != list(range(first, first+count)) or count < 1:
+        raise RuntimeError("Missing, duplicated or out-of-order offline results")
+    for r in results:
+        if r.get("suite") != inst_args["suite"] or r.get("decision") not in {"AUTO","REVIEW","MISS"}:
+            raise RuntimeError("Wrong suite or invalid Android decision")
+        if r.get("strictQueue") != (inst_args["strictQueue"] == "true"):
+            raise RuntimeError("Android queue policy does not match command")
+        if r.get("letterReview", False) != (inst_args.get("letterReview") == "true"):
+            raise RuntimeError("Android letter review does not match command")
+
+
+def require_capture_consent(package: str, inst_args: dict[str, str]) -> None:
+    if inst_args['mode'] in ('nearfield', 'quiet_wait', 'locked_service'):
+        if package != 'com.echoguard.app.experiment' or inst_args.get('micConsent') != 'true':
+            raise ValueError('Microphone tests require an isolated experimental build and explicit consent')
+
+
 def run_instrument(
     adb: str,
     transport: str | None,
@@ -115,9 +162,13 @@ def run_instrument(
     scale: float = 1.0,
     lock_screen: bool = False,
 ) -> None:
+    require_capture_consent(package, inst_args)
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
-        output.unlink()
+        prior = output.with_name(output.name + "." + str(time.time_ns()) + ".bak")
+        output.replace(prior)
+    events: list[dict] = []
+    status = ""
 
     def record(obj: dict) -> None:
         obj["host_time"] = iso_now()
@@ -148,6 +199,7 @@ def run_instrument(
             if data.get("event") == "health_tick" and lock_screen:
                 data["wakefulness"] = query_wakefulness(adb, transport)
                 data["battery"] = query_battery(adb, transport)
+            events.append(data)
             record(data)
 
             ev = data.get("event")
@@ -179,36 +231,48 @@ def run_instrument(
                 play_ms, _ = play_wav(wav_path, scale=scale)
                 record({"event": "speaker_finish", "i": idx, "play_ms": play_ms})
         elif "INSTRUMENTATION_STATUS_CODE:" not in line and line.strip():
+            if line.startswith("INSTRUMENTATION_CODE:"):
+                status = line.strip()
             record({"event": "instrument", "text": line.strip()})
 
     code = proc.wait()
     record({"event": "end", "battery": query_battery(adb, transport)})
-    if code != 0:
-        raise SystemExit(f"Instrumentation exited with code {code}")
+    validate_result(inst_args, events, status, code)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adb", default=os.environ.get("EG_ADB", "adb"))
-    parser.add_argument("--transport", default=os.environ.get("EG_TRANSPORT"))
+    device = parser.add_mutually_exclusive_group()
+    device.add_argument("--transport", default=os.environ.get("EG_TRANSPORT"), help="Numeric ADB transport ID")
+    device.add_argument("--serial", help="ADB device serial, e.g. emulator-5580")
     parser.add_argument("--package", default="com.echoguard.app")
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent.parent)
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_off = sub.add_parser("offline")
-    p_off.add_argument("--suite", default="cases")
+    p_off.add_argument("--suite", default="bundled")
+    p_off.add_argument("--strict-queue", default="on", choices=("on","off"))
+    p_off.add_argument("--letter-review", default="off", choices=("on","off"))
     p_off.add_argument("--first", type=int, default=0)
     p_off.add_argument("--count", type=int, required=True)
     p_off.add_argument("--output", type=Path, required=True)
 
     p_mic = sub.add_parser("nearfield")
     p_mic.add_argument("--targets", default="A38")
+    p_mic.add_argument("--strict-queue", default="on", choices=("on","off"))
     p_mic.add_argument("--clips", nargs="*", default=DEFAULT_NEARFIELD_CLIPS)
     p_mic.add_argument("--scale", type=float, default=1.0)
     p_mic.add_argument("--output", type=Path, required=True)
 
     p_sub = sub.add_parser("subsystems")
     p_sub.add_argument("--output", type=Path, required=True)
+
+    p_actions = sub.add_parser("notification-actions", help="Exercise actions with synthetic PCM and real notifications")
+    p_actions.add_argument("--output", type=Path, required=True)
+
+    p_quiet = sub.add_parser("quiet-wait", help="Real microphone service, use only with consent on an empty .experiment install")
+    p_quiet.add_argument("--output", type=Path, required=True)
 
     p_lock = sub.add_parser("locked-service")
     p_lock.add_argument("--duration", type=int, default=180)
@@ -217,7 +281,18 @@ def main() -> None:
     p_lock.add_argument("--scale", type=float, default=1.0)
     p_lock.add_argument("--output", type=Path, required=True)
 
+    for capture in (p_mic, p_quiet, p_lock):
+        capture.add_argument('--consent', action='store_true', required=True,
+                             help='Confirm permission for this microphone test from everyone present')
     args = parser.parse_args()
+    if getattr(args, 'consent', False) and args.package != 'com.echoguard.app.experiment':
+        parser.error('Use --package com.echoguard.app.experiment for microphone tests')
+    if args.serial:
+        args.transport = "serial:" + args.serial
+    if args.command == "offline" and (args.first < 0 or args.count < 1):
+        parser.error("--first must be nonnegative and --count positive")
+    if args.command == "offline" and args.letter_review == "on" and args.strict_queue == "off":
+        parser.error("Letter review requires strict queue matching")
     clips_dir = args.repo_root / "app/src/main/assets/demo_clips"
 
     if args.command == "offline":
@@ -226,18 +301,24 @@ def main() -> None:
             args.transport,
             args.package,
             args.output,
-            {"mode": "offline", "suite": args.suite, "first": str(args.first), "count": str(args.count)},
+            {"mode": "offline", "suite": args.suite, "first": str(args.first), "count": str(args.count),
+             "strictQueue": str(args.strict_queue == "on").lower(),
+             "letterReview": str(args.letter_review == "on").lower()},
         )
     elif args.command == "nearfield":
+        if not args.clips or not 0 < args.scale <= 1:
+            parser.error("--clips cannot be empty and --scale must be greater than zero and at most one")
         clip_paths = [clips_dir / f"{name}.wav" for name in args.clips]
         for p in clip_paths:
-            assert p.is_file(), f"Missing clip: {p}"
+            if p.parent.resolve()!=clips_dir.resolve() or not p.is_file():
+                parser.error("Use an existing bundled WAV")
         run_instrument(
             args.adb,
             args.transport,
             args.package,
             args.output,
-            {"mode": "nearfield", "targets": args.targets, "first": "0", "count": str(len(clip_paths))},
+            {"mode": "nearfield", "micConsent": "true", "targets": args.targets, "first": "0", "count": str(len(clip_paths)),
+             "strictQueue": str(args.strict_queue=="on").lower(), "letterReview": "false"},
             clips=clip_paths,
             scale=args.scale,
         )
@@ -249,6 +330,16 @@ def main() -> None:
             args.output,
             {"mode": "subsystems", "count": "1"},
         )
+    elif args.command == "notification-actions":
+        if args.package != "com.echoguard.app.experiment":
+            parser.error("Use an empty .experiment installation with notification permission")
+        run_instrument(args.adb, args.transport, args.package, args.output,
+                       {"mode": "notification_actions", "count": "3"})
+    elif args.command == "quiet-wait":
+        if args.package != "com.echoguard.app.experiment":
+            parser.error("Use an empty .experiment installation with microphone and notification permissions")
+        run_instrument(args.adb, args.transport, args.package, args.output,
+                       {"mode": "quiet_wait", "micConsent": "true", "count": "5"})
     elif args.command == "locked-service":
         clip_paths = [clips_dir / f"{name}.wav" for name in args.clips]
         for p in clip_paths:
@@ -258,7 +349,8 @@ def main() -> None:
             args.transport,
             args.package,
             args.output,
-            {"mode": "locked_service", "durationSec": str(args.duration), "schedule": args.schedule, "count": str(len(clip_paths))},
+            {"mode": "locked_service", "micConsent": "true", "durationSec": str(args.duration),
+             "schedule": args.schedule, "count": str(len(clip_paths))},
             clips=clip_paths,
             scale=args.scale,
             lock_screen=True,

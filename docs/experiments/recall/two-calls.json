@@ -1,0 +1,2795 @@
+{
+  "gapMs": 120,
+  "delayMs": 250,
+  "manifestSha256Lf": "60f73607e3c57ea3d7bb0aea4121263ea896bcfd6e24370323041a4b10c74d57",
+  "counts": {
+    "5": {
+      "latest": 16,
+      "previous": 0,
+      "other": 8,
+      "empty": 48,
+      "viewPrevious": 0,
+      "viewLatest": 46,
+      "several": 22,
+      "entirePrevious": 0
+    },
+    "7": {
+      "latest": 4,
+      "previous": 0,
+      "other": 8,
+      "empty": 60,
+      "viewPrevious": 13,
+      "viewLatest": 38,
+      "several": 34,
+      "entirePrevious": 24
+    }
+  },
+  "rows": [
+    {
+      "previous": "v1_01_positive_quiet",
+      "latest": "v1_01_near_quiet",
+      "samples": [
+        60340,
+        59636
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 14444,
+          "pcmSha256": "bdc8aace091f52f830edf55cb4e21812fee45bd717753c617af063c69656110a",
+          "main": "请嗳气十四号顾客请来聚餐",
+          "dialect": "请爱七十四号顾客请来取餐",
+          "identifiers": [
+            [
+              "14"
+            ],
+            [
+              "A74"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 46444,
+          "pcmSha256": "460141e34ebfa620f831317ba06f8c7363b301dd0aefa8bf4057aecae4b3efab",
+          "main": "十三号顾客请来聚餐。请七月十四号十四号顾客请来聚餐",
+          "dialect": "十三号请餐请爱七十四号顾客请来餐",
+          "identifiers": [
+            [
+              "13",
+              "14"
+            ],
+            [
+              "13",
+              "A74"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_01_near_quiet",
+      "latest": "v1_01_positive_quiet",
+      "samples": [
+        59636,
+        60340
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 13740,
+          "pcmSha256": "f453ca93482dd06e6a11cd76532ee97e14972aed811a5dc557715a33baf78e58",
+          "main": "请嗳气十三号顾客请来聚餐",
+          "dialect": "请爱七十三号顾客请来取餐",
+          "identifiers": [
+            [
+              "13"
+            ],
+            [
+              "A73"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 45740,
+          "pcmSha256": "b53de75b3438f8e919fce8e87dc57f42755ad4d3fb2b9da9d1c4ae465ec19dfa",
+          "main": "十四号顾客请来聚餐。请七十三十三号顾客请来聚餐",
+          "dialect": "十四号餐请爱七十三号顾客请来餐",
+          "identifiers": [
+            [
+              "14",
+              "73"
+            ],
+            [
+              "A73"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_02_positive_quiet",
+      "latest": "v1_02_near_quiet",
+      "samples": [
+        49576,
+        50730
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 23350,
+          "pcmSha256": "8f31c062e5c6ecae659ea3998acf17d35ebf7b4d27e69c7f4e2d4333072e7dfe",
+          "main": "还拿餐情比六三号到钱财拿餐",
+          "dialect": "台请笔三号号到前台拿餐",
+          "identifiers": [
+            [
+              "B63"
+            ],
+            []
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 49576,
+          "pcmSha256": "33fe40ba5ff9ae99d7f4a84477514fc9232c096ac59b9f2e0a78dc18df4ac2e1",
+          "main": "情比六月二号到前台拿餐情比六三号到钱财拿餐",
+          "dialect": "请二号到前台餐请三号到前台餐",
+          "identifiers": [
+            [
+              "B63"
+            ],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_02_near_quiet",
+      "latest": "v1_02_positive_quiet",
+      "samples": [
+        50730,
+        49576
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 24504,
+          "pcmSha256": "c5063574e68f93ec3b25d5983a28057f6e35f6ab4afe47ec2098510d19ba0b1a",
+          "main": "还拿餐情比六月二号到前台拿餐",
+          "dialect": "前台二号到前台。",
+          "identifiers": [
+            [],
+            []
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 50730,
+          "pcmSha256": "065d629d9ee7876f16e5606d355fbac59941c7e9fe561b3fe7a030484e984118",
+          "main": "情比六三号到钱财拿餐情比六二到前台拿餐",
+          "dialect": "请三号号到前台餐请二号到前台拿餐",
+          "identifiers": [
+            [
+              "B63"
+            ],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_03_positive_quiet",
+      "latest": "v1_03_near_quiet",
+      "samples": [
+        62384,
+        62000
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 12080,
+          "pcmSha256": "304d15ed34f4b43a01b209743344394d99004c26de8be8eb1eabce3a42ee7fc0",
+          "main": "请牺牲十五号请到服务台领取物品",
+          "dialect": "请西三十五号请到服务台领取物品。",
+          "identifiers": [
+            [
+              "15"
+            ],
+            [
+              "C35"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 44080,
+          "pcmSha256": "2477c9014d4ab10bb33b58f71c200ccb9b5089cae82720be42b0b9975f4cde0c",
+          "main": "好亲到服务台领取物品清晰三十五号请到服务台领取物品",
+          "dialect": "三十五号请到服务物品",
+          "identifiers": [
+            [
+              "35"
+            ],
+            [
+              "35"
+            ]
+          ],
+          "shown": "35"
+        }
+      }
+    },
+    {
+      "previous": "v1_03_near_quiet",
+      "latest": "v1_03_positive_quiet",
+      "samples": [
+        62000,
+        62384
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 11696,
+          "pcmSha256": "85c12e95bc85df5ece2f7383191367e27e2032d2f4f743caa7b6b42c8220b56c",
+          "main": "请牺牲十四号请到服务台领取物品",
+          "dialect": "请西三十四号请到服务台领取物品。",
+          "identifiers": [
+            [
+              "14"
+            ],
+            [
+              "C34"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 43696,
+          "pcmSha256": "903f292ddbf2f4ea174b2210aa1bada1a2e8cf07ce0700c6735d92222e10378b",
+          "main": "好请到到服务台领取物品清晰三十四号请到服务台领取物品",
+          "dialect": "三十四号请到服务物品",
+          "identifiers": [
+            [
+              "34"
+            ],
+            [
+              "34"
+            ]
+          ],
+          "shown": "34"
+        }
+      }
+    },
+    {
+      "previous": "v1_04_positive_quiet",
+      "latest": "v1_04_near_quiet",
+      "samples": [
+        67912,
+        68456
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 5624,
+          "pcmSha256": "0fecb0cddab3a7f77a6ce6ef9784d8061c3b849404cbea9b94c9b3579732605f",
+          "main": "请第八七号顾客请到字体去取取件",
+          "dialect": "请第八七号号顾客请到自提区取件",
+          "identifiers": [
+            [
+              "87"
+            ],
+            []
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 37624,
+          "pcmSha256": "ffee210b60cef9ff3f1aaf3c28facd85df527fc16d2564a96d3d0e1f5ee64589",
+          "main": "到字体去取取件请第八七号顾客请到字体去取见",
+          "dialect": "请第八七号顾客请到自取件",
+          "identifiers": [
+            [
+              "87"
+            ],
+            [
+              "87"
+            ]
+          ],
+          "shown": "87"
+        }
+      }
+    },
+    {
+      "previous": "v1_04_near_quiet",
+      "latest": "v1_04_positive_quiet",
+      "samples": [
+        68456,
+        67912
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 6168,
+          "pcmSha256": "f2352d3f3178ebe5d6c65de2cd999142c8805b377ee14e6d85157fd863207900",
+          "main": "请第八六号顾客请到字体去取取件",
+          "dialect": "请第八六号顾客请到自提区取件",
+          "identifiers": [
+            [
+              "86"
+            ],
+            [
+              "86"
+            ]
+          ],
+          "shown": "86"
+        },
+        "7": {
+          "retainedFirst": 38168,
+          "pcmSha256": "45a94a41c54d89d54c3b72567b0c38e3db32403965cd350b30a4390714aa2437",
+          "main": "到字体去取取件请第八六号顾客请到字体去取见",
+          "dialect": "请第八六号顾客请到自取件",
+          "identifiers": [
+            [
+              "86"
+            ],
+            [
+              "86"
+            ]
+          ],
+          "shown": "86"
+        }
+      }
+    },
+    {
+      "previous": "v1_05_positive_quiet",
+      "latest": "v1_05_near_quiet",
+      "samples": [
+        57272,
+        58204
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 15876,
+          "pcmSha256": "967cf3214d548df6461c634cf108661dae501cee9d0f55db114f37a55d434035",
+          "main": "三请爱抚四十三好顾客请来聚餐",
+          "dialect": "请爱福四十三号顾客请来举餐。",
+          "identifiers": [
+            [
+              "43"
+            ],
+            [
+              "F43"
+            ]
+          ],
+          "shown": "43"
+        },
+        "7": {
+          "retainedFirst": 47876,
+          "pcmSha256": "ed8a4fe1f7696d68610f5b7d84f86b6bed54144fcbc5bc33f99003a8be4138b4",
+          "main": "不是十二号顾客请来聚餐。请爱抚四十三好顾客请来聚餐",
+          "dialect": "十二号请爱福四十三号顾客请来餐。",
+          "identifiers": [
+            [
+              "12",
+              "43"
+            ],
+            [
+              "12",
+              "F43"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_05_near_quiet",
+      "latest": "v1_05_positive_quiet",
+      "samples": [
+        58204,
+        57272
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 16808,
+          "pcmSha256": "f405a81abf66425bbd7b70a2d6cecf1627099de3f382d5f471a1b4adfc6379bc",
+          "main": "餐请爱抚四十二号顾客请来聚餐",
+          "dialect": "餐请爱福四十二号顾客请来举餐。",
+          "identifiers": [
+            [
+              "42"
+            ],
+            [
+              "F42"
+            ]
+          ],
+          "shown": "42"
+        },
+        "7": {
+          "retainedFirst": 48808,
+          "pcmSha256": "9c3de14bc482d32aad46252721022fae6560db8fb6bc42340c8c6e6b06def662",
+          "main": "不四十三十三号顾客请来聚餐。请爱抚十二号顾客请来聚餐",
+          "dialect": "餐请爱弗四十二号顾客请来餐。",
+          "identifiers": [
+            [
+              "43",
+              "12"
+            ],
+            [
+              "F42"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_06_positive_quiet",
+      "latest": "v1_06_near_quiet",
+      "samples": [
+        47264,
+        46592
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 27488,
+          "pcmSha256": "f1741a10d7a1f9d2f1e28695a60ad81324af355ba372231bc238bc5047f9d02d",
+          "main": "要前台拿餐请财务八号到前台那餐",
+          "dialect": "到前台秦凯五八号到前台",
+          "identifiers": [
+            [],
+            [
+              "K58"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 47264,
+          "pcmSha256": "9432ad7948599e97275995d7953aeb81a1799b64608fbd1474a2d831296f54cc",
+          "main": "邢台武器好到前台拿餐请财务八号到前台拿餐",
+          "dialect": "秦凯七号到前台餐凯五八号到前台餐",
+          "identifiers": [
+            [],
+            [
+              "K58"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_06_near_quiet",
+      "latest": "v1_06_positive_quiet",
+      "samples": [
+        46592,
+        47264
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 26816,
+          "pcmSha256": "77d1448227788fd7391582ae46f8ab5e38f718c2b90ad75e286bb8cab57d7ee1",
+          "main": "前台拿餐财务七号到前台那餐",
+          "dialect": "到前台请凯五七号到前台",
+          "identifiers": [
+            [],
+            [
+              "K57"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 46592,
+          "pcmSha256": "47351a7005cf2f42cbe2170bbdc2ab32b2defc08c2a1c87714aac978756a403e",
+          "main": "邢台五八号召前台拿餐邢台五期好到前台拿餐",
+          "dialect": "秦凯五八号到前台凯七号到前台餐",
+          "identifiers": [
+            [],
+            [
+              "K58"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_07_positive_quiet",
+      "latest": "v1_07_near_quiet",
+      "samples": [
+        72516,
+        72828
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 1252,
+          "pcmSha256": "7fc82824fec0e03cda74a223edb772610d21427de70b57c0a4bcbfcae732e837",
+          "main": "请爱而饮酒好请到服务台领取物品",
+          "dialect": "请爱尔零九号请到服务台领取物品",
+          "identifiers": [
+            [],
+            [
+              "L09"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 33252,
+          "pcmSha256": "7b3b8b8f841da89a05f7e838e88644375be5bc0c08bcd043d31dd67eda5fc7a9",
+          "main": "台领取物品请爱而饮酒好请到服务台领取物品",
+          "dialect": "请爱尔零九号请到服务台领取物品。",
+          "identifiers": [
+            [],
+            [
+              "L09"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_07_near_quiet",
+      "latest": "v1_07_positive_quiet",
+      "samples": [
+        72828,
+        72516
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 1564,
+          "pcmSha256": "968710034e3a9cecba02ca0094e98c7581c8d19b8d9c3b05c70694e0a4796aeb",
+          "main": "请爱而淋巴好请到服务台领取物品",
+          "dialect": "请爱尔零八号请到服务台领取物品",
+          "identifiers": [
+            [],
+            [
+              "L08"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 33564,
+          "pcmSha256": "8c38a554ae9143a96c6499dec6b3bbc2472c5be8123e3ef05c61bae1c2e21e2b",
+          "main": "舞台领取物品请爱而淋巴八号请到服务台领取物品",
+          "dialect": "请爱尔零八号请到服务台领取物品。",
+          "identifiers": [
+            [],
+            [
+              "L08"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_08_positive_quiet",
+      "latest": "v1_08_near_quiet",
+      "samples": [
+        66406,
+        66992
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 7088,
+          "pcmSha256": "1f105585089e8bcd64c5ba7ae2fa1eb62dd6cdd1e0a8d26375b6b19a6b489296",
+          "main": "请爱持久六号顾客请到字体去取见",
+          "dialect": "请九六号顾客请到自提区取件",
+          "identifiers": [
+            [],
+            [
+              "96"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 39088,
+          "pcmSha256": "192d71ef8edeab5af4c476a63036dbf6bcd38e5cb7f71998819f7a0b59a588c0",
+          "main": "亲到字体去取见情爱持久六号顾客请到字体取件",
+          "dialect": "请顾客请到自取件",
+          "identifiers": [
+            [],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_08_near_quiet",
+      "latest": "v1_08_positive_quiet",
+      "samples": [
+        66992,
+        66406
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 7674,
+          "pcmSha256": "86904f619d5d9d589547a51e8fddd9863546dbaf628f934bb0aee4abb56c5d7d",
+          "main": "请爱吃九五好顾客请到字体去取见",
+          "dialect": "请爱吃九五五号顾客请到自提区取件",
+          "identifiers": [
+            [
+              "95"
+            ],
+            [
+              "955"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 39674,
+          "pcmSha256": "30f51ec606f5cef3c172bc28a04ab99f213c8dbe40696d84dd6c014981fede6a",
+          "main": "亲到字体去取见请去九五后顾客请到字体去取见",
+          "dialect": "请九五顾客请到自取件",
+          "identifiers": [
+            [],
+            [
+              "95"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_09_positive_quiet",
+      "latest": "v1_09_near_quiet",
+      "samples": [
+        51136,
+        50384
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 23696,
+          "pcmSha256": "b08f35760409ab2a933213311cb2883ec7b6c4c6c9e6fe9d807db83f6dffdef4",
+          "main": "请来聚餐。请按三一般八号顾客请来聚餐",
+          "dialect": "请来餐请爱三一八号顾客请来聚餐。",
+          "identifiers": [
+            [],
+            [
+              "A318"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 51136,
+          "pcmSha256": "3a6b36790cfe59248b98d05180dbc28a5bf98a76daf5e2369848ee261a886f72",
+          "main": "情爱生意七号顾客请来聚餐。请按三一般好顾客请来聚餐",
+          "dialect": "请三一七号顾客请来餐请爱三一八号顾客请来餐",
+          "identifiers": [
+            [],
+            [
+              "317",
+              "A318"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_09_near_quiet",
+      "latest": "v1_09_positive_quiet",
+      "samples": [
+        50384,
+        51136
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 22944,
+          "pcmSha256": "61e20319c7f0ae3b2042d872d40a9d0c66afd67b16344cf28311688eda646bbc",
+          "main": "请来聚餐。情爱三七号顾客请来聚餐",
+          "dialect": "请爱三一七号顾客请来餐",
+          "identifiers": [
+            [
+              "A37"
+            ],
+            [
+              "A317"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 50384,
+          "pcmSha256": "26dae6609a57ebc6dbd333ebe8c5d5c43e3024a1941726bf7ea701ba2d12f03e",
+          "main": "请按三一般八号顾客请来聚餐。请按三一期七号顾客请来聚餐",
+          "dialect": "请三一八号顾客请来餐请三一七号顾客请来餐",
+          "identifiers": [
+            [],
+            [
+              "318",
+              "317"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_10_positive_quiet",
+      "latest": "v1_10_near_quiet",
+      "samples": [
+        56828,
+        56048
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 18032,
+          "pcmSha256": "e2bb70e3933f36d22597c689a48f5ffe67abe4920a5982a33d99af1798798d00",
+          "main": "三请比零六五号到前台拿餐",
+          "dialect": "餐请比零六五号到前台拿餐",
+          "identifiers": [
+            [
+              "B065"
+            ],
+            [
+              "B065"
+            ]
+          ],
+          "shown": "B065"
+        },
+        "7": {
+          "retainedFirst": 50032,
+          "pcmSha256": "70fb1a7f4a32bb5d0fbbde86a98986d0e8b0549109d4b0b7c5d0b4097f454c56",
+          "main": "你六四号到前台拿餐情比零六五号到前台拿餐",
+          "dialect": "零六四号前台请比零六五号到前台餐",
+          "identifiers": [
+            [
+              "64",
+              "B065"
+            ],
+            [
+              "B065"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_10_near_quiet",
+      "latest": "v1_10_positive_quiet",
+      "samples": [
+        56048,
+        56828
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 17252,
+          "pcmSha256": "9e81760d9ab665a660440d4e41e98f6715e1a6cd79c1f9f58ebe55a9dfdfe6c4",
+          "main": "三情比零六四号到前台拿餐",
+          "dialect": "餐请比零六四号到前台拿餐",
+          "identifiers": [
+            [
+              "B064"
+            ],
+            [
+              "B064"
+            ]
+          ],
+          "shown": "B064"
+        },
+        "7": {
+          "retainedFirst": 49252,
+          "pcmSha256": "b24caa0832d3a78f50d7cf3823fef8fe70dc043b44675d401c34ae13668b295a",
+          "main": "你六五号到前台拿餐情比零六四号到前台拿餐",
+          "dialect": "零六前台请比零六四号到前台",
+          "identifiers": [
+            [
+              "65",
+              "B064"
+            ],
+            [
+              "B064"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_11_positive_quiet",
+      "latest": "v1_11_near_quiet",
+      "samples": [
+        66912,
+        67418
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 6662,
+          "pcmSha256": "36b331af445e09266673a2637f3fc147a4ace8ff04205cc64244efaf7b6e6730",
+          "main": "信息意思三号请到服务台领取物品",
+          "dialect": "请西一四三号请到服务台领取物品",
+          "identifiers": [
+            [],
+            [
+              "C143"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 38662,
+          "pcmSha256": "eebdab9f6246fd8cc1b006c9f75d2829267272268c94e26aa8a460e2f39d753c",
+          "main": "要服务台领取物品清晰一次三号请到服务台领取物品",
+          "dialect": "一四三号请到服务领取物品",
+          "identifiers": [
+            [],
+            [
+              "143"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_11_near_quiet",
+      "latest": "v1_11_positive_quiet",
+      "samples": [
+        67418,
+        66912
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 7168,
+          "pcmSha256": "4c1fb64e6dcc6d358af0fd99295c79a5c253b5a457081b807b0a30974dd25986",
+          "main": "信息一二号请到服务台领取物品",
+          "dialect": "请西一四二号请到服务台领取物品",
+          "identifiers": [
+            [
+              "C12"
+            ],
+            [
+              "C142"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 39168,
+          "pcmSha256": "d9311e75d71b7f1d0aa07cf6b0a51e9b0493bf3fd8858b57dbd4379b6e5200fa",
+          "main": "到服务台领取物品清晰一次二号请到服务台领取物品",
+          "dialect": "物品一四二号请到服务台领取物品",
+          "identifiers": [
+            [],
+            [
+              "142"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_12_positive_quiet",
+      "latest": "v1_12_near_quiet",
+      "samples": [
+        60656,
+        60528
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 13552,
+          "pcmSha256": "1041ec3522a2017b2d2437ef924945ddb4ec7416d4c62ffeb8047c5711c6774e",
+          "main": "请的五零零好顾客请到字体去举荐",
+          "dialect": "请第五五零零号顾客请到自提取取件。",
+          "identifiers": [
+            [
+              "500"
+            ],
+            [
+              "5500"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 45552,
+          "pcmSha256": "1d512d33d177ba1ce9183d6365af4036e536a142c505293b7744c425b32b542b",
+          "main": "好顾客请到字体去取件请的五零零好顾客请到字体去举荐",
+          "dialect": "请零零号请自",
+          "identifiers": [
+            [
+              "500"
+            ],
+            [
+              "00"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_12_near_quiet",
+      "latest": "v1_12_positive_quiet",
+      "samples": [
+        60528,
+        60656
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 13424,
+          "pcmSha256": "504572f718a92b04132c6579626abb0c2d0d80103265d879805a84b61a06261c",
+          "main": "请的武林九号顾客请到字体去举荐",
+          "dialect": "请第五五零九号顾客请到自提区取件。",
+          "identifiers": [
+            [],
+            [
+              "5509"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 45424,
+          "pcmSha256": "95321c9f57e6b7a2675ac1a81cd9436a99e58a4c1745c1dd06bf6764b8966fe2",
+          "main": "好顾客请到字体去举荐请的武林九号顾客请到字体去举荐",
+          "dialect": "请第五五零顾客请自取件",
+          "identifiers": [
+            [],
+            [
+              "550"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_13_positive_quiet",
+      "latest": "v1_13_near_quiet",
+      "samples": [
+        55032,
+        56048
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 18032,
+          "pcmSha256": "b653dcc588f8077a426925fbc8d9c338359fc6ac2581f8f07ca4035263f69882",
+          "main": "三请四十三号顾客请来聚餐",
+          "dialect": "餐请四十三号顾客请来取餐。",
+          "identifiers": [
+            [
+              "43"
+            ],
+            [
+              "43"
+            ]
+          ],
+          "shown": "43"
+        },
+        "7": {
+          "retainedFirst": 50032,
+          "pcmSha256": "ec691606a241630988e94cd9e569d41b5ce4f734c4fc09aa4fec5fdfd4bb6976",
+          "main": "四十二号顾客请来聚餐。请四十三好顾客请来聚餐",
+          "dialect": "十二号请四十三号顾客请来餐",
+          "identifiers": [
+            [
+              "42",
+              "43"
+            ],
+            [
+              "12",
+              "43"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_13_near_quiet",
+      "latest": "v1_13_positive_quiet",
+      "samples": [
+        56048,
+        55032
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 19048,
+          "pcmSha256": "cd6358c9f22e6f82786765eda6fc3e67fb157e696fcebf84cdfcc0f886fa3e33",
+          "main": "三请四十二号顾客请来聚餐",
+          "dialect": "餐请四十二号顾客请来取餐。",
+          "identifiers": [
+            [
+              "42"
+            ],
+            [
+              "42"
+            ]
+          ],
+          "shown": "42"
+        },
+        "7": {
+          "retainedFirst": 51048,
+          "pcmSha256": "5dd1db145eaa74051f9802bf4ca41d35c1bcb82a23162eb79f4febcd961b5cf4",
+          "main": "四十三号顾客请来聚餐。请四十二十二号顾客请来聚餐",
+          "dialect": "请四十二号顾客请来餐",
+          "identifiers": [
+            [
+              "43",
+              "42"
+            ],
+            [
+              "42"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_14_positive_quiet",
+      "latest": "v1_14_near_quiet",
+      "samples": [
+        46558,
+        46780
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 27300,
+          "pcmSha256": "17b187514bb8ae0fd8711e2523100feafc3c8329c970820618005537141dbf89",
+          "main": "前台拿餐请六月九号到前台拿餐",
+          "dialect": "前台餐请九号到前台拿餐",
+          "identifiers": [
+            [],
+            []
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 46558,
+          "pcmSha256": "84d417343ff2a0bc4cd4633ac30fcbf9b88588b7075133a19c3f97747a14f46b",
+          "main": "请六八号到前台拿餐请六九号到前台拿餐",
+          "dialect": "请八号到前台餐请九号到前台餐",
+          "identifiers": [
+            [
+              "68",
+              "69"
+            ],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_14_near_quiet",
+      "latest": "v1_14_positive_quiet",
+      "samples": [
+        46780,
+        46558
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 27522,
+          "pcmSha256": "33d8a4d5da3c408c2f0392a8fd864ba91d30cbf858e2a3078067fe97cd969522",
+          "main": "前台拿餐请六八号到前台拿餐",
+          "dialect": "前台拿餐请八号到前台拿餐",
+          "identifiers": [
+            [
+              "68"
+            ],
+            []
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 46780,
+          "pcmSha256": "1feec21a3b51975e79bc4328a9e4a6ac631f0edc793c8396102a9ae6cd2666cc",
+          "main": "请六九号到前台拿餐请六八号到前台拿餐",
+          "dialect": "请九号到前台餐八号到前台餐",
+          "identifiers": [
+            [
+              "69",
+              "68"
+            ],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_15_positive_quiet",
+      "latest": "v1_15_near_quiet",
+      "samples": [
+        58928,
+        59600
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 14480,
+          "pcmSha256": "5e570ba985c40378ce3444c96d2bea7cb0d9c330e3f3a382402838ec9248d2b5",
+          "main": "请欺凌七号请到服务台领取物品",
+          "dialect": "请七零七号请到服务台领取物品。",
+          "identifiers": [
+            [
+              "707"
+            ],
+            [
+              "707"
+            ]
+          ],
+          "shown": "707"
+        },
+        "7": {
+          "retainedFirst": 46480,
+          "pcmSha256": "df4ce7b139a972d4e746f89356d10eeb5fa2601c7da6d26e3279bff95acff532",
+          "main": "好请到服务台领取物品请欺凌七号请到服务台领取物品",
+          "dialect": "七零请服务物品",
+          "identifiers": [
+            [
+              "707"
+            ],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_15_near_quiet",
+      "latest": "v1_15_positive_quiet",
+      "samples": [
+        59600,
+        58928
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 15152,
+          "pcmSha256": "2abb0bdeb19711f5d2df86e6b09a3fef4b90697f076081d372b59b84a6df3ec5",
+          "main": "聘请欺凌六号请到服务台领取物品",
+          "dialect": "请七零六号请到服务台领取物品。",
+          "identifiers": [
+            [
+              "706"
+            ],
+            [
+              "706"
+            ]
+          ],
+          "shown": "706"
+        },
+        "7": {
+          "retainedFirst": 47152,
+          "pcmSha256": "7ab67cf42e9f2ada5001fb3cdee5d236b914975151c163d8eef76250e939e55a",
+          "main": "你好请到服务台领取物品请欺凌六号请到服务台领取物品",
+          "dialect": "七号请七零六号请到服务物品。",
+          "identifiers": [
+            [
+              "706"
+            ],
+            [
+              "706"
+            ]
+          ],
+          "shown": "706"
+        }
+      }
+    },
+    {
+      "previous": "v1_16_positive_quiet",
+      "latest": "v1_16_near_quiet",
+      "samples": [
+        67520,
+        68068
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 6012,
+          "pcmSha256": "47e999dee1f976ff9bad0e0223073918a599b20cac53baa7678a8a19e759a797",
+          "main": "请二酒二号顾客请到字体去取取件",
+          "dialect": "请二九二号顾客请到自提取区取件",
+          "identifiers": [
+            [],
+            [
+              "292"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 38012,
+          "pcmSha256": "31eb70e2b2f61e5c1dfcab946ea585d5999d3a14343c1dcdf9308756bdb4c609",
+          "main": "到字体去取见请二酒二号顾客请到字体去取见",
+          "dialect": "请二九二号顾客请到自取件",
+          "identifiers": [
+            [],
+            [
+              "292"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_16_near_quiet",
+      "latest": "v1_16_positive_quiet",
+      "samples": [
+        68068,
+        67520
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 6560,
+          "pcmSha256": "eac09e35ddf73f12ac572accae8f7b29650af0beea2ab431f1949e74f1559ab4",
+          "main": "请二一一号顾客请到字体取件",
+          "dialect": "请二九一号顾客请到自提区取件",
+          "identifiers": [
+            [
+              "211"
+            ],
+            [
+              "291"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 38560,
+          "pcmSha256": "663bbcecd2930588202789d056740b3a20a58a83f10da7d9bbd17a3a54ad0e57",
+          "main": "到自提去见请二九月一号顾客请到字体去取见",
+          "dialect": "请二九一号顾客请到自提取件",
+          "identifiers": [
+            [],
+            [
+              "291"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_17_positive_quiet",
+      "latest": "v1_17_near_quiet",
+      "samples": [
+        54680,
+        55044
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 19036,
+          "pcmSha256": "7a6451724e78bb8b297da76c00087b5360359caecb716eece2dc84336f7ee97a",
+          "main": "聚餐。请三九四九好顾客请来聚餐",
+          "dialect": "请三九九四九号顾客请来取餐。",
+          "identifiers": [
+            [
+              "3949"
+            ],
+            [
+              "39949"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 51036,
+          "pcmSha256": "76bac80270d3637467015b8db66ef5eeecab04fd46d24a26baa80fd2de63fd9d",
+          "main": "三酒肆八号顾客请来聚餐。请三九四九好顾客请来聚餐",
+          "dialect": "请三九九号顾客请来餐",
+          "identifiers": [
+            [
+              "3949"
+            ],
+            [
+              "399"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_17_near_quiet",
+      "latest": "v1_17_positive_quiet",
+      "samples": [
+        55044,
+        54680
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 19400,
+          "pcmSha256": "e1ebcb97b693177134e769950c7904141961b92c5f7ef93a1b12f098119c0b56",
+          "main": "聚餐。请三九四八号顾客请来聚餐",
+          "dialect": "餐请三九九四八号顾客请来取餐。",
+          "identifiers": [
+            [
+              "3948"
+            ],
+            [
+              "39948"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 51400,
+          "pcmSha256": "8f848a2c06a8a9d3562b6c14b2ad3fc437575e58b1e7f212bd68324c68716d54",
+          "main": "三九四九好顾客请来聚餐。请三九四八号顾客请来聚餐",
+          "dialect": "请三九九四八号顾客请来餐。",
+          "identifiers": [
+            [
+              "3949",
+              "3948"
+            ],
+            [
+              "39948"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_18_positive_quiet",
+      "latest": "v1_18_near_quiet",
+      "samples": [
+        48448,
+        47728
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 26352,
+          "pcmSha256": "e53d4a84c66444f2b18c5d993773d03d64abcc107a196d1117c30b45545c276d",
+          "main": "前台拿餐秦武八月二号到前台那餐",
+          "dialect": "前台请五八二号到前台餐",
+          "identifiers": [
+            [],
+            [
+              "582"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 48448,
+          "pcmSha256": "44c5e9cb4c457f43c600c2969f1b442aefa1f83fc1c4210a4cd99542878cf07a",
+          "main": "秦武了一号到前台那餐秦武八月二号到前台拿餐",
+          "dialect": "请五五八一号到前台餐五八二二号到前台拿餐",
+          "identifiers": [
+            [],
+            [
+              "5581",
+              "5822"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v1_18_near_quiet",
+      "latest": "v1_18_positive_quiet",
+      "samples": [
+        47728,
+        48448
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 25632,
+          "pcmSha256": "0edce7969ced6d9ad368c2929019912db83b880ee9cccda601065fd7fd8f5345",
+          "main": "前台拿餐秦武八月一号到前台那餐",
+          "dialect": "前台请五五八二一号到前台拿餐。",
+          "identifiers": [
+            [],
+            [
+              "55821"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 47728,
+          "pcmSha256": "cad73ef4d16ba45488b75f31dd78dbd185cb9d4e728f8130f575e0516fe67806",
+          "main": "秦武八月二号到前台拿餐秦武好到钱财拿餐",
+          "dialect": "请五五八二号到前台餐五五八一号到前台拿餐",
+          "identifiers": [
+            [],
+            [
+              "5582",
+              "5581"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_01_positive_quiet",
+      "latest": "v2_01_near_quiet",
+      "samples": [
+        52320,
+        52448
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 21632,
+          "pcmSha256": "5287b9e4e33e21c815b643a3eb7983ead770bb6bc580f5f47c54cd0a6377d88b",
+          "main": "牌大餐。情爱四十七厚道前台拿餐",
+          "dialect": "请爱四十七号到前台餐。",
+          "identifiers": [
+            [],
+            [
+              "A47"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 52320,
+          "pcmSha256": "b0f21f847ece758e10f1b89ce03f500d92e1bbd032b40800c0e15ee27008e105",
+          "main": "情爱四十六到前排拿餐情爱四十七厚道前台早餐",
+          "dialect": "请四十六号到前台餐四十七号到前台拿餐。",
+          "identifiers": [
+            [],
+            [
+              "46",
+              "47"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_01_near_quiet",
+      "latest": "v2_01_positive_quiet",
+      "samples": [
+        52448,
+        52320
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 21760,
+          "pcmSha256": "a7007bf66c1ea62606c2663bc48880e49c1d212d9896a10bd40b01ee66a38493",
+          "main": "还拿餐情爱四十六号到前台拿餐",
+          "dialect": "请爱四十六号到前台餐。",
+          "identifiers": [
+            [
+              "A46"
+            ],
+            [
+              "A46"
+            ]
+          ],
+          "shown": "A46"
+        },
+        "7": {
+          "retainedFirst": 52448,
+          "pcmSha256": "f69a545d382e610b852c295493f83e6ecdec878ba55dcea4ce7269fae4e234a7",
+          "main": "情爱四十七厚道前台早餐。情爱四十六十六号到前排拿餐",
+          "dialect": "请四十七号到前台餐四十六号到前台拿餐。",
+          "identifiers": [
+            [
+              "A46"
+            ],
+            [
+              "47",
+              "46"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_02_positive_quiet",
+      "latest": "v2_02_near_quiet",
+      "samples": [
+        58765,
+        58798
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 15282,
+          "pcmSha256": "d4a6499df32be925584cd651b3001a7ef595fab2269d5707ac84ee6407653a7e",
+          "main": "物品请啤酒二号请到服务台领取物品",
+          "dialect": "请九二号请到服务台领取物品。",
+          "identifiers": [
+            [],
+            [
+              "92"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 47282,
+          "pcmSha256": "f36bea265088ced2769a2d9e63554396ce16eef7fb93e713ba8d8934444ff2c5",
+          "main": "一号请到服务台领取物品仅啤酒二号请到服务台领取物品",
+          "dialect": "请九二号请。",
+          "identifiers": [
+            [],
+            [
+              "92"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_02_near_quiet",
+      "latest": "v2_02_positive_quiet",
+      "samples": [
+        58798,
+        58765
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 15315,
+          "pcmSha256": "5238ff8145f8eb20870df2e67c250c63536143a66fcfc20eaf8cfacec745094e",
+          "main": "物品情敌啤酒一号请到服务台领取物品",
+          "dialect": "请九一号请到服务台领取物品。",
+          "identifiers": [
+            [],
+            [
+              "91"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 47315,
+          "pcmSha256": "d0c0bcb7191641ccf2ccedcf1b44fd24541be4b95921551a74b3e328e7e3c0d9",
+          "main": "二号请到服务台领取物品情敌啤酒一号请到服务台领取物品",
+          "dialect": "请九请。",
+          "identifiers": [
+            [],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_03_positive_quiet",
+      "latest": "v2_03_near_quiet",
+      "samples": [
+        70512,
+        71152
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 2928,
+          "pcmSha256": "15ee7933d8a41a1bdf517c0f5a9c584b200476ce5b8a3439c5ba427cdc587db6",
+          "main": "清晰武十三好顾客请到字体屈曲见",
+          "dialect": "请西五十三号顾客请到自提区取件。",
+          "identifiers": [
+            [
+              "13"
+            ],
+            [
+              "C53"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 34928,
+          "pcmSha256": "c549610248d31727a6d22c96932af28bcc915ba5ac0f420a7adcf30adb9d12ac",
+          "main": "到字体屈曲见清晰武十三好顾客请到字体屈曲见",
+          "dialect": "请五十三号顾客请到自取件",
+          "identifiers": [
+            [
+              "13"
+            ],
+            [
+              "53"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_03_near_quiet",
+      "latest": "v2_03_positive_quiet",
+      "samples": [
+        71152,
+        70512
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 3568,
+          "pcmSha256": "23bba0a30cb499682f759d4f77f5378cc7bc20045ab47f57297333fbf16c2de1",
+          "main": "清晰五十二号顾客请到字体屈曲见",
+          "dialect": "请五十二号顾客请到自提区取件。",
+          "identifiers": [
+            [
+              "52"
+            ],
+            [
+              "52"
+            ]
+          ],
+          "shown": "52"
+        },
+        "7": {
+          "retainedFirst": 35568,
+          "pcmSha256": "a54b37184173dca6937f9ce77576bb375ab49b3aeee1d49edd7d747b165a452e",
+          "main": "到字体屈曲见清晰五十二号顾客请到字体屈曲见",
+          "dialect": "请五十二号顾客请到自取件。",
+          "identifiers": [
+            [
+              "52"
+            ],
+            [
+              "52"
+            ]
+          ],
+          "shown": "52"
+        }
+      }
+    },
+    {
+      "previous": "v2_04_positive_quiet",
+      "latest": "v2_04_near_quiet",
+      "samples": [
+        50976,
+        50384
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 23696,
+          "pcmSha256": "2a198ee11697638d8cc56b620ab07369d2c8590940d57ea19532a9c513974fb3",
+          "main": "请来聚餐。亲的七月五号顾客请来聚餐",
+          "dialect": "请餐请第七五号顾客请来餐",
+          "identifiers": [
+            [],
+            [
+              "75"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 50976,
+          "pcmSha256": "58b060f5a1af35389284f0eb29799f8bf3b078610d669eae6380aaa945f73df5",
+          "main": "请第七次好顾客请来聚餐。经第七五号顾客请来聚餐",
+          "dialect": "请第七四号顾客请来餐请顾客请来餐。",
+          "identifiers": [
+            [
+              "75"
+            ],
+            [
+              "74"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_04_near_quiet",
+      "latest": "v2_04_positive_quiet",
+      "samples": [
+        50384,
+        50976
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 23104,
+          "pcmSha256": "86b8b73d111c65598f922a5a88ed85ab9002d26e1c4d58b4359716a0dcb28da9",
+          "main": "请来聚餐。清第七次好顾客请来聚餐",
+          "dialect": "请第七四号顾客请来餐",
+          "identifiers": [
+            [],
+            [
+              "74"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 50384,
+          "pcmSha256": "fea6dd088e4e3cbd92b901b19821caa3f24e2db4993b1953fdf0b285a8975bda",
+          "main": "的七月五号顾客请来聚餐。经第七四号顾客请来聚餐",
+          "dialect": "请顾客请来餐请第七四号顾客请来餐。",
+          "identifiers": [
+            [
+              "74"
+            ],
+            [
+              "74"
+            ]
+          ],
+          "shown": "74"
+        }
+      }
+    },
+    {
+      "previous": "v2_05_positive_quiet",
+      "latest": "v2_05_near_quiet",
+      "samples": [
+        52711,
+        48912
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 25168,
+          "pcmSha256": "176728be3cbed5f833f59a3ae449698ecf23399733be2885bee683915d263e06",
+          "main": "前台大餐。清爱抚六十好到前台拿餐",
+          "dialect": "请爱福六十号到前台餐。",
+          "identifiers": [
+            [
+              "60"
+            ],
+            [
+              "F60"
+            ]
+          ],
+          "shown": "60"
+        },
+        "7": {
+          "retainedFirst": 52711,
+          "pcmSha256": "ae431cdce29e49061db3eccdea558459661f658937cd878b2c1e1f5bbc8fc7c5",
+          "main": "请爱抚六十九厚道前台拿大餐。请爱抚六十后到前台拿餐",
+          "dialect": "请爱六十九号到前台餐请号到前台餐。",
+          "identifiers": [
+            [],
+            [
+              "A69"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_05_near_quiet",
+      "latest": "v2_05_positive_quiet",
+      "samples": [
+        48912,
+        52711
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 21369,
+          "pcmSha256": "858d788a9eddacd4181400f79d1404ea72b0002538b5c7d82dc40acf807dd6af",
+          "main": "牌大餐。亲爱爱抚六十九厚道前台大餐",
+          "dialect": "前请爱六十九号到前台拿餐。",
+          "identifiers": [
+            [],
+            [
+              "A69"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 48912,
+          "pcmSha256": "ca2e962ca348d27a93c62af9ae519f7abd1a7dddf70fa3bc87b3ce2681c27cac",
+          "main": "请爱抚六十好到前台拿餐请爱抚六十九厚道前台大餐",
+          "dialect": "请爱号到前台餐爱六十九号到前台拿餐。",
+          "identifiers": [
+            [
+              "60"
+            ],
+            [
+              "A69"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_06_positive_quiet",
+      "latest": "v2_06_near_quiet",
+      "samples": [
+        70720,
+        69776
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 4304,
+          "pcmSha256": "6ba5c67c1405ff97e0e5a85a5454327138f371504376fe8e821267c02dab4f58",
+          "main": "请凯八月五号请到服务台领取物品",
+          "dialect": "请凯八五五号请到服务台领取物品",
+          "identifiers": [
+            [],
+            [
+              "K855"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 36304,
+          "pcmSha256": "2ba6876a7316b43f951c370ea97ce7f6d74d8545fbe70b96f1ffe5a8611817e4",
+          "main": "五舞台领取物品请海拔五号请到服务台领取物品",
+          "dialect": "服务请凯八五请到服务物品",
+          "identifiers": [
+            [],
+            [
+              "K85"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_06_near_quiet",
+      "latest": "v2_06_positive_quiet",
+      "samples": [
+        69776,
+        70720
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 3360,
+          "pcmSha256": "259684152d684a6a98d69088c787d69915a20d62133adc331627629d419306e2",
+          "main": "请开发四号请到服务台领取物品",
+          "dialect": "请凯八四号请到服务台领取物品",
+          "identifiers": [
+            [],
+            [
+              "K84"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 35360,
+          "pcmSha256": "077b99d85a5f2b33df0a82c493e2dc203a8232cc296f5cc91be89d30e899a76d",
+          "main": "舞台领取物品请开发四号请到服务台领取物品",
+          "dialect": "请凯八请到服务物品",
+          "identifiers": [
+            [],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_07_positive_quiet",
+      "latest": "v2_07_near_quiet",
+      "samples": [
+        64992,
+        65376
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 8704,
+          "pcmSha256": "82b25e18d6b074401ba7f1742432e18c096c331095f9c8b8bd866fa815d46f87",
+          "main": "请爱而零七好顾客请到字体屈曲见",
+          "dialect": "请爱尔零七号顾客请到自提取区取件",
+          "identifiers": [
+            [
+              "07"
+            ],
+            [
+              "L07"
+            ]
+          ],
+          "shown": "07"
+        },
+        "7": {
+          "retainedFirst": 40704,
+          "pcmSha256": "12d6391478f5a56fef1b93b5267d9453691bfaa7f972527bb6b4998d5ed2bf95",
+          "main": "可请到字体取件清爱而您七号顾客请到字体屈曲取件",
+          "dialect": "请爱尔零七号顾客请取件。",
+          "identifiers": [
+            [],
+            [
+              "L07"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_07_near_quiet",
+      "latest": "v2_07_positive_quiet",
+      "samples": [
+        65376,
+        64992
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 9088,
+          "pcmSha256": "c3b43cc32edcb71e7bcb372ea1f233e8dfe69376fd5aa8a6615417e321ab0923",
+          "main": "请爱而零六六号顾客请到字体屈曲见",
+          "dialect": "请爱尔零六号顾客请到自提取驱取件",
+          "identifiers": [
+            [
+              "066"
+            ],
+            [
+              "L06"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 41088,
+          "pcmSha256": "1f1b7d39b88ec3aee61b8b71767712b7a0e1e6c88ae690bd66da1e822d9cce39",
+          "main": "可请到字体屈曲取件劲儿而您六号顾客请到字体取件",
+          "dialect": "请爱尔零六号顾客请取件。",
+          "identifiers": [
+            [],
+            [
+              "L06"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_08_positive_quiet",
+      "latest": "v2_08_near_quiet",
+      "samples": [
+        51101,
+        50635
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 23445,
+          "pcmSha256": "5755dccd7497c9bed5bd108778626f10c814ee1bbec72f5bc460ad38d8c990d6",
+          "main": "请来聚餐。情爱时五八好顾客请来聚餐",
+          "dialect": "请请五八号顾客请来许餐。",
+          "identifiers": [
+            [
+              "58"
+            ],
+            [
+              "58"
+            ]
+          ],
+          "shown": "58"
+        },
+        "7": {
+          "retainedFirst": 51101,
+          "pcmSha256": "254ef0cc3e8b1537be53e5429536081ea92fd6fd322583adbb1d56d72a2ddee7",
+          "main": "请爱情母亲好顾客请来聚餐。清时五八好顾客请来聚餐",
+          "dialect": "请顾客请来餐八号顾客请来许餐。",
+          "identifiers": [
+            [
+              "58"
+            ],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_08_near_quiet",
+      "latest": "v2_08_positive_quiet",
+      "samples": [
+        50635,
+        51101
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 22979,
+          "pcmSha256": "4fe37fb62584385780194f683c65bce3be084daa8a6f3a8259fecfca6d6a85e6",
+          "main": "请来聚餐。请时母亲好顾客请来聚餐",
+          "dialect": "请来餐请七号顾客请来许餐。",
+          "identifiers": [
+            [],
+            []
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 50635,
+          "pcmSha256": "c5587e1dacb8dd0115fbe635d8f25e09d947c890e8cdba49ce9793c25619b5d8",
+          "main": "请爱持股八号顾客请来聚餐。亲爱时武器好顾客请来聚餐",
+          "dialect": "请八号顾客请来餐七号顾客请来餐。",
+          "identifiers": [
+            [],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_09_positive_quiet",
+      "latest": "v2_09_near_quiet",
+      "samples": [
+        56544,
+        57056
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 17024,
+          "pcmSha256": "3857c430c443d87b762a35ba4350b327aeae3c1c3b551f26d9d6d673203d8ba0",
+          "main": "晚餐。情爱四邻七号到前台拿餐",
+          "dialect": "请爱四零七号到前台拿餐。",
+          "identifiers": [
+            [
+              "A407"
+            ],
+            [
+              "A407"
+            ]
+          ],
+          "shown": "A407"
+        },
+        "7": {
+          "retainedFirst": 49024,
+          "pcmSha256": "6636c5c3c9f65f5252492e3d91427f408c27b37d0bfa98572f7e52157d56fb66",
+          "main": "四零六号到前台拿餐情爱四零七号到前台拿餐",
+          "dialect": "四零前台请爱四零七号到前台",
+          "identifiers": [
+            [
+              "406",
+              "A407"
+            ],
+            [
+              "A407"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_09_near_quiet",
+      "latest": "v2_09_positive_quiet",
+      "samples": [
+        57056,
+        56544
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 17536,
+          "pcmSha256": "8aa245f3bae45b570dee35c7e363f6293c536d72d984157f64b3590a8efdd373",
+          "main": "晚餐。情爱四零六号到前台拿餐",
+          "dialect": "请爱四零六号到前台拿餐。",
+          "identifiers": [
+            [
+              "A406"
+            ],
+            [
+              "A406"
+            ]
+          ],
+          "shown": "A406"
+        },
+        "7": {
+          "retainedFirst": 49536,
+          "pcmSha256": "17d6956db2534b4166d97d821c29807f7cfcac8abdc41cbbd6f2030a4b79c220",
+          "main": "四零七号到前台拿餐情爱四零六号到前台拿餐",
+          "dialect": "请爱四零到前台",
+          "identifiers": [
+            [
+              "407",
+              "A406"
+            ],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_10_positive_quiet",
+      "latest": "v2_10_near_quiet",
+      "samples": [
+        65872,
+        66176
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 7904,
+          "pcmSha256": "a6002b64402c46a70e8bb488ad9826a01ad85171a1c98429e9de286f6ada6c8f",
+          "main": "情比零二六号请到服务台领取物品",
+          "dialect": "请比零二六号请到服务台领取物品",
+          "identifiers": [
+            [
+              "B026"
+            ],
+            [
+              "B026"
+            ]
+          ],
+          "shown": "B026"
+        },
+        "7": {
+          "retainedFirst": 39904,
+          "pcmSha256": "0fb0724f72f29bd025792dfb84bb7fe628242dd0025fa66a5be1fe97b414ebfb",
+          "main": "到服务台领取物品情比零二六号请到服务台领取物品",
+          "dialect": "请零二六号请到服务物品。",
+          "identifiers": [
+            [
+              "B026"
+            ],
+            [
+              "026"
+            ]
+          ],
+          "shown": "026"
+        }
+      }
+    },
+    {
+      "previous": "v2_10_near_quiet",
+      "latest": "v2_10_positive_quiet",
+      "samples": [
+        66176,
+        65872
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 8208,
+          "pcmSha256": "c3b8c49a8d8afed63d24bac2525f92966dd8f08eb02b35d6820adecbf6215875",
+          "main": "情比零二五号请到服务台领取物品",
+          "dialect": "请比零二五号请到服务台领取物品",
+          "identifiers": [
+            [
+              "B025"
+            ],
+            [
+              "B025"
+            ]
+          ],
+          "shown": "B025"
+        },
+        "7": {
+          "retainedFirst": 40208,
+          "pcmSha256": "8564b57cb9b2c620d40663c542b7cdc808a262dc9c61efe1b29d1596701c8e0c",
+          "main": "到服务台领取物品井底零二五号请到服务台领取物品",
+          "dialect": "请零二五号请到服务物品。",
+          "identifiers": [
+            [
+              "025"
+            ],
+            [
+              "025"
+            ]
+          ],
+          "shown": "025"
+        }
+      }
+    },
+    {
+      "previous": "v2_11_positive_quiet",
+      "latest": "v2_11_near_quiet",
+      "samples": [
+        60262,
+        59796
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 14284,
+          "pcmSha256": "2ea114f41c93c12439d59f74881daa6f32f42df4fef30e14d60ab31123ead7e3",
+          "main": "意见。清晰衣物四号顾客请到字体屈曲取件",
+          "dialect": "请一五四号顾客请到自提取取件。",
+          "identifiers": [
+            [],
+            [
+              "154"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 46284,
+          "pcmSha256": "3d4f4e9275cea13f9e952e93e6968dff23537242e67f1d4b0d0a5f5e5a127ada",
+          "main": "三号顾客请到字体屈曲取件清晰衣物四号顾客请到字体屈曲见",
+          "dialect": "一五顾客请自取件。",
+          "identifiers": [
+            [],
+            [
+              "15"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_11_near_quiet",
+      "latest": "v2_11_positive_quiet",
+      "samples": [
+        59796,
+        60262
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 13818,
+          "pcmSha256": "ddef7dcb0caffdebf8394e27ef4c87d1cb6b5d4ec8bfe074196f4af4ecfc9401",
+          "main": "意见。清晰衣物三号顾客请到字体屈曲取件",
+          "dialect": "请一五三号顾客请到自取件。",
+          "identifiers": [
+            [],
+            [
+              "153"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 45818,
+          "pcmSha256": "6de47350272d628647126000c73ed7ba9082d9962997b6a9cedd78219f79152a",
+          "main": "四号顾客请到字体屈曲取件清晰衣物三号顾客请到字体取件",
+          "dialect": "一五顾客请自取件",
+          "identifiers": [
+            [],
+            [
+              "15"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_12_positive_quiet",
+      "latest": "v2_12_near_quiet",
+      "samples": [
+        59744,
+        59152
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 14928,
+          "pcmSha256": "713596495727fe8cb4bfef7342e37b970542446f2800ab75fa1458c694ae766e",
+          "main": "请第八三八号顾客请来聚餐",
+          "dialect": "请第八三八号顾客请来取餐。",
+          "identifiers": [
+            [
+              "838"
+            ],
+            [
+              "838"
+            ]
+          ],
+          "shown": "838"
+        },
+        "7": {
+          "retainedFirst": 46928,
+          "pcmSha256": "cc8f75dcfdd418ccafa2742483b3a1fa7ee1dcfc0964d1fecb78669d81067795",
+          "main": "三七号顾客请来聚餐。清第八三八号顾客请来聚餐",
+          "dialect": "请第八三八号顾客请来餐。",
+          "identifiers": [
+            [
+              "37",
+              "838"
+            ],
+            [
+              "838"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_12_near_quiet",
+      "latest": "v2_12_positive_quiet",
+      "samples": [
+        59152,
+        59744
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 14336,
+          "pcmSha256": "27d9a8c0f97de73051feff09f925eca51f91ace37c525f09c68d745953b31af4",
+          "main": "请第八三期好顾客请来聚餐",
+          "dialect": "请第八三七号顾客请来取餐。",
+          "identifiers": [
+            [],
+            [
+              "837"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 46336,
+          "pcmSha256": "777079853cbfb3d04f16aea58de5fe074839393a3639226bbf726521d80f0bd8",
+          "main": "三八号顾客请来取餐清第八三七号顾客请来聚餐",
+          "dialect": "八三请八三请餐。",
+          "identifiers": [
+            [
+              "38",
+              "837"
+            ],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_13_positive_quiet",
+      "latest": "v2_13_near_quiet",
+      "samples": [
+        47648,
+        48864
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 25216,
+          "pcmSha256": "614bf65af05526e5fbfd8ce918726797471f02967415522644587723e6cbaaee",
+          "main": "前台拿餐秦五十二号到前台拿餐",
+          "dialect": "前请五十二号到前台拿餐。",
+          "identifiers": [
+            [
+              "52"
+            ],
+            [
+              "52"
+            ]
+          ],
+          "shown": "52"
+        },
+        "7": {
+          "retainedFirst": 47648,
+          "pcmSha256": "f79c440216b584fa235e78f73604831efd87a81be4fc3654697c10b6b1aad3df",
+          "main": "秦武十一号到前台拿餐秦五十二号到前台拿餐",
+          "dialect": "请五十一号到前台餐五十二号到前台拿餐。",
+          "identifiers": [
+            [
+              "11",
+              "52"
+            ],
+            [
+              "51",
+              "52"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_13_near_quiet",
+      "latest": "v2_13_positive_quiet",
+      "samples": [
+        48864,
+        47648
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 26432,
+          "pcmSha256": "9328d1700965d89d34ee09fa0b2d87f7935e2a58162e1fef8a768d52571d3ffa",
+          "main": "前台拿餐秦武十一号到前台拿餐",
+          "dialect": "请五十一号到前台拿餐。",
+          "identifiers": [
+            [
+              "11"
+            ],
+            [
+              "51"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 48864,
+          "pcmSha256": "b374a4cca08e9d97572e2646ab416504814fb5a6f338bc10c95839f6acfa9224",
+          "main": "秦五十二号到前台拿餐秦武十一号到前台餐",
+          "dialect": "请五十二号到前台餐五十一号到前台拿餐。",
+          "identifiers": [
+            [
+              "52",
+              "11"
+            ],
+            [
+              "52",
+              "51"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_14_positive_quiet",
+      "latest": "v2_14_near_quiet",
+      "samples": [
+        54966,
+        54434
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 19646,
+          "pcmSha256": "888ad7f0854bb73d2f7e724632fa2cce2fa2b38e9ea1936cacff141db89ce8ed",
+          "main": "取物品醒酒七号倾倒服务台领取物品",
+          "dialect": "请到服务台领取物品",
+          "identifiers": [
+            [],
+            []
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 51646,
+          "pcmSha256": "1d96aa8d4a9a5594ea1f17c779bbc2af8332577bf0d6bb4bdf00c4dd9831cdbb",
+          "main": "九六号请到服务台领取物品醒酒七号请到服务台领取物品",
+          "dialect": "请物品。",
+          "identifiers": [
+            [
+              "96"
+            ],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_14_near_quiet",
+      "latest": "v2_14_positive_quiet",
+      "samples": [
+        54434,
+        54966
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 19114,
+          "pcmSha256": "fe60c8f6f6c90d2adccb6624ad68fda5942ed307379cab7541fa3af462b6ddd2",
+          "main": "物品醒酒六号请到服务台领取物品",
+          "dialect": "请九六六号请到服务台领取物品",
+          "identifiers": [
+            [],
+            [
+              "966"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 51114,
+          "pcmSha256": "15ec055487e01a2635aba5f7004e2b22f5e5c2510bee401f849c45bf8e59626d",
+          "main": "九七号倾倒服务台领取物品九六六号倾倒服务台领取物品",
+          "dialect": "。",
+          "identifiers": [
+            [],
+            []
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_15_positive_quiet",
+      "latest": "v2_15_near_quiet",
+      "samples": [
+        66864,
+        66512
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 7568,
+          "pcmSha256": "b036f3202001b855ab156e14f7117645ae8ae4167fc718234220ea2a89bac482",
+          "main": "请八零四号顾客请到字体屈曲见",
+          "dialect": "请八零四号顾客请到自提取区取件",
+          "identifiers": [
+            [
+              "804"
+            ],
+            [
+              "804"
+            ]
+          ],
+          "shown": "804"
+        },
+        "7": {
+          "retainedFirst": 39568,
+          "pcmSha256": "3b9e16a9a1861007f34aa92a1b0530481d500792dfff4b40e504b781697756ea",
+          "main": "请字体屈曲取件清八零四号顾客请到字体屈曲见",
+          "dialect": "请八零四号顾客请到自提取件。",
+          "identifiers": [
+            [
+              "804"
+            ],
+            [
+              "804"
+            ]
+          ],
+          "shown": "804"
+        }
+      }
+    },
+    {
+      "previous": "v2_15_near_quiet",
+      "latest": "v2_15_positive_quiet",
+      "samples": [
+        66512,
+        66864
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 7216,
+          "pcmSha256": "05d34fc94347a968c75cff824d5f5b8d1e1f4801259684bc66c93e1087180c19",
+          "main": "请八零三号顾客请到字体屈曲见",
+          "dialect": "请八零三号顾客请到自提区取件",
+          "identifiers": [
+            [
+              "803"
+            ],
+            [
+              "803"
+            ]
+          ],
+          "shown": "803"
+        },
+        "7": {
+          "retainedFirst": 39216,
+          "pcmSha256": "005bc17fe5d13ba121528907d6c62967459975f2aaa414f5f830ad3e21a3e914",
+          "main": "请到字体屈曲见清八零三号顾客请到字体屈曲见",
+          "dialect": "请请八零三号顾客请到自提取件。",
+          "identifiers": [
+            [
+              "803"
+            ],
+            [
+              "803"
+            ]
+          ],
+          "shown": "803"
+        }
+      }
+    },
+    {
+      "previous": "v2_16_positive_quiet",
+      "latest": "v2_16_near_quiet",
+      "samples": [
+        50976,
+        50512
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 23568,
+          "pcmSha256": "dfd5aa646a7f22bdf65d59127d188f02eb51afa5c1b8b17455fe75600e17f026",
+          "main": "请来取聚餐。经四月二十八号顾客请来取餐",
+          "dialect": "请来餐请四二八号顾客请来许餐",
+          "identifiers": [
+            [
+              "28"
+            ],
+            [
+              "428"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 50976,
+          "pcmSha256": "3badd9ae2dc039894d3942a3fa6a1d6b972407825671b0120403ad32195a44e5",
+          "main": "请四二七号顾客请来聚餐。经四月二十八号顾客请来聚餐",
+          "dialect": "请四七号顾客请来餐请四八号顾客请来许餐",
+          "identifiers": [
+            [
+              "427",
+              "28"
+            ],
+            [
+              "47",
+              "48"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_16_near_quiet",
+      "latest": "v2_16_positive_quiet",
+      "samples": [
+        50512,
+        50976
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 23104,
+          "pcmSha256": "2ab8fd863596f07f945d9c763f43dd48146458f21025e3d69eec480803baa7c6",
+          "main": "请来取餐。经四二七号顾客请来聚餐",
+          "dialect": "请四七号顾客请来餐",
+          "identifiers": [
+            [
+              "427"
+            ],
+            [
+              "47"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 50512,
+          "pcmSha256": "0c4575ed83f5250858c0da440124608d36ff578b3d36a3ffa308af80db92b4c3",
+          "main": "请四月二十八号顾客请来聚餐。经四二七号顾客请来聚餐",
+          "dialect": "请四八号顾客请来许餐请四七号顾客请来许餐",
+          "identifiers": [
+            [
+              "28",
+              "427"
+            ],
+            [
+              "48",
+              "47"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_17_positive_quiet",
+      "latest": "v2_17_near_quiet",
+      "samples": [
+        48380,
+        47688
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 26392,
+          "pcmSha256": "aaa80ee5bd8ad7c48828494ab818ed6ecfc1cc4935f0a3eaa41526c3f4c54a66",
+          "main": "前排拿餐。经六一三好到前台大餐",
+          "dialect": "前请六一三零号到前台餐。",
+          "identifiers": [
+            [
+              "613"
+            ],
+            [
+              "6130"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 48380,
+          "pcmSha256": "a838467ebbe9f03bab58c8ac63e65245b5083e9bbd79a940a7cc4bdba5ea06ff",
+          "main": "请六一三九号到前排大餐。经六一三好到前台大餐",
+          "dialect": "井六一三九号到前台六一三零号到前台餐。",
+          "identifiers": [
+            [
+              "6139",
+              "613"
+            ],
+            [
+              "6139",
+              "6130"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_17_near_quiet",
+      "latest": "v2_17_positive_quiet",
+      "samples": [
+        47688,
+        48380
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 25700,
+          "pcmSha256": "95848292301cdf5fdd38e59c2411dd4a2b2834deeb690e302deaa16831723072",
+          "main": "前排大餐。经六一三九号到前台大餐",
+          "dialect": "请六一三九号到前台餐。",
+          "identifiers": [
+            [
+              "6139"
+            ],
+            [
+              "6139"
+            ]
+          ],
+          "shown": "6139"
+        },
+        "7": {
+          "retainedFirst": 47688,
+          "pcmSha256": "91157e2884ca65d66eb9477bd71f19c545bac66c73d90668296bccbdbe2c134e",
+          "main": "请六一三好到前台大餐。经六三九号到前台大餐",
+          "dialect": "井六一三零号到前台餐六一三九号到前台拿餐。",
+          "identifiers": [
+            [
+              "613",
+              "639"
+            ],
+            [
+              "6130",
+              "6139"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_18_positive_quiet",
+      "latest": "v2_18_near_quiet",
+      "samples": [
+        71600,
+        70864
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 3216,
+          "pcmSha256": "1e0a7d5d1f205f87ce65c67bfad705b20c9a5cb7e4c9ee33aea3a49e63c46efb",
+          "main": "请二五五号请到服务台领取物品",
+          "dialect": "请二五五八五号请到服务台领取物品",
+          "identifiers": [
+            [
+              "255"
+            ],
+            [
+              "25585"
+            ]
+          ],
+          "shown": ""
+        },
+        "7": {
+          "retainedFirst": 35216,
+          "pcmSha256": "8a98b5179d85a16ce69eb64756c83b6eed02dd09c7da0abe1a6d6cbc2b753973",
+          "main": "舞台领取物品清二五八五号请到服务台领取物品",
+          "dialect": "请二五五八五号请到服务物品",
+          "identifiers": [
+            [
+              "2585"
+            ],
+            [
+              "25585"
+            ]
+          ],
+          "shown": ""
+        }
+      }
+    },
+    {
+      "previous": "v2_18_near_quiet",
+      "latest": "v2_18_positive_quiet",
+      "samples": [
+        70864,
+        71600
+      ],
+      "views": {
+        "5": {
+          "retainedFirst": 2480,
+          "pcmSha256": "d5e89bfaba232a0ddec7dd33e3690b1b6f03929444357ee529a4626c23d2e4c5",
+          "main": "请二五八四号请到服务台领取物品",
+          "dialect": "请二五八四号请到服务台领取物品",
+          "identifiers": [
+            [
+              "2584"
+            ],
+            [
+              "2584"
+            ]
+          ],
+          "shown": "2584"
+        },
+        "7": {
+          "retainedFirst": 34480,
+          "pcmSha256": "7e5369b506dd1cf368e4180e2f9ca60bbdd450ebec1284ff166854693640a4cf",
+          "main": "舞台领取物品清二五八四号请到服务台领取物品",
+          "dialect": "请二五八四号请到服务物品。",
+          "identifiers": [
+            [
+              "2584"
+            ],
+            [
+              "2584"
+            ]
+          ],
+          "shown": "2584"
+        }
+      }
+    }
+  ]
+}

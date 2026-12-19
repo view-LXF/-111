@@ -1,0 +1,3 @@
+<resources>
+    <string name="experiment_initializing">EchoGuard 真机评测 · 正在初始化离线模型</string>
+</resources>

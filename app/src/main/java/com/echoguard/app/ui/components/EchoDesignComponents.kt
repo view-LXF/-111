@@ -1,8 +1,6 @@
 package com.echoguard.app.ui.components
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.ImageDecoder
+import com.echoguard.app.ui.decodeImage
 import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
@@ -185,8 +183,8 @@ private fun Motif.toVectorIcon(): ImageVector = when (this) {
 @Composable
 internal fun EchoIcon(
     motif: Motif,
-    tint: Color = EchoTheme.colors.textPrimary,
-    modifier: Modifier = Modifier.size(24.dp),
+    tint: Color,
+    modifier: Modifier,
     description: String? = null
 ) {
     Icon(
@@ -238,38 +236,22 @@ internal fun EchoSwitchMark(checked: Boolean) {
 @Composable
 fun EchoScreenBackground(
     modifier: Modifier = Modifier,
+    onWallpaperError: (String) -> Unit = {},
     content: @Composable () -> Unit
 ) {
     val c = EchoTheme.colors
     val ap = EchoTheme.appearance
     val ctx = LocalContext.current
 
-    val wallpaperBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = ap.customWallpaperUri) {
-        val uriText = ap.customWallpaperUri
-        if (uriText.isNullOrBlank()) {
-            value = null
-            return@produceState
+    val imageUri = ap.customWallpaperUri?.takeUnless { ap.elderMode }
+    val wallpaperBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = imageUri) {
+        value = null
+        if (imageUri.isNullOrBlank()) return@produceState
+        val decoded = withContext(Dispatchers.IO) {
+            runCatching { ctx.contentResolver.decodeImage(Uri.parse(imageUri), 1440).asImageBitmap() }.getOrNull()
         }
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                val uri = Uri.parse(uriText)
-                val bmp: Bitmap? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { decoder, info, _ ->
-                        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                        val scale = maxOf(info.size.width, info.size.height) / 1440f
-                        if (scale > 1f) {
-                            decoder.setTargetSize(
-                                (info.size.width / scale).toInt().coerceAtLeast(1),
-                                (info.size.height / scale).toInt().coerceAtLeast(1)
-                            )
-                        }
-                    }
-                } else {
-                    ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-                }
-                bmp?.asImageBitmap()
-            }.getOrNull()
-        }
+        if (decoded == null) onWallpaperError(imageUri)
+        value = decoded
     }
 
     val baseBrush: Brush? = when {
@@ -374,8 +356,8 @@ fun EchoPageHeader(
     subtitle: String,
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
-    onOpenStylePalette: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenStylePalette: () -> Unit = {}
 ) {
     val c = EchoTheme.colors
     Row(
@@ -481,12 +463,12 @@ internal fun ElderModePill(
             Icon(
                 imageVector = Icons.Rounded.AccessibilityNew,
                 contentDescription = "一键切换老年大字模式",
-                tint = if (elderMode) Color.White else c.emerald,
+                tint = if (elderMode) c.onBrand else c.emerald,
                 modifier = Modifier.size(16.dp)
             )
             Text(
                 text = if (elderMode) "退出长辈" else "长辈",
-                color = if (elderMode) Color.White else c.emerald,
+                color = if (elderMode) c.onBrand else c.emerald,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
                 maxLines = 1
@@ -543,7 +525,7 @@ fun StylePaletteSheet(
                 Text("切换界面风格", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c.textSecondary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     EchoVisualStyle.entries.forEach { option ->
-                        val active = appearance.style == option
+                        val active = appearance.style == option && !appearance.elderMode
                         val tileBg = when (option) {
                             EchoVisualStyle.MINIMAL -> Color.White
                             EchoVisualStyle.PIXEL -> Color(0xFFFAF6EC)
@@ -708,7 +690,7 @@ fun StylePaletteSheet(
                 ) {
                     Icon(Icons.Rounded.AddPhotoAlternate, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("从本地相册上传壁纸", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("选择本地壁纸", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 if (!appearance.customWallpaperUri.isNullOrBlank()) {
                     TextButton(onClick = onClearWallpaperImage, modifier = Modifier.height(44.dp)) {
@@ -717,8 +699,8 @@ fun StylePaletteSheet(
                 }
             }
 
-            // 4. 壁纸模糊度
-            Column {
+            // Compose 的 blur 仅在 Android 12 及以上生效。
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !appearance.customWallpaperUri.isNullOrBlank()) Column {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

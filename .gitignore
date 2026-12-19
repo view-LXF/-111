@@ -33,3 +33,9 @@ desktop/dependencies/**
 desktop/assets/dialect_bundle.zip
 desktop/assets/runtime_bundle.zip
 EchoGuard-Offline-Models-*.zip
+
+# Local evaluation recordings, runtime and participant records
+/benchmark-audio/
+/benchmark-runtime/
+/field-data/
+/data/

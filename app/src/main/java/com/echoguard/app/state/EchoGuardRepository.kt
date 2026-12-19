@@ -26,22 +26,42 @@ import com.echoguard.app.core.audio.CircularAudioBuffer
 import com.echoguard.app.core.audio.FarFieldAudioBooster
 import com.echoguard.app.core.audio.SpectralVoiceEnhancer
 import com.echoguard.app.core.domain.NoiseReviewPipeline
+import com.echoguard.app.core.domain.QueueCallReview
+import com.echoguard.app.core.audio.NoiseReviewFilter
 import com.echoguard.app.core.domain.DialectReviewPolicy
 import com.echoguard.app.core.domain.BoundedReviewQueue
+import com.echoguard.app.core.domain.ReviewTiming
 import com.echoguard.app.core.domain.QueueNumberMatcher
+import com.echoguard.app.core.domain.QueueDelivery
+import com.echoguard.app.core.domain.QueueClues
+import com.echoguard.app.core.domain.QueueGuard
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import com.echoguard.app.core.audio.TwoStageVadGate
 import com.echoguard.app.core.domain.BroadcastChangeDetector
+import com.echoguard.app.core.audio.AlertAudioCache
+import com.echoguard.app.core.audio.AudioFrameTimeline
 import com.echoguard.app.core.domain.AlertEvent
+import com.echoguard.app.core.domain.AlertAction
+import com.echoguard.app.core.domain.AlertResolution
+import com.echoguard.app.core.domain.resolve
+import com.echoguard.app.core.domain.currentTask
 import com.echoguard.app.core.domain.CalibrationRecord
 import com.echoguard.app.core.domain.DataProvenance
 import com.echoguard.app.core.domain.ExtractedTaskCandidate
 import com.echoguard.app.core.domain.HazardDirection
 import com.echoguard.app.core.domain.HotwordSemanticParser
 import com.echoguard.app.core.domain.MatchLevel
+import com.echoguard.app.core.domain.MonitoringMode
+import com.echoguard.app.core.domain.SpeechAlertSession
+import com.echoguard.app.service.EchoGuardAudioService
 import com.echoguard.app.core.domain.PickupMode
 import com.echoguard.app.core.domain.PinyinFuzzyMatcher
+import com.echoguard.app.core.ai.QueueProbe
+import com.echoguard.app.core.ai.QueueSource
+import kotlinx.coroutines.withContext
+import com.echoguard.app.core.ai.ProbeResult
 import com.echoguard.app.core.domain.TaskCategory
 import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.core.domain.applyTaskEdit
@@ -97,13 +117,34 @@ class EchoGuardRepository(context: Context) {
         val enableTrafficHazard: Boolean = true,
         val allowPocketHeadsetMicFallback: Boolean = false,
         val enableNoiseReview: Boolean = true,
+        val strictQueue: Boolean = true,
         val enableDialectReview: Boolean = true,
         val vadSensitivityDb: Float = -52f,
-        val enableFarFieldBoost: Boolean = true
+        val enableFarFieldBoost: Boolean = true,
+        val letterReview: Boolean = false
+    ) {
+        val canReviewLetters: Boolean get() = strictQueue && enableNoiseReview && enableDialectReview
+        val useLetterReview: Boolean get() = letterReview && canReviewLetters
+
+        fun allows(category: TaskCategory): Boolean = when (category) {
+            TaskCategory.QUEUE_NUMBER, TaskCategory.STATION_GATE -> enableQueueAndStation
+            TaskCategory.PERSONAL_NAME -> enablePersonalName
+            TaskCategory.CUSTOM -> true
+        }
+    }
+
+    data class QueueDemoRow(
+        val label: String,
+        val primary: String,
+        val rawCode: String?,
+        val filteredCode: String?,
+        val conclusion: String,
+        val elapsedMs: Long
     )
 
     data class UiState(
         val isMonitoring: Boolean = false,
+        val monitoringMode: MonitoringMode = MonitoringMode.CONTINUOUS,
         val modelInstallPercent: Int = 0,
         val modelStatusMessage: String = "等待初始化端侧离线 AI 模型…",
         val areModelsReady: Boolean = false,
@@ -136,6 +177,8 @@ class EchoGuardRepository(context: Context) {
         val lastOcrRawText: String = "",
         val isOcrRunning: Boolean = false,
         val pitchLogLines: List<String> = emptyList(),
+        val queueDemoRows: List<QueueDemoRow> = emptyList(),
+        val probeEpoch: Long = 0L,
         val lastError: String? = null,
         val inputRouteLabel: String = "未监听",
         val processingDroppedFrames: Long = 0L,
@@ -190,21 +233,20 @@ class EchoGuardRepository(context: Context) {
     )
 
     /** 最近 5 条提醒事件的内存声学快照：(原始带噪片段, STFT 频域降噪后片段)，严禁写盘。 */
-    private val eventAudioSnapshots = LinkedHashMap<String, Pair<ShortArray, ShortArray>>()
+    private val eventAudioSnapshots = AlertAudioCache(android.os.SystemClock::elapsedRealtime)
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
-    private val speechTracker = SpeechEventTracker()
-    private val snapshotTimes = HashMap<String, Long>()
+    private val speechTracker = SpeechEventTracker(strictQueue = { _uiState.value.scenarioControl.strictQueue })
     private val demoMutex = Mutex()
     private var bootstrapJob: Job? = null
     private val ocrRequest = AtomicLong()
     @Volatile private var captureSession = 0L
     @Volatile private var monitorSession = 0L
-    private var lastProcessedSample = 0L
+    @Volatile private var speechAlerts = SpeechAlertSession(MonitoringMode.CONTINUOUS)
+    private val audioTimeline = AudioFrameTimeline()
     private var wasAiAwake = false
-    private var lastHazardSample = 0L
     private val inferenceLock = Any()
     private val demoGeneration = AtomicLong()
     private val playbackUiToken = AtomicLong()
@@ -231,7 +273,6 @@ class EchoGuardRepository(context: Context) {
     private var utteranceHasVoice = false
     data class CapturedFrame(val samples: ShortArray, val endSample: Long, val session: Long)
 
-    @Volatile private var lastHazardTriggerMs = 0L
     private val environmentRequests = Channel<Unit>(Channel.CONFLATED)
     @Volatile private var waveformVisible = false
 
@@ -292,13 +333,7 @@ class EchoGuardRepository(context: Context) {
                 if (!uiState.value.needsMaintenance()) uiState.first { it.needsMaintenance() }
                 delay(1000)
                 val now = System.currentTimeMillis()
-                synchronized(eventAudioSnapshots) {
-                    snapshotTimes.filterValues { now - it > 15_000 }.keys.toList().forEach { id ->
-                        eventAudioSnapshots.remove(id)?.let { it.first.fill(0); it.second.fill(0) }
-                        snapshotTimes.remove(id)
-                    }
-                }
-                val available = synchronized(eventAudioSnapshots) { eventAudioSnapshots.keys.toSet() }
+                val available = eventAudioSnapshots.available()
                 val hadCapsule = uiState.value.activeCapsuleEvent != null
                 val peer = crossDeviceSyncBus.connectedPeer()
                 _uiState.update { state ->
@@ -455,16 +490,27 @@ class EchoGuardRepository(context: Context) {
         }
     }
 
+    fun selectMonitoringMode(mode: MonitoringMode) {
+        _uiState.update { if (it.isMonitoring) it else it.copy(monitoringMode = mode) }
+    }
+
     @Synchronized
     fun setMonitoringActive(active: Boolean) {
+        if (active && _uiState.value.activePlaybackTag?.startsWith("preview:") == true) stopAudioPlayback()
         monitorSession += 1
+        speechAlerts = SpeechAlertSession(_uiState.value.monitoringMode)
         captureSession += 1
         reviewQueue.clearWaiting()
-        _uiState.update { it.copy(isMonitoring = active, lastError = if (active) null else it.lastError, inputRouteLabel = if (active) "正在连接麦克风" else "未监听") }
+        _uiState.update { state ->
+            val quiet = active && !state.monitoringMode.showLiveText
+            state.copy(isMonitoring = active, lastError = if (active) null else state.lastError,
+                inputRouteLabel = if (active) "正在连接麦克风" else "未监听",
+                livePartialSubtitle = if (quiet) "" else state.livePartialSubtitle,
+                subtitles = if (quiet) emptyList() else state.subtitles)
+        }
         speechTracker.reset()
         speechEngine.resetSession()
         wasAiAwake = false
-        lastProcessedSample = 0
         utteranceStartSample = 0
 
         utterancePrimaryText = ""
@@ -523,7 +569,7 @@ class EchoGuardRepository(context: Context) {
     /** Capture never waits for model inference; the service owns a bounded processing queue. */
     @Synchronized
     fun captureAudioFrame(rawSamples: ShortArray, length: Int, expectedMonitorSession: Long = monitorSession): CapturedFrame? {
-        if (!_uiState.value.isMonitoring || expectedMonitorSession != monitorSession) return null
+        if (speechAlerts.finishing || !_uiState.value.isMonitoring || expectedMonitorSession != monitorSession) return null
         val samples = rawSamples.copyOf(length.coerceIn(0, rawSamples.size))
         audioBuffer.write(samples)
         val end = audioBuffer.samplePosition()
@@ -535,17 +581,23 @@ class EchoGuardRepository(context: Context) {
         _uiState.update { it.copy(processingDroppedFrames = it.processingDroppedFrames + 1) }
     }
 
-    fun onAudioFrameCaptured(rawSamples: ShortArray, length: Int, detectedDirection: HazardDirection = HazardDirection.CENTER) {
+    fun onAudioFrameCaptured(rawSamples: ShortArray, length: Int) {
         captureAudioFrame(rawSamples, length)?.let(::processCapturedFrame)
     }
 
     fun processCapturedFrame(frame: CapturedFrame) {
-        synchronized(inferenceLock) { processCapturedFrameInternal(frame) }
+        try { synchronized(inferenceLock) { processCapturedFrameInternal(frame) } }
+        finally { frame.samples.fill(0) }
     }
 
     private fun processCapturedFrameInternal(frame: CapturedFrame) {
-        if (!_uiState.value.isMonitoring || frame.session != captureSession || frame.samples.isEmpty()) return
-        if (lastProcessedSample != 0L && frame.endSample - frame.samples.size != lastProcessedSample) {
+        if (speechAlerts.finishing || !_uiState.value.isMonitoring || frame.session != captureSession || frame.samples.isEmpty()) return
+        val boundary = audioTimeline.begin(frame.session, frame.endSample, frame.samples.size)
+        if (boundary != AudioFrameTimeline.Boundary.CONTIGUOUS) {
+            // Serialize resets with in-flight inference. A fresh buffer may start at the same
+            // sample offset as the last frame of the previous session.
+            if (boundary == AudioFrameTimeline.Boundary.START) vadGate.reset()
+            highPassFilter.reset()
             speechEngine.resetSession()
             speechTracker.reset()
             farFieldBooster.reset()
@@ -555,7 +607,7 @@ class EchoGuardRepository(context: Context) {
             utterancePrimaryText = ""
             utteranceHasVoice = false
         }
-        lastProcessedSample = frame.endSample
+        if (frame.session != captureSession) return
         val nowMs = System.currentTimeMillis()
         val elapsedMs = android.os.SystemClock.elapsedRealtime()
         val scenario = _uiState.value.scenarioControl
@@ -583,32 +635,26 @@ class EchoGuardRepository(context: Context) {
 
         // Sound-event detection runs asynchronously off the speech inference lock.
         if (scenario.enableTrafficHazard && hazardClassifier.isReady && decision.rmsDb > -55 &&
-            frame.endSample - lastHazardSample >= 8000 && nowMs - lastHazardTriggerMs > 4000 &&
-            hazardBusy.compareAndSet(false, true)) {
-            lastHazardSample = frame.endSample
+            audioTimeline.shouldCheckSound(elapsedMs) && hazardBusy.compareAndSet(false, true)) {
+            audioTimeline.startedCheck()
             val window = audioBuffer.readRange(frame.endSample - 15600, frame.endSample)
             val expectedSession = frame.session
             scope.launch(Dispatchers.Default) {
-                try {
-                    val hazard = hazardClassifier.classify(window)
-                    if (!hazardClassifier.isReady) reportError("环境声音识别暂不可用，叫号识别仍在运行")
-                    if (hazard?.isHazard == true && expectedSession == captureSession && _uiState.value.isMonitoring) {
-                        lastHazardTriggerMs = System.currentTimeMillis()
-                        dispatchHazardEvent(hazard.label, hazard.confidence, HazardDirection.CENTER, DataProvenance.REAL_DEVICE_SENSOR)
-                    }
-                } finally {
-                    window.fill(0)
-                    hazardBusy.set(false)
+                if (expectedSession != captureSession) return@launch
+                val hazard = hazardClassifier.classify(window)
+                if (expectedSession != captureSession || !_uiState.value.isMonitoring) return@launch
+                if (!hazardClassifier.isReady) reportError("环境声音识别暂不可用，叫号识别仍在运行")
+                if (hazard?.isHazard == true) {
+                    dispatchHazardEvent(hazard.label, hazard.confidence, HazardDirection.CENTER, DataProvenance.REAL_DEVICE_SENSOR, expectedSession)
                 }
+            }.invokeOnCompletion {
+                window.fill(0)
+                hazardBusy.set(false)
             }
         }
 
         val tasks = _uiState.value.tasks.filter { task -> task.isActive && !task.isExpired(nowMs) &&
-            when (task.category) {
-                TaskCategory.QUEUE_NUMBER, TaskCategory.STATION_GATE -> scenario.enableQueueAndStation
-                TaskCategory.PERSONAL_NAME -> scenario.enablePersonalName
-                TaskCategory.CUSTOM -> true
-            }
+            scenario.allows(task.category)
         }
         var isFinal = false
         speechTracker.noteVoiceActivity(frame.endSample, decision.isEnergetic)
@@ -620,21 +666,36 @@ class EchoGuardRepository(context: Context) {
                 utteranceHasVoice = false
             }
             if (decision.isEnergetic) utteranceHasVoice = true
-            val input = if (!wasAiAwake) {
-                val head = audioBuffer.readRange(frame.endSample - 4800, frame.endSample)
-                if (scenario.enableFarFieldBoost) FarFieldAudioBooster.boostWindow(head, preGain) else head
-            } else working
-            val result = speechEngine.processAudioFrame(input, input.size, tasks)
+            val head = if (wasAiAwake) working else audioBuffer.readRange(frame.endSample - 4800, frame.endSample)
+            val input = if (!wasAiAwake && scenario.enableFarFieldBoost)
+                FarFieldAudioBooster.boostWindow(head, preGain) else head
+            val result = try { speechEngine.processAudioFrame(input, input.size, tasks) }
+            finally {
+                if (head !== working) head.fill(0)
+                if (input !== head) input.fill(0)
+            }
             if (result != null && frame.session == captureSession) {
                 if (result.primaryText.isNotBlank() || result.isFinal) utterancePrimaryText = result.primaryText
                 speechTracker.reconcilePrimaryText(result.primaryText, result.isFinal)
                 result.matchEvaluations.forEach { speechTracker.offer(it, frame.endSample) }
-                val instantWakes = speechTracker.pollInstantWake(frame.endSample)
-                    .filter { m -> _uiState.value.tasks.none { it.id == m.task.id && it.manualReviewOnly } }
+                val instantWakes = if (!_uiState.value.monitoringMode.playTaskAudio) emptyList()
+                else speechTracker.pollInstantWake(frame.endSample)
+                    .filter { m -> _uiState.value.tasks.any {
+                        it === m.task && it.isActive && !it.isExpired() && !it.manualReviewOnly &&
+                            _uiState.value.scenarioControl.allows(it.category)
+                    } }
                 if (instantWakes.isNotEmpty() && frame.session == captureSession) {
                     val primaryWake = instantWakes.first()
-                    _uiState.update { it.copy(livePartialSubtitle = "⚡ 秒级唤醒【${primaryWake.task.keyword}】· 正在截取整句原声") }
-                    scope.launch { duckingPlayer.playInstantWakeCue() }
+                    _uiState.update {
+                        if (frame.session != captureSession || !it.isMonitoring || !it.monitoringMode.showLiveText) it
+                        else it.copy(livePartialSubtitle = "⚡ 秒级唤醒【${primaryWake.task.keyword}】· 正在截取整句原声") }
+                    scope.launch {
+                        if (!speechAlerts.finishing && frame.session == captureSession &&
+                            _uiState.value.tasks.any { it === primaryWake.task && it.isActive && !it.isExpired() &&
+                                !it.manualReviewOnly && _uiState.value.scenarioControl.allows(it.category) }) {
+                            duckingPlayer.playInstantWakeCue()
+                        }
+                    }
                 }
                 isFinal = result.isFinal
                 val pendingKw = if (!isFinal) speechTracker.peekPendingKeyword() else null
@@ -643,7 +704,7 @@ class EchoGuardRepository(context: Context) {
                 } else {
                     result.text
                 }
-                if (displayText.isNotBlank()) appendSubtitle(displayText, isFinal, DataProvenance.REAL_DEVICE_SENSOR)
+                if (displayText.isNotBlank()) appendSubtitle(displayText, isFinal, DataProvenance.REAL_DEVICE_SENSOR, frame.session)
                 else if (isFinal) _uiState.update { it.copy(livePartialSubtitle = "") }
             }
         } else if (wasAiAwake) {
@@ -657,7 +718,7 @@ class EchoGuardRepository(context: Context) {
             utterancePrimaryText = flushed?.primaryText.orEmpty()
             speechTracker.reconcilePrimaryText(utterancePrimaryText, true)
             if (flushed != null) {
-                appendSubtitle(flushed.text, true, DataProvenance.REAL_DEVICE_SENSOR)
+                appendSubtitle(flushed.text, true, DataProvenance.REAL_DEVICE_SENSOR, frame.session)
                 flushed.matchEvaluations.forEach { speechTracker.offer(it, frame.endSample) }
                 utteranceHasVoice = true
             }
@@ -693,16 +754,19 @@ class EchoGuardRepository(context: Context) {
         if (!state.isMonitoring || frame.session != captureSession) return
         val control = state.scenarioControl
         val currentTasks = tasks.filter { task ->
-            state.tasks.any { it == task && it.isActive && !it.isExpired() } && when (task.category) {
-                TaskCategory.QUEUE_NUMBER, TaskCategory.STATION_GATE -> control.enableQueueAndStation
-                TaskCategory.PERSONAL_NAME -> control.enablePersonalName
-                TaskCategory.CUSTOM -> true
-            }
+            state.tasks.any { it == task && it.isActive && !it.isExpired() } &&
+                control.allows(task.category)
         }
+        val wallNow = System.currentTimeMillis()
+        if (QueueDelivery.skipQuietReview(state.monitoringMode, control.strictQueue, primary,
+                currentTasks, wallNow, control.useLetterReview)) return
         val numeric = currentTasks.filter { QueueNumberMatcher.isNumberTask(it) }.take(8)
         val now = android.os.SystemClock.elapsedRealtime()
-        val doDialect = control.enableDialectReview && dialectSpeechEngine.isReady
-        val doNoise = control.enableNoiseReview && numeric.any { it.id !in notifiedTaskIds } && now - lastNoiseReviewAt >= 8000
+        val doDialect = control.enableDialectReview && dialectSpeechEngine.isReady &&
+            (state.monitoringMode.showLiveText || currentTasks.any { it.id !in notifiedTaskIds })
+        val doNoise = control.enableNoiseReview && numeric.any { it.id !in notifiedTaskIds } &&
+            ReviewTiming.canStartNoise(lastNoiseReviewAt, now) && !(control.strictQueue &&
+                QueueDelivery.skipNoise(primary, numeric, wallNow, control.useLetterReview))
         if ((!doDialect && !doNoise) || !scope.isActive) return
         val raw = audioBuffer.readRange(maxOf(start, frame.endSample - 120_000), frame.endSample)
         if (raw.size < 8_000) { raw.fill(0); return }
@@ -734,11 +798,13 @@ class EchoGuardRepository(context: Context) {
     private fun runSupplementaryReview(request: SupplementaryRequest) {
         fun stillRelevant(): Boolean = scope.isActive && request.generation == noiseReviewGeneration.get() &&
             request.session == captureSession && _uiState.value.isMonitoring &&
-            android.os.SystemClock.elapsedRealtime() - request.queuedAt <= 12_000
+            ReviewTiming.fresh(request.queuedAt, android.os.SystemClock.elapsedRealtime())
         if (!stillRelevant()) return
         val handled = request.notifiedTaskIds.toMutableSet()
+        val strict = _uiState.value.scenarioControl.strictQueue
+        var dialectText = ""
         if (request.useDialect && _uiState.value.scenarioControl.enableDialectReview) {
-            val dialectText = try { dialectSpeechEngine.transcribe(request.raw) }
+            dialectText = try { dialectSpeechEngine.transcribe(request.raw) }
             catch (error: Exception) {
                 if (stillRelevant()) reportError("方言辅助识别暂不可用，其他识别继续：" + error.message)
                 ""
@@ -748,12 +814,12 @@ class EchoGuardRepository(context: Context) {
                 if (compact(dialectText) != compact(request.primary))
                     appendReferenceSubtitle("方言参考：$dialectText", request.session, request.generation, request.queuedAt)
                 val match = DialectReviewPolicy.choose(request.primary, dialectText, request.tasks,
-                    System.currentTimeMillis(), handled)
+                    System.currentTimeMillis(), handled, strictQueue = strict)
                 if (match != null && stillRelevant()) {
                     dispatchSpeechMatchEvent(match.task, dialectText, match.confidence, MatchLevel.FUZZY_SUSPECT,
                         DataProvenance.REAL_DEVICE_SENSOR, request.raw.copyOf(), "方言辅助识别，仅供核对",
                         expectedCaptureSession = request.session, expectedReviewGeneration = request.generation,
-                        expectedReviewEndSample = request.endSample)
+                        expectedReviewEndSample = request.endSample, reviewQueuedAt = request.queuedAt)
                     handled.add(match.task.id)
                 }
             }
@@ -762,14 +828,21 @@ class EchoGuardRepository(context: Context) {
         if (request.useNoise && numeric.any { it.id !in handled } && stillRelevant() && beginNoiseReview(request)) {
             try {
                 val review = NoiseReviewPipeline.run(request.primary, request.raw, numeric, System.currentTimeMillis(),
-                    speechEngine::transcribePrimaryPcm, speechEngine::transcribePrimaryAlternatives)
+                    speechEngine::transcribePrimaryPcm, speechEngine::transcribePrimaryAlternatives,
+                    speechEngine::transcribeQueueCall, strictQueue = strict, dialectText = dialectText,
+                    letterReview = _uiState.value.scenarioControl.useLetterReview,
+                    mayContinue = ::stillRelevant,
+                    retryDecoder = { samples ->
+                        if (stillRelevant() && request.useDialect && _uiState.value.scenarioControl.enableDialectReview)
+                            dialectSpeechEngine.transcribe(samples) else ""
+                    })
                 val match = review.match?.takeIf { it.task.id !in handled }
                 if (match != null && stillRelevant() && _uiState.value.scenarioControl.enableNoiseReview) {
                     val dispatched = dispatchSpeechMatchEvent(match.task, review.reviewedText, match.confidence, MatchLevel.FUZZY_SUSPECT,
                         DataProvenance.REAL_DEVICE_SENSOR, request.raw.copyOf(),
-                        if (review.path == "consensus") "候选结果复核，仅供核对" else "降噪复核，仅供核对",
+                        review.label,
                         expectedCaptureSession = request.session, expectedReviewGeneration = request.generation,
-                        expectedReviewEndSample = request.endSample)
+                        expectedReviewEndSample = request.endSample, reviewQueuedAt = request.queuedAt)
                     if (dispatched) _uiState.update { it.copy(noiseReviewMatches = it.noiseReviewMatches + 1) }
                 }
             } finally { _uiState.update { it.copy(isNoiseReviewRunning = false) } }
@@ -781,7 +854,7 @@ class EchoGuardRepository(context: Context) {
         val now = android.os.SystemClock.elapsedRealtime()
         if (!scope.isActive || request.session != captureSession || request.generation != noiseReviewGeneration.get() ||
             !_uiState.value.isMonitoring || !_uiState.value.scenarioControl.enableNoiseReview ||
-            now - request.queuedAt > 12_000 || now - lastNoiseReviewAt < 8000) return false
+            !ReviewTiming.fresh(request.queuedAt, now) || !ReviewTiming.canStartNoise(lastNoiseReviewAt, now)) return false
         lastNoiseReviewAt = now
         _uiState.update { it.copy(isNoiseReviewRunning = true, noiseReviewAttempts = it.noiseReviewAttempts + 1) }
         return true
@@ -799,7 +872,8 @@ class EchoGuardRepository(context: Context) {
         expectedCaptureSession: Long? = null,
         expectedDemoGeneration: Long? = null,
         expectedReviewGeneration: Long? = null,
-        expectedReviewEndSample: Long? = null
+        expectedReviewEndSample: Long? = null,
+        reviewQueuedAt: Long? = null
     ): Boolean {
         if (provenance == DataProvenance.REAL_DEVICE_SENSOR &&
             _uiState.value.tasks.none { it.id == task.id && it.isActive && !it.isExpired() }) {
@@ -813,18 +887,17 @@ class EchoGuardRepository(context: Context) {
         if ((expectedCaptureSession != null && expectedCaptureSession != captureSession) ||
             (expectedDemoGeneration != null && expectedDemoGeneration != demoGeneration.get()) ||
             (expectedReviewGeneration != null && expectedReviewGeneration != noiseReviewGeneration.get()) ||
+            (reviewQueuedAt != null && !ReviewTiming.fresh(reviewQueuedAt, android.os.SystemClock.elapsedRealtime())) ||
             (provenance == DataProvenance.REAL_DEVICE_SENSOR && _uiState.value.tasks.none {
-                it.id == task.id && it.keyword == task.keyword && it.isActive && !it.isExpired() &&
-                    (expectedReviewGeneration == null || (it.category == task.category &&
-                        it.manualReviewOnly == task.manualReviewOnly &&
-                        it.highConfidenceThreshold == task.highConfidenceThreshold && it.fuzzyAlertThreshold == task.fuzzyAlertThreshold))
+                it === task && it.isActive && !it.isExpired() && _uiState.value.scenarioControl.allows(it.category)
             })) { rawClip.fill(0); enhancedClip.fill(0); return false }
         if (expectedReviewEndSample != null && !speechTracker.claimSupplementary(task.id, expectedReviewEndSample)) {
             rawClip.fill(0); enhancedClip.fill(0); return false
         }
         val dispatchLevel = if (provenance == DataProvenance.REAL_DEVICE_SENSOR &&
             _uiState.value.tasks.any { it.id == task.id && it.manualReviewOnly }) MatchLevel.FUZZY_SUSPECT else level
-        val changeSuggestion = BroadcastChangeDetector.detect(transcript, task, _uiState.value.tasks)
+        val source = task.takeIf { provenance == DataProvenance.REAL_DEVICE_SENSOR }
+        val changeSuggestion = source?.let { BroadcastChangeDetector.detect(transcript, it, _uiState.value.tasks) }
         val event = AlertEvent(
             id = UUID.randomUUID().toString(),
             title = if (processingLabel.isNotEmpty()) {
@@ -844,10 +917,18 @@ class EchoGuardRepository(context: Context) {
             hasCachedAudio = rawClip.isNotEmpty(),
             suggestedNextKeyword = changeSuggestion?.keyword,
             suggestedNextCategory = changeSuggestion?.category,
-            audioDurationSec = rawClip.size / 16000f
+            audioDurationSec = rawClip.size / 16000f,
+            detectedTask = source,
+            silentByChoice = source != null && !_uiState.value.monitoringMode.playTaskAudio
         )
 
-        saveEventSnapshot(event.id, rawClip, enhancedClip)
+        val session = speechAlerts
+        if (!session.accept(event)) {
+            rawClip.fill(0)
+            enhancedClip.fill(0)
+            return false
+        }
+        eventAudioSnapshots.put(event.id, rawClip, enhancedClip)
 
         _uiState.update { state ->
             state.copy(
@@ -856,33 +937,58 @@ class EchoGuardRepository(context: Context) {
             )
         }
 
-        systemAlertNotifier.notifyAlert(event, task.category)
+        systemAlertNotifier.notifyAlert(event)
         floatingCapsule.show(event) { replayEventAudio(event.id, useEnhanced = true) }
         crossDeviceSyncBus.broadcastAlertToWear(event)
 
+        // 等本次提醒播完再结束服务，旧会话的播放回调不能关闭新会话。
         scope.launch {
-            if (dispatchLevel == MatchLevel.HIGH_CONFIDENCE) {
-                val playCopy = if (enhancedClip.isNotEmpty()) enhancedClip.copyOf() else rawClip.copyOf()
-                try {
-                    duckingPlayer.playRetroactiveVoiceClip(playCopy, useSpectralEnhance = false)
-                } finally {
-                    playCopy.fill(0)
+            session.playAccepted(
+                event,
+                canPlay = {
+                    session === speechAlerts &&
+                        (expectedCaptureSession == null || expectedCaptureSession == captureSession) &&
+                        (expectedDemoGeneration == null || expectedDemoGeneration == demoGeneration.get())
+                },
+                play = {
+                    if (dispatchLevel == MatchLevel.HIGH_CONFIDENCE && !event.silentByChoice) {
+                        val playCopy = eventAudioSnapshots.copy(event.id, enhanced = true) ?: ShortArray(0)
+                        try {
+                            if (playCopy.isNotEmpty()) {
+                                duckingPlayer.playRetroactiveVoiceClip(playCopy, useSpectralEnhance = false)
+                            }
+                        } finally {
+                            playCopy.fill(0)
+                        }
+                    } else {
+                        duckingPlayer.vibrateGentleReminder()
+                    }
+                },
+                requestStop = {
+                    scope.launch(Dispatchers.Main.immediate) {
+                        if (session === speechAlerts && _uiState.value.isMonitoring) {
+                            EchoGuardAudioService.stopService(appContext)
+                        }
+                    }
                 }
-            } else {
-                duckingPlayer.vibrateGentleReminder()
-            }
+            )
         }
         }
         return true
     }
 
     /** 触发危险鸣笛方位警报。 */
+    @Synchronized
     private fun dispatchHazardEvent(
         label: String,
         confidence: Float,
         direction: HazardDirection,
-        provenance: DataProvenance
+        provenance: DataProvenance,
+        expectedSession: Long? = null
     ) {
+        if (expectedSession != null && (captureSession != expectedSession || !_uiState.value.isMonitoring ||
+                !_uiState.value.scenarioControl.enableTrafficHazard)) return
+        if (expectedSession != null) audioTimeline.noteAlert(expectedSession, android.os.SystemClock.elapsedRealtime())
         val pct = (confidence * 100).roundToInt()
         val tail = audioBuffer.readLastMillis(1500L)
         val event = AlertEvent(
@@ -890,7 +996,7 @@ class EchoGuardRepository(context: Context) {
             title = "${direction.label} · $label ($pct%)",
             matchedTaskId = null,
             keyword = label,
-            recognizedTranscript = "声学雷达捕捉到突发高分贝危险信号（${direction.label}）",
+            recognizedTranscript = if (expectedSession == null) "左右声道提醒演示" else "检测到疑似$label，请留意周围环境",
             confidence = confidence,
             level = MatchLevel.HAZARD_SIREN,
             hazardDirection = direction,
@@ -899,7 +1005,7 @@ class EchoGuardRepository(context: Context) {
             audioDurationSec = tail.size / 16000f
         )
         if (tail.isNotEmpty()) {
-            saveEventSnapshot(event.id, tail, SpectralVoiceEnhancer.enhance(tail))
+            eventAudioSnapshots.put(event.id, tail, SpectralVoiceEnhancer.enhance(tail))
         }
 
         _uiState.update { state ->
@@ -908,24 +1014,13 @@ class EchoGuardRepository(context: Context) {
                 recentEvents = (listOf(event) + state.recentEvents).take(12)
             )
         }
-        systemAlertNotifier.notifyAlert(event, null)
-        floatingCapsule.show(event) { replayLast5SecondsAudio(useEnhanced = true) }
+        systemAlertNotifier.notifyAlert(event)
+        floatingCapsule.show(event) { replayEventAudio(event.id, useEnhanced = true) }
         crossDeviceSyncBus.broadcastAlertToWear(event)
 
         scope.launch {
-            duckingPlayer.playDirectionalHazardAlert(direction)
-        }
-    }
-
-    private fun saveEventSnapshot(eventId: String, raw: ShortArray, enhanced: ShortArray) {
-        if (raw.isEmpty()) return
-        synchronized(eventAudioSnapshots) {
-            eventAudioSnapshots[eventId] = raw to enhanced
-            snapshotTimes[eventId] = System.currentTimeMillis()
-            while (eventAudioSnapshots.size > 5) {
-                val eldestKey = eventAudioSnapshots.keys.firstOrNull() ?: break
-                eventAudioSnapshots.remove(eldestKey)?.let { it.first.fill(0); it.second.fill(0) }
-                snapshotTimes.remove(eldestKey)
+            if (expectedSession == null || (expectedSession == captureSession && _uiState.value.isMonitoring)) {
+                duckingPlayer.playDirectionalHazardAlert(direction)
             }
         }
     }
@@ -947,7 +1042,9 @@ class EchoGuardRepository(context: Context) {
         _uiState.update { it.copy(activePlaybackTag = tag) }
         scope.launch {
             try {
-                duckingPlayer.playRetroactiveVoiceClip(clip, useSpectralEnhance = useSpectralEnhance)
+                if (playbackUiToken.get() == token) {
+                    duckingPlayer.playRetroactiveVoiceClip(clip, useSpectralEnhance = useSpectralEnhance)
+                }
             } finally {
                 if (zeroAfterPlay) clip.fill(0)
                 if (playbackUiToken.get() == token) {
@@ -958,15 +1055,14 @@ class EchoGuardRepository(context: Context) {
     }
 
     /** 重听指定历史触发事件的“STFT 降噪版”或“原始带噪环境音”对比片段（再次点击同一按钮可停止）。 */
+    @Synchronized
     fun replayEventAudio(eventId: String, useEnhanced: Boolean) {
         val tag = "$eventId:${if (useEnhanced) "enh" else "raw"}"
         if (_uiState.value.activePlaybackTag == tag) {
             stopAudioPlayback()
             return
         }
-        val clip = synchronized(eventAudioSnapshots) {
-            eventAudioSnapshots[eventId]?.let { (if (useEnhanced) it.second else it.first).copyOf() }
-        }
+        val clip = eventAudioSnapshots.copy(eventId, useEnhanced)
         if (clip != null && clip.isNotEmpty()) {
             // 快照中 second 已经经过增强，因此传 useSpectralEnhance = false 避免二次处理
             playClipWithTag(tag, clip, useSpectralEnhance = false, zeroAfterPlay = true)
@@ -1025,16 +1121,14 @@ class EchoGuardRepository(context: Context) {
         utterancePrimaryText = ""
         utteranceHasVoice = false
         audioBuffer.clear()
-        synchronized(eventAudioSnapshots) {
-            eventAudioSnapshots.values.forEach { it.first.fill(0); it.second.fill(0) }
-            eventAudioSnapshots.clear()
-            snapshotTimes.clear()
-        }
+        eventAudioSnapshots.clear()
         speechTracker.reset()
         duckingPlayer.stopPlayback()
+        systemAlertNotifier.clearAlerts()
         floatingCapsule.dismiss()
         _uiState.update {
             it.copy(
+                probeEpoch = it.probeEpoch + 1,
                 bufferedSeconds = 0f,
                 waveformBars = List(36) { 0.04f },
                 subtitles = emptyList(),
@@ -1047,6 +1141,7 @@ class EchoGuardRepository(context: Context) {
         }
     }
 
+    @Synchronized
     fun resetTaskReview(id: String) {
         _uiState.update { state ->
             val tasks = state.tasks.map { if (it.id == id) it.copy(manualReviewOnly = false, highConfidenceThreshold = 0.90f) else it }
@@ -1056,19 +1151,20 @@ class EchoGuardRepository(context: Context) {
     }
 
     /** 根据广播变更提示，在用户确认后一键新增或改绑新的检票口/登机口/窗口监听任务。 */
+    @Synchronized
     fun applySuggestedTaskChange(eventId: String) {
         val targetEvent = _uiState.value.recentEvents.firstOrNull { it.id == eventId }
             ?: _uiState.value.activeCapsuleEvent?.takeIf { it.id == eventId }
             ?: return
         if (targetEvent.feedbackGiven != null) return
-        val sourceTask = _uiState.value.tasks.firstOrNull { it.id == targetEvent.matchedTaskId }
-        if (sourceTask == null || !sourceTask.isActive || sourceTask.isExpired()) {
-            reportError("原监听任务已结束，无法应用这条变更")
+        if (targetEvent.currentTask(_uiState.value.tasks, System.currentTimeMillis()) == null) {
+            reportError("原监听任务已变更或结束，无法应用这条变更")
             return
         }
         val nextKw = targetEvent.suggestedNextKeyword?.trim().takeIf { !it.isNullOrEmpty() } ?: return
         val nextCat = targetEvent.suggestedNextCategory ?: TaskCategory.STATION_GATE
-        val statusText = "已新增并切换监听【$nextKw】"
+        if (nextKw.equals(targetEvent.keyword, ignoreCase = true)) return
+        val statusText = "已开始监听【$nextKw】"
 
         addWatchTask(
             keyword = nextKw,
@@ -1100,8 +1196,10 @@ class EchoGuardRepository(context: Context) {
                 activeCapsuleEvent = updatedCapsule
             )
         }
+        systemAlertNotifier.cancel(eventId)
     }
 
+    @Synchronized
     fun dismissActiveCapsule() {
         _uiState.update { it.copy(activeCapsuleEvent = null) }
         floatingCapsule.dismiss()
@@ -1120,63 +1218,48 @@ class EchoGuardRepository(context: Context) {
     }
 
     fun submitEventFeedback(eventId: String, isAccurate: Boolean) {
-        val targetEvent = _uiState.value.recentEvents.firstOrNull { it.id == eventId }
-            ?: _uiState.value.activeCapsuleEvent?.takeIf { it.id == eventId }
-            ?: return
+        val action = if (isAccurate) AlertAction.CONFIRM else AlertAction.FALSE_ALARM
+        if (applyAlertAction(eventId, action) == null) reportError("本条提醒已处理或任务已变更")
+    }
 
-        val feedbackText = if (isAccurate) "已确认准确 👍" else "已记录误报，后续将先请你核对"
+    fun completeAlertTask(eventId: String): WatchTask? {
+        val completed = applyAlertAction(eventId, AlertAction.COMPLETE)?.completed ?: return null
+        evaluateScoFallbackIfNeeded()
+        return completed
+    }
 
-        var record: CalibrationRecord? = null
-        val updatedTasks = _uiState.value.tasks.map { task ->
-            if (task.id == targetEvent.matchedTaskId && !isAccurate) {
-                val before = task.highConfidenceThreshold
-                val after = (before + 0.05f).coerceAtMost(0.98f)
-                record = CalibrationRecord(
-                    id = UUID.randomUUID().toString(),
-                    keyword = task.keyword,
-                    action = "用户反馈误报，改为人工核对模式",
-                    thresholdBefore = before,
-                    thresholdAfter = after
-                )
-                task.copy(highConfidenceThreshold = after, manualReviewOnly = true)
-            } else {
-                task
-            }
-        }
-
-        if (record == null && isAccurate) {
-            record = CalibrationRecord(
-                id = UUID.randomUUID().toString(),
-                keyword = targetEvent.keyword,
-                action = "用户确认命中准确，维持当前灵敏度",
-                thresholdBefore = targetEvent.confidence,
-                thresholdAfter = targetEvent.confidence
+    /** Validate and mutate the event and its original immutable task as one operation. */
+    @Synchronized
+    private fun applyAlertAction(eventId: String, action: AlertAction): AlertResolution? {
+        systemAlertNotifier.cancel(eventId)
+        while (true) {
+            val state = _uiState.value
+            val event = state.recentEvents.firstOrNull { it.id == eventId }
+                ?: state.activeCapsuleEvent?.takeIf { it.id == eventId } ?: return null
+            val result = event.resolve(action, state.tasks, System.currentTimeMillis()) ?: return null
+            val history = result.record?.let { (listOf(it) + state.calibrationHistory).take(20) }
+            val dismiss = state.activeCapsuleEvent?.id == eventId
+            val next = state.copy(
+                tasks = result.tasks,
+                recentEvents = state.recentEvents.map { if (it.id == eventId) result.event else it },
+                activeCapsuleEvent = if (dismiss) null else state.activeCapsuleEvent,
+                calibrationHistory = history ?: state.calibrationHistory
             )
-        }
-
-        _uiState.update { state ->
-            val updatedEvents = state.recentEvents.map {
-                if (it.id == eventId) it.copy(feedbackGiven = feedbackText) else it
+            if (!_uiState.compareAndSet(state, next)) continue
+            stateStore.saveTasks(result.tasks, history)
+            if (dismiss) floatingCapsule.dismiss()
+            if (result.tasks !== state.tasks) {
+                state.recentEvents.filter { it.detectedTask === event.detectedTask }.forEach {
+                    systemAlertNotifier.cancel(it.id)
+                }
             }
-            val updatedCapsule = state.activeCapsuleEvent?.let {
-                if (it.id == eventId) it.copy(feedbackGiven = feedbackText) else it
-            }
-            val newCal = if (record != null) {
-                (listOf(record!!) + state.calibrationHistory).take(20)
-            } else state.calibrationHistory
-            stateStore.saveTasks(updatedTasks)
-            stateStore.saveCalibrationHistory(newCal)
-            state.copy(
-                tasks = updatedTasks,
-                recentEvents = updatedEvents,
-                activeCapsuleEvent = updatedCapsule,
-                calibrationHistory = newCal
-            )
+            return result
         }
     }
 
     // ==================== 监听任务生命周期管理 ====================
 
+    @Synchronized
     fun addWatchTask(
         keyword: String,
         category: TaskCategory,
@@ -1217,6 +1300,7 @@ class EchoGuardRepository(context: Context) {
         }
     }
 
+    @Synchronized
     fun toggleTaskActive(taskId: String) {
         _uiState.update { state ->
             val nextTasks = state.tasks.map { if (it.id == taskId) it.copy(isActive = !it.isActive) else it }
@@ -1225,9 +1309,12 @@ class EchoGuardRepository(context: Context) {
         }
     }
 
-    fun removeWatchTask(taskId: String) {
+    fun removeWatchTask(taskId: String) = removeWatchTasks(setOf(taskId))
+
+    @Synchronized
+    fun removeWatchTasks(ids: Set<String>) {
         _uiState.update { state ->
-            val nextTasks = state.tasks.filterNot { it.id == taskId }
+            val nextTasks = state.tasks.filterNot { it.id in ids }
             stateStore.saveTasks(nextTasks)
             state.copy(tasks = nextTasks)
         }
@@ -1235,6 +1322,7 @@ class EchoGuardRepository(context: Context) {
     }
 
     /** 原地更新既有监听词（保留列表排序位置与开关状态；仅变更类别/时长时保留误报校准阈值）。 */
+    @Synchronized
     fun updateWatchTask(
         taskId: String,
         keyword: String,
@@ -1250,13 +1338,11 @@ class EchoGuardRepository(context: Context) {
     }
 
     /** 从撤销提示条恢复刚被误删的监听词。 */
-    fun restoreWatchTask(task: WatchTask) {
-        if (task.isExpired()) return
+    @Synchronized
+    fun restoreWatchTasks(removed: List<WatchTask>) {
         _uiState.update { state ->
-            if (state.tasks.any { it.id == task.id || it.keyword.equals(task.keyword, ignoreCase = true) }) {
-                return@update state
-            }
-            val nextTasks = listOf(task) + state.tasks
+            val nextTasks = restoredTasks(state.tasks, removed, System.currentTimeMillis())
+            if (nextTasks == state.tasks) return@update state
             stateStore.saveTasks(nextTasks)
             state.copy(tasks = nextTasks)
         }
@@ -1265,10 +1351,11 @@ class EchoGuardRepository(context: Context) {
 
     /** 清空实验室逐帧运行日志。 */
     fun clearPitchLogs() {
-        _uiState.update { it.copy(pitchLogLines = emptyList()) }
+        _uiState.update { it.copy(pitchLogLines = emptyList(), queueDemoRows = emptyList(), probeEpoch = it.probeEpoch + 1) }
     }
 
     /** 清空历史阈值校准记录。 */
+    @Synchronized
     fun clearCalibrationHistory() {
         stateStore.saveCalibrationHistory(emptyList())
         _uiState.update { it.copy(calibrationHistory = emptyList()) }
@@ -1344,6 +1431,7 @@ class EchoGuardRepository(context: Context) {
         reviewQueue.clearWaiting()
         _uiState.update { state ->
             val updated = transform(state.scenarioControl)
+            if (updated.strictQueue != state.scenarioControl.strictQueue) speechTracker.reset()
             vadGate.updateThresholdDb(updated.vadSensitivityDb)
             stateStore.saveScenarioControl(updated)
             state.copy(scenarioControl = updated)
@@ -1368,6 +1456,127 @@ class EchoGuardRepository(context: Context) {
                 }
             } finally { _uiState.update { it.copy(isDemoRunning = false) } }
         } }
+    }
+
+    /** Read-only. Snapshot at tap time. A queued coroutine must not sample later speech. */
+    suspend fun readRecentCalls(): QueueClues {
+        check(demoMutex.tryLock()) { "另一项核对正在进行" }
+        val start = android.os.SystemClock.elapsedRealtime()
+        val session = captureSession
+        val epoch = _uiState.value.probeEpoch
+        fun checkWindow() {
+            val state = _uiState.value
+            check(state.isMonitoring && state.areModelsReady && session == captureSession &&
+                epoch == state.probeEpoch && android.os.SystemClock.elapsedRealtime() - start < QueueClues.LIFETIME_MS &&
+                state.scenarioControl.enableQueueAndStation &&
+                state.tasks.any { it.isActive && !it.isExpired() && QueueGuard.key(it) != null })
+        }
+        try {
+            val pcm = synchronized(this) {
+                checkWindow()
+                audioBuffer.readLastMillis(QueueClues.WINDOW_MS)
+            }
+            try {
+                check(pcm.size >= 8_000) { "至少需要半秒声音" }
+                return withContext(Dispatchers.Default) {
+                    val decoder = dialectSpeechEngine.takeIf {
+                        _uiState.value.scenarioControl.enableDialectReview && it.isReady
+                    }
+                    QueueClues.read(pcm, start, { ensureActive(); checkWindow() },
+                        speechEngine::readCallSegments, decoder?.let { it::transcribe })
+                }
+            } finally {
+                // Also cover cancellation before the background block starts.
+                pcm.fill(0)
+            }
+        } finally {
+            demoMutex.unlock()
+        }
+    }
+
+    /** 只分析已有环形缓存或固定样音，不创建任务、发通知或写文件。 */
+    suspend fun probeQueue(source: QueueSource): ProbeResult = withContext(Dispatchers.Default) {
+        check(demoMutex.tryLock()) { "其他实验正在运行" }
+        val epoch = _uiState.value.probeEpoch
+        val session = captureSession
+        val live = source == QueueSource.BUFFER
+        val started = android.os.SystemClock.elapsedRealtime()
+        fun current(): Boolean = epoch == _uiState.value.probeEpoch && (!live ||
+            (_uiState.value.isMonitoring && session == captureSession &&
+                android.os.SystemClock.elapsedRealtime() - started < 15_000))
+        try {
+            _uiState.update { it.copy(isDemoRunning = true) }
+            check(_uiState.value.areModelsReady && current()) { "请等待模型就绪，现场对照需先开始监听" }
+            val pcm = source.asset?.let {
+                loadAssetWavPcm16k("demo_clips/$it.wav") ?: error("样音加载失败")
+            } ?: audioBuffer.readLastMillis(5_000)
+            try {
+                check(pcm.size >= 8_000) { "缓存不足半秒，请播报后再试" }
+                val dialect = dialectSpeechEngine.takeIf {
+                    it.isReady && _uiState.value.scenarioControl.enableDialectReview
+                }
+                QueueProbe.decode(pcm, speechEngine, dialect, ::current)
+            } finally { pcm.fill(0) }
+        } finally {
+            _uiState.update { it.copy(isDemoRunning = false) }
+            demoMutex.unlock()
+        }
+    }
+
+    fun previewQueueSample(source: QueueSource) {
+        val asset = source.asset ?: return
+        val tag = "preview:$asset"
+        if (_uiState.value.activePlaybackTag == tag) {
+            stopAudioPlayback()
+            return
+        }
+        if (_uiState.value.isMonitoring) return
+        val clip = loadAssetWavPcm16k("demo_clips/$asset.wav") ?: return reportError("样音加载失败")
+        playClipWithTag(tag, clip, useSpectralEnhance = false, zeroAfterPlay = true)
+    }
+
+    /** 复用已加载的模型，各解码器只处理内置样音，不写入真实提醒或用户任务。 */
+    fun runQueueComparison() {
+        if (!demoMutex.tryLock()) return
+        val generation = demoGeneration.get()
+        _uiState.update { it.copy(isDemoRunning = true, queueDemoRows = emptyList()) }
+        scope.launch {
+            try {
+                val task = WatchTask("demo", "F36", TaskCategory.QUEUE_NUMBER, expiresAtMs = null)
+                val clips = listOf("目标叫号" to "fresh_noisy8db_03", "相似号码" to "fresh_negative_03")
+                for ((label, file) in clips) {
+                    if (generation != demoGeneration.get()) break
+                    val pcm = loadAssetWavPcm16k("demo_clips/$file.wav") ?: error("找不到内置样音")
+                    try {
+                        val start = android.os.SystemClock.elapsedRealtime()
+                        val primary = speechEngine.transcribePrimaryPcm(pcm)
+                        val raw = speechEngine.transcribeQueueCall(pcm)
+                        val filtered = NoiseReviewFilter.process(pcm)
+                        val clean = try { speechEngine.transcribeQueueCall(filtered) } finally { filtered.fill(0) }
+                        val rawCode = QueueCallReview.identifier(raw)
+                        val cleanCode = QueueCallReview.identifier(clean)
+                        val match = QueueCallReview.choose(primary, raw, clean, listOf(task), 0)
+                        val conclusion = when {
+                            match != null -> "两次读到目标，建议核对"
+                            rawCode == null || cleanCode == null -> "未读全号码，保持安静"
+                            rawCode != cleanCode -> "两次读号不一致，保持安静"
+                            rawCode != task.keyword -> "与目标不同，保持安静"
+                            else -> "主转写证据不足或冲突，保持安静"
+                        }
+                        val row = QueueDemoRow(label, primary, rawCode, cleanCode, conclusion,
+                            android.os.SystemClock.elapsedRealtime() - start)
+                        if (generation == demoGeneration.get()) _uiState.update {
+                            it.copy(queueDemoRows = it.queueDemoRows + row)
+                        }
+                    } finally { pcm.fill(0) }
+                }
+            } catch (error: Exception) {
+                if (isActive) reportError("读号实验未完成：" + error.message)
+            } finally {
+                _uiState.update { it.copy(isDemoRunning = false) }
+                demoMutex.unlock()
+            }
+        }
     }
 
     fun runPitchScenario2FuzzySubtleCheck() {
@@ -1405,7 +1614,8 @@ class EchoGuardRepository(context: Context) {
         if (modelDir == null) { appendPitchLog("离线模型不可用，演示未执行"); return }
         val engine = OfflineSpeechEngine()
         val buffer = CircularAudioBuffer()
-        val tracker = SpeechEventTracker()
+        val strict = _uiState.value.scenarioControl.strictQueue
+        val tracker = SpeechEventTracker(strictQueue = { strict })
         val gate = TwoStageVadGate()
         val tasks = listOf(WatchTask("demo_${demoKeyword.lowercase()}", demoKeyword, TaskCategory.QUEUE_NUMBER, expiresAtMs = null))
         var recognized = ""
@@ -1438,12 +1648,13 @@ class EchoGuardRepository(context: Context) {
                 offset += count
                 delay(20)
             }
+            var dialectText = ""
             if (_uiState.value.scenarioControl.enableDialectReview && dialectSpeechEngine.isReady && generation == demoGeneration.get()) {
-                val dialectText = dialectSpeechEngine.transcribe(pcm)
+                dialectText = dialectSpeechEngine.transcribe(pcm)
                 appendPitchLog(assetWavName + "：方言辅助识别「" + dialectText.ifBlank { "无文本输出" } + "」")
                 if (eventCount == 0 && generation == demoGeneration.get()) {
                     val primary = engine.transcribePrimaryPcm(pcm)
-                    val match = DialectReviewPolicy.choose(primary, dialectText, tasks, System.currentTimeMillis())
+                    val match = DialectReviewPolicy.choose(primary, dialectText, tasks, System.currentTimeMillis(), strictQueue = strict)
                     if (match != null) {
                         eventCount++
                         dispatchSpeechMatchEvent(match.task, dialectText, match.confidence, MatchLevel.FUZZY_SUSPECT,
@@ -1454,7 +1665,12 @@ class EchoGuardRepository(context: Context) {
             if (eventCount == 0 && _uiState.value.scenarioControl.enableNoiseReview && generation == demoGeneration.get()) {
                     val primary = engine.transcribePrimaryPcm(pcm)
                     val review = NoiseReviewPipeline.run(primary, pcm, tasks, System.currentTimeMillis(),
-                        engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives)
+                        engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives, engine::transcribeQueueCall,
+                        strictQueue = strict, dialectText = dialectText,
+                        letterReview = _uiState.value.scenarioControl.useLetterReview,
+                        retryDecoder = if (_uiState.value.scenarioControl.enableDialectReview && dialectSpeechEngine.isReady)
+                            dialectSpeechEngine::transcribe else null)
+                    if (review.path == "queue_pair") appendPitchLog("两次独立输入同一词表，均读到 " + demoKeyword + "，只提示核对")
                     val reviewed = review.reviewedText
                     val match = review.match
                     appendPitchLog(assetWavName + "：降噪复核「" + reviewed.ifBlank { "无文本输出" } + "」")
@@ -1462,7 +1678,7 @@ class EchoGuardRepository(context: Context) {
                         eventCount++
                         dispatchSpeechMatchEvent(match.task, reviewed, match.confidence, MatchLevel.FUZZY_SUSPECT,
                             DataProvenance.DEMO_SIMULATION, pcm.copyOf(),
-                            if (review.path == "consensus") "候选结果复核，仅供核对" else "降噪复核，仅供核对", expectedDemoGeneration = generation)
+                            review.label, expectedDemoGeneration = generation)
                     }
             }
             appendPitchLog(assetWavName + "：实际识别「" + recognized.ifBlank { "无文本输出" } + "」，提醒 " + eventCount + " 次")
@@ -1499,6 +1715,7 @@ class EchoGuardRepository(context: Context) {
         }.getOrNull()
     }
 
+    @Synchronized
     private fun ensurePitchTask(keyword: String, category: TaskCategory) {
         val exists = _uiState.value.tasks.any { it.keyword.equals(keyword, ignoreCase = true) }
         if (!exists) {
@@ -1512,9 +1729,13 @@ class EchoGuardRepository(context: Context) {
         }
     }
 
-    private fun appendSubtitle(text: String, isFinal: Boolean, provenance: DataProvenance) {
+    private fun appendSubtitle(text: String, isFinal: Boolean, provenance: DataProvenance,
+                               expectedSession: Long? = null) {
         val now = System.currentTimeMillis()
         _uiState.update { state ->
+            if (provenance == DataProvenance.REAL_DEVICE_SENSOR &&
+                (!state.isMonitoring || !state.monitoringMode.showLiveText || expectedSession != captureSession))
+                return@update state
             if (!isFinal) {
                 state.copy(livePartialSubtitle = text)
             } else {
@@ -1536,8 +1757,9 @@ class EchoGuardRepository(context: Context) {
     @Synchronized
     private fun appendReferenceSubtitle(text: String, expectedSession: Long, expectedGeneration: Long, queuedAt: Long) {
         if (expectedSession != captureSession || expectedGeneration != noiseReviewGeneration.get() ||
-            !_uiState.value.isMonitoring || !_uiState.value.scenarioControl.enableDialectReview ||
-            android.os.SystemClock.elapsedRealtime() - queuedAt > 12_000) return
+            !_uiState.value.isMonitoring || !_uiState.value.monitoringMode.showLiveText ||
+            !_uiState.value.scenarioControl.enableDialectReview ||
+            !ReviewTiming.fresh(queuedAt, android.os.SystemClock.elapsedRealtime())) return
         val now = System.currentTimeMillis()
         _uiState.update { state ->
             val entry = SubtitleEntryWithMeta(UUID.randomUUID().toString(), text, now, true, DataProvenance.REAL_DEVICE_SENSOR)
@@ -1551,6 +1773,7 @@ class EchoGuardRepository(context: Context) {
         }
     }
 
+    @Synchronized
     private fun pruneExpiredTasks(nowMs: Long) {
         val current = _uiState.value.tasks
         if (current.any { it.isExpired(nowMs) }) {
@@ -1580,6 +1803,7 @@ class EchoGuardRepository(context: Context) {
     fun release() {
         noiseReviewGeneration.incrementAndGet()
         reviewQueue.clearWaiting()
+        clearAudioRingBuffer()
         scope.cancel()
         runCatching { appContext.unregisterReceiver(airplaneReceiver) }
         floatingCapsule.dismiss()
@@ -1600,3 +1824,15 @@ class EchoGuardRepository(context: Context) {
 internal fun EchoGuardRepository.UiState.needsMaintenance(): Boolean =
     isMonitoring || isLanSyncEnabled || activeCapsuleEvent != null ||
         subtitles.isNotEmpty() || recentEvents.any { it.hasCachedAudio }
+
+/** 撤销只还原未过期且未重新添加的任务，保留暂停和误报校准状态。 */
+internal fun restoredTasks(current: List<WatchTask>, removed: List<WatchTask>, nowMs: Long): List<WatchTask> =
+    removed.filter { old ->
+        !old.isExpired(nowMs) && current.none { it.id == old.id || it.keyword.equals(old.keyword, ignoreCase = true) }
+    }.map { it.copy() } + current
+
+/** No foreground capture when a task-bound session has no actual matching target. */
+internal fun EchoGuardRepository.UiState.endWaitIfEmpty(nowMs: Long = System.currentTimeMillis()): Boolean =
+    monitoringMode.endsWithoutTasks && tasks.none {
+        it.isActive && !it.isExpired(nowMs) && scenarioControl.allows(it.category)
+    }

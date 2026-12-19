@@ -3,14 +3,24 @@ package com.echoguard.app.core.domain
 /** An independent, dialect-capable recognizer can suggest a review, never an automatic wake. */
 object DialectReviewPolicy {
     fun choose(primary: String, dialectText: String, tasks: List<WatchTask>, nowMs: Long,
-        alreadyNotifiedTaskIds: Set<String> = emptySet()): PinyinFuzzyMatcher.MatchEvaluation? {
+        alreadyNotifiedTaskIds: Set<String> = emptySet(), strictQueue: Boolean = false,
+        deliveryRules: Boolean = true): PinyinFuzzyMatcher.MatchEvaluation? {
         if (dialectText.isBlank()) return null
         val active = tasks.filter { it.isActive && !it.isExpired(nowMs) }
         val notified = active.filter { it.id in alreadyNotifiedTaskIds }
         val candidates = active.asSequence()
             .mapNotNull { task ->
                 val match = if (QueueNumberMatcher.isNumberTask(task)) {
-                    if (QueueNumberMatcher.hasConflictingIdentifier(primary, task)) {
+                    val guarded = strictQueue && QueueGuard.key(task) != null
+                    if (guarded && !QueueGuard.acceptsReview(primary, dialectText, task)) {
+                        if (!QueueGuard.corroboratesPrefix(primary, dialectText, task)) return@mapNotNull null
+                        val capped = minOf(.78f, task.highConfidenceThreshold - .01f)
+                        if (capped < task.fuzzyAlertThreshold) return@mapNotNull null
+                        return@mapNotNull PinyinFuzzyMatcher.MatchEvaluation(
+                            task, capped, MatchLevel.FUZZY_SUSPECT, dialectText
+                        )
+                    }
+                    if (!guarded && QueueNumberMatcher.hasConflictingIdentifier(primary, task)) {
                         val separatelySpoken = !QueueNumberMatcher.hasConflictingNumber(primary, task) && notified.any {
                             QueueNumberMatcher.hasClosedTargetBoundary(primary, it) &&
                                 QueueNumberMatcher.hasDistinctClosedTargets(dialectText, it, task)
@@ -29,6 +39,8 @@ object DialectReviewPolicy {
         val result = candidates.filterNot { it.task.id in alreadyNotifiedTaskIds }.singleOrNull() ?: return null
         // Excluding an already-notified task must not turn one ambiguous number/name into another call.
         if (candidates.any { it.task.id in alreadyNotifiedTaskIds && !distinctEvidence(dialectText, it.task, result.task) }) return null
+        if (strictQueue && deliveryRules && (QueueDelivery.repeatedLocation(dialectText, result.task) ||
+                QueueDelivery.repeatedLocation(primary, result.task))) return null
         return result
     }
 

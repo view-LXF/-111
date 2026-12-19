@@ -1,5 +1,6 @@
 package com.echoguard.app.testing
 
+import java.lang.ref.WeakReference
 import android.app.Activity
 import android.app.Instrumentation
 import android.app.NotificationManager
@@ -10,6 +11,7 @@ import android.hardware.SensorManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.net.TrafficStats
 import android.os.Build
 import android.os.Bundle
 import android.os.Debug
@@ -27,6 +29,7 @@ import com.echoguard.app.core.audio.FarFieldAudioBooster
 import com.echoguard.app.core.audio.TwoStageVadGate
 import com.echoguard.app.core.domain.DialectReviewPolicy
 import com.echoguard.app.core.domain.MatchLevel
+import com.echoguard.app.core.domain.MonitoringMode
 import com.echoguard.app.core.domain.NoiseReviewPipeline
 import com.echoguard.app.core.domain.PickupMode
 import com.echoguard.app.core.domain.SpeechEventTracker
@@ -34,6 +37,7 @@ import com.echoguard.app.core.domain.TaskCategory
 import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.service.EchoGuardAudioService
 import com.echoguard.app.state.EchoGuardRepository
+import com.echoguard.app.state.LocalStateStore
 import com.echoguard.shared.AuthenticatedSyncCodec
 import com.echoguard.shared.PairingQrCodec
 import kotlinx.coroutines.runBlocking
@@ -54,7 +58,8 @@ import kotlin.math.sqrt
 class PhoneExperimentActivity : Activity() {
     companion object {
         @Volatile
-        var current: PhoneExperimentActivity? = null
+        private var resumed = WeakReference<PhoneExperimentActivity>(null)
+        val current: PhoneExperimentActivity? get() = resumed.get()
     }
 
     lateinit var statusLabel: TextView
@@ -65,18 +70,18 @@ class PhoneExperimentActivity : Activity() {
         statusLabel = TextView(this).apply {
             textSize = 19f
             setPadding(64, 180, 64, 60)
-            text = "EchoGuard 真机评测 · 正在初始化离线模型"
+            setText(com.echoguard.app.R.string.experiment_initializing)
         }
         setContentView(statusLabel)
     }
 
     override fun onResume() {
         super.onResume()
-        current = this
+        resumed = WeakReference(this)
     }
 
     override fun onPause() {
-        current = null
+        if (current === this) resumed.clear()
         super.onPause()
     }
 }
@@ -90,7 +95,10 @@ class PhoneExperimentActivity : Activity() {
  */
 class PhoneExperimentInstrumentation : Instrumentation() {
 
+    private var strictQueue = true
+    private var letterReview = false
     private var mode = "offline"
+    private var micConsent = false
     private var suite = "cases"
     private var first = 0
     private var count = 49
@@ -111,7 +119,10 @@ class PhoneExperimentInstrumentation : Instrumentation() {
 
     override fun onCreate(args: Bundle?) {
         super.onCreate(args)
+        strictQueue = args?.getString("strictQueue") != "false"
+        letterReview = args?.getString("letterReview") == "true"
         mode = args?.getString("mode") ?: "offline"
+        micConsent = args?.getString("micConsent") == "true"
         suite = args?.getString("suite") ?: "cases"
         first = args?.getString("first")?.toIntOrNull() ?: 0
         count = args?.getString("count")?.toIntOrNull() ?: 49
@@ -126,9 +137,18 @@ class PhoneExperimentInstrumentation : Instrumentation() {
 
     override fun onStart() {
         val startElapsed = now()
+        val uid = Process.myUid()
+        val rxBefore = TrafficStats.getUidRxBytes(uid)
+        val txBefore = TrafficStats.getUidTxBytes(uid)
+        val cpuBefore = Process.getElapsedCpuTime()
         val output = Bundle()
         var success = false
         try {
+            if (mode in setOf("nearfield", "quiet_wait", "locked_service")) {
+                check(micConsent && targetContext.packageName == "com.echoguard.app.experiment") {
+                    "Microphone tests require an isolated experimental build and explicit consent"
+                }
+            }
             while (targetContext.applicationContext == null && now() - startElapsed < 15_000) {
                 Thread.sleep(50)
             }
@@ -155,6 +175,12 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                     .put("mode", mode)
                     .put("suite", suite)
                     .put("model", Build.MODEL)
+                    .put("package", targetContext.packageName)
+                    .put("abi", Build.SUPPORTED_ABIS.firstOrNull())
+                    .put("strictQueue", strictQueue)
+                    .put("letterReview", letterReview)
+                    .put("version", com.echoguard.app.BuildConfig.VERSION_NAME)
+                    .put("pss_kib", Debug.getPss())
                     .put("api", Build.VERSION.SDK_INT)
             )
 
@@ -172,6 +198,15 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                     runNearfieldSuite()
                 }
                 "subsystems" -> runSubsystemsSuite(repo)
+                "notification_actions" -> {
+                    check(screen != null && targetContext.packageName == "com.echoguard.app.experiment")
+                    runActionSuite(repo)
+                }
+                "quiet_wait" -> {
+                    check(screen != null) { "Foreground activity required" }
+                    check(targetContext.packageName == "com.echoguard.app.experiment") { "Use the experimental app" }
+                    runQuietWaitSuite(repo)
+                }
                 "locked_service" -> {
                     check(screen != null) { "locked_service mode requires foreground activity" }
                     runLockedServiceSuite(repo)
@@ -179,16 +214,38 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                 else -> error("Unsupported mode: $mode")
             }
 
+            fun delta(start: Long, end: Long): Any =
+                if (start >= 0L && end >= start) end - start else JSONObject.NULL
+            emit(JSONObject().put("event", "resources")
+                .put("uid_rx_bytes", delta(rxBefore, TrafficStats.getUidRxBytes(uid)))
+                .put("uid_tx_bytes", delta(txBefore, TrafficStats.getUidTxBytes(uid)))
+                .put("process_cpu_ms", delta(cpuBefore, Process.getElapsedCpuTime()))
+                .put("wall_duration_ms", now() - startElapsed)
+                .put("end_pss_kib", Debug.getPss()))
             success = true
             output.putString("summary", "completed $mode ($count) in ${now() - startElapsed}ms")
         } catch (t: Throwable) {
             output.putString("error", t.stackTraceToString().take(2000))
         } finally {
+            // finish() may immediately terminate this process. Drain apply() on the test
+            // thread so the next instrumentation never sees a half-cleaned fixture.
+            if (mode in setOf("notification_actions", "quiet_wait", "subsystems", "locked_service")) {
+                runCatching { flushTestPreferences() }.onFailure { error ->
+                    if (success) output.putString("error", "Test cleanup failed: " + error.message)
+                    success = false
+                }
+            }
             screen?.let { act ->
                 runCatching { runOnMainSync { if (!act.isFinishing) act.finish() } }
             }
             finish(if (success) Activity.RESULT_OK else Activity.RESULT_CANCELED, output)
         }
+    }
+
+    @Suppress("ApplySharedPref")
+    private fun flushTestPreferences() {
+        val prefs = targetContext.getSharedPreferences(LocalStateStore.PREFS_NAME, Context.MODE_PRIVATE)
+        check(prefs.edit().commit()) { "Pending preference writes failed" }
     }
 
     private fun updateScreen(text: String) {
@@ -211,8 +268,10 @@ class PhoneExperimentInstrumentation : Instrumentation() {
     }
 
     private fun runOfflineSuite() {
-        val lines = targetContext.assets.open("regression/$suite.tsv").bufferedReader().readLines()
+        require(Regex("[A-Za-z0-9_-]+").matches(suite)) { "Invalid suite" }
+        val lines = targetContext.assets.open("regression/$suite.tsv").bufferedReader().use { it.readLines() }
             .filter { it.isNotBlank() }
+        require(first in lines.indices && count in 1..(lines.size - first)) { "Invalid sample range" }
         for (i in first until first + count) {
             val parts = lines[i].split('\t')
             val pcmStem = parts[0]
@@ -220,17 +279,45 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             val cat = if (parts.size >= 3) TaskCategory.valueOf(parts[2]) else {
                 if (kw == "MU5101") TaskCategory.STATION_GATE else TaskCategory.QUEUE_NUMBER
             }
-            updateScreen("EchoGuard 离线回归\n\n$suite  (${i - first + 1} / $count)\n\n目标   $kw")
+            val policy = when {
+                !strictQueue -> "原匹配规则"
+                letterReview -> "严格核对与字母复核"
+                else -> "严格核对"
+            }
+            updateScreen("听界    离线测试\n\n$suite    ${i - first + 1} / $count\n\n目标号    $kw\n规则        $policy\n\n正在处理内置样本。\n本轮不使用麦克风。")
 
-            val bytes = targetContext.assets.open("regression/$pcmStem.pcm").use { it.readBytes() }
-            val pcm = ShortArray(bytes.size / 2)
-            ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(pcm)
-            bytes.fill(0)
+            val isWave = parts.size >= 5
+            val asset = when {
+                !isWave -> "regression/$pcmStem.pcm"
+                suite == "bundled" -> "demo_clips/$pcmStem.wav"
+                else -> "regression/$suite/$pcmStem.wav"
+            }
+            val bytes = targetContext.assets.open(asset).use { it.readBytes() }
+            val pcm = try {
+                if (isWave) {
+                    val hash = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+                        .joinToString("") { "%02x".format(it.toInt() and 255) }
+                    check(hash.equals(parts[4], ignoreCase = true)) { "Sample hash mismatch at $i" }
+                    val speech = readWavPcm(bytes)
+                    require(speech.isNotEmpty()) { "Empty WAV at $i" }
+                    // Keep the same lead/trail as the legacy trials. The stream uses the active
+                    // watch task as on the device. Expected labels never enter recognition.
+                    try { speech.copyInto(ShortArray(speech.size + 32_000 + 35_200), 32_000) }
+                    finally { speech.fill(0) }
+                } else {
+                    require(bytes.size % 2 == 0 && bytes.size > (32_000 + 35_200) * 2) { "Invalid padded PCM" }
+                    ShortArray(bytes.size / 2).also {
+                        ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it)
+                    }
+                }
+            } finally { bytes.fill(0) }
 
             val item = JSONObject()
                 .put("event", "result")
                 .put("i", i)
                 .put("mode", "offline")
+                .put("id", if (isWave) parts[3] else pcmStem)
+                .put("wavSha256", if (isWave) parts[4] else JSONObject.NULL)
                 .put("suite", suite)
                 .put("target", kw)
 
@@ -313,7 +400,8 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         includePrimary: Boolean
     ) {
         val begin = now()
-        val tracker = SpeechEventTracker()
+        val tracker = SpeechEventTracker(strictQueue = { strictQueue })
+        item.put("strictQueue", strictQueue).put("letterReview", letterReview)
         val gate = TwoStageVadGate()
         val booster = FarFieldAudioBooster()
         engine.resetSession()
@@ -381,6 +469,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         apply(engine.flushRealtimeSession(tasks), pcm.size.toLong(), true, false, false)
 
         val startReview = now()
+        val deadline = startReview + 6_000L
         var path = "none"
         var outcome = if (high + cues > 0) "AUTO" else if (low > 0) "REVIEW" else "MISS"
         item.put("stream", outcome)
@@ -388,31 +477,33 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         if (outcome == "MISS") {
             val speech = if (isMic) pcm else pcm.copyOfRange(32000, pcm.size - 35200)
             val nowMs = System.currentTimeMillis()
-            val review = NoiseReviewPipeline.run(
-                primary,
-                speech,
-                tasks,
-                nowMs,
-                engine::transcribePrimaryPcm,
-                engine::transcribePrimaryAlternatives
-            )
-            if (review.match != null) {
-                path = review.path
-                matchedKeywords.add(review.match.task.keyword)
-            } else if (now() - startReview < 6000) {
-                val txt = dialect.transcribe(speech)
-                val dMatch = DialectReviewPolicy.choose(primary, txt, tasks, nowMs)
-                if (dMatch != null) {
-                    path = "dialect"
-                    matchedKeywords.add(dMatch.task.keyword)
+            // Match the phone service's order: dialect first, noise review only when needed.
+            val txt = dialect.transcribe(speech)
+            val dMatch = DialectReviewPolicy.choose(primary, txt, tasks, nowMs, strictQueue = strictQueue)
+            if (dMatch != null) {
+                path = "dialect"
+                matchedKeywords.add(dMatch.task.keyword)
+            } else if (now() < deadline) {
+                val review = NoiseReviewPipeline.run(primary, speech, tasks, nowMs,
+                    engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives, engine::transcribeQueueCall,
+                    strictQueue = strictQueue, dialectText = txt, letterReview = letterReview,
+                    retryDecoder = dialect::transcribe, mayContinue = { now() <= deadline })
+                if (review.match != null) {
+                    path = review.path
+                    matchedKeywords.add(review.match.task.keyword)
                 }
             }
-            if (now() - startReview > 6000) path = "timeout"
-            if (path != "none" && path != "timeout") outcome = "REVIEW"
             if (!isMic) speech.fill(0)
         }
 
         val stop = now()
+        // The same instant governs the exported duration and the outcome, including late native calls.
+        if (outcome == "MISS" && stop > deadline) {
+            path = "timeout"
+            matchedKeywords.clear()
+        } else if (path != "none") {
+            outcome = "REVIEW"
+        }
         if (includePrimary) item.put("primary", primary)
         item.put("decision", outcome)
             .put("path", path)
@@ -425,6 +516,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             .put("total_ms", stop - begin)
             .put("frames", (pcm.size + 799) / 800)
             .put("active", active)
+            .put("input_ms", (pcm.size - (if (isMic) 0 else 67_200)) / 16)
             .put("audio_ms", pcm.size / 16)
             .put("first_input_ms", firstMs)
             .put("max_frame_ms", peakFrameMs)
@@ -437,6 +529,11 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         // 1. 端侧 ML Kit 中文票据 OCR 实测
         val ocrEngine = TicketOcrEngine()
         val ocrArray = JSONArray()
+        val fullOcr = mapOf(
+            SampleTicketBitmapGenerator.SampleType.MILK_TEA_RECEIPT to setOf("A38"),
+            SampleTicketBitmapGenerator.SampleType.RAILWAY_TICKET to setOf("上海站", "南京南站", "12B检票口", "G7012"),
+            SampleTicketBitmapGenerator.SampleType.HOSPITAL_QUEUE to setOf("B106")
+        )
         val expectedOcrTargets = mapOf(
             SampleTicketBitmapGenerator.SampleType.MILK_TEA_RECEIPT to "A38",
             SampleTicketBitmapGenerator.SampleType.RAILWAY_TICKET to "12B",
@@ -452,12 +549,15 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                 val kws = res.candidates.map { it.keyword }
                 val cats = res.candidates.map { it.category.name }
                 val expectedKw = expectedOcrTargets.getValue(sampleType)
+                val expected = fullOcr.getValue(sampleType)
+                val exact = kws.size == expected.size && kws.toSet() == expected
                 ocrArray.put(
                     JSONObject()
                         .put("sampleType", sampleType.name)
                         .put("elapsedMs", elapsed)
                         .put("expectedKeyword", expectedKw)
                         .put("matchedExpected", kws.any { it.contains(expectedKw, ignoreCase = true) })
+                        .put("exactCandidates", exact)
                         .put("candidateKeywords", JSONArray(kws))
                         .put("candidateCategories", JSONArray(cats))
                 )
@@ -466,6 +566,11 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             ocrEngine.release()
         }
         out.put("ticketOcr", ocrArray)
+        if (targetContext.packageName == "com.echoguard.app.experiment") {
+            check((0 until ocrArray.length()).all { ocrArray.getJSONObject(it).getBoolean("exactCandidates") }) {
+                "Unexpected or missing identifiers on a sample ticket"
+            }
+        }
 
         // 2. 纯离线 QR 编码与 AES-256-CBC + HMAC-SHA256 跨端加密实测
         val code = AuthenticatedSyncCodec.generateCode()
@@ -621,6 +726,9 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                     .put("replayTriggered", replayStarted)
                     .put("replayStoppedCleanly", replayStopped)
             )
+            if (targetContext.packageName == "com.echoguard.app.experiment") {
+                out.put("manualCheck", readSyntheticClips(repo))
+            }
         } finally {
             repo.stopAudioPlayback()
             repo.setMonitoringActive(false)
@@ -628,6 +736,223 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         }
 
         emit(out)
+    }
+
+    /** Inject into the existing ring only. Do not start AudioRecord or run an automatic match. */
+    private fun readSyntheticClips(repo: EchoGuardRepository): JSONArray {
+        val checks = JSONArray()
+        for (source in listOf("control_a38", "control_a380", "a38_noisy", "control_b38", "control_38", "zero")) {
+            repo.clearAudioRingBuffer()
+            val original = repo.uiState.value
+            val pcm = if (source == "zero") ShortArray(16_000) else {
+                val bytes = targetContext.assets.open("demo_clips/$source.wav").use { it.readBytes() }
+                try { readWavPcm(bytes) } finally { bytes.fill(0) }
+            }
+            try {
+                checkNotNull(repo.captureAudioFrame(pcm, pcm.size)).samples.fill(0)
+                val silence = ShortArray(16_000)
+                checkNotNull(repo.captureAudioFrame(silence, silence.size)).samples.fill(0)
+                val t0 = now()
+                val reading = runBlocking { repo.readRecentCalls() }
+                val elapsed = now() - t0
+                val state = repo.uiState.value
+                check(state.activePlaybackTag == null && state.recentEvents.isEmpty() &&
+                    state.subtitles.isEmpty() && state.livePartialSubtitle.isEmpty() &&
+                    original.tasks == state.tasks && original.calibrationHistory == state.calibrationHistory)
+                check(source != "zero" || reading.codes.isEmpty())
+                checks.put(JSONObject().put("source", source).put("elapsedMs", elapsed)
+                    .put("windowMs", reading.windowMs).put("signal", reading.signal.name)
+                    .put("main", JSONArray(reading.primary)).put("aux", JSONArray(reading.secondary.orEmpty()))
+                    .put("shared", reading.shared.orEmpty()).put("details", reading.hasUnresolved)
+                    .put("auxUsed", reading.secondary != null).put("noSideEffects", true))
+            } finally {
+                pcm.fill(0)
+                repo.clearAudioRingBuffer()
+            }
+        }
+        return checks
+    }
+
+    /** In-process synthetic PCM with real Android notifications. No AudioRecord instance. */
+    private fun runActionSuite(repo: EchoGuardRepository) {
+        val before = repo.uiState.value
+        check(!before.isMonitoring && before.tasks.isEmpty() && before.recentEvents.isEmpty() &&
+            before.calibrationHistory.isEmpty() && !before.isLanSyncEnabled) { "Requires a clean test install" }
+        val nm = targetContext.getSystemService(NotificationManager::class.java)
+        check(nm.areNotificationsEnabled())
+        updateScreen("听界    通知操作测试\n\n正在注入合成的 A38 样本。\n不使用麦克风。")
+        fun waitFor(note: String, ready: () -> Boolean) {
+            val until = now() + 8_000
+            while (!ready() && now() < until) Thread.sleep(50)
+            check(ready()) { "Failed $note" }
+        }
+        fun posted(id: String) = nm.activeNotifications.firstOrNull { it.tag == "alert/$id" }
+        val kind = TaskCategory.QUEUE_NUMBER
+        fun call(): String {
+            val ids = repo.uiState.value.recentEvents.map { it.id }
+            val bytes = targetContext.assets.open("demo_clips/control_a38.wav").use { it.readBytes() }
+            val pcm = try { readWavPcm(bytes) } finally { bytes.fill(0) }
+            try {
+                val silence = ShortArray(800)
+                repeat(40) { repo.onAudioFrameCaptured(silence, 800) }
+                for (i in pcm.indices step 800) {
+                    val part = pcm.copyOfRange(i, minOf(i + 800, pcm.size))
+                    try { repo.onAudioFrameCaptured(part, part.size) } finally { part.fill(0) }
+                }
+                repeat(44) { repo.onAudioFrameCaptured(silence, 800) }
+            } finally { pcm.fill(0) }
+            fun event() = repo.uiState.value.recentEvents.firstOrNull { it.id !in ids && it.keyword == "A38" }
+            waitFor("A38 notification") { event()?.let { posted(it.id) } != null }
+            val ev = checkNotNull(event())
+            val state = repo.uiState.value
+            check(state.subtitles.isEmpty() && state.livePartialSubtitle.isEmpty() && ev.hasCachedAudio)
+            check(state.activePlaybackTag == null && ev.silentByChoice)
+            check(posted(ev.id)?.notification?.actions?.size == 3)
+            return ev.id
+        }
+        fun action(id: String, title: String) = checkNotNull(posted(id)).notification.actions
+            .single { it.title.toString() == title }.actionIntent
+        fun add() {
+            repo.addWatchTask("A38", kind, null, "action_probe")
+        }
+        try {
+            repo.selectMonitoringMode(MonitoringMode.QUIET_WAIT)
+            repo.updateScenarioControl { it.copy(enableQueueAndStation = true, enableTrafficHazard = false) }
+            add()
+            repo.setMonitoringActive(true)
+            val original = call()
+            val stale = action(original, "结束此项")
+            val oldId = repo.uiState.value.tasks.single().id
+            repo.updateWatchTask(oldId, "A39", kind, null)
+            add()
+            val next = call()
+            val finish = action(next, "结束此项")
+            check(stale != finish)
+            stale.send()
+            waitFor("stale alert dismissed") { posted(original) == null }
+            check(repo.uiState.value.tasks.map { it.keyword }.toSet() == setOf("A39", "A38"))
+            check(posted(next) != null)
+            finish.send()
+            waitFor("finish current only") { repo.uiState.value.tasks.singleOrNull()?.keyword == "A39" }
+            check(repo.uiState.value.tasks.single().id == oldId)
+            add()
+            val last = call()
+            val wrong = action(last, "标记误报")
+            wrong.send()
+            waitFor("feedback") { repo.uiState.value.calibrationHistory.size == 1 }
+            wrong.send()
+            waitFor("duplicate rejected") { repo.uiState.value.lastError?.contains("已处理") == true }
+            val result = repo.uiState.value
+            check(result.calibrationHistory.single().id == last)
+            check(result.tasks.single { it.keyword == "A38" }.manualReviewOnly)
+            check(!result.tasks.single { it.keyword == "A39" }.manualReviewOnly)
+            check(result.subtitles.isEmpty() && result.livePartialSubtitle.isEmpty())
+            repo.clearError()
+            emit(JSONObject().put("event", "action_result").put("source","bundled_a38")
+                .put("events", 3).put("uniquePendingIntents", true).put("staleActionRejected", true)
+                .put("completedOnlyCurrent", true).put("feedbackCount", result.calibrationHistory.size)
+                .put("noLiveCaptions", true).put("silentPolicy", true))
+        } finally {
+            repo.setMonitoringActive(false)
+            repo.removeWatchTasks(repo.uiState.value.tasks.filter { it.note == "action_probe" }.map { it.id }.toSet())
+            repo.clearCalibrationHistory()
+            repo.selectMonitoringMode(before.monitoringMode)
+            repo.updateScenarioControl { before.scenarioControl }
+            check(repo.uiState.value.tasks.isEmpty() && repo.uiState.value.calibrationHistory.isEmpty()) {
+                "Notification suite left test data"
+            }
+        }
+    }
+
+    /** Real foreground service. Only run in an empty experimental install with prior mic permission. */
+    private fun runQuietWaitSuite(repo: EchoGuardRepository) {
+        val initial = repo.uiState.value
+        check(!initial.isMonitoring && initial.tasks.isEmpty() && initial.recentEvents.isEmpty())
+        val manager = targetContext.getSystemService(NotificationManager::class.java)
+        check(manager.areNotificationsEnabled()) { "Notification permission required" }
+        fun foreground() = manager.activeNotifications.firstOrNull { it.id == EchoGuardAudioService.NOTIFICATION_ID }
+        fun awaitState(what: String, allowMs: Long = 8_000, done: () -> Boolean) {
+            val end = now() + allowMs
+            while (now() < end && !done()) Thread.sleep(50)
+            check(done()) { "$what failed. " + repo.uiState.value.lastError.orEmpty() }
+        }
+        val kind = TaskCategory.QUEUE_NUMBER
+        val results = JSONArray()
+        val ids = setOf("quiet_first", "quiet_final")
+        val note = "quiet_case"
+        try {
+            for (reason in listOf("pause", "remove", "disable", "expire", "notification")) {
+                updateScreen("安静等候    服务测试\n\n$reason\n\n正在使用测试设备的麦克风。")
+                repo.updateScenarioControl { initial.scenarioControl.copy(enableQueueAndStation = true) }
+                repo.selectMonitoringMode(MonitoringMode.QUIET_WAIT)
+                val deadline = if (reason == "expire") System.currentTimeMillis() + 12_000L else null
+                repo.restoreWatchTasks(listOf(
+                    WatchTask("quiet_first", "A73", kind, expiresAtMs = null, note = note),
+                    WatchTask("quiet_final", "B72", kind, expiresAtMs = deadline, note = note)
+                ))
+                val started = now()
+                runOnMainSync { EchoGuardAudioService.startService(targetContext) }
+                awaitState("start") {
+                    val state = repo.uiState.value
+                    state.isMonitoring && state.bufferedSeconds >= 0.5f && foreground() != null
+                }
+                val ready = now()
+                repo.removeWatchTask("quiet_first")
+                val oldSeconds = repo.uiState.value.bufferedSeconds
+                awaitState("second task") { repo.uiState.value.bufferedSeconds > oldSeconds + 0.2f }
+                check(repo.uiState.value.isMonitoring && foreground() != null)
+                check(repo.uiState.value.livePartialSubtitle.isEmpty() && repo.uiState.value.subtitles.isEmpty())
+                val oldToken = repo.captureSessionToken()
+                val oldEpoch = repo.uiState.value.probeEpoch
+                repo.clearAudioRingBuffer()
+                awaitState("capture after clear") {
+                    repo.uiState.value.probeEpoch > oldEpoch && repo.uiState.value.bufferedSeconds >= 0.3f
+                }
+                check(repo.captureSessionToken() == oldToken)
+                val stop = now()
+                when (reason) {
+                    "pause" -> repo.toggleTaskActive("quiet_final")
+                    "remove" -> repo.removeWatchTask("quiet_final")
+                    "disable" -> repo.updateScenarioControl { it.copy(enableQueueAndStation = false) }
+                    "expire" -> check(System.currentTimeMillis() < checkNotNull(deadline))
+                    "notification" -> checkNotNull(foreground()).notification.actions.single().actionIntent.send()
+                }
+                awaitState("stop $reason", 18_000) {
+                    !repo.uiState.value.isMonitoring && foreground() == null
+                }
+                val stopMs = if (deadline == null) now() - stop else System.currentTimeMillis() - deadline
+                check(stopMs >= 0L)
+                Thread.sleep(350)
+                val after = repo.uiState.value
+                check(!after.isMonitoring && after.bufferedSeconds == 0f && after.subtitles.isEmpty() &&
+                    after.livePartialSubtitle.isEmpty() && after.recentEvents.isEmpty() &&
+                    after.activeCapsuleEvent == null && after.activePlaybackTag == null && after.lastError == null) {
+                    val errorKind = after.lastError?.substringBefore("：")?.take(30)
+                    "$reason stopped incorrectly. active=" + after.isMonitoring +
+                        " seconds=" + after.bufferedSeconds + " subtitles=" + after.subtitles.size +
+                        " partial=" + after.livePartialSubtitle.isNotEmpty() + " events=" + after.recentEvents.size +
+                        " capsule=" + (after.activeCapsuleEvent != null) + " playback=" + (after.activePlaybackTag != null) +
+                        " error=" + errorKind
+                }
+                check(repo.captureSessionToken() != oldToken)
+                check(repo.captureAudioFrame(ShortArray(800), 800, oldToken) == null)
+                if (deadline != null) check(after.tasks.isEmpty())
+                results.put(JSONObject().put("reason", reason).put("ready_ms", ready - started)
+                    .put("stop_observed_ms", stopMs).put("continuedAfterFirst", true)
+                    .put("resumedAfterClear", true).put("stopped", true).put("bufferEmpty", true)
+                    .put("notificationGone", true).put("staleFrameRejected", true))
+                repo.removeWatchTasks(ids)
+            }
+        } finally {
+            runOnMainSync { EchoGuardAudioService.stopService(targetContext) }
+            val until = now() + 3000
+            while (repo.uiState.value.isMonitoring && now() < until) Thread.sleep(50)
+            repo.removeWatchTasks(ids)
+            repo.updateScenarioControl { initial.scenarioControl }
+            repo.selectMonitoringMode(initial.monitoringMode)
+            check(repo.uiState.value.tasks.isEmpty()) { "Quiet suite left test data" }
+        }
+        emit(JSONObject().put("event", "quiet_wait_result").put("runs", results))
     }
 
     private fun runLockedServiceSuite(repo: EchoGuardRepository) {

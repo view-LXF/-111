@@ -18,18 +18,23 @@ import android.media.MediaRecorder
 import android.media.audiofx.AutomaticGainControl
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
+import com.echoguard.app.core.domain.MonitoringMode
+import kotlinx.coroutines.delay
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.echoguard.app.EchoGuardApplication
 import com.echoguard.app.MainActivity
 import com.echoguard.app.R
 import com.echoguard.app.core.domain.HazardDirection
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.BufferOverflow
 import com.echoguard.app.state.EchoGuardRepository
+import com.echoguard.app.state.endWaitIfEmpty
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -44,9 +49,10 @@ import kotlinx.coroutines.launch
 class EchoGuardAudioService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var timerJob: Job? = null
     private var captureJob: Job? = null
     private var processingJob: Job? = null
-    private var captureEpoch = 0L
+    @Volatile private var captureEpoch = 0L
     private var frames: Channel<EchoGuardRepository.CapturedFrame>? = null
     @Volatile private var activeRecorder: AudioRecord? = null
     private var notificationObserveJob: Job? = null
@@ -70,6 +76,13 @@ class EchoGuardAudioService : Service() {
             return START_NOT_STICKY
         }
 
+        val repo = (application as EchoGuardApplication).repository
+        if (repo.uiState.value.endWaitIfEmpty()) {
+            repo.reportError("安静等候需先添加并启用至少一个监听词")
+            if (repo.uiState.value.isMonitoring) stopMonitoringInternal()
+            stopSelfResult(startId)
+            return START_NOT_STICKY
+        }
         createNotificationChannel()
         val notification = buildNotification("15秒内存循环已就绪")
         try {
@@ -88,9 +101,11 @@ class EchoGuardAudioService : Service() {
             return START_NOT_STICKY
         }
 
-        startNotificationSyncLoop()
         startAudioCaptureLoop()
-        return START_STICKY
+        startNotificationSyncLoop()
+        // 限时会话被系统回收后不能按默认的持续监听模式重启。
+        val mode = (application as EchoGuardApplication).repository.uiState.value.monitoringMode
+        return if (mode == MonitoringMode.CONTINUOUS) START_STICKY else START_NOT_STICKY
     }
 
     private fun startNotificationSyncLoop() {
@@ -98,16 +113,26 @@ class EchoGuardAudioService : Service() {
         val repo = (application as EchoGuardApplication).repository
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        notificationObserveJob = serviceScope.launch {
+        val epoch = captureEpoch
+        notificationObserveJob = serviceScope.launch(Dispatchers.Main) {
             repo.uiState
-                .map { it.tasks }
+                .map { it.tasks to it.scenarioControl }
                 .distinctUntilChanged()
-                .map { tasks ->
-                    tasks.filter { it.isActive && !it.isExpired() }.map { it.keyword }
+                .map { (tasks, control) ->
+                    tasks.filter { it.isActive && !it.isExpired() && control.allows(it.category) }.map { it.keyword }
                 }
                 .distinctUntilChanged()
                 .collect { activeKeywords ->
-                    val summary = if (activeKeywords.isEmpty()) {
+                    if (!isActive || epoch != captureEpoch) return@collect
+                    val state = repo.uiState.value
+                    if (state.endWaitIfEmpty()) {
+                        stopMonitoringInternal()
+                        stopSelf()
+                        return@collect
+                    }
+                    val summary = if (state.monitoringMode == MonitoringMode.QUIET_WAIT) {
+                        "安静等候中，关注 " + activeKeywords.size + " 项。全部结束后自动停麦"
+                    } else if (activeKeywords.isEmpty()) {
                         "15秒内存循环已就绪"
                     } else {
                         "关注：${activeKeywords.joinToString("、")} · 15秒内存循环"
@@ -123,15 +148,35 @@ class EchoGuardAudioService : Service() {
         val epoch = ++captureEpoch
         repo.setMonitoringActive(true)
         val monitorToken = repo.captureSessionToken()
-        val queue = Channel<EchoGuardRepository.CapturedFrame>(16, BufferOverflow.DROP_OLDEST) {
-            if (repo.uiState.value.isMonitoring) repo.onProcessingFrameDropped()
+        val deadline = repo.uiState.value.monitoringMode.deadline(SystemClock.elapsedRealtime())
+        timerJob?.cancel()
+        if (deadline != null) {
+            timerJob = serviceScope.launch(Dispatchers.Main) {
+                // elapsedRealtime 包含息屏休眠时间，切换页面或重复启动不会重置计时。
+                while (isActive) {
+                    val remaining = deadline - SystemClock.elapsedRealtime()
+                    if (remaining <= 0L) break
+                    delay(minOf(remaining, 1000L))
+                }
+                if (isActive && epoch == captureEpoch) {
+                    stopMonitoringInternal()
+                    stopSelf()
+                }
+            }
+        }
+        val queue = Channel<EchoGuardRepository.CapturedFrame>(16, BufferOverflow.DROP_OLDEST) { frame ->
+            frame.samples.fill(0)
+            if (epoch == captureEpoch && repo.uiState.value.isMonitoring) repo.onProcessingFrameDropped()
         }
         frames = queue
         processingJob = serviceScope.launch(Dispatchers.Default) {
-            try {
-                for (frame in queue) repo.processCapturedFrame(frame)
-            } catch (error: Exception) {
-                if (isActive) { repo.reportError("声音处理失败，请重新开启监听：" + error.message); stopSelf() }
+            consumeAudioFrames(queue, { epoch == captureEpoch }, repo::processCapturedFrame) { error ->
+                serviceScope.launch(Dispatchers.Main.immediate) {
+                    if (epoch == captureEpoch) {
+                        repo.reportError("声音处理失败，请重新开启监听：" + error.message)
+                        stopSelf()
+                    }
+                }
             }
         }
         captureJob = serviceScope.launch(Dispatchers.IO) {
@@ -143,6 +188,7 @@ class EchoGuardAudioService : Service() {
                     val agc = if (!requestHeadset && AutomaticGainControl.isAvailable()) {
                         runCatching { AutomaticGainControl.create(recorder.audioSessionId)?.apply { enabled = true } }.getOrNull()
                     } else null
+                    val buffer = ShortArray(800)
                     try {
                         recorder.startRecording()
                         val input = recorder.routedDevice
@@ -150,26 +196,32 @@ class EchoGuardAudioService : Service() {
                             (Build.VERSION.SDK_INT >= 31 && input?.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
                         repo.setInputRoute(if (headset) "耳机麦克风（近讲降噪会削弱远处声音）" else
                             if (requestHeadset) "手机机身麦克风（耳机输入未生效）" else "手机机身麦克风（远场拾音中）")
-                        val buffer = ShortArray(800)
                         while (isActive && requestHeadset == repo.uiState.value.isScoFallbackActive) {
                             val count = recorder.read(buffer, 0, buffer.size)
                             if (count < 0) error("麦克风读取失败，错误码 " + count)
-                            if (count > 0) repo.captureAudioFrame(buffer, count, monitorToken)?.let { queue.trySend(it) }
+                            if (count > 0) repo.captureAudioFrame(buffer, count, monitorToken)?.let { frame ->
+                                if (queue.trySend(frame).isFailure) frame.samples.fill(0)
+                            }
                         }
                     } finally {
+                        buffer.fill(0)
                         if (activeRecorder === recorder) activeRecorder = null
                         runCatching { agc?.release() }
                         runCatching { recorder.stop() }
                         runCatching { recorder.release() }
                     }
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
-                if (isActive) repo.reportError("麦克风已停止：" + error.message)
+                if (isActive && epoch == captureEpoch) repo.reportError("麦克风已停止：" + error.message)
             } finally {
                 queue.close()
-                if (epoch == captureEpoch) {
-                    repo.setMonitoringActive(false)
-                    stopSelf()
+                serviceScope.launch(Dispatchers.Main.immediate) {
+                    if (epoch == captureEpoch) {
+                        repo.setMonitoringActive(false)
+                        stopSelf()
+                    }
                 }
             }
         }
@@ -203,13 +255,15 @@ class EchoGuardAudioService : Service() {
 
     private fun stopMonitoringInternal() {
         captureEpoch++
+        timerJob?.cancel()
+        timerJob = null
         captureJob?.cancel()
         runCatching { activeRecorder?.stop() }
         captureJob = null
-        frames?.cancel()
-        frames = null
         processingJob?.cancel()
         processingJob = null
+        frames?.cancel()
+        frames = null
         notificationObserveJob?.cancel()
         notificationObserveJob = null
         (application as? EchoGuardApplication)?.repository?.setMonitoringActive(false)
@@ -260,9 +314,11 @@ class EchoGuardAudioService : Service() {
             .setSmallIcon(R.drawable.ic_stat_echoguard)
             .setContentTitle("听界 · 正在监听")
             .setContentText(contentText)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setOngoing(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openPending)
-            .addAction(android.R.drawable.ic_media_pause, "暂停", stopPending)
+            .addAction(android.R.drawable.ic_media_pause, "停止监听", stopPending)
             .build()
     }
 

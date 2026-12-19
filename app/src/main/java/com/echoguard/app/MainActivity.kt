@@ -1,8 +1,6 @@
 package com.echoguard.app
 
 import android.Manifest
-import android.animation.ValueAnimator
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -91,8 +89,8 @@ import com.echoguard.app.ui.screens.HomeScreen
 import com.echoguard.app.ui.screens.PitchLabScreen
 import com.echoguard.app.ui.screens.TransparencyScreen
 import com.echoguard.app.ui.screens.WearSpatialScreen
-import com.echoguard.app.ui.screens.allows
 import com.echoguard.app.ui.screens.listeningTargets
+import com.echoguard.app.state.endWaitIfEmpty
 import com.echoguard.app.ui.theme.EchoDarkWpsHexSet
 import com.echoguard.app.ui.theme.EchoFontStyle
 import com.echoguard.app.ui.theme.EchoGuardTheme
@@ -110,12 +108,6 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
-    private var showOpening by mutableStateOf(false)
-
-    private companion object {
-        // A notification or share opening the process consumes the launch too.
-        var firstEntry = true
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -137,13 +129,16 @@ class MainActivity : ComponentActivity() {
             wallpaperBlurDp = uiPrefs.getFloat("wp_blur_dp", 0f),
             fontStyle = EchoFontStyle.fromKey(uiPrefs.getString("font_style", EchoFontStyle.SANS.key))
         )
-        // 默认直达极简风主界面，不展示旧版山水开场动画。
-        showOpening = false
-        firstEntry = false
         setContent {
             var appearance by remember { mutableStateOf(initialAppearance) }
             val updateAppearance: ((EchoUiAppearance) -> EchoUiAppearance) -> Unit = { transform ->
+                val previousUri = appearance.customWallpaperUri
                 val next = transform(appearance)
+                if (previousUri != null && previousUri != next.customWallpaperUri) {
+                    runCatching {
+                        contentResolver.releasePersistableUriPermission(Uri.parse(previousUri), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                }
                 appearance = next
                 uiPrefs.edit().apply {
                     putString("visual_style", next.style.key)
@@ -187,14 +182,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        showOpening = false
         setIntent(intent)
         handleIncomingShareIntent(intent)
-    }
-
-    override fun onPause() {
-        showOpening = false
-        super.onPause()
     }
 
     override fun onResume() {
@@ -253,15 +242,22 @@ private fun EchoGuardRootScreen(
     val onToggleTheme: () -> Unit = { onUpdateAppearance { it.copy(darkTheme = !it.darkTheme) } }
     val onToggleElderMode: () -> Unit = { onUpdateAppearance { it.copy(elderMode = !it.elderMode) } }
 
+    val onSelectStyle: (EchoVisualStyle) -> Unit = { style ->
+        onUpdateAppearance { it.copy(style = style, elderMode = false, wallpaperPreset = EchoWallpaperPreset.NONE,
+            customWallpaperHex = null, customWallpaperUri = null) }
+    }
     val wallpaperPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
             runCatching {
                 ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }.onSuccess {
+                onUpdateAppearance { it.copy(customWallpaperUri = uri.toString(), customWallpaperHex = null,
+                    wallpaperPreset = EchoWallpaperPreset.NONE) }
+            }.onFailure {
+                Toast.makeText(ctx, "无法保留图片读取权限，请选择其他图片", Toast.LENGTH_LONG).show()
             }
-            onUpdateAppearance { it.copy(customWallpaperUri = uri.toString(), customWallpaperHex = null) }
-            Toast.makeText(ctx, "已应用自定义壁纸", Toast.LENGTH_SHORT).show()
         }
     }
     LifecycleStartEffect(viewModel, selectedTab) {
@@ -287,6 +283,9 @@ private fun EchoGuardRootScreen(
                 ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
     }
     var notificationsEnabled by remember { mutableStateOf(checkNotificationAccess()) }
+    LaunchedEffect(uiState.isMonitoring) {
+        if (uiState.isMonitoring) notificationsEnabled = checkNotificationAccess()
+    }
 
     DisposableEffect(ctx) {
         val owner = ctx as? LifecycleOwner
@@ -319,7 +318,7 @@ private fun EchoGuardRootScreen(
             viewModel.toggleMonitoring(currentlyMonitoring = false)
         } else {
             microphoneDenied = true
-            Toast.makeText(ctx, "需要麦克风权限才能采集周围环境声（仅存内存15秒，绝不写文件）", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "本次没有开启监听。允许使用麦克风后才能接收现场声音。", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -366,10 +365,6 @@ private fun EchoGuardRootScreen(
                         ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                         add(Manifest.permission.POST_NOTIFICATIONS)
                     }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                        ContextCompat.checkSelfPermission(ctx, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                        add(Manifest.permission.BLUETOOTH_CONNECT)
-                    }
                 }
                 if (optionalMissing.isNotEmpty()) {
                     askedOptionalMonitorPerms = true
@@ -382,25 +377,9 @@ private fun EchoGuardRootScreen(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     add(Manifest.permission.POST_NOTIFICATIONS)
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    add(Manifest.permission.BLUETOOTH_CONNECT)
-                }
             }.toTypedArray()
+            if (Manifest.permission.POST_NOTIFICATIONS in needed) askedOptionalMonitorPerms = true
             micPermissionLauncher.launch(needed)
-        }
-    }
-
-    val startAfterAdding: (String) -> Unit = { keyword ->
-        if (!uiState.isMonitoring && uiState.areModelsReady) {
-            requestStartMonitoring()
-        } else if (!uiState.isMonitoring) {
-            scope.launch {
-                snackbarHostState.currentSnackbarData?.dismiss()
-                snackbarHostState.showSnackbar(
-                    message = "已添加「$keyword」。模型加载完成后，请点击开始监听。",
-                    duration = SnackbarDuration.Long
-                )
-            }
         }
     }
 
@@ -429,7 +408,10 @@ private fun EchoGuardRootScreen(
         )
     }
 
-    EchoScreenBackground {
+    EchoScreenBackground(onWallpaperError = { failedUri ->
+        onUpdateAppearance { if (it.customWallpaperUri == failedUri) it.copy(customWallpaperUri = null) else it }
+        Toast.makeText(ctx, "无法加载壁纸，已恢复默认背景", Toast.LENGTH_SHORT).show()
+    }) {
         Scaffold(
             containerColor = Color.Transparent,
             snackbarHost = {
@@ -589,6 +571,7 @@ private fun EchoGuardRootScreen(
                                         }
                                     },
                                     onReplay5s = { viewModel.replayLast5Seconds(useEnhanced = true) },
+                                    onReadCalls = viewModel::readRecentCalls,
                                     onCameraOcrClick = {
                                         val camGranted = ContextCompat.checkSelfPermission(
                                             ctx,
@@ -604,35 +587,36 @@ private fun EchoGuardRootScreen(
                                     },
                                     onGalleryOcrClick = { galleryPickerLauncher.launch("image/*") },
                                     onDismissOcrResult = { viewModel.clearPendingOcr() },
-                                    onAddTask = { kw, cat, ttl ->
-                                        viewModel.addTask(kw, cat, ttl)
-                                        if (uiState.scenarioControl.allows(cat)) startAfterAdding(kw)
-                                    },
+                                    onAddTask = viewModel::addTask,
                                     onUpdateTask = { id, kw, cat, ttl ->
                                         viewModel.updateTask(id, kw, cat, ttl)
                                     },
                                     onToggleTask = { id -> viewModel.toggleTask(id) },
-                                    onRemoveTask = { id ->
-                                        val removed = uiState.tasks.firstOrNull { it.id == id }
-                                        viewModel.removeTask(id)
-                                        if (removed != null) {
-                                            scope.launch {
-                                                snackbarHostState.currentSnackbarData?.dismiss()
-                                                val res = snackbarHostState.showSnackbar(
-                                                    message = if (uiState.isMonitoring && listeningTargets(
-                                                        uiState.tasks, uiState.scenarioControl, System.currentTimeMillis()
-                                                    ).active.none { it.id != id }) {
-                                                        "已结束「${removed.keyword}」，麦克风仍在监听"
-                                                    } else "已结束监听「${removed.keyword}」",
-                                                    actionLabel = "撤销",
-                                                    duration = SnackbarDuration.Short
-                                                )
-                                                if (res == SnackbarResult.ActionPerformed) {
-                                                    viewModel.restoreTask(removed)
-                                                }
-                                            }
+                                    onSelectMode = viewModel::selectMonitoringMode,
+                                    onReplayEvent = { viewModel.replayEventAudio(it, useEnhanced = true) },
+                                    onRemoveTasks = { removed ->
+                                        val ids = removed.map { it.id }.toSet()
+                                        viewModel.removeTasks(ids)
+                                        val message = if (removed.size == 1) "已结束「${removed.first().keyword}」"
+                                            else "已清空 ${removed.size} 个监听词"
+                                        val ambientOnly = uiState.isMonitoring && listeningTargets(
+                                            uiState.tasks, uiState.scenarioControl, System.currentTimeMillis()
+                                        ).active.all { it.id in ids }
+                                        scope.launch {
+                                            snackbarHostState.currentSnackbarData?.dismiss()
+                                            val result = snackbarHostState.showSnackbar(
+                                                message = when {
+                                                    ambientOnly && uiState.monitoringMode.endsWithoutTasks ->
+                                                        "$message，安静等候停止"
+                                                    ambientOnly -> "$message，麦克风仍在监听"
+                                                    else -> message
+                                                },
+                                                actionLabel = "撤销",
+                                                duration = SnackbarDuration.Short
+                                            )
+                                            if (result == SnackbarResult.ActionPerformed) viewModel.restoreTasks(removed)
                                         }
-                                    },
+                                    }
                                 )
 
                                 NavTab.ALERTS -> AlertsScreen(
@@ -644,7 +628,28 @@ private fun EchoGuardRootScreen(
                                     onFeedback = { id, accurate -> viewModel.submitFeedback(id, accurate) },
                                     onGoHome = { selectedTab = NavTab.HOME.ordinal },
                                     onReplayEvent = { id, enhanced -> viewModel.replayEventAudio(id, useEnhanced = enhanced) },
-                                    onApplySuggestedChange = requestChange
+                                    onApplySuggestedChange = requestChange,
+                                    onComplete = { eventId ->
+                                        val ended = viewModel.completeAlertTask(eventId)
+                                        scope.launch {
+                                            snackbarHostState.currentSnackbarData?.dismiss()
+                                            if (ended == null) {
+                                                snackbarHostState.showSnackbar("该提醒已失效，未更改任务")
+                                            } else {
+                                                val latest = viewModel.uiState.value
+                                                val suffix = when {
+                                                    latest.endWaitIfEmpty() -> "，安静等候停止"
+                                                    latest.isMonitoring -> "，麦克风仍在监听"
+                                                    else -> ""
+                                                }
+                                                val result = snackbarHostState.showSnackbar(
+                                                    message = "已结束「" + ended.keyword + "」" + suffix,
+                                                    actionLabel = "撤销", duration = SnackbarDuration.Short
+                                                )
+                                                if (result == SnackbarResult.ActionPerformed) viewModel.restoreTasks(listOf(ended))
+                                            }
+                                        }
+                                    }
                                 )
 
                                 NavTab.WEAR -> WearSpatialScreen(
@@ -677,6 +682,9 @@ private fun EchoGuardRootScreen(
                                             selectedTab = NavTab.HOME.ordinal
                                             viewModel.runSampleTicketOcr(sample)
                                         },
+                                        onQueueComparison = viewModel::runQueueComparison,
+                                        onProbe = viewModel::probeQueue,
+                                        onPreview = viewModel::previewQueueSample,
                                         onRunScenario1 = { viewModel.runPitchScenario1() },
                                         onRunScenario2 = { viewModel.runPitchScenario2() },
                                         onRunDialectDemo = { viewModel.runPitchScenarioDialect() },
@@ -690,9 +698,7 @@ private fun EchoGuardRootScreen(
                                     isDarkTheme = isDarkTheme,
                                     onToggleTheme = onToggleTheme,
                                     appearance = appearance,
-                                    onSelectStyle = { style ->
-                                        onUpdateAppearance { it.copy(style = style, wallpaperPreset = EchoWallpaperPreset.NONE, customWallpaperHex = null) }
-                                    },
+                                    onSelectStyle = onSelectStyle,
                                     onToggleElderMode = onToggleElderMode,
                                     onOpenStylePalette = { showStylePalette = true },
                                     onClearBuffer = { viewModel.clearRingBuffer() },
@@ -711,15 +717,7 @@ private fun EchoGuardRootScreen(
             StylePaletteSheet(
                 appearance = appearance,
                 onDismiss = { showStylePalette = false },
-                onSelectStyle = { style ->
-                    onUpdateAppearance {
-                        it.copy(
-                            style = style,
-                            wallpaperPreset = EchoWallpaperPreset.NONE,
-                            customWallpaperHex = null
-                        )
-                    }
-                },
+                onSelectStyle = onSelectStyle,
                 onSelectWallpaperPreset = { preset ->
                     onUpdateAppearance {
                         it.copy(

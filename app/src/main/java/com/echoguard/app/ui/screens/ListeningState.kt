@@ -21,12 +21,6 @@ internal fun listeningTargets(tasks: List<WatchTask>, control: ScenarioControlSt
 internal fun AlertEvent.playbackRemainingMs(nowMs: Long): Long =
     if (hasCachedAudio) (15_000L - (nowMs - timestampMs)).coerceIn(0L, 15_000L) else 0L
 
-internal fun ScenarioControlState.allows(category: TaskCategory): Boolean = when (category) {
-    TaskCategory.QUEUE_NUMBER, TaskCategory.STATION_GATE -> enableQueueAndStation
-    TaskCategory.PERSONAL_NAME -> enablePersonalName
-    TaskCategory.CUSTOM -> true
-}
-
 internal fun remainingMinutesForEditor(expiresAt: Long, now: Long): Int =
     ((expiresAt - now + 59_999L) / 60_000L).coerceIn(1L, 1440L).toInt()
 

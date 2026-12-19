@@ -1,0 +1,884 @@
+{
+  "workers": 1,
+  "modelHashes": {
+    "libvosk.dll": "9ee0301e8c29ba7e2219e99664bcb687fe2575d0379b76b3d0be39ccc0112038",
+    "sherpa-onnx-c-api.dll": "408f9ab683d1b77cbf7f06d48bd3af543ed783cc9093c19f520c7c8524619c8f",
+    "onnxruntime.dll": "7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25",
+    "sherpa-onnx.dll": "2a4d0de5923848a223914fa9ebf631b9bc7e984fedd810e2a1039d0900dcefaa",
+    "model.int8.onnx": "a3aa46c97f3f60f135ff949793cb05fabe7a0b3c484dc2e3cc699d354ee11b76",
+    "tokens.txt": "c3788261a51df1899ea4b210b552cd42139204de72c0ad60f6cebb199078872e",
+    "final.mdl": "91eda2c04c4f599361cb92b0e5298ccdf6b3c7a1fa52bfcefcd2c4e07aa1c131",
+    "HCLr.fst": "798af0d9ba6f2d727747f58e1e7b2305f8618bc8ea7f6c51beecd8a2c965b965",
+    "Gr.fst": "46d41a9b1723abccdcb354d731a5b58d87c060100d88ada1a3e31220f52b0434"
+  },
+  "vocabulary": [
+    "请",
+    "号",
+    "顾客",
+    "到",
+    "前台",
+    "取",
+    "餐",
+    "聚餐",
+    "领取",
+    "窗口",
+    "餐品",
+    "柜台",
+    "就诊",
+    "医生",
+    "叫号",
+    "排号",
+    "乘坐",
+    "旅客",
+    "航班",
+    "先生",
+    "女士",
+    "爱",
+    "艾",
+    "比",
+    "必",
+    "西",
+    "弟",
+    "帝",
+    "伊",
+    "弗",
+    "福",
+    "吉",
+    "尺",
+    "杰",
+    "凯",
+    "尔",
+    "姆",
+    "恩",
+    "欧",
+    "批",
+    "丘",
+    "斯",
+    "踢",
+    "优",
+    "维",
+    "大",
+    "不",
+    "溜",
+    "克",
+    "歪",
+    "贼",
+    "一",
+    "二",
+    "三",
+    "四",
+    "五",
+    "六",
+    "七",
+    "八",
+    "九",
+    "零",
+    "十",
+    "百",
+    "千",
+    "幺",
+    "两",
+    "[unk]"
+  ],
+  "rows": [
+    {
+      "id": "file_control_a38",
+      "sha256": "9ed9aad53008cc0dfdb2ec85b3893d979606c89af16c888a1732b69ed78393cf",
+      "samples": 61600,
+      "filteredSha256": "02fd0257461700af91d7f32af34edfdf1c7fe708e6c260ed8c44a4c07ea9aa4a",
+      "slowSha256": "4b9678d3c68aa525a5bfc72ef51311878bf8d08102b00a548563010670c7bfc5",
+      "hostMs": {
+        "main": 1144.5,
+        "dialect": 80.4,
+        "retry": 72.7,
+        "clean": 1119.23,
+        "nb": 1095.72,
+        "nbClean": 947.92,
+        "fixed": 100.72,
+        "fixedClean": 119.34
+      },
+      "main": "情爱三十八好顾客到前采取餐",
+      "dialect": "请爱三十八号顾客到前台取餐。",
+      "retry": "请爱三十八号顾客到前台取餐。",
+      "clean": "喜爱三十八好顾客到前采取餐",
+      "nb": [
+        "情爱三十八好顾客到前采取餐",
+        "情爱三十八好顾客到钱采取餐",
+        "情爱三十八好顾客到前采取参"
+      ],
+      "nbClean": [
+        "喜爱三十八好顾客到前采取餐",
+        "喜爱三十八好顾客到钱采取餐",
+        "喜爱三十八好顾客到前采取参"
+      ],
+      "fixed": "请爱三十八号顾客到前台取餐",
+      "fixedClean": "请爱三十八号顾客到前台取餐"
+    },
+    {
+      "id": "file_control_a380",
+      "sha256": "277843f6a061b859a338a9641ee9bbe8ab8de5f24bee0f9816ef06a9a759a0a8",
+      "samples": 65120,
+      "filteredSha256": "e8b2ea807e5dce2a38a358993ddc6d572f233d5af52d2aba8923d14d4b37b9d5",
+      "slowSha256": "bb9c67af0af74de8eda1d3f869db7d958615a6b6581f0016179be09a0188d677",
+      "hostMs": {
+        "main": 1212.23,
+        "dialect": 49.91,
+        "retry": 58.48,
+        "clean": 1413.57,
+        "nb": 1580.05,
+        "nbClean": 1932.61,
+        "fixed": 203.78,
+        "fixedClean": 175.79
+      },
+      "main": "情爱三百八十后顾客到前采取餐",
+      "dialect": "请爱三百八十号顾客到前台取餐。",
+      "retry": "请爱三百八十号顾客到前台取餐。",
+      "clean": "喜爱三百八十好顾客到前采取餐",
+      "nb": [
+        "情爱三百八十后顾客到前采取餐",
+        "情爱三百八十后顾客到钱采取餐",
+        "情爱三百八十后顾客到前采取参"
+      ],
+      "nbClean": [
+        "情爱三百八十后顾客到前采取餐",
+        "喜爱三百八十后顾客到前采取餐",
+        "情爱三百八十好顾客到前采取餐"
+      ],
+      "fixed": "请爱三百八十号顾客到前台取餐",
+      "fixedClean": "请爱三百八十号顾客到前台取餐"
+    },
+    {
+      "id": "file_control_b38",
+      "sha256": "f770f7898cf3f79c0fdc494870d1585564d873a67323de577c22cbcf91aa01fd",
+      "samples": 61440,
+      "filteredSha256": "e5f3a6957da004f851ed7332988c982aa3fff4571d422197fb729d47b7c61e2f",
+      "slowSha256": "c2b9a7d9b072926c21d4b4062e28222a5857536c28e6bbad787253ab2491ba13",
+      "hostMs": {
+        "main": 1938.05,
+        "dialect": 105.66,
+        "retry": 94.63,
+        "clean": 1735.23,
+        "nb": 1467.46,
+        "nbClean": 1383.48,
+        "fixed": 106.94,
+        "fixedClean": 106.47
+      },
+      "main": "请第三十八号顾客到前采取餐",
+      "dialect": "请地三十八号顾客到前台取餐。",
+      "retry": "请比三十八号顾客到前台取餐。",
+      "clean": "请第三十八号顾客到前采取餐",
+      "nb": [
+        "请第三十八号顾客到前采取餐",
+        "请第三十八号顾客到钱采取餐",
+        "请第三十八号顾客到前采取参"
+      ],
+      "nbClean": [
+        "请第三十八号顾客到前采取餐",
+        "请第三十八号顾客到钱采取餐",
+        "请第三十八号顾客到前采取参"
+      ],
+      "fixed": "请必三十八号顾客到前台取餐",
+      "fixedClean": "请必三十八号顾客到前台取餐"
+    },
+    {
+      "id": "file_a38_noisy",
+      "sha256": "e3286b984428bfa610afe76f3793a44ab83e735f9fb48db3c6115316724e81c7",
+      "samples": 72640,
+      "filteredSha256": "c300bae5fde8b99e423c588851eb2c4344497ea3b310733e92e9826eb0b46974",
+      "slowSha256": "6d6d5c54ab9636ae376107e105c5516043f8e043db2187094f6fbeca03faf068",
+      "hostMs": {
+        "main": 3251.97,
+        "dialect": 78.65,
+        "retry": 88.28,
+        "clean": 2810.84,
+        "nb": 3115.62,
+        "nbClean": 3484.26,
+        "fixed": 168.56,
+        "fixedClean": 198.58
+      },
+      "main": "但是好那潜台词啊",
+      "dialect": "请配三十八号顾客到前排取开",
+      "retry": "请配三十八号顾客要前排取开",
+      "clean": "三十八好不热闹潜台词",
+      "nb": [
+        "不大好大潜台词啊",
+        "但是大好大潜台词啊",
+        "不大好大潜台词",
+        "啊"
+      ],
+      "nbClean": [
+        "三十八好不热闹潜台词",
+        "其次三十八好不热闹潜台词",
+        "但是把好不热闹潜台词",
+        "啊"
+      ],
+      "fixed": "大号大前台爱",
+      "fixedClean": "大号顾客到前台七凯"
+    },
+    {
+      "id": "file_control_38",
+      "sha256": "1b0c656fe3c485cfda1f35fad01b160303962cd4a9d4584c9c6cf4d1f3e81d93",
+      "samples": 58240,
+      "filteredSha256": "5b5511cdcae87604a8155d2b7958d41c614f1eb98f151ea2583694bc029b6fa7",
+      "slowSha256": "736e5a936e8b1a58dc0e25dcd07e29b649cd3912e01b7bc032f3d4ed851f8a9d",
+      "hostMs": {
+        "main": 1673.11,
+        "dialect": 54.86,
+        "retry": 58.36,
+        "clean": 1343.24,
+        "nb": 1186.78,
+        "nbClean": 1410.24,
+        "fixed": 106.33,
+        "fixedClean": 117.49
+      },
+      "main": "请三十八好顾客到前采取餐",
+      "dialect": "请三十八号顾客到前台取餐。",
+      "retry": "请三十八号顾客到前台取餐。",
+      "clean": "请三十八好顾客到前采取餐",
+      "nb": [
+        "请三十八好顾客到前采取餐",
+        "请三十八好顾客到钱采取餐",
+        "请三十八好顾客到前采取参"
+      ],
+      "nbClean": [
+        "请三十八好顾客到前采取餐",
+        "请三十八好顾客到钱采取餐",
+        "请三十八好顾客到前采取参"
+      ],
+      "fixed": "请三十八号顾客到前台取餐",
+      "fixedClean": "请三十八号顾客到前台取餐"
+    },
+    {
+      "id": "padded_control_a38",
+      "sha256": "3feb8db9846307421cde4c787c15ccc79bba123c3adb68ff97bdadf0bf4e8ad2",
+      "samples": 112000,
+      "filteredSha256": "b62e5dc2757a749d64e724f132fe26310c21fd4b16785de8819c9c9530c7489f",
+      "slowSha256": "0309ea543e8eab680f4e86a0fa14625124dd1c1d887000e9b9539a25aca6df11",
+      "hostMs": {
+        "main": 1497.4,
+        "dialect": 56.29,
+        "retry": 60.15,
+        "clean": 1248.86,
+        "nb": 1473.81,
+        "nbClean": 1404.2,
+        "fixed": 210.57,
+        "fixedClean": 229.38
+      },
+      "main": "情爱三十八好顾客到前采取餐",
+      "dialect": "请爱三十八号顾客到前台取餐",
+      "retry": "请爱三十八号顾客到前台取餐",
+      "clean": "情爱三十八好顾客到前采取餐",
+      "nb": [
+        "情爱三十八好顾客到前采取餐",
+        "情爱三十八好顾客到钱采取餐",
+        "情爱三十八好顾客到前采取参"
+      ],
+      "nbClean": [
+        "喜爱三十八好顾客到前采取餐",
+        "喜爱三十八好顾客到钱采取餐",
+        "情爱三十八好顾客到前采取餐"
+      ],
+      "fixed": "请爱三十八号顾客到前台取餐",
+      "fixedClean": "请爱三十八号顾客到前台取餐"
+    },
+    {
+      "id": "padded_control_a380",
+      "sha256": "7c94473a390b17a11d17e833f4aa80241d0a6e6257521b56f120adf4d1457136",
+      "samples": 112000,
+      "filteredSha256": "0afeaf2feb39cf0b7952fcd15aff0b145bd8149d83b320eb8240ad4e382643c7",
+      "slowSha256": "2d021e4c3b1f06c385ad5ad0332b7358c11ef4addcc90b048d83aa50f5dc83cc",
+      "hostMs": {
+        "main": 1613.05,
+        "dialect": 62.28,
+        "retry": 62.9,
+        "clean": 1517.35,
+        "nb": 1584.42,
+        "nbClean": 1548.99,
+        "fixed": 216.29,
+        "fixedClean": 196.73
+      },
+      "main": "情爱三百八十十号顾客到前采取餐",
+      "dialect": "请爱三百八十号顾客到前台取餐",
+      "retry": "请爱三百八十号顾客到前台取餐",
+      "clean": "喜爱三百八十好顾客到前采取餐",
+      "nb": [
+        "情爱三百八十后顾客到前采取餐",
+        "情爱三百八十后顾客到钱采取餐",
+        "情爱三百八十后顾客到前采取参"
+      ],
+      "nbClean": [
+        "情爱三百八十好顾客到前采取餐",
+        "情爱三百八十好顾客到钱采取餐",
+        "情爱三百八十后顾客到前采取餐"
+      ],
+      "fixed": "请爱三百八十号顾客到前台取餐",
+      "fixedClean": "请爱三百八十号顾客到前台取餐"
+    },
+    {
+      "id": "padded_control_b38",
+      "sha256": "434c29188e43254b7fb904693963a02b1d04eacb991e4ed1fdf7c778e7e9c527",
+      "samples": 112000,
+      "filteredSha256": "dad53cd131e2a2dddb34ac0f462746f9d0b7465e73241ba4246bdd6916a58b01",
+      "slowSha256": "adb72e624914a8620f7ede0c97b0f1ba680583086d0d2b5ac139c228acb4dc81",
+      "hostMs": {
+        "main": 1518.36,
+        "dialect": 60.19,
+        "retry": 67.39,
+        "clean": 1707.82,
+        "nb": 1445.88,
+        "nbClean": 1526.57,
+        "fixed": 208.98,
+        "fixedClean": 201.3
+      },
+      "main": "请第三十八号顾客到前采取餐",
+      "dialect": "请比三十八号顾客到前台取餐。",
+      "retry": "请比三十八号顾客到前台取餐",
+      "clean": "请第三十八号顾客到前采取餐",
+      "nb": [
+        "请第三十八号顾客到前采取餐",
+        "请第三十八号顾客到钱采取餐",
+        "请第三十八号顾客到前采取参"
+      ],
+      "nbClean": [
+        "请第三十八号顾客到前采取餐",
+        "请第三十八号顾客到钱采取餐",
+        "请第三十八号顾客到前采取参"
+      ],
+      "fixed": "请必三十八号顾客到前台取餐",
+      "fixedClean": "请必三十八号顾客到前台取餐"
+    },
+    {
+      "id": "padded_a38_noisy",
+      "sha256": "d6d6c6f5c8b53ca68d67435cdf40a3d752281d8aed66fb187aca97f629e5fdf0",
+      "samples": 112000,
+      "filteredSha256": "bdab8893df129e3bcdd2f0aa0709d401deff2d2dd8886907071a8b3ccb50db3d",
+      "slowSha256": "2b0e65332237d6bbd78809c667df16860851c03f0f4930744564c3b551c4e91c",
+      "hostMs": {
+        "main": 3367.17,
+        "dialect": 94.75,
+        "retry": 116.93,
+        "clean": 3835.4,
+        "nb": 3706.23,
+        "nbClean": 3135.59,
+        "fixed": 201.12,
+        "fixedClean": 194.75
+      },
+      "main": "但是好那潜台词啊",
+      "dialect": "请配三十八号顾客到前排取开。",
+      "retry": "请佩三十八号顾客课到前抬齿开。",
+      "clean": "但是十八号顾客到潜台词",
+      "nb": [
+        "但是八号线上潜台词啊",
+        "但是吧好那潜台词啊",
+        "八号线上潜台词啊"
+      ],
+      "nbClean": [
+        "但是大号顾客到潜台词",
+        "但是八号或个到潜台词",
+        "但是八号顾客到潜台词"
+      ],
+      "fixed": "大号顾客大前台凯",
+      "fixedClean": "八号顾客到前台七凯"
+    },
+    {
+      "id": "padded_control_38",
+      "sha256": "b02ca0079f3dc48fdf10afcc1167152c1843eae831d88c8408e2821770840146",
+      "samples": 112000,
+      "filteredSha256": "2bccc727f6cef997302391f3cec58a6cc36b1cd90aa4b2d9b9a49c67fb2bcaa3",
+      "slowSha256": "a0ace8f14d5c87f87c5cc03a739bbb3cf6b962573f5c822df25227ec216e6a02",
+      "hostMs": {
+        "main": 1331.96,
+        "dialect": 77.0,
+        "retry": 77.97,
+        "clean": 1390.94,
+        "nb": 1288.6,
+        "nbClean": 1416.97,
+        "fixed": 196.4,
+        "fixedClean": 184.48
+      },
+      "main": "请三十八好顾客到前采取餐",
+      "dialect": "请三十八号顾客到前台取餐。",
+      "retry": "请三十八号顾客到前台取餐",
+      "clean": "请三十八好顾客到前采取餐",
+      "nb": [
+        "请三十八好顾客到前采取餐",
+        "请三十八好顾客到钱采取餐",
+        "请三十八好顾客到前采取参"
+      ],
+      "nbClean": [
+        "请三十八好顾客到前采取餐",
+        "请三十八好顾客到钱采取餐",
+        "请三十八好顾客到前采取参"
+      ],
+      "fixed": "请三十八号顾客到前台取餐",
+      "fixedClean": "请三十八号顾客到前台取餐"
+    },
+    {
+      "id": "lower_control_a38",
+      "sha256": "cd9c9deeecfbc475ac327b0d7d5a2a123bcc6b4db6e81a7eec823281083818f9",
+      "samples": 112000,
+      "filteredSha256": "442e58846fd73e4daabb354a776fc26892e1b2240ceffe11c9c368ca42d574d5",
+      "slowSha256": "3d053b31182c0de62406dc2588803e540aeb102c7f2028eec72fd87e5e309fcf",
+      "hostMs": {
+        "main": 1604.5,
+        "dialect": 65.04,
+        "retry": 78.46,
+        "clean": 1631.27,
+        "nb": 1722.78,
+        "nbClean": 1762.17,
+        "fixed": 275.45,
+        "fixedClean": 217.06
+      },
+      "main": "喜爱三十八好顾客到前采取餐",
+      "dialect": "请爱三十八号顾客到前台取餐",
+      "retry": "请爱三十八号顾客到前台取餐",
+      "clean": "此外三十八好顾客到前采取餐",
+      "nb": [
+        "喜爱三十八好顾客到前采取餐",
+        "喜爱三十八好顾客到前采取菜",
+        "喜爱三十八好顾客到钱采取餐"
+      ],
+      "nbClean": [
+        "喜爱三十八好顾客到前采取餐",
+        "喜爱三十八好顾客到钱采取餐",
+        "喜爱三十八好顾客到前采取参"
+      ],
+      "fixed": "请爱三十八号顾客到前台取餐",
+      "fixedClean": "请爱三十八号顾客到前台取餐"
+    },
+    {
+      "id": "lower_control_a380",
+      "sha256": "9b88040a0db8acf455aef7d912c5a05789f7e98607bea42e4272a0cf2ee67057",
+      "samples": 112000,
+      "filteredSha256": "ba2e4b3577fa92d9c7b4a361e24b5dae56586ca1d7dd6abfe333095f08cbb912",
+      "slowSha256": "210a04aa3ef60e9b9587d5c155ccf38a526e08c45b9796e2cd0e058dcdbceab0",
+      "hostMs": {
+        "main": 1848.87,
+        "dialect": 92.5,
+        "retry": 69.43,
+        "clean": 1870.49,
+        "nb": 1833.8,
+        "nbClean": 1978.8,
+        "fixed": 277.79,
+        "fixedClean": 289.31
+      },
+      "main": "喜爱三百吧好顾客到前采取菜",
+      "dialect": "请爱三百八十号顾客到前台取餐",
+      "retry": "请爱三百八十号顾客到前台取餐",
+      "clean": "喜爱三百吧十号顾客到前采取餐",
+      "nb": [
+        "喜爱三百八十好顾客到前采取菜",
+        "喜爱三百吧十号顾客到前采取菜",
+        "喜爱三百八十好顾客到钱采取菜"
+      ],
+      "nbClean": [
+        "喜爱三百八十好顾客到前采取餐",
+        "喜爱三百吧十号顾客到前采取餐",
+        "喜爱三百八十好顾客到钱采取餐"
+      ],
+      "fixed": "请爱三百八十号顾客到前台取餐",
+      "fixedClean": "请爱三百八十号顾客到前台取餐"
+    },
+    {
+      "id": "lower_control_b38",
+      "sha256": "168fe7c225177ee33c8c294deedfee8f6bfd9815e488e05fca35f78952069020",
+      "samples": 112000,
+      "filteredSha256": "365c7b8467698c2a930d9236008e34cc71504fc8bb2e9997f750a8ffde0bf3e4",
+      "slowSha256": "458d09ee7d34c67bae1e59159bfe3d95cba625ac9741de29664b2519ab605716",
+      "hostMs": {
+        "main": 1783.26,
+        "dialect": 74.4,
+        "retry": 82.26,
+        "clean": 1747.86,
+        "nb": 1809.41,
+        "nbClean": 1602.58,
+        "fixed": 177.85,
+        "fixedClean": 187.84
+      },
+      "main": "请三十八好顾客到采取菜",
+      "dialect": "请比三十八号顾客到前台取餐",
+      "retry": "请比三十八号顾客到前台取餐",
+      "clean": "请三十八好顾客到采取餐",
+      "nb": [
+        "紧闭三十八好顾客道歉采取菜",
+        "请第三十八号顾客道歉采取菜",
+        "紧闭三十八好顾客道歉抬起菜"
+      ],
+      "nbClean": [
+        "请比三十八号顾客道歉采取菜",
+        "请比三十八号顾客到前采取菜",
+        "请比三十八好顾客道歉采取菜"
+      ],
+      "fixed": "请必三十八号顾客到前台取餐",
+      "fixedClean": "请必三十八号顾客到前台取餐"
+    },
+    {
+      "id": "lower_a38_noisy",
+      "sha256": "29c5061e6bc14c4f4e50ead49f8a15a449e450c714f23df9d910cfec49e5cc32",
+      "samples": 112000,
+      "filteredSha256": "a55cf2fb69d773917d67c59f42c1ed7643ff136741389ca3c514da6209ee3a89",
+      "slowSha256": "361a62b6fcee03ac0fb4cdc5ceb9393b0e9d5de42ad0dc70579aa7b6a6f9296a",
+      "hostMs": {
+        "main": 1431.85,
+        "dialect": 76.16,
+        "retry": 87.17,
+        "clean": 1122.65,
+        "nb": 1676.47,
+        "nbClean": 1495.59,
+        "fixed": 208.07,
+        "fixedClean": 221.52
+      },
+      "main": "那好",
+      "dialect": "请配三十八号顾客课到前还纸开",
+      "retry": "请备三十八号顾客向前抬尺开",
+      "clean": "",
+      "nb": [
+        "那好",
+        "好"
+      ],
+      "nbClean": [
+        "道歉",
+        "好"
+      ],
+      "fixed": "排号",
+      "fixedClean": ""
+    },
+    {
+      "id": "lower_control_38",
+      "sha256": "9363045389507207c536a01001d350d3075961c62106a72fbb5d90700f792d61",
+      "samples": 112000,
+      "filteredSha256": "f3902f69861c1c5f572109fab64bab696eb7df7547a7b640bb17ea8f1f8488f5",
+      "slowSha256": "7f13bb2cc922eb9ec8014d64ba8a2d6b94f1c69037ade4244778dba730575609",
+      "hostMs": {
+        "main": 1462.87,
+        "dialect": 47.57,
+        "retry": 53.0,
+        "clean": 1709.76,
+        "nb": 1477.13,
+        "nbClean": 1491.14,
+        "fixed": 186.65,
+        "fixedClean": 187.81
+      },
+      "main": "请三十八好顾客到前采取餐",
+      "dialect": "请三十八号顾客到前台取餐",
+      "retry": "请三十八号顾客到前台取餐",
+      "clean": "请三十八好顾客到前采取餐",
+      "nb": [
+        "请三十八好顾客到前采取餐",
+        "请三十八好顾客到钱采取餐",
+        "请三十八好顾客到前抬起餐"
+      ],
+      "nbClean": [
+        "请三十八好顾客到前台聚餐",
+        "请三十八好顾客到前采取餐",
+        "请三十八好顾客到前抬起餐"
+      ],
+      "fixed": "请三十八号顾客到前台取餐",
+      "fixedClean": "请三十八号顾客到前台取餐"
+    },
+    {
+      "id": "floor_control_a38",
+      "sha256": "30543f7ae3085b262aade8f50f31e2ea1290660cdd4313c9aead6713768e0579",
+      "samples": 112000,
+      "filteredSha256": "fc6e3ab9513c9c2775d428fbd4f9487423c86a3912d39b6a340f6f364fc3e249",
+      "slowSha256": "c716fbb55fc5195c1e4e0ce57db501b19d38efc72fbc2b4ff8fea6d5a3327f58",
+      "hostMs": {
+        "main": 1979.25,
+        "dialect": 54.51,
+        "retry": 62.06,
+        "clean": 1699.43,
+        "nb": 1895.3,
+        "nbClean": 1959.53,
+        "fixed": 211.72,
+        "fixedClean": 254.49
+      },
+      "main": "体外三十八好顾客要钱采取看",
+      "dialect": "请爱三十八号顾客到前台餐",
+      "retry": "请爱三十八号顾客到前台取餐",
+      "clean": "此外三十八好顾客要钱采取看",
+      "nb": [
+        "体外三十八好顾客要钱采取看",
+        "体外三十八好顾客道歉采取看",
+        "境外三十八好顾客要钱采取看",
+        "我"
+      ],
+      "nbClean": [
+        "此外三十八好顾客要钱采取看",
+        "尽快三十八好顾客要钱采取看",
+        "境外三十八好顾客要钱采取看"
+      ],
+      "fixed": "请爱三十八号顾客到前台聚餐",
+      "fixedClean": "请爱三取八号顾客到前台聚餐"
+    },
+    {
+      "id": "floor_control_a380",
+      "sha256": "5b2432d5b4f764353c13bb01afb2d53f86f3061cf1f03718445748771ddbb552",
+      "samples": 112000,
+      "filteredSha256": "03acd1711967ea9a1dafd70b70474942abeb7e3ab0a6a8debe1f58c6001f609a",
+      "slowSha256": "f4020573fb2148e3f72385f27bd1f4004877fa1a6bc401ba31b0f258caad011c",
+      "hostMs": {
+        "main": 2951.2,
+        "dialect": 98.02,
+        "retry": 94.02,
+        "clean": 2691.17,
+        "nb": 2357.65,
+        "nbClean": 2607.06,
+        "fixed": 205.29,
+        "fixedClean": 209.89
+      },
+      "main": "体外三百吧时候顾客稻田采取看",
+      "dialect": "请爱三百八十号顾客到前台取餐",
+      "retry": "请爱三百八十号顾客到前才餐",
+      "clean": "此外三百八十后顾客到采取看",
+      "nb": [
+        "体外三百八十后顾客稻田采取看",
+        "体外三百吧时候顾客稻田采取看",
+        "境外三百八十后顾客稻田采取看"
+      ],
+      "nbClean": [
+        "此外三百八十后顾客道歉采取看",
+        "此外三百八十后顾客到前采取看",
+        "此外三百八十后顾客到钱采取看"
+      ],
+      "fixed": "请爱三百八十号顾客到前台聚餐",
+      "fixedClean": "请爱三百八十号顾客到前台聚餐"
+    },
+    {
+      "id": "floor_control_b38",
+      "sha256": "753bc67995e2619dba7977fbab5b0038a92f945ed0706718cbdb58f146cd9331",
+      "samples": 112000,
+      "filteredSha256": "7ac8a75e526e6ce2e083f81b516011e9cb71e2b24bee9e1f4ca578dc517bca1b",
+      "slowSha256": "3c9a6bbf4155f59e0b4b1398f0bc9dd46861f5aa8adea8805e1c25e68a2068dd",
+      "hostMs": {
+        "main": 3081.44,
+        "dialect": 231.21,
+        "retry": 110.58,
+        "clean": 3242.38,
+        "nb": 3605.57,
+        "nbClean": 2380.35,
+        "fixed": 181.82,
+        "fixedClean": 189.13
+      },
+      "main": "第三十八号顾客稻田采取看",
+      "dialect": "请比三十八号顾客到前台取餐",
+      "retry": "请第三十八号顾客到前才餐",
+      "clean": "三十八号顾客要钱采取看",
+      "nb": [
+        "第三十八号顾客稻田采取看",
+        "请第三十八号顾客稻田采取看",
+        "三十八号顾客稻田采取看",
+        "我"
+      ],
+      "nbClean": [
+        "三十八号顾客要钱采取看",
+        "第三十八号顾客要钱采取看",
+        "三十八号顾客到前采取看"
+      ],
+      "fixed": "请必三十八号顾客到前台取餐",
+      "fixedClean": "三取八号顾客到前台取餐"
+    },
+    {
+      "id": "floor_a38_noisy",
+      "sha256": "89202b2883d1c2f10c264a9ead043e62bfe865e3229cb454f1ada323ce5ad4fa",
+      "samples": 112000,
+      "filteredSha256": "b51f8c0cb6da29c33c9e55766cc4c9fac5cc9fd30a50db5806faf57a8906cd83",
+      "slowSha256": "de925a95f32a7cb1ac01457e84e40b33221317dd16bde98f17f1bdea97be67b6",
+      "hostMs": {
+        "main": 1894.71,
+        "dialect": 93.42,
+        "retry": 94.04,
+        "clean": 1502.74,
+        "nb": 2097.81,
+        "nbClean": 1053.62,
+        "fixed": 256.16,
+        "fixedClean": 319.03
+      },
+      "main": "那好",
+      "dialect": "请配三十八号顾客到前才请餐",
+      "retry": "请为三十八号顾客客到前才请开。",
+      "clean": "",
+      "nb": [
+        "那好",
+        "那好吗",
+        "放好"
+      ],
+      "nbClean": [
+        "那好",
+        "好"
+      ],
+      "fixed": "排号",
+      "fixedClean": "排号"
+    },
+    {
+      "id": "floor_control_38",
+      "sha256": "3b1d1d84f1b2f585771ea3ff19d53b8c21d59dbbc8a717d8e7ba1f25f9cdc2c7",
+      "samples": 112000,
+      "filteredSha256": "511f122bfadbdd99a32a3505c55ef30f753e4441d92b1fe980c276cf0c4f6cf3",
+      "slowSha256": "14c26596a3f60847348ec48d50535299fe91da09cb45fe6cdac8322d9aa8d76d",
+      "hostMs": {
+        "main": 1862.04,
+        "dialect": 46.28,
+        "retry": 50.99,
+        "clean": 1809.79,
+        "nb": 2008.14,
+        "nbClean": 1746.47,
+        "fixed": 174.26,
+        "fixedClean": 166.43
+      },
+      "main": "三十八号顾客要钱采取餐",
+      "dialect": "请三十八号顾客到前台餐",
+      "retry": "请三十八号顾客到前台取餐",
+      "clean": "三十八号顾客要钱采取看",
+      "nb": [
+        "三十八号顾客要钱采取餐",
+        "三十八号顾客要钱采取菜",
+        "三十八号顾客要钱采取看",
+        "我",
+        "呢"
+      ],
+      "nbClean": [
+        "三十八号顾客要钱采取看",
+        "三十八号顾客要钱采取餐",
+        "三十八号顾客要钱采取参"
+      ],
+      "fixed": "",
+      "fixedClean": "三十八号顾客到前台取餐"
+    },
+    {
+      "id": "weak_control_a38",
+      "sha256": "4c9e9f9a7531189bfc97e0bedc42de17816f4439a197d38cc50c11d1730cc421",
+      "samples": 112000,
+      "filteredSha256": "6332b51d61e0f6be552355364016327ec0d9b28365426654822138ea447433fd",
+      "slowSha256": "5482671ea532596edffcfa1b1e1577cd1aa0b5768c5dbd873e7e7374b83e4db4",
+      "hostMs": {
+        "main": 834.34,
+        "dialect": 41.35,
+        "retry": 49.38,
+        "clean": 1092.69,
+        "nb": 927.73,
+        "nbClean": 1041.93,
+        "fixed": 186.12,
+        "fixedClean": 179.96
+      },
+      "main": "",
+      "dialect": "请三十八号顾客到前台请餐",
+      "retry": "请三十八号顾客到前才景餐。",
+      "clean": "",
+      "nb": [],
+      "nbClean": [],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "weak_control_a380",
+      "sha256": "8ae29189024681e86043bcd6374e9b4dd1b3e47c70fef4b754311a4d960e7b5d",
+      "samples": 112000,
+      "filteredSha256": "fcdede54c9afe28abfe722c151d970ec23d50818a2ccc6c73da4c88223357c39",
+      "slowSha256": "66a2bd39ced88b87e82b2a050259fac7e654b7607bf09cdbc97e583578bed183",
+      "hostMs": {
+        "main": 1175.43,
+        "dialect": 44.51,
+        "retry": 55.17,
+        "clean": 1470.09,
+        "nb": 1213.87,
+        "nbClean": 1357.93,
+        "fixed": 188.86,
+        "fixedClean": 213.24
+      },
+      "main": "",
+      "dialect": "请卖三百八十号顾客到前排纸餐。",
+      "retry": "请卖三百八十号顾客到前才餐。",
+      "clean": "",
+      "nb": [
+        "好"
+      ],
+      "nbClean": [
+        "好",
+        "小姐"
+      ],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "weak_control_b38",
+      "sha256": "93611ba50691f3497e1694d51a29f9149df75eeb91b19e97c928ba981ffca214",
+      "samples": 112000,
+      "filteredSha256": "83b133127895e3b8e93f2f07ed62f9efcadf2c8179526abebecc1a559df60e6f",
+      "slowSha256": "a66ec6dda095d7e1881fb47c7af89f906a299781337e49b57e6c70f8a19ea8c0",
+      "hostMs": {
+        "main": 892.35,
+        "dialect": 43.42,
+        "retry": 49.01,
+        "clean": 1236.17,
+        "nb": 995.07,
+        "nbClean": 1197.53,
+        "fixed": 170.77,
+        "fixedClean": 180.6
+      },
+      "main": "",
+      "dialect": "三十八号顾客到前台餐",
+      "retry": "三十八号顾客到前采取餐",
+      "clean": "",
+      "nb": [
+        "好"
+      ],
+      "nbClean": [],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "weak_a38_noisy",
+      "sha256": "9373ded0d1950110b33564b9211940fac729845e91094d1297673307bfcbb944",
+      "samples": 112000,
+      "filteredSha256": "ceb6b19a7194fb141de85116ad9907b8cb387a995630fba66f022dfbc87c092a",
+      "slowSha256": "e94c70f0893ae3e7d0ec339a7a45a1f83c3ccbf2bb6651ddc3c89986b21b37b0",
+      "hostMs": {
+        "main": 737.42,
+        "dialect": 43.38,
+        "retry": 43.95,
+        "clean": 704.59,
+        "nb": 802.61,
+        "nbClean": 747.05,
+        "fixed": 211.57,
+        "fixedClean": 189.8
+      },
+      "main": "",
+      "dialect": "对三十八号政策到前抬请开",
+      "retry": "三十八号工作照片签抬请餐",
+      "clean": "",
+      "nb": [],
+      "nbClean": [],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "weak_control_38",
+      "sha256": "ef4f84627b5ff4f4dad84ec6d0c4d5b6bf2b62b70198e0f9a75208ba8584e6a7",
+      "samples": 112000,
+      "filteredSha256": "78e20d7765951b4914f41e38832d9f9d323787319345d45355d7fe1829aae68c",
+      "slowSha256": "916049b8cca8200e93b4d7441ac6bfc82d1a28b7ce349bb0d00324afd1d63d84",
+      "hostMs": {
+        "main": 1018.88,
+        "dialect": 43.78,
+        "retry": 52.49,
+        "clean": 1337.53,
+        "nb": 1386.21,
+        "nbClean": 1400.29,
+        "fixed": 248.44,
+        "fixedClean": 245.56
+      },
+      "main": "",
+      "dialect": "三十八号顾客到前抬请餐",
+      "retry": "三十八号顾客课到签才纸餐",
+      "clean": "",
+      "nb": [
+        "好"
+      ],
+      "nbClean": [
+        "好"
+      ],
+      "fixed": "",
+      "fixedClean": ""
+    }
+  ]
+}

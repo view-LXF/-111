@@ -20,3 +20,11 @@
 Apache-2.0 许可证副本见 licenses/Apache-2.0.txt；WebView2 SDK 条款见 licenses/WebView2-LICENSE.txt 与 licenses/WebView2-NOTICE.txt。其他依赖的原始 POM、AAR、JAR 与 LICENSE 随其 Maven 包分发，构建使用版本见 app/build.gradle.kts、wear/build.gradle.kts。
 
 内置 demo_clips 包含原项目已有的带噪 TTS 音频，以及本轮用 Microsoft Huihui Desktop 生成的四条清晰对照音频（见 CONTROLS.txt 与 scripts/generate-controls.ps1），用于功能诊断，不是真实场景试验集；不能据此宣称现场正确率或漏报率。现有 TFLite 二进制未附导出脚本，本轮仅校验张量和标签接口，尚未重建其导出链路。
+
+## 排号实验单独使用的素材
+
+- [DEMAND 录音库](https://doi.org/10.5281/zenodo.1227121)由 Joachim Thiemann、Nobutaka Ito、Emmanuel Vincent 等提供。实验取 PCAFETER、PSTATION 和 PRESTO 的第 8 通道。仓库记录来源、文件摘要、起点和目标信噪比，不随公开包附上这些原音及其混合音频。
+- [MAGICDATA Mandarin Chinese Read Speech Corpus](https://www.openslr.org/68/) 来自 MAGIC DATA Technology Co., Ltd.，数据页标注 CC BY-NC-ND 4.0。仅在本机使用开发集。公开记录不含录音、朗读文本、识别文本或原说话人编号。
+- [sherpa-onnx 的 VITS 预训练语音资料](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/vits.html)与 [AISHELL-3 语料说明](https://www.openslr.org/93/)用于明确第二个合成器的来源。四个预设均属于同一个合成器，不能作为四名真实参与者。模型、语料与生成波形不随本次实验记录再分发。
+- Windows 开发对照使用本地系统提供的 Huihui、Yaoyao、Kangkang 等语音。合成的测试口令用于比较，未复制操作系统或其语音库。演示视频如使用合成讲解，会在材料中标注。
+- 模型和第三方库的许可与项目代码许可分开。完整构建包内的项目源代码、安卓运行模型和固定实验记录各有对应来源。涉及再分发、商业用途或替换语音包时，需复核权利人的原始条款。

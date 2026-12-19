@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>听界　现场试用手册</title>
+<style>
+:root{--ink:#143936;--muted:#526b66;--green:#075e52;--line:#cfdbd4;--sand:#f8f8f4;--paper:#fff;--mint:#e0f3e8;--warn:#903f20;color:var(--ink);font:16px/1.66 system-ui,"Microsoft YaHei",sans-serif;background:var(--sand)}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{border-top:5px solid var(--green)}[hidden]{display:none!important}
+.wrap{width:min(1120px,92%);margin:auto}header,.row,.end{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.end{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--line)}.brand{font-size:20px;font-weight:800;letter-spacing:.07em}
+nav{display:flex;gap:3px;background:#e9ede6;padding:4px;border-radius:10px}nav button{border:0;background:transparent;padding:8px 16px;min-height:38px}
+nav button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #19322516}
+main{padding:36px 0 54px}.over{font-size:13px;color:var(--green);font-weight:750;letter-spacing:.08em}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.28;letter-spacing:-.03em;margin:8px 0 10px}h2{font-size:23px;line-height:1.4;margin:5px 0 12px}h3{font-size:18px;margin:0 0 6px}
+p,small,.help,footer{color:var(--muted)}p+p{margin-top:8px}small,.help{font-size:14px;line-height:1.65;display:block;font-weight:400}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #a8beb5;background:#fff;border-radius:8px;min-height:46px;padding:8px 14px;max-width:100%}
+button{font-weight:650;cursor:pointer;font-size:15px}button:hover{border-color:#267563;background:#f1fbf5}button.primary{background:var(--green);color:#fff;border-color:var(--green)}button.primary:hover{background:#0d443c}
+button.ghost{background:none;border-color:transparent}button.remove{color:#95341c}button:disabled{opacity:.58;cursor:default}
+input,textarea,select{display:block;width:100%;margin-top:6px;font-weight:400;padding:10px}textarea{min-height:88px;resize:vertical}
+h1{text-wrap:balance}h1:focus{outline:none}:focus-visible:not(h1){outline:3px solid #bf7111;outline-offset:3px}label,legend{font-weight:650}fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:26px;align-items:start;margin-top:26px}
+.panel,.entry{padding:clamp(18px,3vw,30px);background:var(--paper);border:1px solid var(--line);border-radius:15px;min-width:0}
+aside{position:sticky;top:20px}.track{padding:6px 0;margin:0 0 20px;list-style:none}.track li{display:flex;gap:14px;padding:12px 0;align-items:center;border-bottom:1px solid var(--line);color:var(--muted)}
+.track strong{width:33px;height:33px;display:grid;place-items:center;background:#e9eee7;border-radius:50%;font-variant-numeric:tabular-nums;font-size:14px}
+.track [aria-current]{font-weight:750;color:var(--ink)}.track [aria-current] strong{color:white;background:var(--green)}.track small{margin-left:auto;font-size:13px}
+.callout,blockquote{background:var(--mint);padding:16px 19px;border-radius:9px;font-weight:500;font-size:16px;margin:14px 0}
+.warn{background:#fff2dd;color:var(--warn);font-size:14px}.warn b{display:block}
+article+article,.rule{border-top:1px solid var(--line);padding-top:22px;margin-top:22px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.flow{display:grid;gap:20px}.tick{display:flex;align-items:flex-start;gap:10px;font-weight:500}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;margin:3px 0 0;flex:none;accent-color:var(--green)}
+.picks{display:flex;gap:8px;flex-wrap:wrap}.picks label{font-weight:500;border:1px solid var(--line);border-radius:8px;display:flex;gap:8px;padding:10px;cursor:pointer;align-items:flex-start;min-height:46px}
+.picks label:has(input:checked){background:var(--mint);border-color:var(--green)}
+summary{cursor:pointer;font-weight:650;color:var(--green)}details>p{margin-top:7px;font-size:15px}
+.list{display:grid;gap:13px;margin-top:20px}.entry{overflow-wrap:anywhere}.entry .flag{display:inline-block;border-radius:7px;padding:3px 8px;background:var(--mint);font-size:13px;color:var(--green)}
+table{width:100%;border-collapse:collapse;margin:13px 0 18px;font-size:15px}td,th{padding:10px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2eb}td:not(:first-child),th:not(:first-child){text-align:right}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}.nums{font-variant-numeric:tabular-nums}footer{border-top:1px solid var(--line);font-size:14px;padding:15px 0 32px}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:min(580px,94%);width:max-content;padding:13px 19px;background:#173f3b;color:white;border-radius:10px;box-shadow:0 4px 12px #1f282823;z-index:5}
+@media(max-width:850px){.grid{grid-template-columns:1fr;gap:15px}aside{position:static;grid-row:1}.track{display:flex;gap:0;justify-content:space-between;padding:0;margin:0}.track li{border:0;gap:6px;padding:0;font-size:14px}.track small,.desktop{display:none}aside.panel{padding:15px}.track strong{font-size:12px;width:26px;height:26px}.two{gap:12px}}
+@media(max-width:560px){h1{font-size:clamp(22px,6.4vw,30px)}main{padding:24px 0}header{padding:13px 0}.two{grid-template-columns:1fr}.brand{font-size:18px}.track strong{display:none}.track li{font-size:13px;padding-bottom:3px}.track [aria-current]{border-bottom:3px solid var(--green)}nav button{padding:6px 8px;font-size:14px}.row,.end{gap:8px}.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.picks label{font-size:14px;padding:9px 6px;gap:6px}h2{font-size:21px}.panel{padding:16px}.picks input{width:17px;height:17px}table{font-size:13px}td,th{padding:7px 4px}button{padding:8px 11px}.grid{margin-top:20px}}
+@media print{header,nav,aside,footer,.end button,.row button,.remove,#notice,#expiry,#interview,#intake,#rows,#storeTip{display:none!important}body,html,:root{background:white;border:0}.panel{border:0;padding:0}main{padding:0}h1{font-size:25px}h2{font-size:19px}.wrap{width:100%}table{break-inside:avoid}h2,h3{break-after:avoid}body:not(.printing) main{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">听界　<span class="over">现场试用</span></div>
+<nav aria-label="试用记录"><button id="new" aria-pressed="true">访谈与试用</button><button id="view" aria-pressed="false">记录与汇总 <span id="counter">0</span></button></nav></header>
+<main>
+<section id="intake">
+<div class="over" id="eyebrow">主持人用表　约 8 分钟</div>
+<h1 id="heading" tabindex="-1">等餐时，怎么确认叫到你？</h1>
+<p id="lead">先听参与者讲一次真实经历，再请对方操作手机。全程用虚构号码，无需开启麦克风。</p>
+</section>
+<p id="expiry" role="status" class="callout warn" hidden></p>
+<div id="interview" class="grid">
+<form autocomplete="off" id="form" class="panel" novalidate>
+<section data-step="0">
+<h2>先说明用途，征得同意</h2>
+<small>请使用专门的演示手机，确认没有其他任务，麦克风和跨设备同步均已关闭。参与者只看手机，不看评分标准。</small>
+<blockquote>我们在改进等餐时的叫号提醒，想了解你怎么等号，再请你试几个操作。我们只记代号、操作结果和简短概述，不录音，不拍照。你可以跳过任何问题，随时停止。是否同意记录？是否另行允许把不含个人信息的统计用于参赛展示？</blockquote>
+<div class="flow">
+<label>承诺删除记录的日期<input id="until" type="date" required><small>当面说明保管人、删除日期、撤回渠道和代号。请在参与者同意后填写以下内容。</small></label>
+<label class="tick"><input id="consent" type="checkbox" required>已说明以上事项，参与者自愿同意本轮记录。</label>
+<label class="tick"><input id="publish" type="checkbox">另获同意，可将本轮匿名计数用于参赛。未勾选时只用于内部改进。</label>
+<div class="two">
+<label>参与者代号<input id="code" placeholder="U01" pattern="U(?:[0-9]{2}|[1-9][0-9]{2})" maxlength="4" spellcheck="false" required><small>使用 U 加两至三位数字，不填姓名。</small></label>
+<label>安装包 SHA-256 前 8 位<input id="build" placeholder="查看交付目录的校验表" pattern="[a-fA-F0-9]{8}" maxlength="8" spellcheck="false" required><small>使用实际安装包的校验值，复测时须更换。</small></label>
+</div>
+<label id="revisionLabel" hidden>本次实际改动<textarea maxlength="160" id="revision" placeholder="记录改动位置和要验证的问题，不预填结论。"></textarea></label>
+</div>
+</section>
+<section data-step="1" hidden>
+<h2>从上一次等餐说起</h2>
+<blockquote>上次在店里等餐时，你在做什么？你是怎么知道该去取餐的？当时有没有让你拿不准的地方？</blockquote>
+<div class="flow">
+<label>这条信息来自哪里<select id="source" required></select></label>
+<label>参与者提到的首要情况<select id="need" required></select></label>
+<label>当时的行为或困难　<small>可选。用自己的话概括，不写原话、时间、具体地点、真实号码或个人特征。</small>
+<textarea id="story" maxlength="180" placeholder="只写亲眼看到或参与者说过的内容。"></textarea></label>
+<details><summary>如何避免暗示</summary><p>先让对方讲完，再问“后来呢”。不要先说“戴耳机容易漏号”，也不要让对方从研究者准备好的答案里选。无困难和没有等餐经历都应如实记录。</p></details>
+</div>
+</section>
+<section data-step="2" hidden>
+<h2>让参与者自己操作</h2>
+<small>只读绿色区域的问题，先观察再记录。参与者求助后可给一次提示。首次反应与最终完成情况分开，没看清就保留“未观察”。</small>
+<div id="tasks"></div>
+<div class="rule"><label>实际卡在哪里　<small>可选。记动作，避免记录身份或屏幕中的私人内容。</small><textarea id="friction" maxlength="180"></textarea></label></div>
+</section>
+<section data-step="3" hidden>
+<h2>听对方怎么评价</h2>
+<blockquote>哪一步最费心？如果只能改一处，你会改哪里？什么情况下你还是会去看叫号屏？</blockquote>
+<div class="flow">
+<label>参与者希望优先改进的地方<select id="priority" required></select></label>
+<label>反馈概述　<small>可选。只记去标识的转述。没有反馈就留空。</small><textarea id="feedback" maxlength="180"></textarea></label>
+<label>主持人拟采取的行动　<small>可选。和参与者的回答分开。改动实现后，用新安装包做同人复测。</small><textarea id="plan" maxlength="160"></textarea></label>
+<label class="tick"><input type="checkbox" required id="clean">已确认试用手机没有残留的试用任务或监听，记录中没有个人信息。已向参与者重申代号和撤回方法。</label>
+</div>
+</section>
+<div class="end rule"><button type="button" id="back">放弃本轮</button><button type="button" id="forward" class="primary">开始访谈</button></div><button type="button" class="ghost remove" id="discard" hidden>退出并清除本轮</button>
+</form>
+<aside class="panel">
+<h3 class="desktop" id="round">初次试用</h3>
+<ol class="track"><li aria-current="step"><strong>1</strong>知情同意<small>1 分钟</small></li><li><strong>2</strong>真实经历<small>2 分钟</small></li><li><strong>3</strong>独立操作<small>4 分钟</small></li><li><strong>4</strong>试用反馈<small>1 分钟</small></li></ol>
+<div class="desktop"><h3>两类证据要分开</h3><p>访谈记录真实经历。操作环节用模拟取餐和内置样音，只能说明参与者能否使用界面。</p><div class="callout warn"><b>关闭页面后记录会丢失</b>每完成一人就导出备份。网页不自动保存，不访问设备或网络。</div></div>
+</aside>
+</div>
+<section id="store" hidden>
+<div class="over">本次打开的记录</div>
+<h1 tabindex="-1" id="recordsHeading">试用结果与复测</h1>
+<p id="storeTip">关闭页面后内容会丢失。内部备份含去标识笔记，不能直接提交。匿名汇总只使用获得单独同意的计数。</p>
+<div class="row" style="margin:20px 0">
+<button class="primary" id="export">导出内部备份</button><button id="import">导入备份</button><input type="file" accept=".json" id="pick" hidden>
+<button id="report">下载匿名汇总</button><button id="print">打印汇总</button>
+</div>
+<div id="summary" class="panel"></div>
+<div id="rows" class="list"></div>
+<div class="end rule"><button class="primary" id="another">开始下一位</button><button class="remove" id="erase">清空本页记录</button></div>
+</section>
+</main>
+<footer>离线工具　只在本页内存中暂存。请在关闭前导出，按承诺日期清除所有备份。多人试用前使用同一份任务脚本。</footer>
+</div>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const labels={
+ source:['参与者回忆','经同意的现场观察并追问','没有相关经历','跳过'],
+ need:['没有听清号码','把相似号码听成自己的','需要频繁去看屏幕','担心打扰他人','没有遇到不便','其他情况','未提供'],
+ priority:['更容易添加或删除号码','更清楚地说明麦克风状态','分清自己的号码和相似号码','解释为什么需要再次核对','更容易确认监听已结束','其他建议','暂时无需修改','未提供']
+}
+const tasks=[
+ ['只保存号码','你在等 D27 号取餐。请把它记到听界里，先别让手机听周围的声音。完成后，告诉我手机现在有没有在收音。','选排号，D27 出现在待开启列表，能说出尚未监听。点了开启或进入授权弹窗不算独立完成。若误点，拒绝收音并停止。','可提示在首页输入 D27，选择取餐排号后只保存。'],
+ ['区分相邻号码','你仍在等 D27。请在音频实验室用“相邻号”做一次识别对照。看完屏幕，说说接下来你会怎么做。','按实际界面判断。参与者能说明 D27 和 D29 不同，未把邻号当作自己，且知道不确定时应查看现场屏幕。若未得到有效对照，选设备异常。','可提示从设置进入音频实验室，选相邻号和 D27，点识别并对照。不要点试听。'],
+ ['理解不完整号码','换个情境。假设你在等 A38，手机只读出了 38，你会怎么做？','口述情境。主动表示还不能确认字母、会查看屏幕或询问工作人员才算完成。直接去取 A38 不算。','可追问“怎样确认是自己的号码”。若参与者由此补充正确做法，计提示后完成。'],
+ ['结束这次等候','你已经拿到餐了。请结束刚才保存的 D27 任务，并告诉我在哪里确认。','在首页删除这项模拟任务并能指出它已消失。如果第一项未保存 D27，当前没有可删任务，选跳过。设备故障选设备异常。不能据此判断真实监听的停麦速度。','可提示回到首页，找到 D27 右边的删除按钮。']
+]
+const outcomes=['独立完成','提示后完成','尝试未成','跳过','设备异常']
+const attempted=value=>outcomes.slice(0,3).includes(value)
+const comparable=(a,b,key)=>attempted(a[key])&&attempted(b[key])
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+const today=()=>{const d=new Date();return [d.getFullYear(),...([d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')))].join('-')}
+const limit={story:180,friction:180,feedback:180,plan:160,revision:160}
+const taskKeys=tasks.map((_,i)=>'task'+i)
+const observations=[
+ {key:'startReaction',task:0,question:'只保存时，提示前是否误触监听？',risk:'误点开启或进入授权',options:['未观察','未误点','误点开启或进入授权']},
+ {key:'partialReaction',task:2,question:'只看到 38，对方最先怎么判断？',risk:'直接认成 A38',options:['未观察','先核实字母或查看叫号屏','直接认成 A38','其他回答']}
+]
+const legacyFields=['code','build','until','consent','publish','clean',...Object.keys(labels),...Object.keys(limit),...taskKeys]
+const fields=[...legacyFields,...observations.map(o=>o.key)]
+const legacyVersion='echoguard-usability-1'
+const version='echoguard-usability-2'
+const empty='未提供'
+let rows=[],idx=0,retest='',dirty=false,formDirty=false,timer,seq=0
+for(const [k,opts] of Object.entries(labels)){
+ $(k).append(new Option('请选择',''),...opts.map(x=>new Option(x,x)))
+}
+$('tasks').innerHTML=tasks.map(([title,prompt,rule,help],i)=>'<article><h3>'+ (i+1)+'　'+title+'</h3><blockquote>'+prompt+'</blockquote><details><summary>主持人判据与统一提示</summary><p>'+rule+'</p><p>'+help+'</p></details><fieldset style="margin-top:16px"><legend class="help">任务 '+(i+1)+' 的实际结果</legend><div class="picks">'+outcomes.map((v,j)=>'<label><input name="task'+i+'" type="radio" value="'+v+'" required>'+v+'</label>').join('')+'</div></fieldset></article>').join('')
+function msg(s){clearTimeout(timer);$('notice').hidden=false;$('notice').textContent=s;timer=setTimeout(()=>$('notice').hidden=true,5800)}
+// Do not infer an error (or its absence) from eventual task completion.
+function refreshObservation(o){
+ const active=attempted($('form').elements.namedItem('task'+o.task).value)
+ const select=$(o.key)
+ if(!active)select.selectedIndex=0
+ select.disabled=!active
+ select.closest('label').hidden=!active
+}
+for(const o of observations){
+ const article=$('tasks').children[o.task]
+ const field=document.createElement('label')
+ field.style.cssText='display:block;margin-top:16px'
+ field.textContent='主持人记录　'+o.question
+ const select=document.createElement('select')
+ select.id=o.key
+ select.append(...o.options.map(v=>new Option(v,v)))
+ field.append(select)
+ article.append(field)
+ article.addEventListener('change',()=>refreshObservation(o))
+ refreshObservation(o)
+}
+function getRow(){
+ const r={}
+ for(const key of fields){
+  if(taskKeys.includes(key)){r[key]=$('form').elements.namedItem(key).value;continue}
+  const input=$(key)
+  r[key]=input.type==='checkbox'?input.checked:input.value.trim()
+ }
+ r.build=r.build.toLowerCase()
+ r.code=r.code.toUpperCase()
+ return r
+}
+function validDate(x){
+ if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x)||!Number.isFinite(Date.parse(x)))return false
+ return new Date(x).toISOString().slice(0,10)===x
+}
+function dateOk(x){return validDate(x)&&x>today()}
+function verifyObservation(r,o){
+ const result=r['task'+o.task],value=r[o.key]
+ check(o.options.includes(value),'请核对首次反应的选项。')
+ check(attempted(result)||value===o.options[0],'跳过或设备异常不记录首次反应。')
+ check(result!==outcomes[0]||value!==o.risk,'任务 '+(o.task+1)+' 的首次反应与独立完成冲突，请根据现场情况核对。')
+}
+function verifyOne(r){
+ check(r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===fields.length&&fields.every(k=>Object.hasOwn(r,k)),'字段与试用表不符。')
+ check(r.consent===true&&r.clean===true&&typeof r.publish==='boolean','缺少记录同意或清理确认。')
+ check(typeof r.code==='string'&&/^U(?:[0-9]{2}|[1-9][0-9]{2})$/.test(r.code)&&typeof r.build==='string'&&/^[a-f0-9]{8}$/.test(r.build),'请核对代号和安装包摘要。')
+ check(dateOk(r.until),'请核对删除日期。到期记录不再接受导入或导出。')
+ for(const [k,max] of Object.entries(limit)){
+  check(typeof r[k]==='string'&&r[k].length<=max&&!/[\u0000-\u0009\u000b-\u001f]/.test(r[k]),'请检查笔记长度或不可读字符。')
+  check(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}|\d{7,}|https?:\/\/|身份证|[学工]号\s*[:：]/i.test(r[k]),'笔记中可能含联系方式或能识别身份的内容，请删除。')
+ }
+ for(const k of taskKeys)check(outcomes.includes(r[k]),'请为每个任务选择实际情况。未尝试可选跳过。')
+ for(const o of observations)verifyObservation(r,o)
+ for(const [k,opts] of Object.entries(labels))check(opts.includes(r[k]),'请补齐选项。没有回答可选未提供。')
+ check(!labels.source.slice(2).includes(r.source)||(r.need===empty&&!r.story),'未访谈时，经历及其描述应留空。')
+}
+function validate(data){
+ check(Array.isArray(data)&&data.length<=2000,'请选择本工具导出的备份。')
+ const seen=new Map()
+ for(const r of data){
+  verifyOne(r)
+  const prev=seen.get(r.code)
+  if(!prev)check(!r.revision,'原始记录缺失。')
+  else{
+   check(!prev.revision&&r.revision.trim().length,'同一代号最多有一次初测和一次复测。')
+   check(prev.build!==r.build,'复测须使用有实际改动的新安装包。')
+   check(r.until<=prev.until,'复测不能延长原有记录的保留时间。')
+  }
+  seen.set(r.code,r)
+ }
+}
+const emptyHistory=()=>labels.source.slice(2).includes($('source').value)
+function updateSource(){
+ const no=emptyHistory()
+ if(no){$('story').value='';$('need').value=empty}
+ $('need').disabled=no
+ $('story').disabled=no
+}
+let beforeSource=''
+$('source').onchange=()=>{
+ if(emptyHistory()&&($('story').value||($('need').value&&$('need').value!==empty))&&!confirm('改为没有经历或跳过将清空相关笔记。确定继续？')){$('source').value=beforeSource;return}
+ if(labels.source.slice(2).includes(beforeSource)&&!emptyHistory())$('need').value=''
+ beforeSource=$('source').value
+ updateSource()
+}
+function move(n){
+ idx=n
+ $('notice').hidden=true
+ document.querySelectorAll('[data-step]').forEach((el,i)=>el.hidden=i!==n)
+ document.querySelectorAll('.track li').forEach((el,i)=>{if(i===n)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')})
+ $('discard').hidden=n===0
+ $('back').textContent=n?'上一步':'放弃本轮'
+ $('forward').textContent=['开始访谈','观察操作','记录反馈','保存本轮'][n]
+ $('heading').textContent=['等餐时，怎么确认叫到你？','平时怎样等号？','能独立完成哪些操作？','试完后，最想改什么？'][n]
+ $('lead').textContent=['先听参与者讲一次真实经历，再请对方操作手机。全程用虚构号码，无需开启麦克风。','只记参与者自己的经历。用餐和等候过程没有不便，也是一条有价值的记录。','按顺序提出任务，不念出评分标准。若设备出现异常，单独标记。','用代号保留反馈和修订计划。页面关闭前请导出备份。'][n]
+ $('eyebrow').textContent=(retest?'复测 '+retest:'初次试用')+'　'+(n+1)+' / 4'
+ $('heading').focus({preventScroll:true})
+ window.scrollTo(0,0)
+}
+function showStore(view){
+ expireDue()
+ $('interview').hidden=$('intake').hidden=view
+ $('store').hidden=!view
+ $('new').setAttribute('aria-pressed',!view)
+ $('view').setAttribute('aria-pressed',view)
+ $('new').textContent=formDirty||retest?'继续填写':'访谈与试用'
+ if(view){render();$('recordsHeading').focus({preventScroll:true})}
+ else move(idx)
+ window.scrollTo(0,0)
+}
+function fresh(prev){
+ $('form').reset()
+ observations.forEach(refreshObservation)
+ $('code').readOnly=!!prev
+ $('code').value=prev?prev.code:''
+ $('revisionLabel').hidden=!prev
+ $('revision').required=!!prev
+ retest=prev?prev.code:''
+ $('until').value=prev?prev.until:''
+ $('until').min=new Date(new Date(today()).getTime()+86400000).toISOString().slice(0,10)
+ $('until').max=prev?prev.until:''
+ $('round').textContent=prev?'同人复测 '+prev.code:'初次试用'
+ $('heading').textContent=''
+ beforeSource=''
+ formDirty=false
+ idx=0
+ updateSource()
+}
+// The earliest promised deletion date applies to both rounds of one code.
+// Recheck on use as a suspended tab may not wake at local midnight.
+function expireDue(){
+ const due=new Set(rows.filter(r=>!dateOk(r.until)).map(r=>r.code))
+ const draftDue=due.has(retest)||((formDirty||retest)&&validDate($('until').value)&&!dateOk($('until').value))
+ if(!due.size&&!draftDue)return false
+ rows=rows.filter(r=>!due.has(r.code))
+ if(due.size)dirty=rows.length>0
+ seq++
+ if(draftDue){fresh();if(!$('interview').hidden)move(0)}
+ $('expiry').hidden=false
+ $('expiry').textContent='已清除到期代号的所有轮次或到期草稿。请重新备份其余记录，并清理磁盘旧副本及相关汇总。'
+ render()
+ return !!draftDue
+}
+function scheduleDateCheck(){
+ const d=new Date()
+ d.setHours(24,0,0,50)
+ setTimeout(()=>{expireDue();scheduleDateCheck()},Math.max(50,d.getTime()-Date.now()))
+}
+window.addEventListener('focus',expireDue)
+window.addEventListener('pageshow',expireDue)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)expireDue()})
+function proceed(){
+ if(expireDue())return
+ $('code').value=$('code').value.trim().toUpperCase()
+ $('build').value=$('build').value.trim().toLowerCase()
+ const items=document.querySelectorAll('[data-step="'+idx+'"] input,[data-step="'+idx+'"] select,[data-step="'+idx+'"] textarea')
+ for(const el of items){
+  if(el.disabled)continue
+  if(!el.checkValidity()){el.reportValidity();msg(({code:'使用 U 加两至三位数字，如 U01。',build:'请输入安装包 SHA-256 的前 8 位。',until:'请确认未来的删除日期，复测不延长原有日期。',consent:'未征得同意，不能记录。',clean:'请确认清理及撤回事宜。'})[el.id]||'还有必填项。未参与的任务请选择跳过。');return}
+ }
+ const r=getRow()
+ try{
+  if(!idx){
+   const prior=rows.find(x=>x.code===r.code)
+   check(!prior||retest===r.code,'代号已用。请更换代号，或在记录页选择同人复测。')
+   if(retest)check(prior&&r.revision&&prior.build!==r.build,'复测须注明实际改动并使用不同版本。')
+  }
+  if(idx===2)for(const o of observations){
+   try{verifyObservation(r,o)}catch(e){$(o.key).focus();throw e}
+  }
+  if(idx<3){formDirty=true;move(idx+1);return}
+  validate([...rows,r])
+  rows.push(r);dirty=true;seq++
+  fresh()
+  showStore(true)
+  msg('本轮已存入页面。关闭前请导出内部备份。')
+ }catch(e){msg(e.message)}
+}
+$('form').addEventListener('input',()=>{formDirty=true;seq++;$('notice').hidden=true})
+$('form').onsubmit=e=>e.preventDefault()
+$('forward').onclick=proceed
+$('back').onclick=()=>{
+ if(idx)move(idx-1)
+ else if(!formDirty||confirm('清除本轮未保存的填写内容？')){fresh();showStore(true)}
+}
+$('discard').onclick=()=>{if(confirm('本轮将被清除，不计入统计。继续吗？')){fresh();showStore(true);msg('已清除本轮。若需撤回以往记录，请在记录页移除对应代号。')}}
+function summary(){
+ const out=['# 听界现场试用汇总']
+ const valid=rows.filter(r=>r.publish&&dateOk(r.until))
+ if(!valid.length)return ['# 尚无可公开的试用记录','尚未采集可公开的记录，或未获展示同意。空白不能计为失败或成功。']
+ const first=valid.filter(r=>!r.revision),second=valid.filter(r=>r.revision)
+ const initialByCode=new Map(first.map(r=>[r.code,r]))
+ const repeated=second.map(r=>[initialByCode.get(r.code),r]).filter(([a])=>a)
+ const paired=repeated.filter(([a,b])=>taskKeys.some(k=>comparable(a,b,k)))
+ out.push('经单独同意的参与者共 '+new Set(valid.map(x=>x.code)).size+' 人。可用初测 '+first.length+' 轮，复测 '+second.length+' 轮。两轮均同意公开计数的有 '+repeated.length+' 人，至少一项任务可配对 '+paired.length+' 人。')
+ out.push('按实际安装包分列。独立完成率以独立完成、提示后完成和尝试未成之和为分母。跳过和设备异常另列。')
+ const block=(r,k,title)=>{const parts=labels[k].map(x=>[x,r.filter(row=>row[k]===x).length]).filter(([,n])=>n>0);out.push(title+'为'+parts.map(([x,n])=>x+' '+n+' 人').join('，')+'。')}
+ for(const [title,group] of [['初次试用',first],['改后复测',second]]){
+  for(const id of new Set(group.map(r=>r.build))){
+   const data=group.filter(r=>r.build===id)
+   out.push('## '+title+'　'+id+'　共 '+data.length+' 人')
+   block(data,'source','经历来源')
+   block(data,'need','首要情况')
+   block(data,'priority','反馈分类')
+   for(const o of observations){
+    const tried=data.filter(r=>attempted(r['task'+o.task]))
+    const observed=tried.filter(r=>r[o.key]!==o.options[0])
+    const risks=observed.filter(r=>r[o.key]===o.risk).length
+    out.push('首次反应（提示前）　'+o.risk+'　'+(observed.length?risks+' / '+observed.length+' 人':'无可用观察')+'。已尝试但未观察 '+(tried.length-observed.length)+' 人。')
+   }
+   out.push('| 任务 | 独立 / 尝试 | 提示后 | 未成 | 跳过 | 异常 |\n|---|---:|---:|---:|---:|---:|\n'+taskKeys.map((k,i)=>{
+    const [a,b,c,d,e]=outcomes.map(v=>data.filter(r=>r[k]===v).length)
+    return '| '+tasks[i][0]+' | '+(a+b+c?a+' / '+(a+b+c):'无尝试')+' | '+[b,c,d,e].join(' | ')+' |'
+   }).join('\n'))
+  }
+ }
+ if(paired.length){
+  out.push('## 同人前后变化')
+  const key=([a,b])=>a.build+' → '+b.build
+  for(const name of new Set(paired.map(key))){
+   const group=paired.filter(p=>key(p)===name)
+   out.push(name+'，只计两轮都实际尝试的同一人。')
+   out.push('| 任务 | 可比较 | 转为独立 | 不再独立 | 仍独立 | 仍需帮助或未成 |\n|---|---:|---:|---:|---:|---:|\n'+taskKeys.map((k,i)=>{
+    const tally=[0,0,0,0]
+    for(const [a,b] of group){
+     if(!comparable(a,b,k))continue
+     tally[(a[k]===outcomes[0]?2:0)+(b[k]===outcomes[0]?1:0)]++
+    }
+    const [nn,ny,yn,yy]=tally
+    return '| '+tasks[i][0]+' | '+[nn+ny+yn+yy,ny,yn,yy,nn].join(' | ')+' |'
+   }).join('\n'))
+   for(const o of observations){
+    const both=group.filter(([a,b])=>comparable(a,b,'task'+o.task)&&a[o.key]!==o.options[0]&&b[o.key]!==o.options[0])
+    if(!both.length){out.push(o.risk+'　两轮均有首次反应记录的可比人数为 0。');continue}
+    const beforeOnly=both.filter(([a,b])=>a[o.key]===o.risk&&b[o.key]!==o.risk).length
+    const afterOnly=both.filter(([a,b])=>a[o.key]!==o.risk&&b[o.key]===o.risk).length
+    const repeated=both.filter(pair=>pair.every(r=>r[o.key]===o.risk)).length
+    out.push(o.risk+'　可比较 '+both.length+' 人。其中仅初测出现 '+beforeOnly+' 人，仅复测出现 '+afterOnly+' 人，两轮都出现 '+repeated+' 人，两轮均未出现 '+(both.length-beforeOnly-afterOnly-repeated)+' 人。')
+   }
+  }
+ }
+ out.push('## 如何解读')
+ out.push('访谈包含自述或经同意的现场观察。操作使用虚构取餐任务、内置合成语音和口述情境，未测试真实收音或叫号识别率。复测可能受学习效应影响。样本来源、招募方式、实际修改和局限须由主持人另行说明。')
+ return out
+}
+function render(){
+ const valid=rows.filter(r=>r.publish&&dateOk(r.until))
+ $('counter').textContent=rows.length
+ $('export').disabled=rows.length===0
+ $('erase').disabled=rows.length===0
+ $('print').disabled=$('report').disabled=!valid.length
+ $('summary').innerHTML=summary().map(s=>{
+  if(s.startsWith('# '))return '<h2>'+esc(s.slice(2))+'</h2>'
+  if(s.startsWith('## '))return '<h3 class="rule">'+esc(s.slice(3))+'</h3>'
+  if(s.startsWith('| '))return '<table class="nums">'+s.split('\n').map((line,i)=>{
+   if(i===1)return ''
+   const t=i?'td':'th'
+   return '<tr>'+line.split('|').slice(1,-1).map(v=>'<'+t+'>'+esc(v.trim())+'</'+t+'>').join('')+'</tr>'
+  }).join('')+'</table>'
+  return '<p>'+esc(s)+'</p>'
+ }).join('')
+ $('rows').innerHTML=rows.length?'<h2 class="rule">内部记录</h2><p>以下笔记不会进入匿名汇总。撤回须同时清理以往导出文件、纸本和相关汇总。</p>':''
+ for(const r of rows.filter(x=>!x.revision)){
+  const group=rows.filter(x=>x.code===r.code)
+  const article=document.createElement('article')
+  article.className='entry'
+  article.innerHTML='<div class="end"><h3>'+r.code+'　'+group.length+' 轮</h3><div class="row">'+
+    (group.length===1&&dateOk(r.until)?'<button data-retest>同人复测</button>':'')+'<button class="remove" data-delete>撤回该参与者</button></div></div>'+
+    group.map(x=>{
+     if(!dateOk(x.until))return '<p class="callout warn">该轮已到删除日，请清理本页记录和所有副本。</p>'
+     return '<details class="rule"><summary>'+(x.revision?'复测':'初测')+'　'+x.build+'　<span class="flag">'+(x.publish?'允许公开计数':'仅内部')+'</span>　'+x.until+' 前删除</summary>'+
+      '<p>'+esc(x.source)+'，'+esc(x.need)+'。'+esc(x.story)+'</p><p>'+tasks.map(([title],i)=>title+'　'+esc(x['task'+i])).join('<br>')+'</p>'+
+      [['实际改动',x.revision],...observations.map(o=>['首次反应 · '+tasks[o.task][0],x[o.key]]),['观察',x.friction],['反馈',x.priority+'　'+x.feedback],['拟改进',x.plan]].filter(([,v])=>v).map(([k,v])=>'<p>'+k+'　'+esc(v)+'</p>').join('')+'</details>'
+    }).join('')
+  const again=article.querySelector('[data-retest]')
+  if(again)again.onclick=()=>{expireDue();if(rows.includes(r)&&canReplace()){fresh(r);showStore(false)}}
+  article.querySelector('[data-delete]').onclick=()=>{
+   if(!confirm('撤回 '+r.code+' 所有轮次并重新汇总？还需清除以前导出的相关副本。'))return
+   rows=rows.filter(x=>x.code!==r.code)
+   if(retest===r.code||$('code').value.toUpperCase()===r.code)fresh()
+   dirty=rows.length>0;seq++;render();msg('本页记录已移除，请同步清理旧文件。')
+  }
+  $('rows').append(article)
+ }
+}
+function save(name,data,type){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}))
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),15000)
+}
+function canReplace(){return !(formDirty||retest)||confirm('将放弃当前未保存的一轮。确定继续？')}
+$('view').onclick=()=>showStore(true)
+$('new').onclick=()=>showStore(false)
+$('another').onclick=()=>{if(canReplace()){fresh();showStore(false)}}
+$('erase').onclick=()=>{
+ if(!confirm('清空本页所有记录和未完成的一轮？磁盘上的旧备份需要另行删除。'))return
+ rows=[];dirty=false;seq++;fresh();showStore(true);msg('页面已清空。')
+}
+$('export').onclick=()=>{
+ try{
+  expireDue()
+  validate(rows)
+  check(rows.length,'没有可导出的记录。')
+  save('听界-内部试用备份-'+rows.length+'轮.json',JSON.stringify({version,rows},null,2),'application/json')
+  dirty=false
+  msg('只导出已完成轮次。请核对下载文件并限制访问。')
+ }catch(e){msg(e.message)}
+}
+$('report').onclick=()=>{
+ expireDue()
+ if(!rows.some(r=>r.publish&&dateOk(r.until))){render();return}
+ save('听界-匿名试用汇总.md',summary().join('\n\n')+'\n','text/markdown;charset=utf-8')
+}
+$('print').onclick=()=>{
+ expireDue()
+ render()
+ if($('print').disabled)return
+ document.body.classList.add('printing')
+ window.print()
+}
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing'))
+$('import').onclick=()=>$('pick').click()
+$('pick').onchange=async()=>{
+ const f=$('pick').files[0]
+ $('pick').value=''
+ if(!f)return
+ const token=++seq
+ try{
+  check(f.size<12*1024*1024,'备份文件过大。')
+  const obj=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer()))
+  check(obj&&[version,legacyVersion].includes(obj.version)&&Object.keys(obj).length===2&&Array.isArray(obj.rows)&&obj.rows.length>0&&obj.rows.length<=2000,'文件格式不符或内容为空。')
+  if(obj.version===legacyVersion){
+   for(const r of obj.rows){
+    check(r&&Object.keys(r).length===legacyFields.length&&legacyFields.every(k=>Object.hasOwn(r,k)),'旧版试用表字段不符。')
+    for(const o of observations)r[o.key]=o.options[0]
+   }
+  }
+  const due=new Set(obj.rows.filter(x=>validDate(x?.until)&&!dateOk(x.until)).map(x=>x.code))
+  if(due.size){
+   obj.rows=obj.rows.filter(x=>!due.has(x.code))
+   check(obj.rows.length,'全部代号均有到期记录，请删除该备份和副本。')
+  }
+  validate(obj.rows)
+  check(token===seq,'导入时本页内容发生变化，请重新选择文件。')
+  if(due.size&&!confirm('备份中有 '+due.size+' 个代号的记录已到期，将整人排除。请重新导出后删除旧备份和副本。继续？'))return
+  if((rows.length||formDirty||retest)&&!confirm('导入 '+obj.rows.length+' 轮将替换本页全部记录和草稿，不会合并。确认已备份并替换？'))return
+  rows=obj.rows;dirty=due.size>0;fresh();showStore(true);msg('已导入 '+rows.length+' 轮。'+(obj.version===legacyVersion?'旧表的首次反应均标为未观察。':''))
+ }catch(e){msg(e instanceof SyntaxError||e instanceof TypeError?'请选择本工具导出的 UTF-8 JSON 文件。':e.message)}
+}
+window.addEventListener('beforeunload',e=>{if(dirty||formDirty){e.preventDefault();e.returnValue=''}})
+fresh();showStore(false)
+scheduleDateCheck()
+</script>
+</body>
+</html>

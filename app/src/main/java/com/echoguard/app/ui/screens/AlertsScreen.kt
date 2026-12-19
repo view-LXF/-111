@@ -44,6 +44,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echoguard.app.core.domain.AlertEvent
+import com.echoguard.app.core.domain.TaskCategory
+import com.echoguard.app.core.domain.canFinishFromAlert
+import com.echoguard.app.core.domain.currentTask
 import com.echoguard.app.core.domain.MatchLevel
 import com.echoguard.app.state.EchoGuardRepository
 import com.echoguard.app.ui.components.EchoCard
@@ -63,7 +66,8 @@ fun AlertsScreen(
     onReplay2s: () -> Unit,
     onFeedback: (String, Boolean) -> Unit,
     onReplayEvent: (String, Boolean) -> Unit,
-    onApplySuggestedChange: (String) -> Unit
+    onApplySuggestedChange: (String) -> Unit,
+    onComplete: (String) -> Unit
 ) {
     val c = EchoTheme.colors
     val list = rememberLazyListState()
@@ -117,9 +121,13 @@ fun AlertsScreen(
         }
         items(state.recentEvents.size, key = { state.recentEvents[it].id }) { index ->
             val event = state.recentEvents[index]
+            val source = event.currentTask(state.tasks, nowMs)
             RecentAlertCard(event, nowMs, state.activePlaybackTag, onReplay2s, onFeedback, onReplayEvent,
                 onApplySuggestedChange, showRetro = index == 0 && state.isMonitoring && state.bufferedSeconds > 0,
-                canCalibrate = state.tasks.any { it.id == event.matchedTaskId && it.keyword == event.keyword })
+                canCalibrate = source != null,
+                finish = if (source?.canFinishFromAlert == true) {
+                    { onComplete(event.id) }
+                } else null)
         }
         if (state.livePartialSubtitle.isNotBlank() || state.subtitles.isNotEmpty()) item {
             EchoSectionHeader(title = "最近字幕")
@@ -147,7 +155,8 @@ private fun RecentAlertCard(
     onReplayEvent: (String, Boolean) -> Unit,
     onApplySuggestedChange: (String) -> Unit,
     showRetro: Boolean,
-    canCalibrate: Boolean
+    canCalibrate: Boolean,
+    finish: (() -> Unit)?
 ) {
     val c = EchoTheme.colors
     val (label, accent) = when (event.level) {
@@ -178,6 +187,17 @@ private fun RecentAlertCard(
         }
         Text(listOf(event.provenance.tag, event.processingLabel).filter { it.isNotBlank() }.joinToString(" · "),
             color = c.textSecondary, fontSize = 13.sp)
+        if (event.detectedTask != null) {
+            val reason = when {
+                event.silentByChoice -> "安静等候中，任务命中不会自动播放。"
+                event.detectedTask.manualReviewOnly -> "已设置人工核对，只显示提示。"
+                event.processingLabel.isNotBlank() -> "这条来自辅助识别，请以原声为准。"
+                event.level == MatchLevel.FUZZY_SUSPECT -> "识别结果有疑问，请核对原声。"
+                event.detectedTask.category == TaskCategory.QUEUE_NUMBER -> "主识别命中排号，请再核对取餐信息。"
+                else -> "主识别命中监听词。"
+            }
+            Text(reason, color = c.textSecondary, fontSize = 13.sp)
+        }
         if (available) {
             Spacer(Modifier.height(12.dp))
             LinearProgressIndicator(progress = { remaining / 15_000f }, color = accent, trackColor = c.divider,
@@ -209,7 +229,7 @@ private fun RecentAlertCard(
         if (event.feedbackGiven != null) {
             Text(event.feedbackGiven, color = c.textSecondary, fontSize = 13.sp)
         } else {
-            if (!event.suggestedNextKeyword.isNullOrBlank()) {
+            if (canCalibrate && !event.suggestedNextKeyword.isNullOrBlank()) {
                 TextButton(onClick = { onApplySuggestedChange(event.id) }) { Text("查看广播变更 · ${event.suggestedNextKeyword}") }
             }
             if (canCalibrate) {
@@ -222,6 +242,13 @@ private fun RecentAlertCard(
                     TextButton(onClick = { showFeedback = true }) { Text("反馈识别结果") }
                 }
             }
+        }
+        if (finish != null) {
+            FilledTonalButton(onClick = finish, shape = controlShape, modifier = Modifier.fillMaxWidth()) {
+                Text("结束「" + event.keyword + "」监听")
+            }
+        } else if (!canCalibrate && event.detectedTask != null && event.feedbackGiven == null) {
+            Text("原任务已变更或结束", color = c.textMuted, fontSize = 13.sp)
         }
     }
 }

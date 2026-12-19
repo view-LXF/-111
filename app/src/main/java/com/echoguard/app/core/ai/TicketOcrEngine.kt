@@ -95,13 +95,13 @@ object SampleTicketBitmapGenerator {
 
         when (type) {
             SampleType.MILK_TEA_RECEIPT -> {
-                canvas.drawText("喜茶 HEYTEA 取茶凭证", 64f, 88f, titlePaint)
+                canvas.drawText("饮品店 取餐凭证", 64f, 88f, titlePaint)
                 canvas.drawLine(64f, 118f, width - 64f, 118f, linePaint)
                 canvas.drawText("取餐码: A38", 64f, 228f, bigCodePaint)
                 canvas.drawText("商品: 多肉葡萄(少冰少甜) x1", 64f, 320f, bodyPaint)
                 canvas.drawText("门店: 大学城商业街店", 64f, 378f, bodyPaint)
                 canvas.drawText("状态: 正在制作中，请留意门店叫号", 64f, 436f, bodyPaint)
-                canvas.drawText("提示: 预计等待 8 分钟，取餐后自动结束监听", 64f, 510f, bodyPaint)
+                canvas.drawText("提示: 预计等待 8 分钟，请留意取餐屏", 64f, 510f, bodyPaint)
             }
             SampleType.RAILWAY_TICKET -> {
                 canvas.drawText("中国铁路电子客票行程单", 64f, 88f, titlePaint)

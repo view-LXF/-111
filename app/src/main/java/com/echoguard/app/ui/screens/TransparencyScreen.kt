@@ -1,5 +1,13 @@
 package com.echoguard.app.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -78,6 +86,11 @@ fun TransparencyScreen(
     onOpenDiagnostics: () -> Unit = {},
     onUpdateControl: ((EchoGuardRepository.ScenarioControlState) -> EchoGuardRepository.ScenarioControlState) -> Unit
 ) {
+    val context = LocalContext.current
+    val headsetAccess = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) onUpdateControl { it.copy(allowPocketHeadsetMicFallback = true) }
+        else Toast.makeText(context, "未切换到耳机麦克风，继续使用手机收音", Toast.LENGTH_LONG).show()
+    }
     val c = EchoTheme.colors
     val controlShape = echoControlShape()
     val fieldShape = echoFieldShape()
@@ -263,21 +276,50 @@ fun TransparencyScreen(
                 }
                 EchoInsetDivider(startIndent = 20.dp, endIndent = 20.dp)
                 ToggleRow(
+                    label = "严格核对排号",
+                    subtitle = "适用于 2 至 5 位数字和单字母排号。缺前缀、差一位时先不提醒，可能漏掉听不清的号。关闭后恢复近似匹配。",
+                    checked = state.scenarioControl.strictQueue
+                ) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onUpdateControl { control -> control.copy(strictQueue = it) }
+                }
+                EchoInsetDivider(startIndent = 20.dp, endIndent = 20.dp)
+                ToggleRow(
                     label = "语句结束后降噪复核",
-                    subtitle = "没听清时再降噪识别一次，只提示核对，可能增加耗电。",
+                    subtitle = "未命中时对照原声与降噪版。严格排号和方言辅助均开启时，必要时再慢速读一次。仅提示核对，可能增加耗电。",
                     checked = state.scenarioControl.enableNoiseReview
                 ) {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onUpdateControl { control -> control.copy(enableNoiseReview = it) }
                 }
                 EchoInsetDivider(startIndent = 20.dp, endIndent = 20.dp)
+                val control = state.scenarioControl
+                ToggleRow(
+                    label = "再核对一次字母排号",
+                    subtitle = when {
+                        !control.canReviewLetters -> "需同时开启严格核对、方言辅助和降噪复核。恢复后沿用原设置。"
+                        !state.isDialectModelReady -> "等待辅助模型就绪。仅对字母排号增加一轮人工核对提示。"
+                        else -> "实验功能。若两路识别都读到完整字母和数字，只提示你核对。可能增加误提醒和耗电。"
+                    },
+                    checked = control.useLetterReview,
+                    enabled = control.canReviewLetters
+                ) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onUpdateControl { prior -> prior.copy(letterReview = it) }
+                }
+                EchoInsetDivider(startIndent = 20.dp, endIndent = 20.dp)
                 ToggleRow(
                     label = "遮挡时允许临时使用耳机麦",
-                    subtitle = "听远处广播建议使用手机麦克风。切换到耳机麦可能影响音乐音质。",
+                    subtitle = "开启后可能请求附近设备权限。听远处广播建议用手机麦克风，切换到耳机麦可能影响音质。",
                     checked = state.scenarioControl.allowPocketHeadsetMicFallback
                 ) {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onUpdateControl { control -> control.copy(allowPocketHeadsetMicFallback = it) }
+                    if (it && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                        headsetAccess.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                    } else {
+                        onUpdateControl { control -> control.copy(allowPocketHeadsetMicFallback = it) }
+                    }
                 }
             }
         }
@@ -506,19 +548,21 @@ private fun ToggleRow(
     label: String,
     subtitle: String,
     checked: Boolean,
+    enabled: Boolean = true,
     onChange: (Boolean) -> Unit
 ) {
     val c = EchoTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(label, color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(label, color = if (enabled) c.textPrimary else c.textSecondary,
+                fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Text(subtitle, color = c.textSecondary, fontSize = 13.sp, lineHeight = 19.sp)
         }
         EchoSwitchMark(checked)

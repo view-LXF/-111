@@ -1,0 +1,152 @@
+[
+  {
+    "id": "file_control_a38",
+    "result": "AUTO",
+    "path": "main",
+    "retried": false
+  },
+  {
+    "id": "file_control_a380",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "file_control_b38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "file_a38_noisy",
+    "result": "MISS",
+    "path": "none",
+    "retried": true
+  },
+  {
+    "id": "file_control_38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "padded_control_a38",
+    "result": "AUTO",
+    "path": "main",
+    "retried": false
+  },
+  {
+    "id": "padded_control_a380",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "padded_control_b38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "padded_a38_noisy",
+    "result": "MISS",
+    "path": "none",
+    "retried": true
+  },
+  {
+    "id": "padded_control_38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "lower_control_a38",
+    "result": "AUTO",
+    "path": "main",
+    "retried": false
+  },
+  {
+    "id": "lower_control_a380",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "lower_control_b38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "lower_a38_noisy",
+    "result": "MISS",
+    "path": "none",
+    "retried": true
+  },
+  {
+    "id": "lower_control_38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "floor_control_a38",
+    "result": "REVIEW",
+    "path": "dialect",
+    "retried": false
+  },
+  {
+    "id": "floor_control_a380",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "floor_control_b38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "floor_a38_noisy",
+    "result": "MISS",
+    "path": "none",
+    "retried": true
+  },
+  {
+    "id": "floor_control_38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "weak_control_a38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "weak_control_a380",
+    "result": "MISS",
+    "path": "none",
+    "retried": true
+  },
+  {
+    "id": "weak_control_b38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  },
+  {
+    "id": "weak_a38_noisy",
+    "result": "MISS",
+    "path": "none",
+    "retried": true
+  },
+  {
+    "id": "weak_control_38",
+    "result": "MISS",
+    "path": "other",
+    "retried": false
+  }
+]

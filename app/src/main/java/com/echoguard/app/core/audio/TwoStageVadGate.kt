@@ -7,9 +7,7 @@ import kotlin.math.sqrt
 /**
  * 第一级轻量省电门控（VAD + 响度突波检测）。
  *
- * 工程作用：
- * 在 90% 以上的安静时段或平稳底噪环境下，仅运行 CPU 占用极低的短时能量计算，
- * 彻底休眠下游 Vosk 离线语音识别模型与 YAMNet 深度学习推理，将连续耗电控制在 4%/2h 以内。
+ * 按音频能量和背景噪声估计是否唤醒识别器。休眠帧占比不能推导整机耗电。
  */
 class TwoStageVadGate(
     private var baseThresholdDb: Float = -52f,
@@ -100,7 +98,7 @@ class TwoStageVadGate(
             noiseFloorDb = (noiseFloorDb * 0.94f + rmsDb * 0.06f).coerceIn(-80f, -34f)
         }
 
-        val inHangoverWindow = lastActiveTimestampMs > 0L && (nowMs - lastActiveTimestampMs) <= hangoverMs
+        val inHangoverWindow = lastActiveTimestampMs > 0L && (nowMs - lastActiveTimestampMs) in 0L..hangoverMs
         val wakeAi = isFrameEnergetic || inHangoverWindow
 
         totalFrames += 1L

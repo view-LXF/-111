@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.echoguard.app.core.domain.ExtractedTaskCandidate
+import com.echoguard.app.core.domain.HotwordSemanticParser
 import com.echoguard.app.core.domain.TaskCategory
 import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.state.EchoGuardRepository
@@ -63,8 +64,6 @@ private val TaskCategory.hint: String
 @Composable
 internal fun TaskSheet(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val c = EchoTheme.colors
-    val controlShape = echoControlShape()
-    val fieldShape = echoFieldShape()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -88,10 +87,12 @@ internal fun TaskSheet(title: String, onDismiss: () -> Unit, content: @Composabl
 internal fun TaskComposer(
     state: EchoGuardRepository.UiState,
     initial: WatchTask? = null,
+    defaultCategory: TaskCategory = TaskCategory.QUEUE_NUMBER,
     candidates: List<ExtractedTaskCandidate> = emptyList(),
     rawText: String = "",
     inline: Boolean = false,
     focusOnOpen: Boolean = false,
+    onRequestStart: () -> Unit,
     onSaveAndContinue: ((String, TaskCategory, Int?) -> Unit)? = null,
     onSave: (String, TaskCategory, Int?) -> Unit
 ) {
@@ -104,7 +105,7 @@ internal fun TaskComposer(
     val remaining = candidates.indices.filterNot { it in done }
     var keyword by rememberSaveable { mutableStateOf(initial?.keyword ?: first?.keyword.orEmpty()) }
     var category by rememberSaveable {
-        mutableStateOf(initial?.category ?: first?.category ?: TaskCategory.QUEUE_NUMBER)
+        mutableStateOf(initial?.category ?: first?.category ?: defaultCategory)
     }
     var minutes by rememberSaveable {
         mutableStateOf((initial?.expiresAtMs?.let { remainingMinutesForEditor(it, System.currentTimeMillis()) }
@@ -129,12 +130,16 @@ internal fun TaskComposer(
     val permanent = category == TaskCategory.PERSONAL_NAME
     val ttl = if (permanent) null else minutes.toIntOrNull()?.takeIf { it in 1..1440 }
     val allowed = state.scenarioControl.allows(category)
-    val duplicate = state.tasks.any { it.id != initial?.id && it.keyword.equals(keyword.trim(), true) }
+    val word = when (category) {
+        TaskCategory.QUEUE_NUMBER, TaskCategory.STATION_GATE -> HotwordSemanticParser.halfWidthCode(keyword.trim())
+        else -> keyword.trim()
+    }
+    val duplicate = state.tasks.any { it.id != initial?.id && it.keyword.equals(word, true) }
     val valid = keyword.isNotBlank() && (permanent || ttl != null)
     val submit: () -> Unit = {
         if (valid) {
             focus.clearFocus()
-            onSave(keyword.trim(), category, ttl)
+            onSave(word, category, ttl)
             if (inline) keyword = ""
         }
     }
@@ -272,14 +277,21 @@ internal fun TaskComposer(
                 shape = fieldShape
             )
         }
+        if (category == TaskCategory.QUEUE_NUMBER) {
+            HotwordSemanticParser.prefixCaution(word)?.let { Text(it, color = c.textSecondary, fontSize = 14.sp) }
+        }
         if (duplicate) Text("已有相同内容，保存会合并任务并更新时长。", color = c.textSecondary, fontSize = 14.sp)
         if (!allowed) Text("此类别的提醒已关闭。保存后请到设置开启。", color = c.amber, fontSize = 14.sp)
-        Button(onClick = submit, enabled = valid, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+        // Keyboard Done, adding another OCR item and save-only must never start a microphone.
+        val start = initial == null && !state.isMonitoring && state.areModelsReady && allowed
+        Button(onClick = {
+            submit()
+            if (valid && start) onRequestStart()
+        }, enabled = valid, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
             shape = controlShape,
             colors = ButtonDefaults.buttonColors(
                 disabledContainerColor = c.cardBgSoft, disabledContentColor = c.textMuted
             )) {
-            val start = initial == null && !state.isMonitoring && state.areModelsReady && allowed
             if (start) {
                 Icon(Icons.Rounded.Mic, null, Modifier.size(21.dp))
                 Spacer(Modifier.width(8.dp))
@@ -293,10 +305,14 @@ internal fun TaskComposer(
         }
         if (remaining.size > 1 && onSaveAndContinue != null) {
             TextButton(enabled = valid, onClick = {
-                onSaveAndContinue(keyword.trim(), category, ttl)
+                onSaveAndContinue(word, category, ttl)
                 done = done + selected
                 select(remaining.first { it != selected })
             }) { Text("保存并核对下一项") }
+        } else if (start) {
+            TextButton(enabled = valid, onClick = submit, modifier = Modifier.fillMaxWidth()) {
+                Text("只保存，稍后开启")
+            }
         }
         if (rawText.isNotBlank()) {
             TextButton(onClick = { showRaw = !showRaw }) { Text(if (showRaw) "收起原文" else "查看票据原文") }

@@ -1,0 +1,3988 @@
+{
+  "manifestSha256Lf": "5ade559ca6f9d82d52156d3158ce92ea4b7b53fe4ddfdaedea35fd4d18bdc341",
+  "observationsSha256Lf": "42b4eb3df7eb49c61e86611216aa0c4db38bf12d090250afc345038d6e598d88",
+  "groups": {
+    "all/pos": {
+      "n": 77,
+      "counts": {
+        "main": {
+          "AUTO": 42,
+          "REVIEW": 10,
+          "MISS": 25
+        },
+        "baseline": {
+          "AUTO": 42,
+          "REVIEW": 30,
+          "MISS": 5
+        },
+        "strict": {
+          "AUTO": 42,
+          "REVIEW": 28,
+          "MISS": 7
+        },
+        "guard": {
+          "AUTO": 42,
+          "REVIEW": 28,
+          "MISS": 7
+        }
+      },
+      "recovered": [
+        "fresh_clean_06",
+        "fresh_noisy8db_06"
+      ],
+      "removed": [
+        "ho_y_h15",
+        "hn_k_a309",
+        "builtin_a38_noisy",
+        "p01"
+      ],
+      "retries": 4,
+      "paths": {
+        "main": 42,
+        "dialect": 26,
+        "other": 3,
+        "none": 4,
+        "consensus": 2
+      }
+    },
+    "scene/clean/pos": {
+      "n": 40,
+      "counts": {
+        "main": {
+          "AUTO": 25,
+          "REVIEW": 6,
+          "MISS": 9
+        },
+        "baseline": {
+          "AUTO": 25,
+          "REVIEW": 14,
+          "MISS": 1
+        },
+        "strict": {
+          "AUTO": 25,
+          "REVIEW": 13,
+          "MISS": 2
+        },
+        "guard": {
+          "AUTO": 25,
+          "REVIEW": 13,
+          "MISS": 2
+        }
+      },
+      "recovered": [
+        "fresh_clean_06"
+      ],
+      "removed": [
+        "ho_y_h15",
+        "p01"
+      ],
+      "retries": 1,
+      "paths": {
+        "main": 25,
+        "dialect": 12,
+        "other": 1,
+        "consensus": 1,
+        "none": 1
+      }
+    },
+    "type/pos_clean/pos": {
+      "n": 40,
+      "counts": {
+        "main": {
+          "AUTO": 25,
+          "REVIEW": 6,
+          "MISS": 9
+        },
+        "baseline": {
+          "AUTO": 25,
+          "REVIEW": 14,
+          "MISS": 1
+        },
+        "strict": {
+          "AUTO": 25,
+          "REVIEW": 13,
+          "MISS": 2
+        },
+        "guard": {
+          "AUTO": 25,
+          "REVIEW": 13,
+          "MISS": 2
+        }
+      },
+      "recovered": [
+        "fresh_clean_06"
+      ],
+      "removed": [
+        "ho_y_h15",
+        "p01"
+      ],
+      "retries": 1,
+      "paths": {
+        "main": 25,
+        "dialect": 12,
+        "other": 1,
+        "consensus": 1,
+        "none": 1
+      }
+    },
+    "voice/Huihui/pos": {
+      "n": 20,
+      "counts": {
+        "main": {
+          "AUTO": 14,
+          "MISS": 6
+        },
+        "baseline": {
+          "AUTO": 14,
+          "REVIEW": 5,
+          "MISS": 1
+        },
+        "strict": {
+          "AUTO": 14,
+          "REVIEW": 5,
+          "MISS": 1
+        },
+        "guard": {
+          "AUTO": 14,
+          "REVIEW": 5,
+          "MISS": 1
+        }
+      },
+      "recovered": [],
+      "removed": [],
+      "retries": 0,
+      "paths": {
+        "main": 14,
+        "dialect": 5,
+        "other": 1
+      }
+    },
+    "voice/Microsoft Kangkang/pos": {
+      "n": 27,
+      "counts": {
+        "main": {
+          "AUTO": 10,
+          "REVIEW": 5,
+          "MISS": 12
+        },
+        "baseline": {
+          "AUTO": 10,
+          "REVIEW": 13,
+          "MISS": 4
+        },
+        "strict": {
+          "AUTO": 10,
+          "REVIEW": 14,
+          "MISS": 3
+        },
+        "guard": {
+          "AUTO": 10,
+          "REVIEW": 14,
+          "MISS": 3
+        }
+      },
+      "recovered": [
+        "fresh_clean_06",
+        "fresh_noisy8db_06"
+      ],
+      "removed": [
+        "hn_k_a309"
+      ],
+      "retries": 2,
+      "paths": {
+        "main": 10,
+        "dialect": 12,
+        "other": 1,
+        "consensus": 2,
+        "none": 2
+      }
+    },
+    "voice/Microsoft Yaoyao/pos": {
+      "n": 26,
+      "counts": {
+        "main": {
+          "AUTO": 17,
+          "REVIEW": 4,
+          "MISS": 5
+        },
+        "baseline": {
+          "AUTO": 17,
+          "REVIEW": 9
+        },
+        "strict": {
+          "AUTO": 17,
+          "MISS": 1,
+          "REVIEW": 8
+        },
+        "guard": {
+          "AUTO": 17,
+          "MISS": 1,
+          "REVIEW": 8
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "ho_y_h15"
+      ],
+      "retries": 0,
+      "paths": {
+        "main": 17,
+        "other": 1,
+        "dialect": 8
+      }
+    },
+    "scene/noisy/pos": {
+      "n": 13,
+      "counts": {
+        "main": {
+          "AUTO": 7,
+          "REVIEW": 3,
+          "MISS": 3
+        },
+        "baseline": {
+          "AUTO": 7,
+          "REVIEW": 5,
+          "MISS": 1
+        },
+        "strict": {
+          "AUTO": 7,
+          "MISS": 3,
+          "REVIEW": 3
+        },
+        "guard": {
+          "AUTO": 7,
+          "MISS": 3,
+          "REVIEW": 3
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "hn_k_a309",
+        "builtin_a38_noisy"
+      ],
+      "retries": 2,
+      "paths": {
+        "main": 7,
+        "other": 1,
+        "dialect": 3,
+        "none": 2
+      }
+    },
+    "type/pos_noisy/pos": {
+      "n": 13,
+      "counts": {
+        "main": {
+          "AUTO": 7,
+          "REVIEW": 3,
+          "MISS": 3
+        },
+        "baseline": {
+          "AUTO": 7,
+          "REVIEW": 5,
+          "MISS": 1
+        },
+        "strict": {
+          "AUTO": 7,
+          "MISS": 3,
+          "REVIEW": 3
+        },
+        "guard": {
+          "AUTO": 7,
+          "MISS": 3,
+          "REVIEW": 3
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "hn_k_a309",
+        "builtin_a38_noisy"
+      ],
+      "retries": 2,
+      "paths": {
+        "main": 7,
+        "other": 1,
+        "dialect": 3,
+        "none": 2
+      }
+    },
+    "voice/BuiltIn/pos": {
+      "n": 1,
+      "counts": {
+        "main": {
+          "MISS": 1
+        },
+        "baseline": {
+          "REVIEW": 1
+        },
+        "strict": {
+          "MISS": 1
+        },
+        "guard": {
+          "MISS": 1
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "builtin_a38_noisy"
+      ],
+      "retries": 1,
+      "paths": {
+        "none": 1
+      }
+    },
+    "all/neg": {
+      "n": 36,
+      "counts": {
+        "main": {
+          "MISS": 32,
+          "REVIEW": 4
+        },
+        "baseline": {
+          "MISS": 32,
+          "REVIEW": 4
+        },
+        "strict": {
+          "MISS": 36
+        },
+        "guard": {
+          "MISS": 36
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "neg_pre_f29",
+        "neg_ord_b38",
+        "fresh_negative_05",
+        "n04"
+      ],
+      "retries": 2,
+      "paths": {
+        "other": 17,
+        "none": 19
+      }
+    },
+    "scene/confusion/neg": {
+      "n": 13,
+      "counts": {
+        "main": {
+          "MISS": 10,
+          "REVIEW": 3
+        },
+        "baseline": {
+          "MISS": 10,
+          "REVIEW": 3
+        },
+        "strict": {
+          "MISS": 13
+        },
+        "guard": {
+          "MISS": 13
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "neg_pre_f29",
+        "neg_ord_b38",
+        "n04"
+      ],
+      "retries": 2,
+      "paths": {
+        "other": 9,
+        "none": 4
+      }
+    },
+    "type/neg_confusion/neg": {
+      "n": 13,
+      "counts": {
+        "main": {
+          "MISS": 10,
+          "REVIEW": 3
+        },
+        "baseline": {
+          "MISS": 10,
+          "REVIEW": 3
+        },
+        "strict": {
+          "MISS": 13
+        },
+        "guard": {
+          "MISS": 13
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "neg_pre_f29",
+        "neg_ord_b38",
+        "n04"
+      ],
+      "retries": 2,
+      "paths": {
+        "other": 9,
+        "none": 4
+      }
+    },
+    "voice/Microsoft Kangkang/neg": {
+      "n": 12,
+      "counts": {
+        "main": {
+          "MISS": 12
+        },
+        "baseline": {
+          "MISS": 12
+        },
+        "strict": {
+          "MISS": 12
+        },
+        "guard": {
+          "MISS": 12
+        }
+      },
+      "recovered": [],
+      "removed": [],
+      "retries": 0,
+      "paths": {
+        "other": 5,
+        "none": 7
+      }
+    },
+    "voice/Microsoft Yaoyao/neg": {
+      "n": 13,
+      "counts": {
+        "main": {
+          "MISS": 10,
+          "REVIEW": 3
+        },
+        "baseline": {
+          "MISS": 10,
+          "REVIEW": 3
+        },
+        "strict": {
+          "MISS": 13
+        },
+        "guard": {
+          "MISS": 13
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "neg_pre_f29",
+        "fresh_negative_05",
+        "n04"
+      ],
+      "retries": 1,
+      "paths": {
+        "other": 5,
+        "none": 8
+      }
+    },
+    "voice/Huihui/neg": {
+      "n": 7,
+      "counts": {
+        "main": {
+          "REVIEW": 1,
+          "MISS": 6
+        },
+        "baseline": {
+          "REVIEW": 1,
+          "MISS": 6
+        },
+        "strict": {
+          "MISS": 7
+        },
+        "guard": {
+          "MISS": 7
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "neg_ord_b38"
+      ],
+      "retries": 0,
+      "paths": {
+        "other": 4,
+        "none": 3
+      }
+    },
+    "voice/BuiltIn/neg": {
+      "n": 3,
+      "counts": {
+        "main": {
+          "MISS": 3
+        },
+        "baseline": {
+          "MISS": 3
+        },
+        "strict": {
+          "MISS": 3
+        },
+        "guard": {
+          "MISS": 3
+        }
+      },
+      "recovered": [],
+      "removed": [],
+      "retries": 1,
+      "paths": {
+        "none": 1,
+        "other": 2
+      }
+    },
+    "scene/everyday/neg": {
+      "n": 7,
+      "counts": {
+        "main": {
+          "MISS": 7
+        },
+        "baseline": {
+          "MISS": 7
+        },
+        "strict": {
+          "MISS": 7
+        },
+        "guard": {
+          "MISS": 7
+        }
+      },
+      "recovered": [],
+      "removed": [],
+      "retries": 0,
+      "paths": {
+        "none": 7
+      }
+    },
+    "type/neg_everyday/neg": {
+      "n": 7,
+      "counts": {
+        "main": {
+          "MISS": 7
+        },
+        "baseline": {
+          "MISS": 7
+        },
+        "strict": {
+          "MISS": 7
+        },
+        "guard": {
+          "MISS": 7
+        }
+      },
+      "recovered": [],
+      "removed": [],
+      "retries": 0,
+      "paths": {
+        "none": 7
+      }
+    },
+    "scene/weak/pos": {
+      "n": 12,
+      "counts": {
+        "main": {
+          "MISS": 6,
+          "AUTO": 5,
+          "REVIEW": 1
+        },
+        "baseline": {
+          "REVIEW": 5,
+          "AUTO": 5,
+          "MISS": 2
+        },
+        "strict": {
+          "REVIEW": 5,
+          "AUTO": 5,
+          "MISS": 2
+        },
+        "guard": {
+          "REVIEW": 5,
+          "AUTO": 5,
+          "MISS": 2
+        }
+      },
+      "recovered": [],
+      "removed": [],
+      "retries": 1,
+      "paths": {
+        "dialect": 5,
+        "main": 5,
+        "other": 1,
+        "none": 1
+      }
+    },
+    "type/pos_weak/pos": {
+      "n": 12,
+      "counts": {
+        "main": {
+          "MISS": 6,
+          "AUTO": 5,
+          "REVIEW": 1
+        },
+        "baseline": {
+          "REVIEW": 5,
+          "AUTO": 5,
+          "MISS": 2
+        },
+        "strict": {
+          "REVIEW": 5,
+          "AUTO": 5,
+          "MISS": 2
+        },
+        "guard": {
+          "REVIEW": 5,
+          "AUTO": 5,
+          "MISS": 2
+        }
+      },
+      "recovered": [],
+      "removed": [],
+      "retries": 1,
+      "paths": {
+        "dialect": 5,
+        "main": 5,
+        "other": 1,
+        "none": 1
+      }
+    },
+    "scene/noisy8db/pos": {
+      "n": 12,
+      "counts": {
+        "main": {
+          "MISS": 7,
+          "AUTO": 5
+        },
+        "baseline": {
+          "REVIEW": 6,
+          "AUTO": 5,
+          "MISS": 1
+        },
+        "strict": {
+          "REVIEW": 7,
+          "AUTO": 5
+        },
+        "guard": {
+          "REVIEW": 7,
+          "AUTO": 5
+        }
+      },
+      "recovered": [
+        "fresh_noisy8db_06"
+      ],
+      "removed": [],
+      "retries": 0,
+      "paths": {
+        "dialect": 6,
+        "main": 5,
+        "consensus": 1
+      }
+    },
+    "type/pos_noisy8db/pos": {
+      "n": 12,
+      "counts": {
+        "main": {
+          "MISS": 7,
+          "AUTO": 5
+        },
+        "baseline": {
+          "REVIEW": 6,
+          "AUTO": 5,
+          "MISS": 1
+        },
+        "strict": {
+          "REVIEW": 7,
+          "AUTO": 5
+        },
+        "guard": {
+          "REVIEW": 7,
+          "AUTO": 5
+        }
+      },
+      "recovered": [
+        "fresh_noisy8db_06"
+      ],
+      "removed": [],
+      "retries": 0,
+      "paths": {
+        "dialect": 6,
+        "main": 5,
+        "consensus": 1
+      }
+    },
+    "scene/fresh/neg": {
+      "n": 16,
+      "counts": {
+        "main": {
+          "MISS": 15,
+          "REVIEW": 1
+        },
+        "baseline": {
+          "MISS": 15,
+          "REVIEW": 1
+        },
+        "strict": {
+          "MISS": 16
+        },
+        "guard": {
+          "MISS": 16
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "fresh_negative_05"
+      ],
+      "retries": 0,
+      "paths": {
+        "other": 8,
+        "none": 8
+      }
+    },
+    "type/neg_fresh/neg": {
+      "n": 16,
+      "counts": {
+        "main": {
+          "MISS": 15,
+          "REVIEW": 1
+        },
+        "baseline": {
+          "MISS": 15,
+          "REVIEW": 1
+        },
+        "strict": {
+          "MISS": 16
+        },
+        "guard": {
+          "MISS": 16
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "fresh_negative_05"
+      ],
+      "retries": 0,
+      "paths": {
+        "other": 8,
+        "none": 8
+      }
+    },
+    "voice/Microsoft Huihui/pos": {
+      "n": 3,
+      "counts": {
+        "main": {
+          "MISS": 1,
+          "AUTO": 1,
+          "REVIEW": 1
+        },
+        "baseline": {
+          "REVIEW": 2,
+          "AUTO": 1
+        },
+        "strict": {
+          "MISS": 1,
+          "AUTO": 1,
+          "REVIEW": 1
+        },
+        "guard": {
+          "MISS": 1,
+          "AUTO": 1,
+          "REVIEW": 1
+        }
+      },
+      "recovered": [],
+      "removed": [
+        "p01"
+      ],
+      "retries": 1,
+      "paths": {
+        "none": 1,
+        "main": 1,
+        "dialect": 1
+      }
+    },
+    "voice/Microsoft Huihui/neg": {
+      "n": 1,
+      "counts": {
+        "main": {
+          "MISS": 1
+        },
+        "baseline": {
+          "MISS": 1
+        },
+        "strict": {
+          "MISS": 1
+        },
+        "guard": {
+          "MISS": 1
+        }
+      },
+      "recovered": [],
+      "removed": [],
+      "retries": 0,
+      "paths": {
+        "other": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "diag_b26",
+      "target": "B26",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "diag_c09",
+      "target": "C09",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "diag_d12",
+      "target": "D12",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "diag_a56",
+      "target": "A56",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "diag_b106",
+      "target": "B106",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "diag_a208",
+      "target": "A208",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "diag_8056",
+      "target": "8056",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "diag_3082",
+      "target": "3082",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_k_b58",
+      "target": "B58",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_k_c16",
+      "target": "C16",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_k_d05",
+      "target": "D05",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_k_f29",
+      "target": "F29",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_k_g104",
+      "target": "G104",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_k_a309",
+      "target": "A309",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_k_6048",
+      "target": "6048",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_k_9207",
+      "target": "9207",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_y_e47",
+      "target": "E47",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_y_h15",
+      "target": "H15",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_y_k83",
+      "target": "K83",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_y_l02",
+      "target": "L02",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_y_b205",
+      "target": "B205",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_y_c312",
+      "target": "C312",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_y_5074",
+      "target": "5074",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "ho_y_mu5101",
+      "target": "MU5101",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "hn_k_b58",
+      "target": "B58",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "hn_k_d05",
+      "target": "D05",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "hn_k_a309",
+      "target": "A309",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "hn_k_6048",
+      "target": "6048",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "hn_y_e47",
+      "target": "E47",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "hn_y_k83",
+      "target": "K83",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "hn_y_b205",
+      "target": "B205",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "hn_y_5074",
+      "target": "5074",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "builtin_a38_noisy",
+      "target": "A38",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "BuiltIn",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "neg_len_b580",
+      "target": "B58",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_pre_c16",
+      "target": "C16",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_dif_d05",
+      "target": "D05",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_pre_f29",
+      "target": "F29",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_ord_b38",
+      "target": "D38",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "Huihui",
+      "positive": false,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_builtin_a30",
+      "target": "A38",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "BuiltIn",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "neg_builtin_b24",
+      "target": "A38",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "BuiltIn",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_builtin_b25",
+      "target": "A38",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "BuiltIn",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_win_2",
+      "target": "2",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_win_8",
+      "target": "8",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_trap_80",
+      "target": "80",
+      "kind": "neg_everyday",
+      "scene": "everyday",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_trap_85",
+      "target": "85",
+      "kind": "neg_everyday",
+      "scene": "everyday",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_trap_12a",
+      "target": "12",
+      "kind": "neg_everyday",
+      "scene": "everyday",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_trap_d12",
+      "target": "D12",
+      "kind": "neg_everyday",
+      "scene": "everyday",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_trap_c09",
+      "target": "C09",
+      "kind": "neg_everyday",
+      "scene": "everyday",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "neg_trap_b26",
+      "target": "B26",
+      "kind": "neg_everyday",
+      "scene": "everyday",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_00",
+      "target": "B72",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_01",
+      "target": "C24",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_02",
+      "target": "D19",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_03",
+      "target": "F36",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_04",
+      "target": "G215",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_05",
+      "target": "H28",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_06",
+      "target": "K64",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_07",
+      "target": "L07",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_08",
+      "target": "E63",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_09",
+      "target": "3716",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "consensus",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "consensus",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "consensus",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_10",
+      "target": "8029",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_clean_11",
+      "target": "9245",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_00",
+      "target": "B72",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_01",
+      "target": "C24",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_02",
+      "target": "D19",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_03",
+      "target": "F36",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_04",
+      "target": "G215",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_05",
+      "target": "H28",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_06",
+      "target": "K64",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_07",
+      "target": "L07",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_08",
+      "target": "E63",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_09",
+      "target": "3716",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "fresh_weak_10",
+      "target": "8029",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_weak_11",
+      "target": "9245",
+      "kind": "pos_weak",
+      "scene": "weak",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_00",
+      "target": "B72",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_01",
+      "target": "C24",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_02",
+      "target": "D19",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_03",
+      "target": "F36",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_04",
+      "target": "G215",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_05",
+      "target": "H28",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_06",
+      "target": "K64",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_07",
+      "target": "L07",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_08",
+      "target": "E63",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_09",
+      "target": "3716",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "consensus",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "consensus",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "consensus",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_10",
+      "target": "8029",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_noisy8db_11",
+      "target": "9245",
+      "kind": "pos_noisy8db",
+      "scene": "noisy8db",
+      "voice": "Huihui",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "queue_pair",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_00",
+      "target": "B72",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Huihui",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_01",
+      "target": "C24",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_02",
+      "target": "D19",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_03",
+      "target": "F36",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Huihui",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_04",
+      "target": "G215",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_05",
+      "target": "H28",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_06",
+      "target": "K64",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Huihui",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_07",
+      "target": "L07",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_08",
+      "target": "3",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_09",
+      "target": "9",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Huihui",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_10",
+      "target": "26",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_11",
+      "target": "15",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_12",
+      "target": "37",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Huihui",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_13",
+      "target": "82",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_14",
+      "target": "12",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "fresh_negative_15",
+      "target": "8",
+      "kind": "neg_fresh",
+      "scene": "fresh",
+      "voice": "Huihui",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "p01",
+      "target": "A72",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Huihui",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "p02",
+      "target": "B53",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "p03",
+      "target": "C47",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "p04",
+      "target": "D16",
+      "kind": "pos_clean",
+      "scene": "clean",
+      "voice": "Microsoft Huihui",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "p05",
+      "target": "A72",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "p06",
+      "target": "B53",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Yaoyao",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "p07",
+      "target": "C47",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Huihui",
+      "positive": true,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      },
+      "guard": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "p08",
+      "target": "D16",
+      "kind": "pos_noisy",
+      "scene": "noisy",
+      "voice": "Microsoft Kangkang",
+      "positive": true,
+      "main": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "guard": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "n01",
+      "target": "A72",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "n02",
+      "target": "B53",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "Microsoft Huihui",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "n03",
+      "target": "16",
+      "kind": "neg_everyday",
+      "scene": "everyday",
+      "voice": "Microsoft Kangkang",
+      "positive": false,
+      "main": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "baseline": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "none",
+        "retried": false
+      }
+    },
+    {
+      "id": "n04",
+      "target": "C47",
+      "kind": "neg_confusion",
+      "scene": "confusion",
+      "voice": "Microsoft Yaoyao",
+      "positive": false,
+      "main": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "baseline": {
+        "result": "REVIEW",
+        "path": "main",
+        "retried": false
+      },
+      "strict": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "guard": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    }
+  ]
+}
