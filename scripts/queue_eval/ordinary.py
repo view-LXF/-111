@@ -119,6 +119,30 @@ def aggregate(rows):
     return result
 
 
+def audit(selection, report):
+    """Verify indices, permitted public columns and denominators without access to any speech."""
+    plan=read(selection)
+    check(report['selectionSha256Lf']==digest(selection), 'Selection file changed')
+    check(tuple(plan['targets'])==TARGETS,'Task list mismatch')
+    expected=indexed(plan['cases'])
+    rows=report['rows']
+    check(list(expected)==list(indexed(rows)), 'Missing or reordered file')
+    for row in rows:
+        original=expected[row['id']]
+        check(set(row)=={'id','anonymousGroup','kind','samples','trials'} and
+              all(row[k]==original[k] for k in ('anonymousGroup','kind','samples')), 'Unexpected row')
+        check(set(row['trials'])==set(TARGETS), 'Missing task')
+        for trial in row['trials'].values():
+            check(set(trial)=={'baseline','guard','letters'}, 'Missing decision')
+            for entry in trial.values():
+                check(set(entry)=={'result','path'} and entry['result'] in ('AUTO','REVIEW','MISS')
+                    and entry['path'] in {'main','none','other','incomplete','dialect','denoise','consensus',
+                                          'queue_pair','queue_retry','queue_prefix'}, 'Invalid result')
+    check(report['groups']=={'all':aggregate(rows),**{k:aggregate([r for r in rows if r['kind']==k])
+            for k in ('digits','other')}},'Summary mismatch')
+    print('Verified',len(rows),'source files for',len(TARGETS),'separate targets')
+
+
 def score(selection,rawfile,out):
     plan=read(selection)
     data=read(rawfile)
@@ -147,6 +171,7 @@ def score(selection,rawfile,out):
     # No source names, speaker IDs, reference text, transcripts or audio in the results.
     report=dict(selectionSha256Lf=digest(selection),modelHashes=data['modelHashes'],workers=data['workers'],
                 groups=summary,rows=rows)
+    audit(selection,report)
     out.write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
 
 
@@ -160,8 +185,13 @@ if __name__=='__main__':
     calculate.add_argument('--selection',type=Path,required=True)
     calculate.add_argument('--observations',type=Path,required=True)
     calculate.add_argument('--output',type=Path,required=True)
+    verify=commands.add_parser('verify')
+    verify.add_argument('--selection',type=Path,required=True)
+    verify.add_argument('--results',type=Path,required=True)
     args=p.parse_args()
-    if args.action=='prepare':
+    if args.action=='verify':
+        audit(args.selection,read(args.results))
+    elif args.action=='prepare':
         prepare(args.archive,args.folder)
     else:
         score(args.selection,args.observations,args.output)
