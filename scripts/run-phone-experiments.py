@@ -40,7 +40,10 @@ def iso_now() -> str:
 def adb_cmd(adb: str, transport: str | None, *args: str) -> list[str]:
     base = [adb]
     if transport:
-        base += ["-t", transport]
+        if transport.startswith("serial:"):
+            base += ["-s", transport.removeprefix("serial:")]
+        else:
+            base += ["-t", transport]
     return base + list(args)
 
 
@@ -105,6 +108,25 @@ def query_wakefulness(adb: str, transport: str | None) -> str:
     return adb_check(adb, transport, "shell", "dumpsys power | grep mWakefulness=").strip()
 
 
+def validate_result(inst_args: dict[str, str], events: list[dict], status: str, code: int) -> None:
+    """The adb client can exit 0 even if the Android instrumentation itself failed."""
+    if code or status != "INSTRUMENTATION_CODE: -1":
+        raise RuntimeError(f"Incomplete Android run (adb {code}, {status or 'no final status'}). Check recorded output.")
+    if len([e for e in events if e.get("event") == "ready"]) != 1:
+        raise RuntimeError("Expected one Android ready event")
+    if inst_args["mode"] != "offline":
+        return
+    results = [e for e in events if e.get("event") == "result"]
+    first, count = int(inst_args["first"]), int(inst_args["count"])
+    if [r.get("i") for r in results] != list(range(first, first+count)) or count < 1:
+        raise RuntimeError("Missing, duplicated or out-of-order offline results")
+    for r in results:
+        if r.get("suite") != inst_args["suite"] or r.get("decision") not in {"AUTO","REVIEW","MISS"}:
+            raise RuntimeError("Wrong suite or invalid Android decision")
+        if r.get("strictQueue") != (inst_args["strictQueue"] == "true"):
+            raise RuntimeError("Android queue policy does not match command")
+
+
 def run_instrument(
     adb: str,
     transport: str | None,
@@ -117,7 +139,10 @@ def run_instrument(
 ) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
-        output.unlink()
+        prior = output.with_name(output.name + "." + str(time.time_ns()) + ".bak")
+        output.replace(prior)
+    events: list[dict] = []
+    status = ""
 
     def record(obj: dict) -> None:
         obj["host_time"] = iso_now()
@@ -148,6 +173,7 @@ def run_instrument(
             if data.get("event") == "health_tick" and lock_screen:
                 data["wakefulness"] = query_wakefulness(adb, transport)
                 data["battery"] = query_battery(adb, transport)
+            events.append(data)
             record(data)
 
             ev = data.get("event")
@@ -179,24 +205,28 @@ def run_instrument(
                 play_ms, _ = play_wav(wav_path, scale=scale)
                 record({"event": "speaker_finish", "i": idx, "play_ms": play_ms})
         elif "INSTRUMENTATION_STATUS_CODE:" not in line and line.strip():
+            if line.startswith("INSTRUMENTATION_CODE:"):
+                status = line.strip()
             record({"event": "instrument", "text": line.strip()})
 
     code = proc.wait()
     record({"event": "end", "battery": query_battery(adb, transport)})
-    if code != 0:
-        raise SystemExit(f"Instrumentation exited with code {code}")
+    validate_result(inst_args, events, status, code)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adb", default=os.environ.get("EG_ADB", "adb"))
-    parser.add_argument("--transport", default=os.environ.get("EG_TRANSPORT"))
+    device = parser.add_mutually_exclusive_group()
+    device.add_argument("--transport", default=os.environ.get("EG_TRANSPORT"), help="Numeric ADB transport ID")
+    device.add_argument("--serial", help="ADB device serial, e.g. emulator-5580")
     parser.add_argument("--package", default="com.echoguard.app")
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent.parent)
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_off = sub.add_parser("offline")
-    p_off.add_argument("--suite", default="cases")
+    p_off.add_argument("--suite", default="bundled")
+    p_off.add_argument("--strict-queue", default="on", choices=("on","off"))
     p_off.add_argument("--first", type=int, default=0)
     p_off.add_argument("--count", type=int, required=True)
     p_off.add_argument("--output", type=Path, required=True)
@@ -218,6 +248,10 @@ def main() -> None:
     p_lock.add_argument("--output", type=Path, required=True)
 
     args = parser.parse_args()
+    if args.serial:
+        args.transport = "serial:" + args.serial
+    if args.command == "offline" and (args.first < 0 or args.count < 1):
+        parser.error("--first must be nonnegative and --count positive")
     clips_dir = args.repo_root / "app/src/main/assets/demo_clips"
 
     if args.command == "offline":
@@ -226,7 +260,8 @@ def main() -> None:
             args.transport,
             args.package,
             args.output,
-            {"mode": "offline", "suite": args.suite, "first": str(args.first), "count": str(args.count)},
+            {"mode": "offline", "suite": args.suite, "first": str(args.first), "count": str(args.count),
+             "strictQueue": str(args.strict_queue == "on").lower()},
         )
     elif args.command == "nearfield":
         clip_paths = [clips_dir / f"{name}.wav" for name in args.clips]

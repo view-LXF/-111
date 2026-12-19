@@ -159,6 +159,9 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                     .put("mode", mode)
                     .put("suite", suite)
                     .put("model", Build.MODEL)
+                    .put("package", targetContext.packageName)
+                    .put("abi", Build.SUPPORTED_ABIS.firstOrNull())
+                    .put("strictQueue", strictQueue)
                     .put("api", Build.VERSION.SDK_INT)
             )
 
@@ -215,8 +218,10 @@ class PhoneExperimentInstrumentation : Instrumentation() {
     }
 
     private fun runOfflineSuite() {
-        val lines = targetContext.assets.open("regression/$suite.tsv").bufferedReader().readLines()
+        require(Regex("[A-Za-z0-9_-]+").matches(suite)) { "Invalid suite" }
+        val lines = targetContext.assets.open("regression/$suite.tsv").bufferedReader().use { it.readLines() }
             .filter { it.isNotBlank() }
+        require(first in lines.indices && count in 1..(lines.size - first)) { "Invalid sample range" }
         for (i in first until first + count) {
             val parts = lines[i].split('\t')
             val pcmStem = parts[0]
@@ -226,15 +231,37 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             }
             updateScreen("EchoGuard 离线回归\n\n$suite  (${i - first + 1} / $count)\n\n目标   $kw")
 
-            val bytes = targetContext.assets.open("regression/$pcmStem.pcm").use { it.readBytes() }
-            val pcm = ShortArray(bytes.size / 2)
-            ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(pcm)
-            bytes.fill(0)
+            val isWave = parts.size >= 5
+            val asset = when {
+                !isWave -> "regression/$pcmStem.pcm"
+                suite == "bundled" -> "demo_clips/$pcmStem.wav"
+                else -> "regression/$suite/$pcmStem.wav"
+            }
+            val bytes = targetContext.assets.open(asset).use { it.readBytes() }
+            val pcm = try {
+                if (isWave) {
+                    val hash = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+                        .joinToString("") { "%02x".format(it.toInt() and 255) }
+                    check(hash.equals(parts[4], ignoreCase = true)) { "Sample hash mismatch at $i" }
+                    val speech = readWavPcm(bytes)
+                    require(speech.isNotEmpty()) { "Empty WAV at $i" }
+                    // Reuse legacy leading and trailing silence, never feed the target to a decoder.
+                    try { speech.copyInto(ShortArray(speech.size + 32_000 + 35_200), 32_000) }
+                    finally { speech.fill(0) }
+                } else {
+                    require(bytes.size % 2 == 0 && bytes.size > (32_000 + 35_200) * 2) { "Invalid padded PCM" }
+                    ShortArray(bytes.size / 2).also {
+                        ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it)
+                    }
+                }
+            } finally { bytes.fill(0) }
 
             val item = JSONObject()
                 .put("event", "result")
                 .put("i", i)
                 .put("mode", "offline")
+                .put("id", if (isWave) parts[3] else pcmStem)
+                .put("wavSha256", if (isWave) parts[4] else JSONObject.NULL)
                 .put("suite", suite)
                 .put("target", kw)
 

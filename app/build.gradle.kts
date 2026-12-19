@@ -26,6 +26,13 @@ android {
     require(!(national && paired)) { "Choose only one of nationalInstall and competitionInstall" }
     if (paired) sourceSets["debug"].res.srcDir("src/competition/res")
     if (national) sourceSets["debug"].res.srcDir("src/national/res")
+    // Explicitly opt in to local research audio. Never add it to a normal APK.
+    val research = providers.gradleProperty("experimentAssets").orNull == "true"
+    if (research) {
+        val assets = layout.buildDirectory.dir("queue-evaluation").get().asFile
+        require(assets.resolve("regression").isDirectory) { "Run scripts/queue_eval/android_assets.py first" }
+        sourceSets["debug"].assets.srcDir(assets)
+    }
 
     buildTypes {
         release {
@@ -38,11 +45,13 @@ android {
         }
         debug {
             applicationIdSuffix = when {
+                research -> ".experiment"
                 national -> ".national"
                 paired -> ".competition"
                 else -> ".pixel"
             }
-            if (national) versionNameSuffix = "-national"
+            if (research) versionNameSuffix = "-local-evaluation"
+            else if (national) versionNameSuffix = "-national"
             isMinifyEnabled = false
         }
     }
