@@ -1,0 +1,135 @@
+// Offline browser tests only. All input is generated in a temporary profile.
+const {test}=require('node:test'),assert=require('node:assert/strict')
+const {chromium}=require('playwright-core')
+const path=require('node:path'),fs=require('node:fs/promises'),{pathToFileURL}=require('node:url')
+const bin=process.env.FIELD_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'
+const url=pathToFileURL(path.resolve(__dirname,'现场试用.html')).href
+const pic=process.env.FIELD_SHOTS
+test('现场试用全程离线',async t=>{
+ const b=await chromium.launch({executablePath:bin,headless:true,args:['--mute-audio']})
+ try{
+ const context=await b.newContext({offline:true,acceptDownloads:true})
+ const p=await context.newPage(), errors=[], remote=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('request',r=>{if(/^https?:/.test(r.url()))remote.push(r.url())})
+ p.setDefaultTimeout(3500)
+ const shot=async name=>{if(pic)await p.screenshot({path:path.join(pic,'trial-'+name+'.png')})}
+ const click=id=>p.click('#'+id)
+ const next=()=>click('forward')
+ const download=async id=>{const promise=p.waitForEvent('download');await click(id);const f=await promise;return fs.readFile(await f.path(),'utf8')}
+ const importJson=async obj=>p.setInputFiles('#pick',{name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))})
+ const fill=async (code,hash,pub,second=false)=>{
+   if(!second){await p.fill('#code',code);await p.fill('#until','2099-12-19')}
+   else await p.fill('#revision','测试用的变动，不能写入结果')
+   await p.fill('#build',hash)
+   await p.check('#consent')
+   if(pub)await p.check('#publish')
+   await next()
+ }
+ const task=async indexes=>{
+  await p.selectOption('#source',{index:1})
+  await p.selectOption('#need',{index:1})
+  await p.fill('#story','仅为构造的测试笔记 <h2>sample</h2>')
+  await next()
+  for(const [i,j] of indexes.entries())await p.locator('input[name=task'+i+']').nth(j).check()
+  await next()
+  await p.selectOption('#priority',{index:2})
+  await p.fill('#feedback','内部笔记 <b>F</b>')
+  await p.check('#clean')
+  await next()
+ }
+ await p.goto(url)
+ assert.deepEqual(errors,[])
+ await t.test('空表的知情同意、手机和桌面适配',async()=>{
+  assert.equal(await p.innerText('#counter'),'0')
+  for(const w of [1280,840,551,390,320]){
+   await p.setViewportSize({width:w,height:920})
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow at '+w)
+   if(w===1280||w===390)await shot(w)
+  }
+  await click('view');assert(await p.isDisabled('#report'));assert(await p.isDisabled('#export'))
+  await click('new');await p.fill('#until','2099-12-19');await next()
+  assert.match(await p.innerText('#notice'),/同意/)
+ })
+ let backup
+ await t.test('一次完整初测的跳过、设备故障、内外材料隔离',async()=>{
+  await fill('u01','Abcde123',true)
+  await p.selectOption('#source',{index:3});assert(await p.isDisabled('#need'));assert(await p.isDisabled('#story'))
+  await task([1,0,3,4])
+  assert.equal(await p.innerText('#counter'),'1')
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await shot('results')
+  const summary=await download('report')
+  assert.match(summary,/只保存号码 \| 0 \/ 1/);assert.match(summary,/区分相邻号码 \| 1 \/ 1/)
+  assert.match(summary,/理解不完整号码 \| 无尝试 \| 0 \| 0 \| 1 \| 0/)
+  assert.match(summary,/结束这次等候 \| 无尝试 \| 0 \| 0 \| 0 \| 1/)
+  assert.doesNotMatch(summary,/笔记|U01|2099-/)
+  assert.equal(await p.locator('.entry b').count(),0)
+  assert.match(await p.innerText('#summary'),/abcde123/)
+  backup=JSON.parse(await download('export'));assert.equal(backup.rows[0].code,'U01')
+ })
+ await t.test('重复编号及同版本复测均拒绝',async()=>{
+  await click('another');await fill('U01','bb123fde',true)
+  assert.match(await p.innerText('#notice'),/代号已用/)
+  await click('view')
+  p.once('dialog',d=>d.accept())
+  await p.click('[data-retest]')
+  await fill('U01','abcde123',true,true);assert.match(await p.innerText('#notice'),/不同版本/)
+  await p.fill('#build','bb123fde');await next()
+  await task([0,2,0,0])
+  const summary=await download('report')
+  assert.match(summary,/共 1 人/);assert.match(summary,/可配对 1 人/)
+  assert.match(summary,/只保存号码 \| 1 \| 1 \| 0 \| 0 \| 0/)
+  assert.match(summary,/区分相邻号码 \| 1 \| 0 \| 1 \| 0 \| 0/)
+  assert.match(summary,/理解不完整号码 \| 0 \| 0 \| 0 \| 0 \| 0/)
+  assert.equal(await p.locator('[data-retest]').count(),0)
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ })
+ await t.test('隐私选择和空白处理',async()=>{
+  await click('another');await fill('U02','c132bbee',false);await task([0,0,0,0])
+  const s=await download('report');assert.doesNotMatch(s,/c132bbee/);assert.match(s,/共 1 人/)
+  const data=JSON.parse(await download('export'))
+  assert.equal(data.rows.length,3);assert.equal(data.rows.at(-1).publish,false)
+  p.once('dialog',d=>d.accept());await p.locator('[data-delete]').first().click()
+  assert.equal(await p.innerText('#counter'),'1');assert(await p.isDisabled('#report'))
+  p.once('dialog',d=>d.accept());await click('erase');assert.equal(await p.innerText('#counter'),'0')
+  await importJson(data)
+  await p.waitForFunction(()=>document.querySelector('#counter').textContent==='3')
+  assert.equal(await download('report'),s)
+ })
+ await t.test('损坏备份、重复、过期、字段变更、未同意均不替换当前页',async()=>{
+  for(const update of [{consent:false},{until:'2020-02-28'},{raw:'no'},{task2:''},{story:'000000000'},{build:'zzzzzzzz'},{revision:'orphan'}]){
+   await p.evaluate(()=>document.getElementById('notice').hidden=true)
+   await importJson({...backup,rows:[{...backup.rows[0],...update}]})
+   await p.waitForSelector('#notice:visible')
+   assert.equal(await p.innerText('#counter'),'3')
+  }
+  p.once('dialog',d=>d.dismiss());await importJson(backup)
+  await p.waitForTimeout(200)
+  assert.equal(await p.innerText('#counter'),'3')
+  assert.deepEqual(await p.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0])
+  assert.deepEqual(remote,[]);assert.deepEqual(errors,[])
+ })
+ await t.test('中断退出、放弃草稿、跨删除日恢复和打印不泄露笔记',async()=>{
+  await click('another')
+  await fill('U09','e1ff23ab',true)
+  p.once('dialog',d=>d.accept());await click('discard')
+  assert.equal(await p.innerText('#counter'),'3')
+  assert.equal(await p.inputValue('#code'),'')
+  const mixed=JSON.parse(JSON.stringify(backup))
+  mixed.rows.push({...backup.rows[0],code:'U12',until:'2000-01-01'})
+  const handle=d=>d.accept()
+  p.on('dialog',handle)
+  await importJson(mixed)
+  await p.waitForFunction(()=>document.querySelector('#counter').textContent==='1')
+  p.off('dialog',handle)
+  assert.doesNotMatch(await download('export'),/U12/)
+  await p.evaluate(()=>{window.print=()=>{};document.getElementById('print').click()})
+  await p.emulateMedia({media:'print'})
+  assert.equal(await p.isVisible('#rows'),false)
+  assert.equal(await p.isVisible('#summary'),true)
+  assert.doesNotMatch(await p.innerText('body'),/U01|构造的测试笔记|2099-/)
+  assert.deepEqual(errors,[])
+ })
+ }finally{await b.close()}
+})
