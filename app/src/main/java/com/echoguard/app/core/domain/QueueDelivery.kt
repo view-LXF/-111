@@ -18,15 +18,19 @@ internal object QueueDelivery {
                 !it.isContextualNonIdentifier(task) && it.isRightBoundaryClosed }
     }
 
-    fun primary(candidate: MatchEvaluation): MatchEvaluation? {
+    fun primary(candidate: MatchEvaluation): MatchEvaluation? = assess(candidate, requireEvidence = true)
+
+    // Kept for replay of the 1f86a5f comparison. Live callers always require role evidence.
+    internal fun assess(candidate: MatchEvaluation, requireEvidence: Boolean): MatchEvaluation? {
         val match = QueueGuard.primary(candidate) ?: return null
         if (QueueGuard.key(match.task) == null) return match
         val found = mentions(match.matchedSnippet, match.task)
         val calls = found.filterNot { it.hasPlaceSuffix || it.repeatedPlaceMarker || it.isContextualNonIdentifier(match.task) }
         if (calls.isEmpty()) return null
         if (match.level != MatchLevel.HIGH_CONFIDENCE ||
-            calls.any { it.isRightBoundaryClosed && !it.ambiguousCall }) return match
-        // A particle sounding like D or a bare “到” is insufficient for automatic interruption.
+            calls.any { it.isRightBoundaryClosed && !it.ambiguousCall &&
+                (!requireEvidence || it.hasCallEvidence) }) return match
+        // A homophone, bare arrival or unexplained suffix may still merit a manual check.
         val score = minOf(match.confidence, .80f, match.task.highConfidenceThreshold - .01f)
         if (score < match.task.fuzzyAlertThreshold) return null
         return match.copy(confidence = score, level = MatchLevel.FUZZY_SUSPECT)

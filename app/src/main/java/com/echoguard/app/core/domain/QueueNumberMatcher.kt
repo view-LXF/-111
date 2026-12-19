@@ -58,6 +58,25 @@ object QueueNumberMatcher {
     private val spokenGoodAsNumberRegex = Regex("^好(?=(?:顾客|请|到|取|就|旅|办|$))")
     private val closedNumberTail = Regex("^(?:号|检票|登机|顾客|旅客|取餐|拿餐|领餐|拎餐|攞餐|取茶|取饮|取药|领药|抓药|抽血|缴费|取件|拿件|取号|就诊|候诊|进诊|办理|请到|到|开始|候车)")
     private val closedBareNumberTail = Regex("^(?:号(?:顾客|旅客|请|到|取餐|拿餐|领餐|拎餐|攞餐|取茶|取饮|取药|领药|抓药|抽血|缴费|取件|拿件|取号|就诊|候诊|进诊|办理)|顾客|旅客|取餐|拿餐|领餐|拎餐|攞餐|取茶|取饮|取药|领药|抓药|抽血|缴费|取件|拿件|取号|就诊|候诊|进诊|办理)")
+    private val callMarker = Regex("""^号[\s，,、：:]*""")
+    private val shortCallEnding = Regex("""^号[\s，。！？、,.!?]*$""")
+    private val shortCallLeads = setOf("", "请", "有请", "轮到", "现在请", "叫号", "排号", "取餐号", "就诊号")
+
+    /** A number can be complete while its role is still unknown. Evidence belongs
+     * to this occurrence only. “请到B93号” and “请B93号” are different. */
+    private fun hasCallEvidence(before: String, prefix: String, tail: String, action: Boolean): Boolean {
+        if (action || tail.startsWith("请到")) return true
+        if (!tail.startsWith("号")) return false
+        if (shortCallEnding.matches(tail)) {
+            val spoken = if (prefix.isEmpty() || before.endsWith(prefix, ignoreCase = true)) prefix
+                else aliases.entries.firstOrNull { it.value == prefix && before.endsWith(it.key) }?.key ?: return false
+            return before.dropLast(spoken.length).trimEnd() in shortCallLeads
+        }
+        val after = callMarker.replaceFirst(tail.replaceFirst(repeatedMarker, "号"), "")
+        return closedBareNumberTail.containsMatchIn("号$after") ||
+            after.startsWith("领取") || after.startsWith("前往")
+    }
+
     data class SpokenNumber(
         val prefix: String,
         val digits: String,
@@ -68,7 +87,8 @@ object QueueNumberMatcher {
         val hasPlaceSuffix: Boolean = false,
         val hasCallAction: Boolean = false,
         val repeatedPlaceMarker: Boolean = false,
-        val ambiguousCall: Boolean = false
+        val ambiguousCall: Boolean = false,
+        val hasCallEvidence: Boolean = false
     ) {
         fun isContextualNonIdentifier(task: WatchTask): Boolean =
             isCasualContext || (isDestinationContext && task.category != TaskCategory.STATION_GATE)
@@ -165,9 +185,12 @@ object QueueNumberMatcher {
             }
             val tail = spokenGoodAsNumberRegex.replace(after.substring(suffixLength).trimStart(' ', '\t'), "号")
             val closedTail = if (prefix.isEmpty() && suffix.isEmpty()) closedBareNumberTail else closedNumberTail
-            SpokenNumber(prefix, digits, suffix, isDestination, isCasual, closedTail.containsMatchIn(tail),
+            val closed = closedTail.containsMatchIn(tail)
+            val action = closedBareNumberTail.containsMatchIn(tail)
+            SpokenNumber(prefix, digits, suffix, isDestination, isCasual, closed,
                 hasPlaceSuffix = destinationAfter.containsMatchIn(tail),
-                hasCallAction = closedBareNumberTail.containsMatchIn(tail),
+                hasCallAction = action,
+                hasCallEvidence = closed && hasCallEvidence(before, prefix, tail, action),
                 repeatedPlaceMarker = repeatedMarker.containsMatchIn(tail) &&
                     destinationAfter.containsMatchIn(tail.replaceFirst(repeatedMarker, "号")),
                 ambiguousCall = tail.startsWith("到") || (prefix == "D" &&

@@ -9,6 +9,7 @@ import ordinary
 import android_score
 import nearfield
 import platforms
+import window_probe
 
 DATA = ROOT / 'docs/experiments'
 HERE = Path(__file__).resolve().parent
@@ -82,6 +83,11 @@ def kotlin_checks(source):
         compare('delivery',v/'regression.json')
         compare('score',v/'frozen-score.json','--observations',v/'observations.json','--manifest',v/'roles.json')
         compare('delivery',v/'delivery.json','--roles')
+        compare('delivery',v/'current.json','--current')
+        d = DATA/'digital'
+        window_probe.calculate(d/'probe.json',d/'observations.json',out)
+        check(read(out)==read(d/'score.json'),'Signal study mismatch')
+        print('PASS  digital/score.json', flush=True)
 
 
 if __name__=='__main__':

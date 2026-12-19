@@ -23,7 +23,7 @@ data class QueueVerdict(val decision: QueueDecision, val path: String, val attem
 
     val explanation: String get() = when (path) {
         "location" -> "听到的是窗口或柜台等地点"
-        "ambiguous" -> "字母或叫号边界容易混淆，请听原声核对"
+        "ambiguous" -> "字母或叫号用途不明确，请听原声核对"
         "main" -> if (decision == QueueDecision.AUTO) "主转写命中完整号码" else "主转写疑似命中"
         "dialect" -> "辅助转写读到了号码"
         "denoise" -> "降噪后读到了号码"
@@ -41,14 +41,14 @@ data class QueueVerdict(val decision: QueueDecision, val path: String, val attem
 object QueueComparison {
     fun decide(observation: QueueObservation, keyword: String, strict: Boolean,
                retry: Boolean = true, mainOnly: Boolean = false, letterReview: Boolean = false,
-               deliveryRules: Boolean = true): QueueVerdict {
+               deliveryRules: Boolean = true, requireCallEvidence: Boolean = true): QueueVerdict {
         val task = WatchTask("trial", keyword, TaskCategory.QUEUE_NUMBER, createdAtMs = 0, expiresAtMs = null)
         val tasks = listOf(task)
         val primary = observation.primary
         val original = QueueNumberMatcher.match(primary, task)
         val first = when {
             !strict -> original
-            deliveryRules -> original?.let(QueueDelivery::primary)
+            deliveryRules -> original?.let { QueueDelivery.assess(it, requireCallEvidence) }
             else -> original?.let(QueueGuard::primary)
         }
         if (first != null) return QueueVerdict(

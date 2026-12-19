@@ -47,6 +47,34 @@ class QueueDeliveryTest {
         assertEquals(MatchLevel.HIGH_CONFIDENCE,decide("A406", "请A406号到前台")?.level)
     }
 
+    @Test fun anUnexplainedSuffixOrDestinationLeadCannotAuthorizeAnAutomaticCall() {
+        for (text in listOf("挺比九三号称后并去查呀", "B93号咨询处", "请到B93号", "请去比九三号。",
+            "比九三号洗脑洗餐具那看", "B93号有问题")) {
+            val result = QueueComparison.decide(views(text), "B93", true)
+            assertEquals(text, QueueDecision.REVIEW, result.decision)
+            assertEquals(text, MatchLevel.FUZZY_SUSPECT, decide("B93", text)?.level)
+        }
+    }
+
+    @Test fun strictCallEvidenceIsLocalToTheRightNumber() {
+        val text = "B93号未知地点，A38号顾客请取餐"
+        assertEquals(MatchLevel.FUZZY_SUSPECT, decide("B93", text)?.level)
+        assertEquals(MatchLevel.HIGH_CONFIDENCE, decide("A38", text)?.level)
+        for (call in listOf("请B93号", "B93号。", "请B93号领取餐品", "B93号，顾客请取餐",
+            "请比九三号号顾客到三号窗口", "请B93号到材料处", "B93号请到二号窗口")) {
+            assertEquals(call, MatchLevel.HIGH_CONFIDENCE, decide("B93", call)?.level)
+        }
+    }
+
+    @Test fun streamCanReconsiderUnknownTailWithoutAnEarlyWake() {
+        val tracker = SpeechEventTracker(strictQueue = { true })
+        val task = task("B93")
+        tracker.offer(QueueNumberMatcher.match("请B93号", task)!!, 16000)
+        tracker.reconcilePrimaryText("请B93号咨询处", true)
+        assertTrue(tracker.pollInstantWake(19000).isEmpty())
+        assertEquals(MatchLevel.FUZZY_SUSPECT, tracker.advance(20000, false, true).single().match.level)
+    }
+
     @Test fun aNewPlaceHypothesisWithdrawsPendingEvent() {
         val t = SpeechEventTracker(strictQueue = { true })
         t.offer(QueueNumberMatcher.match("请到L63号",task("L63"))!!,1500L)

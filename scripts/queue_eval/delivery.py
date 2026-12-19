@@ -27,7 +27,7 @@ def stats(rows):
     return info
 
 
-def analyze(proc,vocab,study):
+def analyze(proc,vocab,study,current=False):
     op,sp=[DATA/(k+'.json') for k in STUDIES[study]]
     obs=read(op)
     check(obs['vocabulary']==vocab,'Wrong vocabulary')
@@ -40,9 +40,16 @@ def analyze(proc,vocab,study):
         target=c['target']
         frozen=evaluate(proc,raw,target)['guard']
         check(c['guard']==frozen,'Changed frozen policy for '+c['id'])
-        candidate=evaluate(proc,raw,target,delivery=True)['guard']
+        delivered=evaluate(proc,raw,target,delivery=True)['guard']
+        if current:
+            frozen=delivered
+            candidate=evaluate(proc,raw,target,current=True)['guard']
+            check(frozen==candidate or (frozen['result']=='AUTO' and candidate['result']=='REVIEW'
+                  and candidate['path']=='ambiguous'), 'Unexpected type of change '+c['id'])
+        else:
+            candidate=delivered
         skip=replay.exchange(proc,'skip',target,encode(raw['main']))=='true'
-        if skip:
+        if skip and not current:
             check(frozen['result']=='MISS' or frozen['path'] in ('main','dialect'),'Shortcut could drop a recovery')
         check(frozen['result']==candidate['result'] or
               (frozen['result']=='AUTO' and candidate['result']=='REVIEW' and candidate['path']=='ambiguous') or
@@ -66,11 +73,16 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--roles',action='store_true',help='Only the independent role challenge')
+    p.add_argument('--current',action='store_true',help='Compare shipping role evidence against 1f86a5f on all suites')
     args=p.parse_args()
+    if args.current and args.roles:
+        p.error('--current includes all studies')
     proc=replay.kotlin()
     try:
         vocab=proc.stdout.readline().strip().split('\t')
-        docs={k:analyze(proc,vocab,k) for k in STUDIES if (k=='roles')==args.roles}
+        docs={k:analyze(proc,vocab,k,args.current) for k in STUDIES if args.current or (k=='roles')==args.roles}
+        if args.current:
+            docs={'arms':{'guard':'1f86a5f','delivery':'role evidence'}, 'studies':docs}
     finally:
         proc.stdin.close()
         proc.wait()

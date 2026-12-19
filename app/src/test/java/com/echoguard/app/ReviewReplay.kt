@@ -32,17 +32,20 @@ object ReviewReplay {
                         println(first + "\t" + Base64.getEncoder().encodeToString(data.array()))
                     }
                 }
-                "compare", "letters", "delivery" -> {
+                "compare", "letters", "delivery", "current" -> {
                     val keyword = fields[1]
                     val text = fields.drop(2).map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
                     val observation = QueueObservation(text[0], text[1], text[2], text[3],
                         text[4].lines(), text[5].lines(), text[6], text[7])
-                    val live = fields[0] == "delivery"
+                    val current = fields[0] == "current"
+                    val delivery = fields[0] == "delivery" || current
                     val verdicts = listOf(
                         QueueComparison.decide(observation, keyword, strict = false, mainOnly = true),
                         QueueComparison.decide(observation, keyword, strict = false),
-                        QueueComparison.decide(observation, keyword, strict = true, retry = false, deliveryRules = live),
-                        QueueComparison.decide(observation, keyword, strict = true, deliveryRules = live)
+                        QueueComparison.decide(observation, keyword, strict = true, retry = false, deliveryRules = delivery,
+                            requireCallEvidence = current),
+                        QueueComparison.decide(observation, keyword, strict = true, deliveryRules = delivery,
+                            requireCallEvidence = current)
                     )
                     val output = if (fields[0] == "letters") verdicts + QueueComparison.decide(
                         observation, keyword, strict = true, letterReview = true, deliveryRules = false

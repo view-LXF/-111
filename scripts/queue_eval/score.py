@@ -16,11 +16,11 @@ def encode(value):
     return base64.b64encode(value.encode('utf8')).decode()
 
 
-def evaluate(proc,row,keyword,letters=False,delivery=False):
-    if delivery and letters:
+def evaluate(proc,row,keyword,letters=False,delivery=False,current=False):
+    if (delivery or current) and letters:
         raise ValueError("The frozen delivery comparison runs with letter review disabled")
     arms=ARMS+('letters',) if letters else ARMS
-    command = 'delivery' if delivery else 'letters' if letters else 'compare'
+    command = 'current' if current else 'delivery' if delivery else 'letters' if letters else 'compare'
     outputs=replay.exchange(proc,command,keyword,*[encode(row[k]) for k in FIELDS]).split('\t')
     if len(outputs)!=len(arms):
         raise RuntimeError(f'Unexpected scorer output: {outputs}')
