@@ -27,6 +27,7 @@ import com.echoguard.app.EchoGuardApplication
 import com.echoguard.app.MainActivity
 import com.echoguard.app.R
 import com.echoguard.app.core.domain.HazardDirection
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -169,10 +170,13 @@ class EchoGuardAudioService : Service() {
         }
         frames = queue
         processingJob = serviceScope.launch(Dispatchers.Default) {
-            try {
-                for (frame in queue) repo.processCapturedFrame(frame)
-            } catch (error: Exception) {
-                if (isActive) { repo.reportError("声音处理失败，请重新开启监听：" + error.message); stopSelf() }
+            consumeAudioFrames(queue, { epoch == captureEpoch }, repo::processCapturedFrame) { error ->
+                serviceScope.launch(Dispatchers.Main.immediate) {
+                    if (epoch == captureEpoch) {
+                        repo.reportError("声音处理失败，请重新开启监听：" + error.message)
+                        stopSelf()
+                    }
+                }
             }
         }
         captureJob = serviceScope.launch(Dispatchers.IO) {
@@ -207,13 +211,17 @@ class EchoGuardAudioService : Service() {
                         runCatching { recorder.release() }
                     }
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
-                if (isActive) repo.reportError("麦克风已停止：" + error.message)
+                if (isActive && epoch == captureEpoch) repo.reportError("麦克风已停止：" + error.message)
             } finally {
                 queue.close()
-                if (epoch == captureEpoch) {
-                    repo.setMonitoringActive(false)
-                    stopSelf()
+                serviceScope.launch(Dispatchers.Main.immediate) {
+                    if (epoch == captureEpoch) {
+                        repo.setMonitoringActive(false)
+                        stopSelf()
+                    }
                 }
             }
         }
@@ -252,10 +260,10 @@ class EchoGuardAudioService : Service() {
         captureJob?.cancel()
         runCatching { activeRecorder?.stop() }
         captureJob = null
-        frames?.cancel()
-        frames = null
         processingJob?.cancel()
         processingJob = null
+        frames?.cancel()
+        frames = null
         notificationObserveJob?.cancel()
         notificationObserveJob = null
         (application as? EchoGuardApplication)?.repository?.setMonitoringActive(false)
