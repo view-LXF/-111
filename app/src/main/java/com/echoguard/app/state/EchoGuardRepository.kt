@@ -114,8 +114,12 @@ class EchoGuardRepository(context: Context) {
         val strictQueue: Boolean = true,
         val enableDialectReview: Boolean = true,
         val vadSensitivityDb: Float = -52f,
-        val enableFarFieldBoost: Boolean = true
+        val enableFarFieldBoost: Boolean = true,
+        val letterReview: Boolean = false
     ) {
+        val canReviewLetters: Boolean get() = strictQueue && enableNoiseReview && enableDialectReview
+        val useLetterReview: Boolean get() = letterReview && canReviewLetters
+
         fun allows(category: TaskCategory): Boolean = when (category) {
             TaskCategory.QUEUE_NUMBER, TaskCategory.STATION_GATE -> enableQueueAndStation
             TaskCategory.PERSONAL_NAME -> enablePersonalName
@@ -813,6 +817,7 @@ class EchoGuardRepository(context: Context) {
                 val review = NoiseReviewPipeline.run(request.primary, request.raw, numeric, System.currentTimeMillis(),
                     speechEngine::transcribePrimaryPcm, speechEngine::transcribePrimaryAlternatives,
                     speechEngine::transcribeQueueCall, strictQueue = strict, dialectText = dialectText,
+                    letterReview = _uiState.value.scenarioControl.useLetterReview,
                     retryDecoder = { samples ->
                         if (stillRelevant() && request.useDialect && _uiState.value.scenarioControl.enableDialectReview)
                             dialectSpeechEngine.transcribe(samples) else ""
@@ -1598,7 +1603,10 @@ class EchoGuardRepository(context: Context) {
                     val primary = engine.transcribePrimaryPcm(pcm)
                     val review = NoiseReviewPipeline.run(primary, pcm, tasks, System.currentTimeMillis(),
                         engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives, engine::transcribeQueueCall,
-                        strictQueue = strict, dialectText = dialectText, retryDecoder = dialectSpeechEngine::transcribe)
+                        strictQueue = strict, dialectText = dialectText,
+                        letterReview = _uiState.value.scenarioControl.useLetterReview,
+                        retryDecoder = if (_uiState.value.scenarioControl.enableDialectReview && dialectSpeechEngine.isReady)
+                            dialectSpeechEngine::transcribe else null)
                     if (review.path == "queue_pair") appendPitchLog("两次独立输入同一词表，均读到 " + demoKeyword + "，只提示核对")
                     val reviewed = review.reviewedText
                     val match = review.match

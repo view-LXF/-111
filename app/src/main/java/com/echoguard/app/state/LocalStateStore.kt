@@ -143,6 +143,7 @@ class LocalStateStore(context: Context) {
                 allowPocketHeadsetMicFallback = obj.optBoolean("allowPocketHeadsetMicFallback", false),
                 enableNoiseReview = obj.optBoolean("enableNoiseReview", true),
                 strictQueue = obj.optBoolean("strictQueue", true),
+                letterReview = obj.optBoolean("letterReview", false),
                 enableDialectReview = obj.optBoolean("enableDialectReview", true),
                 vadSensitivityDb = obj.optDouble("vadSensitivityDb", -52.0).toFloat(),
                 enableFarFieldBoost = obj.optBoolean("enableFarFieldBoost", true)
@@ -160,6 +161,7 @@ class LocalStateStore(context: Context) {
                 put("allowPocketHeadsetMicFallback", state.allowPocketHeadsetMicFallback)
                 put("enableNoiseReview", state.enableNoiseReview)
                 put("strictQueue", state.strictQueue)
+                put("letterReview", state.letterReview)
                 put("enableDialectReview", state.enableDialectReview)
                 put("vadSensitivityDb", state.vadSensitivityDb.toDouble())
                 put("enableFarFieldBoost", state.enableFarFieldBoost)

@@ -280,6 +280,21 @@ fun TransparencyScreen(
                     onUpdateControl { control -> control.copy(enableNoiseReview = it) }
                 }
                 EchoInsetDivider(startIndent = 20.dp, endIndent = 20.dp)
+                val control = state.scenarioControl
+                ToggleRow(
+                    label = "再核对一次字母排号",
+                    subtitle = when {
+                        !control.canReviewLetters -> "需同时开启严格核对、方言辅助和降噪复核。恢复后沿用原设置。"
+                        !state.isDialectModelReady -> "等待辅助模型就绪。仅对字母排号增加一轮人工核对提示。"
+                        else -> "实验功能。若两路识别都读到完整字母和数字，只提示你核对。可能增加误提醒和耗电。"
+                    },
+                    checked = control.useLetterReview,
+                    enabled = control.canReviewLetters
+                ) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onUpdateControl { prior -> prior.copy(letterReview = it) }
+                }
+                EchoInsetDivider(startIndent = 20.dp, endIndent = 20.dp)
                 ToggleRow(
                     label = "遮挡时允许临时使用耳机麦",
                     subtitle = "听远处广播建议使用手机麦克风。切换到耳机麦可能影响音乐音质。",
@@ -515,19 +530,21 @@ private fun ToggleRow(
     label: String,
     subtitle: String,
     checked: Boolean,
+    enabled: Boolean = true,
     onChange: (Boolean) -> Unit
 ) {
     val c = EchoTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(label, color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(label, color = if (enabled) c.textPrimary else c.textSecondary,
+                fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Text(subtitle, color = c.textSecondary, fontSize = 13.sp, lineHeight = 19.sp)
         }
         EchoSwitchMark(checked)

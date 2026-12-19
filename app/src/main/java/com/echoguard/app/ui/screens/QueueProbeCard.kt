@@ -148,8 +148,10 @@ internal fun QueueProbeCard(
         message?.let { Text(it, color = colors.textSecondary, fontSize = 13.sp) }
         result?.let { measured ->
             val obs = measured.observation
-            val pair = remember(measured, keyword) {
-                if (valid) QueueComparison.decide(obs, keyword, false) to QueueComparison.decide(obs, keyword, true)
+            val letters = state.scenarioControl.useLetterReview && measured.usedDialect
+            val pair = remember(measured, keyword, letters) {
+                if (valid) QueueComparison.decide(obs, keyword, false) to
+                    QueueComparison.decide(obs, keyword, true, letterReview = letters)
                 else null
             }
             if (pair != null) {
@@ -157,7 +159,7 @@ internal fun QueueProbeCard(
                     Spacer(Modifier.height(10.dp))
                     VerdictRow("近似匹配", pair.first, false)
                     Spacer(Modifier.height(6.dp))
-                    VerdictRow("严格核对", pair.second, true)
+                    VerdictRow(if (letters) "严格核对含字母复核" else "严格核对", pair.second, true)
                 }
             }
             Spacer(Modifier.height(10.dp))
