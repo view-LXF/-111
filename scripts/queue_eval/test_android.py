@@ -6,6 +6,7 @@ import json
 
 import android_score as scores
 import paired_phone as runner
+import nearfield as air
 
 
 class PairValidation(unittest.TestCase):
@@ -60,6 +61,30 @@ class PairValidation(unittest.TestCase):
         path.write_text(original.replace('CODE: -1','CODE: 0'),'utf8')
         with self.assertRaises(ValueError):
             runner.validate(path,arm)
+
+    def test_air_summary_does_not_need_microphone(self):
+        rows=[]
+        for block,strict,clips in air.SCHEDULE:
+            for i,clip in enumerate(clips):
+                h=air.sha256((air.SAMPLES/(clip+'.wav')).read_bytes()).hexdigest()
+                rows.append(dict(block=block,strict=strict,order=i,clip=clip,positive=clip in air.LABELS,
+                    wavSha256=h,speaker_ms=2100,decision='MISS',stream='MISS',path='none',
+                    capture_ms=7001,input_type=15,max_dbfs=-62,floor_dbfs=-64,clipped=0,cues=0,high=0,
+                    review=0,total_ms=5,stream_ms=3,review_ms=2,first_input_ms=-1,pss_kib=123))
+        doc=dict(device=air.read(self.folder/'device.json'),target='A38',uniqueSourceClips=5,
+                 rows=rows,summary=air.summarize(rows))
+        air.audit(doc)
+        self.assertEqual(len(doc['summary']['baseline']['quietOrLowContrast']),10)
+        for k,v in [('primary','private'),('clip','wrong'),('positive',False),('decision','AUTO'),
+                    ('speaker_ms',0),('max_dbfs',2),('total_ms',55),('strict',True),('wavSha256','0'*64)]:
+            with self.subTest(k=k):
+                changed=json.loads(json.dumps(doc))
+                changed['rows'][0][k]=v
+                with self.assertRaises(ValueError):
+                    air.audit(changed)
+        doc['summary']['baseline']['positive']['MISS']=0
+        with self.assertRaises(ValueError):
+            air.audit(doc)
 
     def test_plan(self):
         rows=runner.schedule('holdout')

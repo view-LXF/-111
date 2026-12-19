@@ -22,3 +22,5 @@ python -X utf8 scripts/queue_eval/nearfield.py score --folder field-data/air --o
 ~~~
 
 其中 $serial 是获准的本机设备标识，$apk 是同一份实验安装包的路径。ADB 未加入环境变量时加 --adb 并给出 adb.exe 路径。测量不需要云端服务。
+
+已有导出结果时，可运行 `python -X utf8 scripts/queue_eval/nearfield.py verify docs/experiments/android-pairs/air.json`。该命令仅使用摘要和工程内置的 5 个 WAV 检查顺序、标签、文件摘要、数值和判定汇总。它不会启动扬声器或访问手机，也不能证明实际播放的距离、外放设备、音量或收音环境。

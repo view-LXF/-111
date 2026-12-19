@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import statistics
+import re
 import wave
 
 from paired_phone import ROOT, PACKAGE, phone, identity, check, read
@@ -52,10 +53,15 @@ def collect(folder):
     for name,strict,clips in SCHEDULE:
         events=list(map(json.loads,(folder/(name+'.jsonl')).read_text(encoding='utf8').splitlines()))
         check(events[0]['event']=='begin' and events[-1]['event']=='end','Incomplete run')
-        check(sum(r.get('text')=='INSTRUMENTATION_CODE: -1' for r in events)==1,'Bad instrumentation')
+        statuses = [r['text'] for r in events if r.get('text','').startswith('INSTRUMENTATION_CODE:')]
+        check(statuses==['INSTRUMENTATION_CODE: -1'],'Bad instrumentation')
+        phases = ('play','speaker_start','speaker_finish','result')
+        check([(r['event'],r['i']) for r in events if r.get('event') in phases]
+              ==[(phase,i) for i in range(len(clips)) for phase in phases], 'Interleaved playbacks')
         phone.validate_result(config(strict),events,'INSTRUMENTATION_CODE: -1',0)
         ready=next(e for e in events if e['event']=='ready')
         check(all(ready[k]==device[k] for k in ('model','api','abi')) and ready['package']==PACKAGE,'Wrong device')
+        check(ready['mode']=='nearfield' and ready['strictQueue'] is strict and ready['letterReview'] is False, 'Policy')
         starts=[r for r in events if r['event']=='speaker_start']
         finishes=[r for r in events if r['event']=='speaker_finish']
         captures=[r for r in events if r['event']=='result']
@@ -68,6 +74,11 @@ def collect(folder):
             check(r['audio_ms']==7000 and r['input_ms']==7000 and finish['play_ms']>0,'Capture length')
             rows.append(dict(block=name,strict=strict,order=i,clip=clip,positive=clip in LABELS,wavSha256=h,
                              speaker_ms=finish['play_ms'],**{k:r[k] for k in ATTRS}))
+    return dict(device={k:device[k] for k in ('model','api','abi','apkSha256','device')},
+                target='A38',uniqueSourceClips=len(CLIPS),summary=summarize(rows),rows=rows)
+
+
+def summarize(rows):
     summary={}
     for name,strict in [('baseline',False),('guard',True)]:
         subset=[r for r in rows if r['strict']==strict]
@@ -78,9 +89,33 @@ def collect(folder):
         summary[name]['captureMedianMs']=statistics.median(r['capture_ms'] for r in subset)
         summary[name]['quietOrLowContrast']=[r['block']+'/'+r['clip'] for r in subset
                                               if r['max_dbfs'] - r['floor_dbfs']<6 or r['max_dbfs'] < -55]
-    print(json.dumps(summary,ensure_ascii=False,indent=2))
-    return dict(device={k:device[k] for k in ('model','api','abi','apkSha256','device')},
-                target='A38',uniqueSourceClips=5,summary=summary,rows=rows)
+    return summary
+
+
+def audit(doc):
+    """Recompute the de-identified table using packaged source WAVs. No mic or ADB."""
+    check(set(doc)=={'device','target','uniqueSourceClips','summary','rows'}, 'Unexpected top-level field')
+    check(set(doc['device'])=={'model','api','abi','apkSha256','device'} and
+          re.fullmatch('[a-f0-9]{64}',doc['device']['apkSha256']), 'Device metadata')
+    rows=doc['rows']
+    check(doc['target']=='A38' and doc['uniqueSourceClips']==len(set(CLIPS)), 'Coverage')
+    expected=[(block,strict,i,clip) for block,strict,clips in SCHEDULE for i,clip in enumerate(clips)]
+    check(len(rows)==len(expected),'Missing or repeated trials')
+    for r,(block,strict,i,clip) in zip(rows,expected):
+        check(set(r)=={'block','strict','order','clip','positive','wavSha256','speaker_ms',*ATTRS},
+              'Unexpected exported field')
+        check((r['block'],r['order'],r['clip'])==(block,i,clip) and r['strict'] is strict
+              and r['positive'] is (clip in LABELS),'Trial order or label')
+        check(sha256((SAMPLES/(clip+'.wav')).read_bytes()).hexdigest()==r['wavSha256'], 'Audio source')
+        check(all(type(r[k]) is int and r[k]>=0 for k in
+                  ('cues','high','review','clipped','stream_ms','review_ms','total_ms')) and
+              r['total_ms']==r['stream_ms']+r['review_ms'] and r['pss_kib']>0 and
+              r['capture_ms']>0 and r['speaker_ms']>0 and r['clipped']<=112000,'Timing or count')
+        check(all(-91<=r[k]<=0 for k in ('floor_dbfs','max_dbfs')), 'Invalid dBFS')
+        stream='AUTO' if r['cues']+r['high'] else 'REVIEW' if r['review'] else 'MISS'
+        check(r['stream']==stream and (r['path']=='none' or stream=='MISS') and
+              r['decision']==(stream if r['path'] in ('none','timeout') else 'REVIEW'),'Decision')
+    check(summarize(rows)==doc['summary'],'Summary changed')
 
 
 if __name__=='__main__':
@@ -95,9 +130,14 @@ if __name__=='__main__':
     calc=action.add_parser('score')
     calc.add_argument('--folder',type=Path,required=True)
     calc.add_argument('--output',type=Path,required=True)
+    verify=action.add_parser('verify',help='Recompute an exported 20-trial report offline')
+    verify.add_argument('file',type=Path)
     args=p.parse_args()
     if args.action=='run':
         run(args)
     else:
-        result=collect(args.folder)
-        args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+        result=collect(args.folder) if args.action=='score' else read(args.file)
+        audit(result)
+        if args.action=='score':
+            args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+        print(json.dumps(result['summary'],ensure_ascii=False,indent=2))
