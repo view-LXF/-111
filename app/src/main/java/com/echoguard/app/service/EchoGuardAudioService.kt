@@ -308,6 +308,7 @@ class EchoGuardAudioService : Service() {
             .setContentText(contentText)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setOngoing(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openPending)
             .addAction(android.R.drawable.ic_media_pause, "停止监听", stopPending)
             .build()

@@ -28,6 +28,7 @@ import com.echoguard.app.core.audio.FarFieldAudioBooster
 import com.echoguard.app.core.audio.TwoStageVadGate
 import com.echoguard.app.core.domain.DialectReviewPolicy
 import com.echoguard.app.core.domain.MatchLevel
+import com.echoguard.app.core.domain.MonitoringMode
 import com.echoguard.app.core.domain.NoiseReviewPipeline
 import com.echoguard.app.core.domain.PickupMode
 import com.echoguard.app.core.domain.SpeechEventTracker
@@ -184,6 +185,11 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                     runNearfieldSuite()
                 }
                 "subsystems" -> runSubsystemsSuite(repo)
+                "quiet_wait" -> {
+                    check(screen != null) { "Foreground activity required" }
+                    check(targetContext.packageName == "com.echoguard.app.experiment") { "Use the experimental app" }
+                    runQuietWaitSuite(repo)
+                }
                 "locked_service" -> {
                     check(screen != null) { "locked_service mode requires foreground activity" }
                     runLockedServiceSuite(repo)
@@ -668,6 +674,89 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         }
 
         emit(out)
+    }
+
+    /** Real foreground service. Only run in an empty experimental install with prior mic permission. */
+    private fun runQuietWaitSuite(repo: EchoGuardRepository) {
+        val initial = repo.uiState.value
+        check(!initial.isMonitoring && initial.tasks.isEmpty() && initial.recentEvents.isEmpty())
+        val manager = targetContext.getSystemService(NotificationManager::class.java)
+        check(manager.areNotificationsEnabled()) { "Notification permission required" }
+        fun foreground() = manager.activeNotifications.firstOrNull { it.id == EchoGuardAudioService.NOTIFICATION_ID }
+        fun awaitState(what: String, allowMs: Long = 8_000, done: () -> Boolean) {
+            val end = now() + allowMs
+            while (now() < end && !done()) Thread.sleep(50)
+            check(done()) { "$what failed. " + repo.uiState.value.lastError.orEmpty() }
+        }
+        val kind = TaskCategory.QUEUE_NUMBER
+        val results = JSONArray()
+        val ids = setOf("quiet_first", "quiet_final")
+        val note = "quiet_case"
+        try {
+            for (reason in listOf("pause", "remove", "disable", "expire", "notification")) {
+                updateScreen("安静等候    服务测试\n\n$reason\n\n正在使用测试设备的麦克风。")
+                repo.updateScenarioControl { initial.scenarioControl.copy(enableQueueAndStation = true) }
+                repo.selectMonitoringMode(MonitoringMode.QUIET_WAIT)
+                val deadline = if (reason == "expire") System.currentTimeMillis() + 12_000L else null
+                repo.restoreWatchTasks(listOf(
+                    WatchTask("quiet_first", "A73", kind, expiresAtMs = null, note = note),
+                    WatchTask("quiet_final", "B72", kind, expiresAtMs = deadline, note = note)
+                ))
+                val started = now()
+                runOnMainSync { EchoGuardAudioService.startService(targetContext) }
+                awaitState("start") {
+                    val state = repo.uiState.value
+                    state.isMonitoring && state.bufferedSeconds >= 0.5f && foreground() != null
+                }
+                val ready = now()
+                repo.removeWatchTask("quiet_first")
+                val oldSeconds = repo.uiState.value.bufferedSeconds
+                awaitState("second task") { repo.uiState.value.bufferedSeconds > oldSeconds + 0.2f }
+                check(repo.uiState.value.isMonitoring && foreground() != null)
+                check(repo.uiState.value.livePartialSubtitle.isEmpty() && repo.uiState.value.subtitles.isEmpty())
+                val oldToken = repo.captureSessionToken()
+                val oldEpoch = repo.uiState.value.probeEpoch
+                repo.clearAudioRingBuffer()
+                awaitState("capture after clear") {
+                    repo.uiState.value.probeEpoch > oldEpoch && repo.uiState.value.bufferedSeconds >= 0.3f
+                }
+                check(repo.captureSessionToken() == oldToken)
+                val stop = now()
+                when (reason) {
+                    "pause" -> repo.toggleTaskActive("quiet_final")
+                    "remove" -> repo.removeWatchTask("quiet_final")
+                    "disable" -> repo.updateScenarioControl { it.copy(enableQueueAndStation = false) }
+                    "expire" -> check(System.currentTimeMillis() < checkNotNull(deadline))
+                    "notification" -> checkNotNull(foreground()).notification.actions.single().actionIntent.send()
+                }
+                awaitState("stop $reason", 18_000) {
+                    !repo.uiState.value.isMonitoring && foreground() == null
+                }
+                val stopMs = if (deadline == null) now() - stop else System.currentTimeMillis() - deadline
+                check(stopMs >= 0L)
+                Thread.sleep(350)
+                val after = repo.uiState.value
+                check(!after.isMonitoring && after.bufferedSeconds == 0f && after.subtitles.isEmpty() &&
+                    after.livePartialSubtitle.isEmpty() && after.recentEvents.isEmpty() &&
+                    after.activeCapsuleEvent == null && after.activePlaybackTag == null && after.lastError == null)
+                check(repo.captureSessionToken() != oldToken)
+                check(repo.captureAudioFrame(ShortArray(800), 800, oldToken) == null)
+                if (deadline != null) check(after.tasks.isEmpty())
+                results.put(JSONObject().put("reason", reason).put("ready_ms", ready - started)
+                    .put("stop_observed_ms", stopMs).put("continuedAfterFirst", true)
+                    .put("resumedAfterClear", true).put("stopped", true).put("bufferEmpty", true)
+                    .put("notificationGone", true).put("staleFrameRejected", true))
+                repo.removeWatchTasks(ids)
+            }
+        } finally {
+            runOnMainSync { EchoGuardAudioService.stopService(targetContext) }
+            val until = now() + 3000
+            while (repo.uiState.value.isMonitoring && now() < until) Thread.sleep(50)
+            repo.removeWatchTasks(ids)
+            repo.updateScenarioControl { initial.scenarioControl }
+            repo.selectMonitoringMode(initial.monitoringMode)
+        }
+        emit(JSONObject().put("event", "quiet_wait_result").put("runs", results))
     }
 
     private fun runLockedServiceSuite(repo: EchoGuardRepository) {

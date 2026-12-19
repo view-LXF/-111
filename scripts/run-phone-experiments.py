@@ -114,6 +114,10 @@ def validate_result(inst_args: dict[str, str], events: list[dict], status: str, 
         raise RuntimeError(f"Incomplete Android run (adb {code}, {status or 'no final status'}). Check recorded output.")
     if len([e for e in events if e.get("event") == "ready"]) != 1:
         raise RuntimeError("Expected one Android ready event")
+    if inst_args["mode"] == "quiet_wait":
+        res = [e for e in events if e.get("event") == "quiet_wait_result"]
+        if len(res)!=1 or [v["reason"] for v in res[0]["runs"]]!=["pause","remove","disable","expire","notification"]:
+            raise RuntimeError("Missing quiet-wait checks")
     if inst_args["mode"] != "offline":
         return
     results = [e for e in events if e.get("event") == "result"]
@@ -243,6 +247,9 @@ def main() -> None:
     p_sub = sub.add_parser("subsystems")
     p_sub.add_argument("--output", type=Path, required=True)
 
+    p_quiet = sub.add_parser("quiet-wait", help="Real microphone service, use only with consent on an empty .experiment install")
+    p_quiet.add_argument("--output", type=Path, required=True)
+
     p_lock = sub.add_parser("locked-service")
     p_lock.add_argument("--duration", type=int, default=180)
     p_lock.add_argument("--schedule", default="10,31,52,73,94,115,136,157")
@@ -290,6 +297,10 @@ def main() -> None:
             args.output,
             {"mode": "subsystems", "count": "1"},
         )
+    elif args.command == "quiet-wait":
+        if args.package != "com.echoguard.app.experiment":
+            parser.error("Use an empty .experiment installation with microphone and notification permissions")
+        run_instrument(args.adb, args.transport, args.package, args.output, {"mode": "quiet_wait", "count": "5"})
     elif args.command == "locked-service":
         clip_paths = [clips_dir / f"{name}.wav" for name in args.clips]
         for p in clip_paths:
