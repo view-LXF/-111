@@ -11,6 +11,7 @@ import android.hardware.SensorManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.net.TrafficStats
 import android.os.Build
 import android.os.Bundle
 import android.os.Debug
@@ -133,6 +134,10 @@ class PhoneExperimentInstrumentation : Instrumentation() {
 
     override fun onStart() {
         val startElapsed = now()
+        val uid = Process.myUid()
+        val rxBefore = TrafficStats.getUidRxBytes(uid)
+        val txBefore = TrafficStats.getUidTxBytes(uid)
+        val cpuBefore = Process.getElapsedCpuTime()
         val output = Bundle()
         var success = false
         try {
@@ -201,6 +206,14 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                 else -> error("Unsupported mode: $mode")
             }
 
+            fun delta(start: Long, end: Long): Any =
+                if (start >= 0L && end >= start) end - start else JSONObject.NULL
+            emit(JSONObject().put("event", "resources")
+                .put("uid_rx_bytes", delta(rxBefore, TrafficStats.getUidRxBytes(uid)))
+                .put("uid_tx_bytes", delta(txBefore, TrafficStats.getUidTxBytes(uid)))
+                .put("process_cpu_ms", delta(cpuBefore, Process.getElapsedCpuTime()))
+                .put("wall_duration_ms", now() - startElapsed)
+                .put("end_pss_kib", Debug.getPss()))
             success = true
             output.putString("summary", "completed $mode ($count) in ${now() - startElapsed}ms")
         } catch (t: Throwable) {
