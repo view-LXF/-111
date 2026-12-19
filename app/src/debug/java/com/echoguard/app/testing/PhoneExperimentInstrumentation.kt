@@ -92,6 +92,7 @@ class PhoneExperimentActivity : Activity() {
  */
 class PhoneExperimentInstrumentation : Instrumentation() {
 
+    private var strictQueue = true
     private var mode = "offline"
     private var suite = "cases"
     private var first = 0
@@ -113,6 +114,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
 
     override fun onCreate(args: Bundle?) {
         super.onCreate(args)
+        strictQueue = args?.getString("strictQueue") != "false"
         mode = args?.getString("mode") ?: "offline"
         suite = args?.getString("suite") ?: "cases"
         first = args?.getString("first")?.toIntOrNull() ?: 0
@@ -315,7 +317,8 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         includePrimary: Boolean
     ) {
         val begin = now()
-        val tracker = SpeechEventTracker()
+        val tracker = SpeechEventTracker(strictQueue = { strictQueue })
+        item.put("strictQueue", strictQueue)
         val gate = TwoStageVadGate()
         val booster = FarFieldAudioBooster()
         engine.resetSession()
@@ -390,24 +393,19 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         if (outcome == "MISS") {
             val speech = if (isMic) pcm else pcm.copyOfRange(32000, pcm.size - 35200)
             val nowMs = System.currentTimeMillis()
-            val review = NoiseReviewPipeline.run(
-                primary,
-                speech,
-                tasks,
-                nowMs,
-                engine::transcribePrimaryPcm,
-                engine::transcribePrimaryAlternatives,
-                engine::transcribeQueueCall
-            )
-            if (review.match != null) {
-                path = review.path
-                matchedKeywords.add(review.match.task.keyword)
+            // Match the phone service's order: dialect first, noise review only when needed.
+            val txt = dialect.transcribe(speech)
+            val dMatch = DialectReviewPolicy.choose(primary, txt, tasks, nowMs, strictQueue = strictQueue)
+            if (dMatch != null) {
+                path = "dialect"
+                matchedKeywords.add(dMatch.task.keyword)
             } else if (now() - startReview < 6000) {
-                val txt = dialect.transcribe(speech)
-                val dMatch = DialectReviewPolicy.choose(primary, txt, tasks, nowMs)
-                if (dMatch != null) {
-                    path = "dialect"
-                    matchedKeywords.add(dMatch.task.keyword)
+                val review = NoiseReviewPipeline.run(primary, speech, tasks, nowMs,
+                    engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives, engine::transcribeQueueCall,
+                    strictQueue = strictQueue, dialectText = txt, retryDecoder = dialect::transcribe)
+                if (review.match != null) {
+                    path = review.path
+                    matchedKeywords.add(review.match.task.keyword)
                 }
             }
             if (now() - startReview > 6000) path = "timeout"

@@ -263,8 +263,17 @@ fun TransparencyScreen(
                 }
                 EchoInsetDivider(startIndent = 20.dp, endIndent = 20.dp)
                 ToggleRow(
+                    label = "严格核对排号",
+                    subtitle = "适用于 2 至 5 位数字和单字母排号。缺前缀、差一位时先不提醒，可能漏掉听不清的号。关闭后恢复近似匹配。",
+                    checked = state.scenarioControl.strictQueue
+                ) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onUpdateControl { control -> control.copy(strictQueue = it) }
+                }
+                EchoInsetDivider(startIndent = 20.dp, endIndent = 20.dp)
+                ToggleRow(
                     label = "语句结束后降噪复核",
-                    subtitle = "首轮未命中时尝试降噪。排号还会对照原声与降噪版读号，仅提示核对，可能增加耗电。",
+                    subtitle = "未命中时对照原声与降噪版。严格排号和方言辅助均开启时，必要时再慢速读一次。仅提示核对，可能增加耗电。",
                     checked = state.scenarioControl.enableNoiseReview
                 ) {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)

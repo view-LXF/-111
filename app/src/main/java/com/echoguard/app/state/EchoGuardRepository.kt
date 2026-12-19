@@ -102,6 +102,7 @@ class EchoGuardRepository(context: Context) {
         val enableTrafficHazard: Boolean = true,
         val allowPocketHeadsetMicFallback: Boolean = false,
         val enableNoiseReview: Boolean = true,
+        val strictQueue: Boolean = true,
         val enableDialectReview: Boolean = true,
         val vadSensitivityDb: Float = -52f,
         val enableFarFieldBoost: Boolean = true
@@ -217,7 +218,7 @@ class EchoGuardRepository(context: Context) {
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
-    private val speechTracker = SpeechEventTracker()
+    private val speechTracker = SpeechEventTracker(strictQueue = { _uiState.value.scenarioControl.strictQueue })
     private val snapshotTimes = HashMap<String, Long>()
     private val demoMutex = Mutex()
     private var bootstrapJob: Job? = null
@@ -760,8 +761,10 @@ class EchoGuardRepository(context: Context) {
             android.os.SystemClock.elapsedRealtime() - request.queuedAt <= 12_000
         if (!stillRelevant()) return
         val handled = request.notifiedTaskIds.toMutableSet()
+        val strict = _uiState.value.scenarioControl.strictQueue
+        var dialectText = ""
         if (request.useDialect && _uiState.value.scenarioControl.enableDialectReview) {
-            val dialectText = try { dialectSpeechEngine.transcribe(request.raw) }
+            dialectText = try { dialectSpeechEngine.transcribe(request.raw) }
             catch (error: Exception) {
                 if (stillRelevant()) reportError("方言辅助识别暂不可用，其他识别继续：" + error.message)
                 ""
@@ -771,7 +774,7 @@ class EchoGuardRepository(context: Context) {
                 if (compact(dialectText) != compact(request.primary))
                     appendReferenceSubtitle("方言参考：$dialectText", request.session, request.generation, request.queuedAt)
                 val match = DialectReviewPolicy.choose(request.primary, dialectText, request.tasks,
-                    System.currentTimeMillis(), handled)
+                    System.currentTimeMillis(), handled, strictQueue = strict)
                 if (match != null && stillRelevant()) {
                     dispatchSpeechMatchEvent(match.task, dialectText, match.confidence, MatchLevel.FUZZY_SUSPECT,
                         DataProvenance.REAL_DEVICE_SENSOR, request.raw.copyOf(), "方言辅助识别，仅供核对",
@@ -785,7 +788,12 @@ class EchoGuardRepository(context: Context) {
         if (request.useNoise && numeric.any { it.id !in handled } && stillRelevant() && beginNoiseReview(request)) {
             try {
                 val review = NoiseReviewPipeline.run(request.primary, request.raw, numeric, System.currentTimeMillis(),
-                    speechEngine::transcribePrimaryPcm, speechEngine::transcribePrimaryAlternatives, speechEngine::transcribeQueueCall)
+                    speechEngine::transcribePrimaryPcm, speechEngine::transcribePrimaryAlternatives,
+                    speechEngine::transcribeQueueCall, strictQueue = strict, dialectText = dialectText,
+                    retryDecoder = { samples ->
+                        if (stillRelevant() && request.useDialect && _uiState.value.scenarioControl.enableDialectReview)
+                            dialectSpeechEngine.transcribe(samples) else ""
+                    })
                 val match = review.match?.takeIf { it.task.id !in handled }
                 if (match != null && stillRelevant() && _uiState.value.scenarioControl.enableNoiseReview) {
                     val dispatched = dispatchSpeechMatchEvent(match.task, review.reviewedText, match.confidence, MatchLevel.FUZZY_SUSPECT,
@@ -1380,6 +1388,7 @@ class EchoGuardRepository(context: Context) {
         reviewQueue.clearWaiting()
         _uiState.update { state ->
             val updated = transform(state.scenarioControl)
+            if (updated.strictQueue != state.scenarioControl.strictQueue) speechTracker.reset()
             vadGate.updateThresholdDb(updated.vadSensitivityDb)
             stateStore.saveScenarioControl(updated)
             state.copy(scenarioControl = updated)
@@ -1485,7 +1494,8 @@ class EchoGuardRepository(context: Context) {
         if (modelDir == null) { appendPitchLog("离线模型不可用，演示未执行"); return }
         val engine = OfflineSpeechEngine()
         val buffer = CircularAudioBuffer()
-        val tracker = SpeechEventTracker()
+        val strict = _uiState.value.scenarioControl.strictQueue
+        val tracker = SpeechEventTracker(strictQueue = { strict })
         val gate = TwoStageVadGate()
         val tasks = listOf(WatchTask("demo_${demoKeyword.lowercase()}", demoKeyword, TaskCategory.QUEUE_NUMBER, expiresAtMs = null))
         var recognized = ""
@@ -1518,12 +1528,13 @@ class EchoGuardRepository(context: Context) {
                 offset += count
                 delay(20)
             }
+            var dialectText = ""
             if (_uiState.value.scenarioControl.enableDialectReview && dialectSpeechEngine.isReady && generation == demoGeneration.get()) {
-                val dialectText = dialectSpeechEngine.transcribe(pcm)
+                dialectText = dialectSpeechEngine.transcribe(pcm)
                 appendPitchLog(assetWavName + "：方言辅助识别「" + dialectText.ifBlank { "无文本输出" } + "」")
                 if (eventCount == 0 && generation == demoGeneration.get()) {
                     val primary = engine.transcribePrimaryPcm(pcm)
-                    val match = DialectReviewPolicy.choose(primary, dialectText, tasks, System.currentTimeMillis())
+                    val match = DialectReviewPolicy.choose(primary, dialectText, tasks, System.currentTimeMillis(), strictQueue = strict)
                     if (match != null) {
                         eventCount++
                         dispatchSpeechMatchEvent(match.task, dialectText, match.confidence, MatchLevel.FUZZY_SUSPECT,
@@ -1534,7 +1545,8 @@ class EchoGuardRepository(context: Context) {
             if (eventCount == 0 && _uiState.value.scenarioControl.enableNoiseReview && generation == demoGeneration.get()) {
                     val primary = engine.transcribePrimaryPcm(pcm)
                     val review = NoiseReviewPipeline.run(primary, pcm, tasks, System.currentTimeMillis(),
-                        engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives, engine::transcribeQueueCall)
+                        engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives, engine::transcribeQueueCall,
+                        strictQueue = strict, dialectText = dialectText, retryDecoder = dialectSpeechEngine::transcribe)
                     if (review.path == "queue_pair") appendPitchLog("两次独立输入同一词表，均读到 " + demoKeyword + "，只提示核对")
                     val reviewed = review.reviewedText
                     val match = review.match

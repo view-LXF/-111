@@ -32,6 +32,19 @@ object ReviewReplay {
                         println(first + "\t" + Base64.getEncoder().encodeToString(data.array()))
                     }
                 }
+                "compare" -> {
+                    val keyword = fields[1]
+                    val text = fields.drop(2).map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
+                    val observation = QueueObservation(text[0], text[1], text[2], text[3],
+                        text[4].lines(), text[5].lines(), text[6], text[7])
+                    val verdicts = listOf(
+                        QueueComparison.decide(observation, keyword, strict = false, mainOnly = true),
+                        QueueComparison.decide(observation, keyword, strict = false),
+                        QueueComparison.decide(observation, keyword, strict = true, retry = false),
+                        QueueComparison.decide(observation, keyword, strict = true)
+                    )
+                    println(verdicts.joinToString("\t") { it.decision.name + "," + it.path + "," + it.attemptedRetry })
+                }
                 "score" -> {
                     val (_, keyword, primary, raw, filtered) = fields
                     val task = WatchTask("probe", keyword, TaskCategory.QUEUE_NUMBER, expiresAtMs = null)

@@ -63,7 +63,9 @@ object QueueNumberMatcher {
         val suffix: String,
         val isDestinationContext: Boolean = false,
         val isCasualContext: Boolean = false,
-        val isRightBoundaryClosed: Boolean = false
+        val isRightBoundaryClosed: Boolean = false,
+        val hasPlaceSuffix: Boolean = false,
+        val hasCallAction: Boolean = false
     ) {
         fun isContextualNonIdentifier(task: WatchTask): Boolean =
             isCasualContext || (isDestinationContext && task.category != TaskCategory.STATION_GATE)
@@ -160,7 +162,9 @@ object QueueNumberMatcher {
             }
             val tail = spokenGoodAsNumberRegex.replace(after.substring(suffixLength).trimStart(' ', '\t'), "号")
             val closedTail = if (prefix.isEmpty() && suffix.isEmpty()) closedBareNumberTail else closedNumberTail
-            SpokenNumber(prefix, digits, suffix, isDestination, isCasual, closedTail.containsMatchIn(tail))
+            SpokenNumber(prefix, digits, suffix, isDestination, isCasual, closedTail.containsMatchIn(tail),
+                hasPlaceSuffix = destinationAfter.containsMatchIn(tail),
+                hasCallAction = closedBareNumberTail.containsMatchIn(tail))
         }.toList()
     }
 
