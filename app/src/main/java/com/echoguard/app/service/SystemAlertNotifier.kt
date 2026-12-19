@@ -13,7 +13,9 @@ import androidx.core.content.ContextCompat
 import com.echoguard.app.MainActivity
 import com.echoguard.app.core.domain.AlertEvent
 import com.echoguard.app.core.domain.MatchLevel
-import com.echoguard.app.core.domain.TaskCategory
+import android.net.Uri
+import com.echoguard.app.core.domain.canFinishFromAlert
+import com.echoguard.app.core.domain.currentTask
 
 /**
  * 跨应用系统级高优悬浮通知派发器（Heads-Up Notification）。
@@ -32,7 +34,7 @@ class SystemAlertNotifier(context: Context) {
     }
 
     /** 发送带快捷动作按钮的系统悬浮提示卡片。 */
-    fun notifyAlert(event: AlertEvent, taskCategory: TaskCategory?) {
+    fun notifyAlert(event: AlertEvent) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
                 appContext,
@@ -42,35 +44,23 @@ class SystemAlertNotifier(context: Context) {
         }
 
         ensureAlertChannel()
-        val notificationId = ALERT_NOTIFICATION_BASE_ID + (event.id.hashCode() and 0x0FFF)
+        val tag = ALERT_PREFIX + event.id
+        fun pending(actionName: String) = PendingIntent.getBroadcast(
+            appContext, ALERT_NOTIFICATION_ID,
+            Intent(appContext, EchoGuardActionReceiver::class.java).apply {
+                action = actionName
+                // The event ID belongs in the PendingIntent identity, not just its extras.
+                data = Uri.Builder().scheme("echoguard-alert").authority(appContext.packageName)
+                    .appendPath(event.id).build()
+                putExtra(EchoGuardActionReceiver.EXTRA_EVENT_ID, event.id)
+            }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         val openAppPending = PendingIntent.getActivity(
             appContext,
-            notificationId,
+            ALERT_NOTIFICATION_ID,
             Intent(appContext, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val replayPending = PendingIntent.getBroadcast(
-            appContext,
-            notificationId * 10 + 1,
-            Intent(appContext, EchoGuardActionReceiver::class.java).apply {
-                action = EchoGuardActionReceiver.ACTION_REPLAY_5S
-                putExtra(EchoGuardActionReceiver.EXTRA_EVENT_ID, event.id)
-                putExtra(EchoGuardActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val falsePositivePending = PendingIntent.getBroadcast(
-            appContext,
-            notificationId * 10 + 2,
-            Intent(appContext, EchoGuardActionReceiver::class.java).apply {
-                action = EchoGuardActionReceiver.ACTION_FALSE_POSITIVE
-                putExtra(EchoGuardActionReceiver.EXTRA_EVENT_ID, event.id)
-                putExtra(EchoGuardActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -102,36 +92,33 @@ class SystemAlertNotifier(context: Context) {
             .setTimeoutAfter(15_000)
             .setAutoCancel(true)
             .setContentIntent(openAppPending)
-            .addAction(android.R.drawable.ic_media_play, "重听这条原声", replayPending)
-            .addAction(android.R.drawable.ic_menu_edit, "标记误报", falsePositivePending)
 
-        // 对于一次性排队/车站任务，提供跨应用一键“已办完·核销”销毁按钮
-        val matchedId = event.matchedTaskId
-        if (matchedId != null &&
-            (taskCategory == TaskCategory.QUEUE_NUMBER || taskCategory == TaskCategory.STATION_GATE)
-        ) {
-            val completePending = PendingIntent.getBroadcast(
-                appContext,
-                notificationId * 10 + 3,
-                Intent(appContext, EchoGuardActionReceiver::class.java).apply {
-                    action = EchoGuardActionReceiver.ACTION_COMPLETE_TASK
-                    putExtra(EchoGuardActionReceiver.EXTRA_TASK_ID, matchedId)
-                    putExtra(EchoGuardActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
-                },
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            builder.addAction(android.R.drawable.ic_menu_delete, "已办完·核销", completePending)
+        if (event.hasCachedAudio) {
+            builder.addAction(android.R.drawable.ic_media_play, "重听原声",
+                pending(EchoGuardActionReceiver.ACTION_REPLAY_5S))
         }
-
-        runCatching {
-            notificationManager.notify(notificationId, builder.build())
+        val source = event.currentTask(listOfNotNull(event.detectedTask), System.currentTimeMillis())
+        if (source != null && event.feedbackGiven == null) {
+            builder.addAction(android.R.drawable.ic_menu_edit, "标记误报",
+                pending(EchoGuardActionReceiver.ACTION_FALSE_POSITIVE))
+            if (source.canFinishFromAlert) {
+                builder.addAction(android.R.drawable.ic_menu_delete, "结束此项",
+                    pending(EchoGuardActionReceiver.ACTION_COMPLETE_TASK))
+            }
         }
+        runCatching { notificationManager.notify(tag, ALERT_NOTIFICATION_ID, builder.build()) }
     }
 
-    /** 取消已处理完的通知卡片。 */
-    fun cancelNotification(notificationId: Int) {
-        if (notificationId > 0) {
-            notificationManager.cancel(notificationId)
+    fun cancel(eventId: String) {
+        runCatching { notificationManager.cancel(ALERT_PREFIX + eventId, ALERT_NOTIFICATION_ID) }
+    }
+
+    /** Keep the foreground service notification visible even when all transcripts are cleared. */
+    fun clearAlerts() {
+        runCatching {
+            notificationManager.activeNotifications.filter {
+                it.id == ALERT_NOTIFICATION_ID && it.tag?.startsWith(ALERT_PREFIX) == true
+            }.forEach { notificationManager.cancel(it.tag, it.id) }
         }
     }
 
@@ -154,6 +141,7 @@ class SystemAlertNotifier(context: Context) {
 
     companion object {
         const val ALERT_CHANNEL_ID = "echoguard_alert_channel"
-        private const val ALERT_NOTIFICATION_BASE_ID = 3000
+        private const val ALERT_NOTIFICATION_ID = 3000
+        private const val ALERT_PREFIX = "alert/"
     }
 }

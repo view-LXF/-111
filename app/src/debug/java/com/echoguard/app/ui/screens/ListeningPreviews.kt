@@ -94,7 +94,7 @@ private fun ReviewPreview() {
             AlertsScreen(
                 state = waitingState().copy(recentEvents = listOf(event), livePartialSubtitle = ""),
                 isDarkTheme = false, onToggleTheme = {}, onGoHome = {}, onReplay2s = {},
-                onFeedback = { _, _ -> }, onReplayEvent = { _, _ -> }, onApplySuggestedChange = {}
+                onFeedback = { _, _ -> }, onReplayEvent = { _, _ -> }, onApplySuggestedChange = {}, onComplete = {}
             )
         }
     }

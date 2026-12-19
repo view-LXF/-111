@@ -641,7 +641,23 @@ private fun EchoGuardRootScreen(
                                     onFeedback = { id, accurate -> viewModel.submitFeedback(id, accurate) },
                                     onGoHome = { selectedTab = NavTab.HOME.ordinal },
                                     onReplayEvent = { id, enhanced -> viewModel.replayEventAudio(id, useEnhanced = enhanced) },
-                                    onApplySuggestedChange = requestChange
+                                    onApplySuggestedChange = requestChange,
+                                    onComplete = { eventId ->
+                                        val ended = viewModel.completeAlertTask(eventId)
+                                        scope.launch {
+                                            snackbarHostState.currentSnackbarData?.dismiss()
+                                            if (ended == null) {
+                                                snackbarHostState.showSnackbar("该提醒已失效，未更改任务")
+                                            } else {
+                                                val suffix = if (viewModel.uiState.value.isMonitoring) "，麦克风仍在监听" else ""
+                                                val result = snackbarHostState.showSnackbar(
+                                                    message = "已结束「" + ended.keyword + "」" + suffix,
+                                                    actionLabel = "撤销", duration = SnackbarDuration.Short
+                                                )
+                                                if (result == SnackbarResult.ActionPerformed) viewModel.restoreTasks(listOf(ended))
+                                            }
+                                        }
+                                    }
                                 )
 
                                 NavTab.WEAR -> WearSpatialScreen(

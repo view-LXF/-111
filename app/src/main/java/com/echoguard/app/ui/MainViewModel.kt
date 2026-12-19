@@ -62,6 +62,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun submitFeedback(eventId: String, accurate: Boolean) =
         repo.submitEventFeedback(eventId, accurate)
 
+    fun completeAlertTask(eventId: String) = repo.completeAlertTask(eventId)
+
     fun applySuggestedChange(eventId: String) =
         repo.applySuggestedTaskChange(eventId)
 

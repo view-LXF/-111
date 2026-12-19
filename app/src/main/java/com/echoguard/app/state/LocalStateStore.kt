@@ -66,7 +66,7 @@ class LocalStateStore(context: Context) {
     }
 
     /** 保存当前任务列表。 */
-    fun saveTasks(tasks: List<WatchTask>) {
+    fun saveTasks(tasks: List<WatchTask>, records: List<CalibrationRecord>? = null) {
         runCatching {
             val arr = JSONArray()
             tasks.forEach { t ->
@@ -84,7 +84,9 @@ class LocalStateStore(context: Context) {
                 }
                 arr.put(obj)
             }
-            prefs.edit().putString(KEY_TASKS, arr.toString()).apply()
+            val editor = prefs.edit().putString(KEY_TASKS, arr.toString())
+            if (records != null) editor.putString(KEY_CALIBRATION, encodeHistory(records))
+            editor.apply()
         }
     }
 
@@ -109,22 +111,24 @@ class LocalStateStore(context: Context) {
 
     /** 保存校准历史。 */
     fun saveCalibrationHistory(records: List<CalibrationRecord>) {
-        runCatching {
-            val arr = JSONArray()
-            records.take(20).forEach { r ->
-                arr.put(
-                    JSONObject().apply {
-                        put("id", r.id)
-                        put("keyword", r.keyword)
-                        put("action", r.action)
-                        put("thresholdBefore", r.thresholdBefore.toDouble())
-                        put("thresholdAfter", r.thresholdAfter.toDouble())
-                        put("timestampMs", r.timestampMs)
-                    }
-                )
-            }
-            prefs.edit().putString(KEY_CALIBRATION, arr.toString()).apply()
+        runCatching { prefs.edit().putString(KEY_CALIBRATION, encodeHistory(records)).apply() }
+    }
+
+    private fun encodeHistory(records: List<CalibrationRecord>): String {
+        val arr = JSONArray()
+        records.take(20).forEach { r ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", r.id)
+                    put("keyword", r.keyword)
+                    put("action", r.action)
+                    put("thresholdBefore", r.thresholdBefore.toDouble())
+                    put("thresholdAfter", r.thresholdAfter.toDouble())
+                    put("timestampMs", r.timestampMs)
+                }
+            )
         }
+        return arr.toString()
     }
 
     /** 加载场景可控开关与 VAD 门限。 */

@@ -1,6 +1,6 @@
 package com.echoguard.app.service
 
-import android.app.NotificationManager
+import android.widget.Toast
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -14,37 +14,19 @@ class EchoGuardActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as? EchoGuardApplication ?: return
         val repo = app.repository
-        val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
-
+        val eventId = intent.getStringExtra(EXTRA_EVENT_ID)?.takeIf { it.isNotBlank() } ?: return
         when (intent.action) {
-            ACTION_REPLAY_5S -> {
-                val eventId = intent.getStringExtra(EXTRA_EVENT_ID)
-                if (!eventId.isNullOrBlank()) repo.replayEventAudio(eventId, useEnhanced = false)
-                else repo.replayLast5SecondsAudio()
-            }
-            ACTION_FALSE_POSITIVE -> {
-                val eventId = intent.getStringExtra(EXTRA_EVENT_ID)
-                if (!eventId.isNullOrBlank()) {
-                    repo.submitEventFeedback(eventId, isAccurate = false)
-                }
-                repo.dismissActiveCapsule()
-                dismissNotification(context, notificationId)
-            }
+            ACTION_REPLAY_5S -> repo.replayEventAudio(eventId, useEnhanced = false)
+            ACTION_FALSE_POSITIVE -> repo.submitEventFeedback(eventId, isAccurate = false)
             ACTION_COMPLETE_TASK -> {
-                val taskId = intent.getStringExtra(EXTRA_TASK_ID)
-                if (!taskId.isNullOrBlank()) {
-                    repo.removeWatchTask(taskId)
+                val completed = repo.completeAlertTask(eventId)
+                val message = when {
+                    completed == null -> "该提醒已失效，未更改任务"
+                    repo.uiState.value.isMonitoring -> "已结束此项，麦克风仍在监听"
+                    else -> "已结束此项"
                 }
-                repo.dismissActiveCapsule()
-                dismissNotification(context, notificationId)
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             }
-        }
-    }
-
-    private fun dismissNotification(context: Context, notificationId: Int) {
-        if (notificationId > 0) {
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.cancel(notificationId)
         }
     }
 
@@ -54,7 +36,5 @@ class EchoGuardActionReceiver : BroadcastReceiver() {
         const val ACTION_COMPLETE_TASK = "com.echoguard.app.action.NOTIF_COMPLETE_TASK"
 
         const val EXTRA_EVENT_ID = "extra_event_id"
-        const val EXTRA_TASK_ID = "extra_task_id"
-        const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
     }
 }
