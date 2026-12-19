@@ -5,6 +5,7 @@ import com.echoguard.app.core.domain.DataProvenance
 import com.echoguard.app.core.domain.MatchLevel
 import com.echoguard.app.core.domain.MonitoringMode
 import com.echoguard.app.core.domain.SpeechAlertSession
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -29,6 +30,28 @@ class MonitoringModeTest {
         assertFalse(mode.stopsAfter(hit.copy(provenance = DataProvenance.MANUAL_SIMULATION)))
         assertFalse(MonitoringMode.CONTINUOUS.stopsAfter(hit))
         assertFalse(MonitoringMode.TIMED.stopsAfter(hit))
+    }
+
+    @Test fun clearingAudioBeforePlaybackStillStopsFirstHitMonitoring() = runBlocking {
+        val session = SpeechAlertSession(MonitoringMode.FIRST_HIT)
+        assertTrue(session.accept(hit))
+        var stops = 0
+        session.playAccepted(hit, { false }, { error("Cleared clip must not play") }, { stops++ })
+        assertEquals(1, stops)
+    }
+
+    @Test fun queuedReviewCannotStopTheLaterHitAndPlaybackFailureCannotPreventStop() = runBlocking {
+        val session = SpeechAlertSession(MonitoringMode.FIRST_HIT)
+        val review = hit.copy(id = "review", level = MatchLevel.FUZZY_SUSPECT)
+        assertTrue(session.accept(review))
+        assertTrue(session.accept(hit))
+        val order = mutableListOf<String>()
+        session.playAccepted(review, { true }, { order.add("review") }, { order.add("wrong stop") })
+        val failure = runCatching {
+            session.playAccepted(hit, { true }, { order.add("hit"); error("Playback failed") }, { order.add("stop") })
+        }
+        assertTrue(failure.isFailure)
+        assertEquals(listOf("review", "hit", "stop"), order)
     }
 
     @Test fun firstConfirmedHitOwnsPlaybackEvenWhenOneUtteranceMatchesTwoTasks() {

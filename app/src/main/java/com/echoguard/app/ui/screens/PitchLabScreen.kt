@@ -82,10 +82,10 @@ fun PitchLabScreen(
 
         item {
             EchoCard(contentPadding = PaddingValues(18.dp)) {
-                Text("目标 F36 · 带噪叫号与相似号对照", fontSize = 17.sp, color = c.textPrimary,
+                Text("目标 F36 · 本人号码与相似号对照", fontSize = 17.sp, color = c.textPrimary,
                     fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
-                Text("分别测试带噪叫号和相似号码。先读号，再与 F36 对照。仅演示复核步骤，不触发真实提醒。",
+                Text("先从两段样音中读出号码，再与 F36 对照。仅演示复核步骤，不触发真实提醒。",
                     color = c.textSecondary, fontSize = 13.sp, lineHeight = 20.sp)
                 Spacer(Modifier.height(12.dp))
                 EchoPrimaryButton(

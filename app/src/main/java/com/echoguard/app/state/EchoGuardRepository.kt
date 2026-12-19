@@ -928,7 +928,6 @@ class EchoGuardRepository(context: Context) {
             enhancedClip.fill(0)
             return false
         }
-        val stopAfterPlayback = session.finishing
         eventAudioSnapshots.put(event.id, rawClip, enhancedClip)
 
         _uiState.update { state ->
@@ -944,24 +943,35 @@ class EchoGuardRepository(context: Context) {
 
         // 等本次提醒播完再结束服务，旧会话的播放回调不能关闭新会话。
         scope.launch {
-            if (session !== speechAlerts ||
-                (expectedCaptureSession != null && expectedCaptureSession != captureSession) ||
-                (expectedDemoGeneration != null && expectedDemoGeneration != demoGeneration.get())) return@launch
-            if (dispatchLevel == MatchLevel.HIGH_CONFIDENCE && !event.silentByChoice) {
-                val playCopy = eventAudioSnapshots.copy(event.id, enhanced = true) ?: ShortArray(0)
-                try {
-                    if (playCopy.isNotEmpty()) duckingPlayer.playRetroactiveVoiceClip(playCopy, useSpectralEnhance = false)
-                } finally {
-                    playCopy.fill(0)
-                    if (stopAfterPlayback) launch(Dispatchers.Main.immediate) {
+            session.playAccepted(
+                event,
+                canPlay = {
+                    session === speechAlerts &&
+                        (expectedCaptureSession == null || expectedCaptureSession == captureSession) &&
+                        (expectedDemoGeneration == null || expectedDemoGeneration == demoGeneration.get())
+                },
+                play = {
+                    if (dispatchLevel == MatchLevel.HIGH_CONFIDENCE && !event.silentByChoice) {
+                        val playCopy = eventAudioSnapshots.copy(event.id, enhanced = true) ?: ShortArray(0)
+                        try {
+                            if (playCopy.isNotEmpty()) {
+                                duckingPlayer.playRetroactiveVoiceClip(playCopy, useSpectralEnhance = false)
+                            }
+                        } finally {
+                            playCopy.fill(0)
+                        }
+                    } else {
+                        duckingPlayer.vibrateGentleReminder()
+                    }
+                },
+                requestStop = {
+                    scope.launch(Dispatchers.Main.immediate) {
                         if (session === speechAlerts && _uiState.value.isMonitoring) {
                             EchoGuardAudioService.stopService(appContext)
                         }
                     }
                 }
-            } else {
-                duckingPlayer.vibrateGentleReminder()
-            }
+            )
         }
         }
         return true
@@ -1533,7 +1543,7 @@ class EchoGuardRepository(context: Context) {
         scope.launch {
             try {
                 val task = WatchTask("demo", "F36", TaskCategory.QUEUE_NUMBER, expiresAtMs = null)
-                val clips = listOf("带噪叫号" to "fresh_noisy8db_03", "相似号码" to "fresh_negative_03")
+                val clips = listOf("目标叫号" to "fresh_noisy8db_03", "相似号码" to "fresh_negative_03")
                 for ((label, file) in clips) {
                     if (generation != demoGeneration.get()) break
                     val pcm = loadAssetWavPcm16k("demo_clips/$file.wav") ?: error("找不到内置样音")

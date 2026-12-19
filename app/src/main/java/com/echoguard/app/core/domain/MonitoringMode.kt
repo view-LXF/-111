@@ -30,4 +30,19 @@ internal class SpeechAlertSession(private val mode: MonitoringMode) {
         finishing = mode.stopsAfter(event)
         return true
     }
+
+    /** Clearing a clip invalidates playback, but does not reopen a completed one-hit session. */
+    suspend fun playAccepted(
+        event: AlertEvent,
+        canPlay: () -> Boolean,
+        play: suspend () -> Unit,
+        requestStop: () -> Unit
+    ) {
+        try {
+            if (canPlay()) play()
+        } finally {
+            // A queued review can run after a later hit. Only that hit owns the stop.
+            if (mode.stopsAfter(event)) requestStop()
+        }
+    }
 }
