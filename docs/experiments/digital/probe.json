@@ -1,0 +1,254 @@
+{
+  "cases": [
+    {
+      "id": "file_control_a38",
+      "base": "control_a38",
+      "scene": "file",
+      "target": "A38",
+      "kind": "positive",
+      "samples": 61600,
+      "audioFile": "file_control_a38.wav",
+      "audioSha256": "9ed9aad53008cc0dfdb2ec85b3893d979606c89af16c888a1732b69ed78393cf"
+    },
+    {
+      "id": "file_control_a380",
+      "base": "control_a380",
+      "scene": "file",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 65120,
+      "audioFile": "file_control_a380.wav",
+      "audioSha256": "277843f6a061b859a338a9641ee9bbe8ab8de5f24bee0f9816ef06a9a759a0a8"
+    },
+    {
+      "id": "file_control_b38",
+      "base": "control_b38",
+      "scene": "file",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 61440,
+      "audioFile": "file_control_b38.wav",
+      "audioSha256": "f770f7898cf3f79c0fdc494870d1585564d873a67323de577c22cbcf91aa01fd"
+    },
+    {
+      "id": "file_a38_noisy",
+      "base": "a38_noisy",
+      "scene": "file",
+      "target": "A38",
+      "kind": "positive",
+      "samples": 72640,
+      "audioFile": "file_a38_noisy.wav",
+      "audioSha256": "e3286b984428bfa610afe76f3793a44ab83e735f9fb48db3c6115316724e81c7"
+    },
+    {
+      "id": "file_control_38",
+      "base": "control_38",
+      "scene": "file",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 58240,
+      "audioFile": "file_control_38.wav",
+      "audioSha256": "1b0c656fe3c485cfda1f35fad01b160303962cd4a9d4584c9c6cf4d1f3e81d93"
+    },
+    {
+      "id": "padded_control_a38",
+      "base": "control_a38",
+      "scene": "padded",
+      "target": "A38",
+      "kind": "positive",
+      "samples": 112000,
+      "audioFile": "padded_control_a38.wav",
+      "audioSha256": "3feb8db9846307421cde4c787c15ccc79bba123c3adb68ff97bdadf0bf4e8ad2"
+    },
+    {
+      "id": "padded_control_a380",
+      "base": "control_a380",
+      "scene": "padded",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "padded_control_a380.wav",
+      "audioSha256": "7c94473a390b17a11d17e833f4aa80241d0a6e6257521b56f120adf4d1457136"
+    },
+    {
+      "id": "padded_control_b38",
+      "base": "control_b38",
+      "scene": "padded",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "padded_control_b38.wav",
+      "audioSha256": "434c29188e43254b7fb904693963a02b1d04eacb991e4ed1fdf7c778e7e9c527"
+    },
+    {
+      "id": "padded_a38_noisy",
+      "base": "a38_noisy",
+      "scene": "padded",
+      "target": "A38",
+      "kind": "positive",
+      "samples": 112000,
+      "audioFile": "padded_a38_noisy.wav",
+      "audioSha256": "d6d6c6f5c8b53ca68d67435cdf40a3d752281d8aed66fb187aca97f629e5fdf0"
+    },
+    {
+      "id": "padded_control_38",
+      "base": "control_38",
+      "scene": "padded",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "padded_control_38.wav",
+      "audioSha256": "b02ca0079f3dc48fdf10afcc1167152c1843eae831d88c8408e2821770840146"
+    },
+    {
+      "id": "lower_control_a38",
+      "base": "control_a38",
+      "scene": "lower",
+      "target": "A38",
+      "kind": "positive",
+      "samples": 112000,
+      "audioFile": "lower_control_a38.wav",
+      "audioSha256": "cd9c9deeecfbc475ac327b0d7d5a2a123bcc6b4db6e81a7eec823281083818f9"
+    },
+    {
+      "id": "lower_control_a380",
+      "base": "control_a380",
+      "scene": "lower",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "lower_control_a380.wav",
+      "audioSha256": "9b88040a0db8acf455aef7d912c5a05789f7e98607bea42e4272a0cf2ee67057"
+    },
+    {
+      "id": "lower_control_b38",
+      "base": "control_b38",
+      "scene": "lower",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "lower_control_b38.wav",
+      "audioSha256": "168fe7c225177ee33c8c294deedfee8f6bfd9815e488e05fca35f78952069020"
+    },
+    {
+      "id": "lower_a38_noisy",
+      "base": "a38_noisy",
+      "scene": "lower",
+      "target": "A38",
+      "kind": "positive",
+      "samples": 112000,
+      "audioFile": "lower_a38_noisy.wav",
+      "audioSha256": "29c5061e6bc14c4f4e50ead49f8a15a449e450c714f23df9d910cfec49e5cc32"
+    },
+    {
+      "id": "lower_control_38",
+      "base": "control_38",
+      "scene": "lower",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "lower_control_38.wav",
+      "audioSha256": "9363045389507207c536a01001d350d3075961c62106a72fbb5d90700f792d61"
+    },
+    {
+      "id": "floor_control_a38",
+      "base": "control_a38",
+      "scene": "floor",
+      "target": "A38",
+      "kind": "positive",
+      "samples": 112000,
+      "audioFile": "floor_control_a38.wav",
+      "audioSha256": "30543f7ae3085b262aade8f50f31e2ea1290660cdd4313c9aead6713768e0579"
+    },
+    {
+      "id": "floor_control_a380",
+      "base": "control_a380",
+      "scene": "floor",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "floor_control_a380.wav",
+      "audioSha256": "5b2432d5b4f764353c13bb01afb2d53f86f3061cf1f03718445748771ddbb552"
+    },
+    {
+      "id": "floor_control_b38",
+      "base": "control_b38",
+      "scene": "floor",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "floor_control_b38.wav",
+      "audioSha256": "753bc67995e2619dba7977fbab5b0038a92f945ed0706718cbdb58f146cd9331"
+    },
+    {
+      "id": "floor_a38_noisy",
+      "base": "a38_noisy",
+      "scene": "floor",
+      "target": "A38",
+      "kind": "positive",
+      "samples": 112000,
+      "audioFile": "floor_a38_noisy.wav",
+      "audioSha256": "89202b2883d1c2f10c264a9ead043e62bfe865e3229cb454f1ada323ce5ad4fa"
+    },
+    {
+      "id": "floor_control_38",
+      "base": "control_38",
+      "scene": "floor",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "floor_control_38.wav",
+      "audioSha256": "3b1d1d84f1b2f585771ea3ff19d53b8c21d59dbbc8a717d8e7ba1f25f9cdc2c7"
+    },
+    {
+      "id": "weak_control_a38",
+      "base": "control_a38",
+      "scene": "weak",
+      "target": "A38",
+      "kind": "positive",
+      "samples": 112000,
+      "audioFile": "weak_control_a38.wav",
+      "audioSha256": "4c9e9f9a7531189bfc97e0bedc42de17816f4439a197d38cc50c11d1730cc421"
+    },
+    {
+      "id": "weak_control_a380",
+      "base": "control_a380",
+      "scene": "weak",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "weak_control_a380.wav",
+      "audioSha256": "8ae29189024681e86043bcd6374e9b4dd1b3e47c70fef4b754311a4d960e7b5d"
+    },
+    {
+      "id": "weak_control_b38",
+      "base": "control_b38",
+      "scene": "weak",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "weak_control_b38.wav",
+      "audioSha256": "93611ba50691f3497e1694d51a29f9149df75eeb91b19e97c928ba981ffca214"
+    },
+    {
+      "id": "weak_a38_noisy",
+      "base": "a38_noisy",
+      "scene": "weak",
+      "target": "A38",
+      "kind": "positive",
+      "samples": 112000,
+      "audioFile": "weak_a38_noisy.wav",
+      "audioSha256": "9373ded0d1950110b33564b9211940fac729845e91094d1297673307bfcbb944"
+    },
+    {
+      "id": "weak_control_38",
+      "base": "control_38",
+      "scene": "weak",
+      "target": "A38",
+      "kind": "negative",
+      "samples": 112000,
+      "audioFile": "weak_control_38.wav",
+      "audioSha256": "ef4f84627b5ff4f4dad84ec6d0c4d5b6bf2b62b70198e0f9a75208ba8584e6a7"
+    }
+  ]
+}
