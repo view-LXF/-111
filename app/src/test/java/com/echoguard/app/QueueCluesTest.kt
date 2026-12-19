@@ -48,6 +48,24 @@ class QueueCluesTest {
         assertEquals(QueueClues.Signal.PRESENT,QueueClues.signal(ShortArray(1600) { Short.MIN_VALUE }))
     }
 
+    @Test fun onlySharedEvidenceIsVisibleWithoutOpeningDetails() {
+        fun pair(a: String, b: String) = QueueClues.read(ShortArray(8_000) { 120 }, 0L, {}, { a }, { b })
+        assertEquals("A38", pair("A38号顾客", "请爱三八号取餐").shared)
+        for (other in listOf("B38号顾客", "三八号顾客")) {
+            val value = pair("A38号顾客", other)
+            assertEquals("38", value.shared)
+            assertTrue(value.hasUnresolved)
+            assertTrue(value.hint.contains("字母"))
+        }
+        for (other in listOf("A380号顾客", "A038号顾客", "请A38号顾客和B22号顾客", "")) {
+            val value = pair("A38号顾客", other)
+            assertNull(other, value.shared)
+            assertTrue(value.hasUnresolved)
+        }
+        assertNull(QueueClues.sharedReading(listOf("B25"),null))
+        assertEquals("025",QueueClues.sharedReading(listOf("B025"),listOf("025")))
+    }
+
     @Test fun cancellationAndDecoderErrorsEraseTheCopiedWindow() {
         for (failure in listOf(false,true)) {
             val pcm = ShortArray(8_000) { 900 }

@@ -283,6 +283,9 @@ private fun EchoGuardRootScreen(
                 ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
     }
     var notificationsEnabled by remember { mutableStateOf(checkNotificationAccess()) }
+    LaunchedEffect(uiState.isMonitoring) {
+        if (uiState.isMonitoring) notificationsEnabled = checkNotificationAccess()
+    }
 
     DisposableEffect(ctx) {
         val owner = ctx as? LifecycleOwner

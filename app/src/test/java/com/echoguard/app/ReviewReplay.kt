@@ -52,6 +52,10 @@ object ReviewReplay {
                     ) else verdicts
                     println(output.joinToString("\t") { it.decision.name + "," + it.path + "," + it.attemptedRetry })
                 }
+                "shared" -> {
+                    val groups = fields.drop(1).map { it.split(",").filter(String::isNotEmpty) }
+                    println(QueueClues.sharedReading(groups[0], groups[1]).orEmpty())
+                }
                 "clues" -> {
                     println(fields.drop(1).map {
                         val text = String(Base64.getDecoder().decode(it), Charsets.UTF_8)

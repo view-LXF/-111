@@ -87,7 +87,7 @@ internal fun CallReadout(ready: Boolean, onRead: suspend () -> QueueClues) {
                         fontSize = if (elder) 19.sp else 16.sp,
                         color = if (ready) colors.textPrimary else colors.textSecondary, fontWeight = FontWeight.Bold)
                 }
-                Text("只读已有缓存，不播放原声。只显示号码，可能有误。",
+                Text("从已有缓存中找排号。只显示两路一致的部分，不播放声音。",
                     color = colors.textSecondary, fontSize = if (elder) 15.sp else 12.sp)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -103,13 +103,22 @@ internal fun CallReadout(ready: Boolean, onRead: suspend () -> QueueClues) {
                 }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = colors.brand)
                 result?.let { reading ->
+                    var expanded by remember(reading) { mutableStateOf(false) }
                     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                        if (reading.codes.isNotEmpty()) {
-                            ReadingLine("主识别", reading.primary)
-                            reading.secondary?.let { ReadingLine("辅助识别", it) }
+                        reading.shared?.let { value ->
+                            ReadingLine(if (value.first().isDigit()) "仅数字" else "共同读法", listOf(value))
                         }
                         Text(reading.hint, color = colors.textPrimary, fontSize = if (elder) 17.sp else 14.sp,
                             modifier = Modifier.padding(vertical = 5.dp))
+                        if (reading.hasUnresolved) {
+                            TextButton(onClick = { expanded = !expanded }) {
+                                Text(if (expanded) "隐藏未确认的读法" else "查看未确认的读法", color = colors.textPrimary)
+                            }
+                            if (expanded) {
+                                ReadingLine("主识别", reading.primary)
+                                reading.secondary?.let { ReadingLine("辅助识别", it) }
+                            }
+                        }
                         Text("读取 " + (reading.windowMs / 100) / 10f + " 秒，点击后 15 秒内清除",
                             color = colors.textSecondary, fontSize = if (elder) 15.sp else 12.sp)
                     }

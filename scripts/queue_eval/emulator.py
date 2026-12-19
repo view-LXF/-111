@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import re
 
-from report import read, check
+from report import check
+from shared_display import shared
 
 SEQUENCE = ['subsystems','quiet-wait','notification-actions','quiet-wait','notification-actions','quiet-wait']
 STOP = ['pause','remove','disable','expire','notification']
@@ -26,6 +27,7 @@ def clean(name,row):
     if name=='notification-actions':
         return keep(row,'source events uniquePendingIntents staleActionRejected completedOnlyCurrent feedbackCount '
                         'noLiveCaptions silentPolicy')
+    extra=' shared details' if 'shared' in row['manualCheck'][0] else ''
     return {
         'ticketOcr':[keep(s,'sampleType elapsedMs matchedExpected exactCandidates candidateKeywords candidateCategories')
                      for s in row['ticketOcr']],
@@ -35,7 +37,7 @@ def clean(name,row):
             'filterCutoffHz attenuation60HzDb gain1000HzDb'),
         'ringBufferAndReplay':keep(row['ringBufferAndReplay'],'eventGenerated hasCachedAudio audioDurationSec '
             'ringBufferKb diskRecordingCount privateDirAudioFiles replayTriggered replayStoppedCleanly'),
-        'manualCheck':[keep(s,'source elapsedMs windowMs signal main aux auxUsed noSideEffects') for s in row['manualCheck']]
+        'manualCheck':[keep(s,'source elapsedMs windowMs signal main aux auxUsed noSideEffects'+extra) for s in row['manualCheck']]
     }
 
 
@@ -106,6 +108,10 @@ def summary(runs):
                 check(t['noSideEffects'] and t['signal'] in ('PRESENT','LOW','ZERO') and
                       0<t['windowMs']<=7000 and 0<=t['elapsedMs']<15000 and
                       all(re.fullmatch('[A-Z]?[0-9]{2,5}',word) for word in t['main']+t['aux']),'Read-back fields')
+                if 'shared' in t:
+                    check(t['shared']==shared(t['main'],t['aux']),'Default visibility')
+                    codes=set(t['main']+t['aux'])
+                    check(t['details']==(bool(codes) and (len(codes)>1 or not t['shared'])),'Details disclosure')
                 if t['source']=='zero':
                     check(not t['main'] and not t['aux'] and t['signal']=='ZERO','Silence fixture')
     return dict(stopChecks=len(stops),minStopMs=min(stops),maxStopMs=max(stops),

@@ -14,13 +14,18 @@ data class QueueClues internal constructor(
     enum class Signal { ZERO, LOW, PRESENT }
 
     val codes: List<String> get() = (primary + secondary.orEmpty()).distinct()
+    // If either engine found multiple calls we cannot pair them by time. Never resolve
+    // a disagreement with the watch list or discard a leading zero to make numbers agree.
+    val shared: String? get() = sharedReading(primary, secondary)
+    val hasUnresolved: Boolean get() = codes.isNotEmpty() && (codes.size > 1 || shared == null)
     val hint: String get() = when {
         signal == Signal.ZERO -> "没有收到声音。若周围有声，请检查麦克风开关。"
         codes.isEmpty() && signal == Signal.LOW -> "收音很轻。若正在叫号，请靠近广播或移开遮挡。"
         codes.isEmpty() -> "没读清排号，仍可能叫过。请查看叫号屏。"
-        codes.size > 1 -> "读到了不同号码，请看叫号屏核实。"
-        codes.single().first().isDigit() -> "只读到数字，字母无法确认。请看叫号屏。"
-        else -> "这是识别线索，可能听错。请以现场叫号为准。"
+        shared?.firstOrNull()?.isDigit() == true -> "两路只核对到相同数字，字母无法确认。请看叫号屏。"
+        shared != null -> "两路读法相同，仍可能听错。请以现场叫号为准。"
+        codes.size > 1 -> "读到了不同号码，不能确认。请看叫号屏。"
+        else -> "只有一路读到排号，不能确认字母和数字。请看叫号屏。"
     }
 
     fun remainingMs(nowMs: Long): Long = (expiresAtMs - nowMs).coerceIn(0L, LIFETIME_MS)
@@ -28,6 +33,13 @@ data class QueueClues internal constructor(
     companion object {
         const val LIFETIME_MS = 15_000L
         const val WINDOW_MS = 5_000L
+
+        internal fun sharedReading(first: List<String>, second: List<String>?): String? {
+            val a = first.singleOrNull() ?: return null
+            val b = second?.singleOrNull() ?: return null
+            if (a == b) return a
+            return a.filter(Char::isDigit).takeIf { it == b.filter(Char::isDigit) }
+        }
 
         /** Do not paste the prefix of a saved task onto a bare digit sequence. */
         internal fun extract(text: String): List<String> =

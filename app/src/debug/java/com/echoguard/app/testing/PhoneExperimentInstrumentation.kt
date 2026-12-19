@@ -749,6 +749,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                 checks.put(JSONObject().put("source", source).put("elapsedMs", elapsed)
                     .put("windowMs", reading.windowMs).put("signal", reading.signal.name)
                     .put("main", JSONArray(reading.primary)).put("aux", JSONArray(reading.secondary.orEmpty()))
+                    .put("shared", reading.shared.orEmpty()).put("details", reading.hasUnresolved)
                     .put("auxUsed", reading.secondary != null).put("noSideEffects", true))
             } finally {
                 pcm.fill(0)
