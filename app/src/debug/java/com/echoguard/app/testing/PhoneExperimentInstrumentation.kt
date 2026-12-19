@@ -98,6 +98,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
     private var strictQueue = true
     private var letterReview = false
     private var mode = "offline"
+    private var micConsent = false
     private var suite = "cases"
     private var first = 0
     private var count = 49
@@ -121,6 +122,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         strictQueue = args?.getString("strictQueue") != "false"
         letterReview = args?.getString("letterReview") == "true"
         mode = args?.getString("mode") ?: "offline"
+        micConsent = args?.getString("micConsent") == "true"
         suite = args?.getString("suite") ?: "cases"
         first = args?.getString("first")?.toIntOrNull() ?: 0
         count = args?.getString("count")?.toIntOrNull() ?: 49
@@ -142,6 +144,11 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         val output = Bundle()
         var success = false
         try {
+            if (mode in setOf("nearfield", "quiet_wait", "locked_service")) {
+                check(micConsent && targetContext.packageName == "com.echoguard.app.experiment") {
+                    "Microphone tests require an isolated experimental build and explicit consent"
+                }
+            }
             while (targetContext.applicationContext == null && now() - startElapsed < 15_000) {
                 Thread.sleep(50)
             }
@@ -462,6 +469,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
         apply(engine.flushRealtimeSession(tasks), pcm.size.toLong(), true, false, false)
 
         val startReview = now()
+        val deadline = startReview + 6_000L
         var path = "none"
         var outcome = if (high + cues > 0) "AUTO" else if (low > 0) "REVIEW" else "MISS"
         item.put("stream", outcome)
@@ -475,21 +483,27 @@ class PhoneExperimentInstrumentation : Instrumentation() {
             if (dMatch != null) {
                 path = "dialect"
                 matchedKeywords.add(dMatch.task.keyword)
-            } else if (now() - startReview < 6000) {
+            } else if (now() < deadline) {
                 val review = NoiseReviewPipeline.run(primary, speech, tasks, nowMs,
                     engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives, engine::transcribeQueueCall,
-                    strictQueue = strictQueue, dialectText = txt, letterReview = letterReview, retryDecoder = dialect::transcribe)
+                    strictQueue = strictQueue, dialectText = txt, letterReview = letterReview,
+                    retryDecoder = dialect::transcribe, mayContinue = { now() <= deadline })
                 if (review.match != null) {
                     path = review.path
                     matchedKeywords.add(review.match.task.keyword)
                 }
             }
-            if (now() - startReview > 6000) path = "timeout"
-            if (path != "none" && path != "timeout") outcome = "REVIEW"
             if (!isMic) speech.fill(0)
         }
 
         val stop = now()
+        // The same instant governs the exported duration and the outcome, including late native calls.
+        if (outcome == "MISS" && stop > deadline) {
+            path = "timeout"
+            matchedKeywords.clear()
+        } else if (path != "none") {
+            outcome = "REVIEW"
+        }
         if (includePrimary) item.put("primary", primary)
         item.put("decision", outcome)
             .put("path", path)

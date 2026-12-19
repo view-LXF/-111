@@ -20,7 +20,7 @@ ATTRS = ('decision','stream','path','capture_ms','input_type','max_dbfs','floor_
 
 
 def config(strict):
-    return dict(mode='nearfield',targets='A38',first='0',count='5',
+    return dict(mode='nearfield',micConsent='true',targets='A38',first='0',count='5',
                 strictQueue=str(strict).lower(),letterReview='false')
 
 

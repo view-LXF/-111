@@ -146,6 +146,12 @@ def validate_result(inst_args: dict[str, str], events: list[dict], status: str, 
             raise RuntimeError("Android letter review does not match command")
 
 
+def require_capture_consent(package: str, inst_args: dict[str, str]) -> None:
+    if inst_args['mode'] in ('nearfield', 'quiet_wait', 'locked_service'):
+        if package != 'com.echoguard.app.experiment' or inst_args.get('micConsent') != 'true':
+            raise ValueError('Microphone tests require an isolated experimental build and explicit consent')
+
+
 def run_instrument(
     adb: str,
     transport: str | None,
@@ -156,6 +162,7 @@ def run_instrument(
     scale: float = 1.0,
     lock_screen: bool = False,
 ) -> None:
+    require_capture_consent(package, inst_args)
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
         prior = output.with_name(output.name + "." + str(time.time_ns()) + ".bak")
@@ -274,7 +281,12 @@ def main() -> None:
     p_lock.add_argument("--scale", type=float, default=1.0)
     p_lock.add_argument("--output", type=Path, required=True)
 
+    for capture in (p_mic, p_quiet, p_lock):
+        capture.add_argument('--consent', action='store_true', required=True,
+                             help='Confirm permission for this microphone test from everyone present')
     args = parser.parse_args()
+    if getattr(args, 'consent', False) and args.package != 'com.echoguard.app.experiment':
+        parser.error('Use --package com.echoguard.app.experiment for microphone tests')
     if args.serial:
         args.transport = "serial:" + args.serial
     if args.command == "offline" and (args.first < 0 or args.count < 1):
@@ -305,7 +317,7 @@ def main() -> None:
             args.transport,
             args.package,
             args.output,
-            {"mode": "nearfield", "targets": args.targets, "first": "0", "count": str(len(clip_paths)),
+            {"mode": "nearfield", "micConsent": "true", "targets": args.targets, "first": "0", "count": str(len(clip_paths)),
              "strictQueue": str(args.strict_queue=="on").lower(), "letterReview": "false"},
             clips=clip_paths,
             scale=args.scale,
@@ -326,7 +338,8 @@ def main() -> None:
     elif args.command == "quiet-wait":
         if args.package != "com.echoguard.app.experiment":
             parser.error("Use an empty .experiment installation with microphone and notification permissions")
-        run_instrument(args.adb, args.transport, args.package, args.output, {"mode": "quiet_wait", "count": "5"})
+        run_instrument(args.adb, args.transport, args.package, args.output,
+                       {"mode": "quiet_wait", "micConsent": "true", "count": "5"})
     elif args.command == "locked-service":
         clip_paths = [clips_dir / f"{name}.wav" for name in args.clips]
         for p in clip_paths:
@@ -336,7 +349,8 @@ def main() -> None:
             args.transport,
             args.package,
             args.output,
-            {"mode": "locked_service", "durationSec": str(args.duration), "schedule": args.schedule, "count": str(len(clip_paths))},
+            {"mode": "locked_service", "micConsent": "true", "durationSec": str(args.duration),
+             "schedule": args.schedule, "count": str(len(clip_paths))},
             clips=clip_paths,
             scale=args.scale,
             lock_screen=True,

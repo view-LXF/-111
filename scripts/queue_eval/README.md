@@ -100,3 +100,5 @@ python -X utf8 scripts/queue_eval/android_score.py --folder field-data/paired --
 请先把 $serial 设为获准用于测试的设备标识。ADB 不在 PATH 时为 Python 脚本补 --adb 参数。内置样本不需麦克风权限。打包音频在 app/build 下，执行 clean 后需重新准备。安装实验版前确认已有同名包及签名是否适合更新。保留每轮的独立目录与校验值，设备、版本或 APK 改变后换新目录。实测参照版为 9d5f64d，当前工程含后续改动，重新跑得到的是新版数据。
 
 外放另需知情同意和临时授予实验版麦克风权限，收尾时撤权并核验。详见[外放流程](../../docs/experiments/android-pairs/AIR.md)。不要公开原始设备日志或参与者的可识别信息。无实测数据时可阅读方案，不能把空表或软件测试样例写成试用结论。
+
+直接调用 `run-phone-experiments.py` 的 nearfield、quiet-wait、locked-service 时，也需要指定 `--package com.echoguard.app.experiment` 并在子命令后确认 `--consent`。只在所有相关人员已同意本次收音后确认。参数不负责授予权限。文件复测走 offline，不需要也不应临时授权。

@@ -153,6 +153,20 @@ class PairValidation(unittest.TestCase):
         self.assertEqual(sum(x.size for x in rows),648)
         self.assertEqual(sum(x.size for x in runner.schedule('development')),338)
 
+    def test_live_commands_fail_before_writing_or_touching_adb(self):
+        for mode in ('nearfield', 'quiet_wait', 'locked_service'):
+            for pkg, consent in ((runner.PACKAGE, 'false'), ('com.echoguard.app.pixel', 'true')):
+                with self.subTest(mode=mode, pkg=pkg):
+                    out = self.folder/'would-be-live.jsonl'
+                    with self.assertRaisesRegex(ValueError, 'consent'):
+                        runner.phone.run_instrument('must-not-run', None, pkg, out,
+                                                    dict(mode=mode, micConsent=consent))
+                    self.assertFalse(out.exists())
+        with self.assertRaisesRegex(ValueError, 'Permission'):
+            air.run(air.argparse.Namespace(consent=False))
+        runner.phone.require_capture_consent(runner.PACKAGE, air.config(True))
+        runner.phone.require_capture_consent(runner.PACKAGE, dict(mode='offline'))
+
 
 if __name__=='__main__':
     unittest.main()
