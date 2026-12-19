@@ -1,14 +1,14 @@
-"""Build an offline, inspectable smartphone report and two UTF-8 CSV files from reviewed evidence."""
+"""Build both offline phone reports and six UTF-8 CSV files from reviewed evidence."""
 import argparse
-import csv
 import json
 from pathlib import Path
-from report import DATA, read, check, indexed
+from report import DATA, read, check, indexed, dump_csv
 import android_score
 import nearfield
 import platforms
 import emulator
 import paired_robustness
+import repeat_report
 
 HERE = Path(__file__).resolve().parent
 BASE = DATA.parent
@@ -32,16 +32,6 @@ MATERIALS = {
     '提交与复现指南.md': ('提交与复现指南','哪些材料要分开，怎样本地检查'),
 }
 BUNDLE = [*MATERIALS, *['参赛文档/'+d+'.docx' for d in DOCS]]
-
-
-def dump_csv(dest,rows):
-    with dest.open('w',encoding='utf-8-sig',newline='') as stream:
-        out=csv.DictWriter(stream,fieldnames=list(rows[0]))
-        out.writeheader()
-        for row in rows:
-            check(all(not isinstance(v,str) or not v.startswith(('=','+','-','@','\t','\r','\n'))
-                      for v in row.values()), 'Invalid CSV cell')
-            out.writerow(row)
 
 
 def gather():
@@ -92,6 +82,7 @@ def main():
     root=a.folder
     root.mkdir(parents=True,exist_ok=True)
     info=gather()
+    repeat_report.render(root, repeat_report.gather(BASE/'android-repeat'))
     dump_csv(root/'真机324对.csv',info['pairs'])
     dump_csv(root/'外放20次.csv',info['air'])
     if a.distribution and a.check_files:

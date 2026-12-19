@@ -12,7 +12,16 @@ python -X utf8 scripts/queue_eval/report.py --output build/desktop.html
 python -X utf8 scripts/queue_eval/field_report.py --folder build/mobile
 ~~~
 
-第一行只用程序构造的测试数据检查校验器。第二行核对样本摘要与关联、Android 配对、20 次外放以及公开朗读库的逐条计数。第三行在相同 324 个输入上对照手机流式路径和 Windows 整句路径，按号码汇总。第四行生成可离线查看的桌面报告。最后一行生成手机版实测页和两张 CSV 表。若有源码整包的冻结合成音频，加上参数 --dev benchmark-audio --challenge benchmark-audio/clean 可试听原声，带背景的样本播放同一条无混音原句。
+第一行使用程序构造的样例和已有公开数据检查校验器。第二行核对样本摘要与关联、两轮 Android 文件配对、首轮外放、开发集去重、反向复验、资源计数以及公开朗读库的逐条计数。第三行在相同 324 个输入上对照首轮手机流式路径和 Windows 整句路径。第四行生成桌面报告。若有源码整包的冻结合成音频，给第四行加上参数 `--dev benchmark-audio --challenge benchmark-audio/clean` 可试听原声，带背景的样本播放同一条无混音原句。
+
+最后一行生成首轮、复测两份离线页面和 6 份 CSV。打开 `build/mobile/从这里开始.html`，从首轮结果跳转到复测。仅查看第二轮的 4 张表时，可以单独运行以下命令，再打开 `build/mobile/真机复测.html`。
+
+~~~powershell
+python -X utf8 scripts/queue_eval/phone_repeat.py --verify
+python -X utf8 scripts/queue_eval/repeat_report.py --folder build/mobile
+~~~
+
+`phone_repeat.py` 只校验已登记的第二轮文件实验。它按清单和 WAV 摘要校对同一输入，重算版本差异、分组、重抽、重复记录和进程开销。第二轮没有外放，页面仅引用并复核首轮外放的设备、APK、音频、顺序、测量和汇总。主测 CSV 的 previous 列指首轮，反向 CSV 的 previous 列指同版主测。合成原句来自清单。
 
 ## 二、用生产规则重新判定合成样本
 
@@ -33,6 +42,7 @@ python -X utf8 scripts/queue_eval/verify_all.py --kotlin
 | 改完窗口和 D 的歧义后还能否复现 | [576 条新合成组](../../docs/experiments/roles/PROTOCOL.md) | score.py、delivery.py |
 | 旁人念数字会不会触发 | [480 段公开朗读](../../docs/experiments/ordinary-speech/README.md) | ordinary.py verify，只复算去标识结果 |
 | 一台真机处理相同录音会怎样 | [Android 对照](../../docs/experiments/android-pairs/PROTOCOL.md) | android_score.py、platforms.py |
+| 换版或交换开关次序，判定是否变化 | [第二轮真机复测](../../docs/experiments/android-repeat/README.md) | phone_repeat.py、repeat_report.py |
 | 某个号码是否决定了结果 | [36 个号码敏感性分析](../../docs/experiments/paired-robustness/README.md) | paired_robustness.py --verify，按音色分层、整组重抽和逐一剔除 |
 | 按晚了，或一次有两个排号怎么办 | [读号窗口](../../docs/experiments/recall/README.md) | recall.py、shared_display.py、back_to_back.py |
 | 能否停麦、隔离旧通知、清除回放 | [模拟器回归](../../docs/experiments/emulator/README.md) | emulator.py |
@@ -40,7 +50,7 @@ python -X utf8 scripts/queue_eval/verify_all.py --kotlin
 
 不同清单使用不同目的、样本结构和版本。注意区分自动提醒、提醒本人核对、无提示。不要把多个版本、相同原句的衍生录音或同一输入上的多次任务判定合并成独立真人样本。
 
-验算单独保留原规则、冻结严格规则、1f86a5f 的发出前检查和新版语境判断。本次手机结果只对应 9d5f64d。检查器还会从 25 份固定解码记录重新计算输入电平对照。用以下命令可单独比较最新语境判断与 1f86a5f。
+验算单独保留原规则、冻结严格规则、1f86a5f 的发出前检查和新版语境判断。两轮手机实验分别对应 9d5f64d 和 8f00cdd。检查器还会从 25 份固定解码记录重新计算输入电平对照。用以下命令可单独比较最新语境判断与 1f86a5f。
 
 ~~~powershell
 python -X utf8 scripts/queue_eval/delivery.py --current --output build/current.json
@@ -85,19 +95,25 @@ python -X utf8 scripts/queue_eval/recall_window.py --holdout data/holdout --ordi
 
 ## 四、重新跑手机
 
-真机负责流式测试，桌面端的解码结果不会送入手机。先准备好第三节的 324 个文件。以下命令只操作独立实验版。普通演示版不需要这些音频，也不需要实验参数。
+真机负责流式测试，桌面端的解码结果不会送入手机。先准备好第三节的 324 个文件。重跑完整流程还需把 113 和 56 个开发文件放在 benchmark-audio，其摘要须与两份清单匹配。只跑主测时可省略两行开发音频准备以及 development、reverse 两个阶段。以下命令只操作独立实验版。普通演示版不需要这些音频，也不需要实验参数。
 
 ~~~powershell
 python -X utf8 scripts/queue_eval/android_assets.py --suite holdout --corpus data/holdout
+python -X utf8 scripts/queue_eval/android_assets.py --suite legacy --corpus benchmark-audio
+python -X utf8 scripts/queue_eval/android_assets.py --suite extra --corpus benchmark-audio
 .\gradlew.bat -PnationalInstall=true -PexperimentAssets=true :app:assembleDebug
 $apk="app/build/outputs/apk/debug/app-arm64-v8a-debug.apk"
 adb -s $serial install -r $apk
 python -X utf8 scripts/queue_eval/paired_phone.py --stage smoke --serial $serial --apk $apk --folder field-data/paired
 python -X utf8 scripts/queue_eval/paired_phone.py --stage holdout --serial $serial --apk $apk --folder field-data/paired
 python -X utf8 scripts/queue_eval/android_score.py --folder field-data/paired --output field-data/paired.json
+python -X utf8 scripts/queue_eval/paired_phone.py --stage development --serial $serial --apk $apk --folder field-data/paired
+python -X utf8 scripts/queue_eval/android_score.py --stage development --folder field-data/paired --output field-data/development.json
+python -X utf8 scripts/queue_eval/paired_phone.py --stage reverse --serial $serial --apk $apk --folder field-data/paired
+python -X utf8 scripts/queue_eval/android_score.py --stage reverse --folder field-data/paired --output field-data/reverse.json
 ~~~
 
-请先把 $serial 设为获准用于测试的设备标识。ADB 不在 PATH 时为 Python 脚本补 --adb 参数。内置样本不需麦克风权限。打包音频在 app/build 下，执行 clean 后需重新准备。安装实验版前确认已有同名包及签名是否适合更新。保留每轮的独立目录与校验值，设备、版本或 APK 改变后换新目录。实测参照版为 9d5f64d，当前工程含后续改动，重新跑得到的是新版数据。
+请先把 $serial 设为获准用于测试的设备标识。ADB 不在 PATH 时为 Python 脚本补 --adb 参数。内置样本不需麦克风权限。打包音频在 app/build 下，执行 clean 后需重新准备。安装实验版前确认已有同名包及签名是否适合更新。保留每轮的独立目录与校验值，设备、版本或 APK 改变后换新目录。当前工程含后续改动，重新跑得到的是新版数据，使用上述 android_score.py 分阶段导出。不要将新的 APK 摘要替换到历史方案。
 
 外放另需知情同意和临时授予实验版麦克风权限，收尾时撤权并核验。详见[外放流程](../../docs/experiments/android-pairs/AIR.md)。不要公开原始设备日志或参与者的可识别信息。无实测数据时可阅读方案，不能把空表或软件测试样例写成试用结论。
 

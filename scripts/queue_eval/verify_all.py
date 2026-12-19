@@ -8,6 +8,7 @@ from report import ROOT, RUNS, check, read, load_all, indexed, digest
 import ordinary
 import android_score
 import nearfield
+import repeat_report
 import platforms
 import window_probe
 import emulator
@@ -51,6 +52,8 @@ def read_checks():
     nearfield.audit(air)
     check(air['device']==offline['device'], 'Different Android build or device')
     print('PASS  speaker order, source files, recorded levels and group totals', flush=True)
+    repeat_report.gather(DATA/'android-repeat')
+    print('PASS  second phone build, paired transitions and process readings (offline files only)', flush=True)
 
     run([sys.executable,'-B','-X','utf8',HERE/'paired_robustness.py','--verify'],cwd=ROOT,check=True)
     emulator.audit(read(DATA/'emulator/results.json'))

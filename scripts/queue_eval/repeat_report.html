@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>听界 · 真机复测与逐条对照</title>
+<style>
+:root {
+  --ink:#113432; --green:#036e5f; --muted:#506863; --line:#d5e0da;
+  --orange:#a04219; --cream:#fbf2e7; --paper:#f2f6f2; --mint:#ddf5ea;
+}
+* { box-sizing:border-box }
+html { scroll-padding-top:16px }
+body {
+  margin:0 auto; width:min(1152px,92%); font:15px/1.68 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;
+  color:var(--ink); background:var(--paper); font-variant-numeric:tabular-nums;
+}
+a { color:var(--green); text-underline-offset:4px }
+h1,h2,h3,p { margin:0 }
+h1,h2,h3 { line-height:1.35; text-wrap:balance }
+h1 { font-size:clamp(34px,4.1vw,56px); letter-spacing:-.03em }
+h2 { font-size:clamp(23px,2.25vw,30px); margin:4px 0 16px }
+h3 { font-size:18px }
+small,.note { font-size:13px; color:var(--muted) }
+code,.id { font:13px/1.6 Consolas,monospace; overflow-wrap:anywhere }
+button,input,select {
+  font:inherit; font-size:14px; padding:9px 12px; min-height:43px; max-width:100%;
+  color:var(--ink); border:1px solid #bdcec5; border-radius:9px; background:white;
+}
+a,button,select { touch-action:manipulation }
+button,select,summary { cursor:pointer }
+button:hover:enabled,select:hover { background:#edf8f3; border-color:var(--green) }
+button:disabled { opacity:.48; cursor:default }
+button[aria-pressed=true],button[aria-pressed=true]:hover { color:white; background:var(--ink); border-color:var(--ink) }
+:focus-visible { outline:3px solid #f2943c; outline-offset:3px }
+.flex,header,nav,.logo,.label,.cell,.pager { display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+header,.label,.pager { justify-content:space-between }
+header { padding:20px 0 }
+header a { font-weight:700; text-decoration:none }
+.logo { font-size:22px; color:var(--ink); gap:12px }
+.logo svg { width:39px; height:39px }
+.logo small { font-weight:400; padding-left:13px; border-left:1px solid #b8cbc3; font-size:14px }
+nav { font-size:14px; gap:22px }
+nav a:hover { text-decoration:underline }
+.hero { background:#103835; color:white; display:grid; grid-template-columns:1fr 1.05fr;
+  align-items:center; gap:36px; padding:clamp(22px,4vw,51px); border-radius:24px }
+.hero p { color:#d5eae1; margin:18px auto 22px; font-size:16px; max-width:36em }
+.hero h1 span,.hero .over { color:#a8ebcd }
+.over { display:block; color:var(--green); font-size:13px; font-weight:bold; letter-spacing:1.4px; margin-bottom:7px }
+.hero .over { margin-bottom:17px }
+.cta { display:inline-block; padding:11px 16px; font-size:14px; background:#b5f1d1;
+  color:#0d3b30; border-radius:9px; font-weight:bold; text-decoration:none }
+.alt { background:transparent; color:#e2f5ec; border:1px solid #7eaea0 }
+.chart { border-radius:16px; color:var(--ink); background:#fafdf8; padding:22px 26px }
+.chart .label { font-size:16px; font-weight:700 }
+.label .count { font:bold clamp(25px,2.6vw,38px)/1.2 Arial,sans-serif; letter-spacing:-.6px }
+.green { color:var(--green) }
+.rust { color:var(--orange) }
+.bar { display:grid; grid-template-columns:26px minmax(32px,1fr) 122px; gap:12px; align-items:center;
+  font-size:13px; margin-top:10px }
+.bar b { text-align:right; font-size:13px }
+.track { display:flex; height:16px; background:#e4ebe6; border-radius:4px; overflow:hidden }
+.track i { background:var(--green) }
+.track i+i { background:#77cfaf }
+.neg .track i { background:#a5401a }
+.neg .track i+i { background:#f2a574 }
+.chart .neg { margin-top:19px; padding-top:18px; border-top:1px solid var(--line) }
+.chart .note { margin-top:15px }
+.meta { color:var(--muted); font-size:13px; padding:14px 4px 0; justify-content:space-between }
+.box { background:white; padding:clamp(18px,2.55vw,31px); border:1px solid var(--line); border-radius:17px; min-width:0 }
+section { margin-top:47px }
+.grid,.pair,.three,.air-grid { display:grid; gap:18px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.three { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.three h3,.grid h3,.pair h3 { margin-bottom:9px }
+.three strong { display:block; font-size:24px; margin:7px 0; line-height:1.32 }
+.three .box { padding:21px 23px }
+.three button { margin-top:14px }
+.box .note { margin-top:12px }
+.compact .note { margin-top:5px }
+.box+.boxblock,.grid+.box,.top { margin-top:18px }
+.scroll { overflow:auto }
+table { border-collapse:collapse; text-align:left; width:100%; font-size:14px }
+th,td { border-bottom:1px solid var(--line); padding:11px 9px; white-space:nowrap }
+th { color:var(--muted); font-size:13px }
+th:first-child,td:first-child { padding-left:0 }
+tbody tr:last-child td { border:0 }
+td span { font-size:12px; color:var(--muted) }
+.filters { margin-bottom:13px; display:flex; flex-wrap:wrap; gap:12px }
+.filters label { display:grid; gap:4px; font-size:13px; color:var(--muted); min-width:0 }
+.filters label:first-child { flex:1 0 165px }
+.filters select { min-width:134px }
+.pager { padding:10px 0 15px; border-top:1px solid var(--line); font-size:14px }
+#hits { min-width:0 }
+#hits button { width:100%; border:1px solid transparent; border-bottom:1px solid var(--line);
+ display:grid; align-items:center; grid-template-columns:64px 1fr auto; gap:6px; min-height:58px; text-align:left;
+ border-radius:7px; margin-bottom:3px; padding:9px }
+#hits button[aria-current=true] { border-color:#488b78; background:#e1f4eb }
+#hits b { font:bold 17px Arial,sans-serif }
+#hits em { font-style:normal; font-size:13px }
+#detail { min-width:0; background:#f1f6f2; border-radius:14px; padding:20px; align-self:start }
+#detail h3 { font-size:20px; line-height:1.58; margin:12px 0 5px }
+#detail table { margin-top:10px }
+#detail td,#detail th { font-size:13px; padding:8px 5px }
+#detail td:first-child,#detail th:first-child { padding-left:0 }
+#detail .id { margin-top:13px }
+#detail a { font-size:13px }
+#detail .hash { font-size:12px; color:var(--muted) }
+.warning { background:var(--cream); padding:15px 19px; border-radius:11px; color:#78381b; font-size:14px }
+.status-ok,.status-bad { padding:4px 8px; border-radius:6px; font-size:13px; font-weight:bold }
+.status-ok { color:#05604d; background:var(--mint) }
+.status-bad { color:#8f3712; background:#fff0de }
+.air-grid { grid-template-columns:1.3fr 1fr; gap:28px; align-items:start }
+.air-side { background:#f2f6f2; padding:17px; border-radius:11px }
+.air-side h3 { margin-bottom:7px }
+details { border-top:1px solid var(--line); margin-top:17px; padding-top:13px }
+summary { color:var(--green); font-weight:700; font-size:14px }
+#exports { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+#exports a { padding:12px 16px; background:white; border:1px solid var(--line); border-radius:11px;
+  text-decoration:none; font-size:14px; font-weight:700; display:flex; justify-content:space-between; gap:6px }
+#exports a:hover { border-color:var(--green) }
+footer { margin:34px auto; padding:19px 0; border-top:1px solid var(--line) }
+@media (max-width:1000px) {
+  .hero { gap:25px; padding:28px } .grid { grid-template-columns:1fr }
+  .pair { grid-template-columns:1fr 1.15fr; gap:14px }
+  #detail { padding:15px } #hits button { grid-template-columns:54px 1fr auto; font-size:13px }
+}
+@media (max-width:870px) {
+  .hero,.three,.pair,.air-grid { grid-template-columns:1fr }
+  .hero p { margin-left:0 } .three { gap:12px }
+  .three .box { padding:20px } .three strong { font-size:22px; display:inline-block; margin:0 10px 8px 0 }
+  nav { gap:15px } #exports { grid-template-columns:1fr 1fr }
+  .pair { display:flex; flex-direction:column-reverse }
+}
+@media (max-width:570px) {
+  body { width:93%; font-size:14px } header { padding:15px 3px }
+  nav { font-size:13px; justify-content:space-between; gap:10px; width:100% }
+  .hero { padding:22px 16px 16px; border-radius:16px; gap:21px }
+  .hero p { font-size:14px; margin:13px 0 17px } .hero .over { margin-bottom:10px }
+  .hero h1 { font-size:clamp(29px,8.4vw,38px) }
+  .chart { padding:16px 13px; border-radius:12px } .chart .label { font-size:14px }
+  .bar { grid-template-columns:20px 1fr 109px; gap:6px } .bar b,.bar { font-size:12px }
+  .chart .neg { margin-top:13px; padding-top:13px }
+  .box { padding:16px 13px } section { margin-top:33px }
+  #exports { grid-template-columns:1fr } .filters { display:grid; grid-template-columns:1fr 1fr; gap:9px }
+  .filters input,.filters select { min-width:0; width:100%; padding:9px; font-size:16px }
+  .filters label:first-child { grid-column:1/-1 }
+  .pager .flex { justify-content:space-between; width:100% }
+  #detail { padding:14px 12px; width:100% } #hits button { grid-template-columns:48px 1fr auto; padding:8px 4px }
+  #hits button,#hits em { font-size:12px }
+  #hits b { font-size:15px } .pair { gap:9px }
+  th,td { padding:9px 6px; font-size:13px } th { font-size:12px }
+  .meta { gap:3px } .meta span { width:100% }
+}
+@media print {
+  body { width:100%; background:white; font-size:11pt }
+  .hero,.box,.chart,.track,.status-ok,.status-bad { print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .hero { grid-template-columns:1fr 1fr; padding:22px }
+  .three { grid-template-columns:repeat(3,1fr) }
+  nav,.cta,button,#cases,#download,footer { display:none!important }
+  .box,.hero,h2 { break-inside:avoid } h2 { break-after:avoid } section { margin-top:20px }
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <a class="logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#006b5f"/><path d="M8 18v4m6-10v16m6-21v26m6-20v14m6-10v6" stroke="#c7f5d4" stroke-width="3.3" stroke-linecap="round"/></svg>听界<small>真机复测</small></a>
+  <nav aria-label="报告章节">
+    <a href="#cases">查样本</a><a href="#slices">分组</a><a href="#air">上轮外放</a>
+    <a href="#method">复验</a><a href="#download">下载表格</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <div>
+      <span class="over">01　/　同一部手机 · 324 对输入</span>
+      <h1>叫到我的号码时，<br><span>手机会提醒吗？</span></h1>
+      <p id="intro"></p>
+      <div class="flex"><a class="cta" href="#cases">核对逐条结果 ↓</a><a class="cta alt" href="#air">上轮外放记录</a></div>
+    </div>
+    <div class="chart">
+      <div id="chart"></div>
+      <div class="note">深色为自动，浅色为请本人核对。两者合计为有提示。灰色为没有提示。</div>
+    </div>
+  </div>
+  <div class="meta flex">
+    <span id="build"></span>
+    <span>36 个排号 · 108 个合成原句 · 3 种声音条件 · 不接入麦克风</span>
+  </div>
+  <div class="three top" id="insights"></div>
+  <section id="cases">
+    <span class="over">02　/　逐条查证</span>
+    <h2>哪些叫号补回了，哪些又漏掉了？</h2>
+    <div class="box">
+      <div class="flex" style="margin-bottom:17px">
+        <b>看四个例子</b>
+        <button data-example="v1_13_window_pstation">42 号窗口</button>
+        <button data-example="v2_04_positive_quiet">漏掉 D74</button>
+        <button data-example="v2_09_positive_pstation">A406 提醒降级</button>
+        <button data-example="v2_14_positive_pcafe">96 号的版本差异</button>
+      </div>
+      <div class="filters">
+        <label>查找号码、合成原句或编号<input type="search" id="query" placeholder="例如 A73、窗口" autocomplete="off"></label>
+        <label>结果<select id="filter">
+          <option value="all">全部结果</option><option value="added">补回的真叫号</option>
+          <option value="lost">新增的漏号</option><option value="miss">开启时漏号</option>
+          <option value="removed">拦下的误提示</option><option value="false">开启时误提示</option>
+          <option value="changed">两版判定变化</option><option value="path">两版仅路径变化</option>
+          <option value="strictChanged">两版开时判定变化</option><option value="offChanged">两版关时判定变化</option>
+          <option value="timeout">本轮任一超时</option><option value="cue">仅先导唤醒</option>
+          <option value="reverse">另有反向复验</option>
+        </select></label>
+        <label>声音条件<select id="scene"><option value="">全部条件</option></select></label>
+        <label>类型<select id="kind"><option value="">全部类型</option></select></label>
+        <label>号码格式<select id="format"><option value="">全部格式</option></select></label>
+      </div>
+      <div class="pager">
+        <b id="match" role="status"></b>
+        <div class="flex">
+          <button id="reset">重置</button><button id="prev">上一页</button>
+          <span id="page" class="note"></span><button id="next">下一页</button>
+        </div>
+      </div>
+      <div class="pair">
+        <div id="hits" aria-label="已筛选的主测文件"></div>
+        <article id="detail" tabindex="-1" aria-live="polite"></article>
+      </div>
+      <p class="note">每行从左到右为严格核对关 → 开。合成原句取自预先编制的清单。只展示本地计算的耗时。版本比较固定同一 WAV 和同一设置，实验版 9d5f64d 为上轮，8f00cdd 为本轮。</p>
+    </div>
+  </section>
+  <section id="slices">
+    <span class="over">03　/　听见与误听</span>
+    <h2>换个环境或号码，结论还成立吗？</h2>
+    <div class="grid">
+      <div class="box"><h3>按声音条件</h3><div id="scenes"></div>
+        <p class="note">食堂和车站使用预先混入的录音。标注的是信噪比。每格按关闭 → 开启列出次数和分母。</p></div>
+      <div class="box"><h3>按号码格式</h3><div id="formats"></div>
+        <p class="note">事后分组。16 个字母加两位数字的排号都先关，12 个纯数字排号都先开。顺序和格式有重叠。</p></div>
+    </div>
+    <div class="box compact">
+      <h3>逐个目标号复核</h3><p id="clusters"></p>
+      <details><summary>按音色和号码整组重采样</summary><div id="sensitivity"></div>
+        <p class="note">每种音色从各自的 18 个排号中有放回地抽 18 个。每次连同该号全部 9 条输入，保留配对。表中给出 50,000 次重采样差值的 2.5% 和 97.5% 分位数。仅反映这批号码如何影响结果，不能外推到人群。</p>
+      </details>
+    </div>
+  </section>
+  <section id="air">
+    <span class="over">04　/　仅供对照 · 上轮实验版 9d5f64d</span>
+    <h2>上轮 A38 外放的 20 次真实收音</h2>
+    <div class="box">
+      <p class="warning"><strong>本轮未进行外放。</strong>手机麦克风权限保持关闭。以下数据全部来自上轮，不能代表本轮版本的实际收音表现。</p>
+      <div class="air-grid top">
+        <div><div id="airMap"></div>
+          <p class="note">列按实际的关、开、开、关四组排列。后两组按相反顺序播放。绿色为有目标时给出提示或干扰时保持安静。橙色为漏号或误提示。</p>
+        </div>
+        <div class="air-side" aria-live="polite" id="airStats"></div>
+      </div>
+      <p class="note top">上轮使用 5 段合成音，各播 4 次，每次收音 7 秒。播放位置和周围声音可能变化。与内置文件分开统计。没有保存现场录音或转写。</p>
+      <details><summary>查实际播放顺序、收音电平和复核耗时</summary><div id="airTable"></div></details>
+    </div>
+  </section>
+  <section id="method">
+    <span class="over">05　/　复验和边界</span>
+    <h2>再跑一遍，哪些结果发生变化？</h2>
+    <div class="grid">
+      <div class="box"><h3>固定设置，比较两版</h3><div id="versions"></div><p id="changeNote" class="note"></p></div>
+      <div class="box"><h3>同版换顺序，再测 54 对</h3><div id="order"></div>
+        <p id="orderNote" class="note"></p>
+        <button class="top" data-filter="reverse">查看这 54 对</button></div>
+    </div>
+    <div class="box">
+      <h3>开发集 169 对，按来源分开看</h3><div id="dev"></div>
+      <p id="duplicates" class="note"></p>
+      <details><summary>查看相同 WAV 对应的清单编号</summary>
+        <div id="sameAudio"></div>
+        <p class="note">比较对象是本轮加载的 WAV 文件。相同文件上的不同清单标签不能证明两种信噪条件，也不能据此反推早年实验是否在运行时混音。</p>
+      </details>
+      <details><summary>按来源核对超时，以及两边都按时完成的结果</summary>
+        <div id="lateGrid"></div>
+        <p class="note">超时都作为无提示保留。在干扰上遇到超时，只能确认没有给出提示。无法推断延长计算时间会怎样。</p>
+        <h3 class="top">两边都按时完成的文件</h3>
+        <div id="timely"></div>
+        <p class="note">这张表是看到超时后的补充分析。任一设置超时，整对文件都从这张表移除。剩下的文件可能更容易识别，主表仍然使用全部文件。</p>
+      </details>
+    </div>
+    <div class="grid top">
+      <div class="box"><h3>主测耗时</h3><div id="speed"></div>
+        <p class="note">每帧处理 50 毫秒输入，直接读文件。流式未命中时进入补充复核，超过 6 秒的结果不采纳。实际计算可能更久。表中未计启动、排队、系统通知或人的反应时间。</p></div>
+      <div class="box"><h3>设备开销</h3><div id="resources"></div>
+        <p class="note">仅统计三组文件试验的 24 次进程运行。PSS 是结束时的内存采样。进程 CPU 时间可累加多个线程。USB 供电下的温度与用时不能换算成续航。</p></div>
+    </div>
+  </section>
+  <section id="download">
+    <span class="over">06　/　离线复核</span>
+    <h2>下载本轮逐条数据</h2>
+    <div id="exports"></div>
+    <p class="note top">CSV 与本页放在同一目录。只含合成样本信息、判定与数值等复核字段。反向表中的 previous 指本轮原顺序，主测表中的 previous 指上轮。原始设备日志和试用记录不随表提供。</p>
+    <p class="note" id="digest"></p>
+  </section>
+</main>
+<footer class="label"><span class="note">听界　/　技术复测 · 实际用户观察与试用反馈尚待收集</span><a href="#top">返回顶部 ↑</a></footer>
+<script type="application/json" id="data">__REPEAT__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('data').textContent);
+const {rows, summary:s, metrics, device, files} = data;
+const {positive:pos, negative:neg} = s.primary;
+const arms = ['baseline','guard'];
+const scenes = {quiet:'原始合成', pcafe:'食堂 8 dB', pstation:'车站 4 dB'};
+const kinds = {positive:'叫对号码', near:'相邻号码', prefix:'不同字母', bare:'少了字母', longer:'更长号码', amount:'数量', window:'窗口编号'};
+const formats = {letter2:'字母＋两位数字',letter3:'字母＋三位数字',digits:'纯数字'};
+const clips = {control_a38:'清晰 A38',a38_noisy:'带噪 A38',control_a380:'长号 A380',control_b38:'异字母 B38',control_38:'纯数字 38'};
+const decisions = {AUTO:'自动', REVIEW:'核对', MISS:'无提示'};
+const paths = {none:'无命中',timeout:'超时',queue_pair:'固定词表',queue_retry:'叫号重试',consensus:'多路一致',denoise:'降噪',dialect:'辅助转写'};
+const reversed = new Map(rows.reverse.map(x=>[x.id,x]));
+function esc(v) {
+  return String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+}
+function table(headers, values) {
+  const row = (arr,tag) => '<tr>'+arr.map(v=>'<'+tag+'>'+v+'</'+tag+'>').join('')+'</tr>';
+  return '<div class="scroll"><table><thead>'+row(headers,'th')+'</thead><tbody>'+
+         values.map(x=>row(x,'td')).join('')+'</tbody></table></div>';
+}
+function signed(n) { return (n>0?'+':'') + n.toFixed(1); }
+function bounds(a) { return a.map(signed).join(' 至 '); }
+function shown(a) { return a.AUTO + a.REVIEW; }
+function vs(a,b) { return a+' → '+b; }
+function rate(g) { return vs(shown(g.baseline),shown(g.guard))+' <span>/ '+g.n+'</span>'; }
+function summarize(items) {
+  return table(['分组','真提示','误提示','真自动'],items.map(([name,g])=>
+    [esc(name),rate(g.positive),rate(g.negative),vs(g.positive.baseline.AUTO,g.positive.guard.AUTO)]));
+}
+function diff(c) {
+  const total = c.changes.length;
+  const verdict = c.changes.filter(x=>x.before!==x.after).length;
+  return {verdict, path:total-verdict};
+}
+function graph(g,truth) {
+  const bar = (x,label) => '<div class="bar"><span>'+label+'</span><div class="track" aria-hidden="true">'+
+    [x.AUTO,x.REVIEW].map(n=>'<i style="width:'+(100*n/g.n)+'%"></i>').join('')+'</div>'+
+    '<b>'+x.AUTO+' 自动 ／ '+x.REVIEW+' 核对</b></div>';
+  return '<div class="'+(truth?'pos':'neg')+'"><div class="label"><span>'+
+    (truth?'真提示':'误提示')+' · '+g.n+' 条</span><span class="count">'+shown(g.baseline)+
+    ' → <span class="'+(truth?'green':'rust')+'">'+shown(g.guard)+'</span></span></div>'+
+    bar(g.baseline,'关')+bar(g.guard,'开')+'</div>';
+}
+$('build').textContent = device.model+'　/　Android API '+device.api+'　/　实验版 '+s.revision;
+$('chart').innerHTML = graph(pos,true)+graph(neg,false);
+$('intro').textContent = '开启严格核对后，108 条真叫号里有 '+shown(pos.guard)+' 条给出提示。其中 '+
+  pos.guard.AUTO+' 条自动提醒，'+pos.guard.REVIEW+' 条需要本人核对，另有 '+pos.guard.MISS+
+  ' 条完全漏掉。这里测的是手机直接读入合成文件。';
+function insight(title,stat,text,label,filter,good) {
+  return '<article class="box"><h3>'+title+'</h3><strong class="'+(good?'green':'rust')+'">'+stat+
+    '</strong><p class="note">'+text+'</p><button data-filter="'+filter+'">'+label+' →</button></article>';
+}
+const dOff=diff(s.changed.baseline), dOn=diff(s.changed.guard);
+$('insights').innerHTML =
+  insight('相同文件，切换开关','补回 '+pos.added.length+' 条 · 漏掉 '+pos.lost.length+' 条',
+    '原本有提示、开启后却没提示的真叫号也计入结果。','查新增漏号','lost',false) +
+  insight('相邻号与其他干扰','拦下 '+neg.lost.length+' 条误提示',
+    '另有 '+neg.added.length+' 条从安静变成误提示。只适用于这批输入。','看拦下的干扰','removed',true) +
+  insight('相同设置，两版比较','关 '+dOff.verdict+' 条 · 开 '+dOn.verdict+' 条',
+    '两版最终判定不同的条数。仅复核路径有变化的另计。','查两版变化','changed',true);
+
+const rules = {
+  all:r=>true,
+  added:r=>r.positive && r.baseline_decision==='MISS' && r.guard_decision!=='MISS',
+  lost:r=>r.positive && r.baseline_decision!=='MISS' && r.guard_decision==='MISS',
+  miss:r=>r.positive && r.guard_decision==='MISS',
+  removed:r=>!r.positive && r.baseline_decision!=='MISS' && r.guard_decision==='MISS',
+  false:r=>!r.positive && r.guard_decision!=='MISS',
+  changed:r=>arms.some(a=>r[a+'_previous_decision']!==r[a+'_decision']),
+  strictChanged:r=>r.guard_previous_decision!==r.guard_decision,
+  offChanged:r=>r.baseline_previous_decision!==r.baseline_decision,
+  path:r=>!rules.changed(r) && arms.some(a=>r[a+'_previous_path']!==r[a+'_path']),
+  timeout:r=>arms.some(a=>r[a+'_path']==='timeout'),
+  cue:r=>arms.some(a=>cueOnly(r,a)),
+  reverse:r=>reversed.has(r.id)
+};
+function cueOnly(r,a) {
+  return r[a+'_cues']>0 && r[a+'_high']===0 && r[a+'_review']===0;
+}
+function format(r) {
+  return /^\d+$/.test(r.target)?'digits':(r.target.length===3?'letter2':'letter3');
+}
+function route(r,key) {
+  if(r[key+'stream']!=='MISS') return '流式命中';
+  return esc(paths[r[key+'path']] || r[key+'path']);
+}
+function showDetail(r) {
+  if (!r) {
+    $('detail').textContent='未找到匹配项。可以减少条件或点重置。';
+    return;
+  }
+  for(const button of $('hits').children) button.setAttribute('aria-current',String(+button.dataset.i===r.i));
+  const results=[];
+  function add(row,name,previous) {
+    arms.forEach((a,index)=>{
+      const key = a+(previous?'_previous_':'_');
+      results.push([name+' · '+(index?'开':'关'),decisions[row[key+'decision']],
+                    route(row,key),row[key+'total_ms']+' ms']);
+    });
+  }
+  add(r,'上轮',true);
+  add(r,'本轮',false);
+  if(reversed.has(r.id)) add(reversed.get(r.id),'反向',false);
+  const note = [];
+  if(rules.timeout(r)) note.push('本轮有补充复核超过预算，仍按未提示计。');
+  if(rules.cue(r)) note.push('本轮存在仅先导唤醒，按方案记作自动，不能据此确认已发出完整通知。');
+  if(rules.path(r)) note.push('两版判定相同，复核路径发生变化。');
+  $('detail').innerHTML = '<div class="label"><b>'+esc(r.target)+' · '+kinds[r.kind]+'</b>'+
+    '<small>'+scenes[r.scene]+'</small></div><h3>“'+esc(r.line)+'”</h3><small>合成输入 · '+
+    esc(r.voice.replace('Microsoft ',''))+' · 主测'+(Math.floor(r.i/81)%2?'先开后关':'先关后开')+'</small>'+
+    table(['轮次','结果','判定路径','计算'],results)+
+    (note.length?'<p class="note rust">'+note.join('')+'</p>':'')+
+    '<p class="id">'+esc(r.id)+'</p><details><summary>核对 WAV 文件摘要与输入长度</summary><p class="id hash">'+
+    esc(r.wavSha256)+'</p><p class="note">原文件 '+r.input_ms+' ms，含首尾静音 '+r.audio_ms+' ms。</p></details>';
+}
+let page=0, subset=[];
+const size=6;
+function renderPage() {
+  const pages=Math.ceil(subset.length/size);
+  $('prev').disabled=page<=0;
+  $('next').disabled=page+1>=pages;
+  $('match').textContent='匹配 '+subset.length+' / '+rows.holdout.length+' 条';
+  $('page').textContent=(pages?page+1:0)+' / '+pages;
+  const current=subset.slice(page*size,page*size+size);
+  $('hits').innerHTML=current.map(r=>'<button data-i="'+r.i+'"><b>'+esc(r.target)+'</b><span>'+
+    kinds[r.kind]+'<br><small>'+scenes[r.scene]+'</small></span><em>'+
+    vs(decisions[r.baseline_decision],decisions[r.guard_decision])+'</em></button>').join('');
+  showDetail(current[0]);
+}
+function search() {
+  const q=$('query').value.trim().toLowerCase(), f=$('filter').value;
+  const exact=rows.holdout.some(r=>r.target.toLowerCase()===q);
+  const matches=r=>exact?r.target.toLowerCase()===q:
+    [r.target,r.id,r.line].some(v=>v.toLowerCase().includes(q)) || (q.length>=8 && r.wavSha256.startsWith(q));
+  subset=rows.holdout.filter(r=>rules[f](r) && (!$('scene').value || r.scene===$('scene').value)
+    && (!$('kind').value || r.kind===$('kind').value) && (!$('format').value || format(r)===$('format').value)
+    && (!q || matches(r)));
+  page=0;
+  renderPage();
+}
+function reset(filter) {
+  $('filter').value=filter;
+  ['query','scene','kind','format'].forEach(id=>$(id).value='');
+  search();
+}
+for (const [id,values] of Object.entries({scene:scenes,kind:kinds,format:formats})) {
+  Object.entries(values).forEach(([v,label])=>$(id).add(new Option(label,v)));
+}
+for(const id of ['scene','filter','format','kind']) $(id).onchange=search;
+$('query').oninput=search;
+$('reset').onclick=()=>reset('all');
+$('prev').onclick=()=>{page--;renderPage()};
+$('next').onclick=()=>{page++;renderPage()};
+$('hits').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  showDetail(rows.holdout[+b.dataset.i]);
+  if(innerWidth<=870) $('detail').focus();
+};
+document.querySelectorAll('button[data-filter]').forEach(b=>b.onclick=()=>{
+  reset(b.dataset.filter); $('cases').scrollIntoView(); $('filter').focus({preventScroll:true});
+});
+document.querySelectorAll('button[data-example]').forEach(b=>b.onclick=()=>{
+  reset('all');
+  $('query').value=b.dataset.example;
+  search();
+  $('detail').focus({preventScroll:true});
+  $('detail').scrollIntoView({block:'nearest'});
+});
+search();
+
+$('scenes').innerHTML=summarize(Object.keys(scenes).map(k=>[scenes[k],s.byScene[k]]));
+$('formats').innerHTML=summarize(Object.keys(formats).map(k=>[formats[k],s.byFormat[k]]));
+const sens=s.sensitivity.metrics;
+const grouped=sens.truePrompt.targets;
+const byTarget = new Map();
+for (const r of rows.holdout.filter(r=>r.positive)) {
+  byTarget.set(r.target,(byTarget.get(r.target)||0)+Number(r.guard_decision!=='MISS'));
+}
+const alwaysMiss=[...byTarget].filter(([,n])=>!n).map(([k])=>k);
+$('clusters').textContent='开启严格核对后，'+grouped.increased+' 个号码的真提示次数增加，'+grouped.unchanged+
+  ' 个不变，'+grouped.decreased+' 个减少。'+(alwaysMiss.length?'在三种条件下都漏掉的号码有 '+alwaysMiss.join('、')+'。':'');
+const measures={truePrompt:'真提示',falsePrompt:'误提示',trueAuto:'真自动',falseAuto:'误自动'};
+$('sensitivity').innerHTML=table(['指标','开启减关闭（百分点）','重采样范围（百分点）','逐个去掉一个号码后的范围'],
+  Object.entries(measures).map(([k,name])=>{
+    const m=sens[k];
+    return [name,signed(m.deltaPp),bounds(m.resampledPpP025P975),bounds(m.leaveOneOutPpMinMax)];
+  }));
+function showPreviousAir() {
+  const trial=data.oldAir;
+  const marks=trial.map(r=>{
+    const ok=(r.decision!=='MISS')===r.positive;
+    const label=r.decision==='MISS'?(r.positive?'漏号':'安静'):decisions[r.decision];
+    return '<b class="status-'+(ok?'ok':'bad')+'">'+label+'</b>';
+  });
+  const map=Object.entries(clips).map(([k,label])=>[label,...['a1','b1','b2','a2'].map(block=>
+    marks[trial.findIndex(r=>r.clip===k && r.block===block)])]);
+  $('airMap').innerHTML=table(['播放内容','关①','开①','开②','关②'],map);
+  const count=(strict,f)=>trial.filter(x=>x.strict===strict && f(x) && x.decision!=='MISS').length;
+  const both=(f,n)=>vs(count(false,f),count(true,f))+' <span>/ '+n+'</span>';
+  const low=trial.filter(x=>x.max_dbfs < -55 || x.max_dbfs-x.floor_dbfs<6).length;
+  const clipped=trial.reduce((n,r)=>n+r.clipped,0);
+  const late=trial.filter(r=>r.path==='timeout').length;
+  $('airStats').innerHTML='<h3>上轮 · 实验版 '+esc(s.previousRevision)+'</h3>'+
+    table(['计入提示的次数','关 → 开'],[
+      ['真叫号合计',both(x=>x.positive,4)],['其中清晰 A38',both(x=>x.clip==='control_a38',2)],
+      ['其中带噪 A38',both(x=>x.clip==='a38_noisy',2)],['干扰误提示',both(x=>!x.positive,6)]])+
+    '<p class="note">本组共 '+late+' 次复核超时，'+low+' 次电平低或对比度小，接近削波的采样点 '+clipped+' 个。全部保留。</p>';
+  $('airTable').innerHTML=table(['顺序','开关','音频','判定','路径','峰值 dBFS','前半秒 dBFS','采集 ms','复核 ms','计算 ms'],
+    trial.map((r,i)=>[i+1,r.strict?'开':'关',clips[r.clip],decisions[r.decision],route(r,''),
+      r.max_dbfs.toFixed(1),r.floor_dbfs.toFixed(1),r.capture_ms,r.review_ms,r.total_ms]))+
+    '<p class="note">峰值低于 −55 dBFS，或峰值比前半秒高出不足 6 dB 时标记。显示值四舍五入到 1 位。</p>';
+}
+showPreviousAir();
+$('versions').innerHTML=summarize([['上轮',s.previous],['本轮',s.primary]]);
+$('changeNote').textContent='同一设置下，关时有 '+dOff.verdict+' 条最终判定改变、'+dOff.path+
+  ' 条仅复核路径改变。开时分别为 '+dOn.verdict+' 条和 '+dOn.path+' 条。两次运行时间和设备状态不同，差异不能全部归因于代码。';
+const order=s.orderCheck;
+$('order').innerHTML=summarize([['主测子集',order.original],['反向复验',order.reversed]]);
+const roff=diff(order.changed.baseline),ron=diff(order.changed.guard);
+$('orderNote').textContent='反向后最终判定改变的，关时有 '+roff.verdict+' 条，开时有 '+ron.verdict+
+  ' 条。每组由 81 条缩至 9 条，且运行时间不同。重复播放只用来检查稳定性。';
+$('dev').innerHTML=summarize([['旧清单 113 条',s.legacy],['旧清单按音频去重 94 条',s.legacyUnique],['扩展 56 条',s.extra]]);
+const discord=s.repeats.filter(x=>x.changed.length).length;
+$('duplicates').textContent='旧清单含 '+s.repeats.length+' 条相同任务、相同 WAV 的重复记录，其中 '+discord+
+  ' 条在至少一种设置下判定不同。去重保留首次出现的记录。开发集不计入主测，表中前两行不能相加。';
+const devNames=new Map(rows.development.filter(x=>x.suite==='legacy').map(x=>[x.id,x]));
+$('sameAudio').innerHTML=table(['目标号','首次出现','重复记录','关闭时','开启时','WAV 摘要前 12 位'],
+  s.repeats.map(x=>{
+    const first=devNames.get(x.first),again=devNames.get(x.repeated);
+    const calls=arms.map(a=>vs(decisions[first[a+'_decision']],decisions[again[a+'_decision']]));
+    return [esc(first.target),esc(x.first),esc(x.repeated),...calls,esc(first.wavSha256.slice(0,12))];
+  }));
+const pairs=(first,second)=>[first,second].join(' / ');
+const perf=fn=>arms.map(a=>fn(metrics[a],a));
+$('timely').innerHTML=summarize([['主测','primary'],['旧清单','legacy'],['旧清单去重','legacyUnique'],
+  ['扩展','extra'],['反向复验','reverse']].map(([label,k])=>[label,s.withinBudget[k].retained]));
+$('lateGrid').innerHTML=table(['文件来源','真叫号超时，关 → 开','干扰超时，关 → 开'],
+  [['主测',s.primary],['旧清单',s.legacy],['旧清单去重',s.legacyUnique],['扩展',s.extra],['反向复验',order.reversed]]
+    .map(([name,group])=>[name,...['positive','negative'].map(k=>{
+      const g=group[k];
+      return vs(g.baseline.timeout,g.guard.timeout)+' <span>/ '+g.n+'</span>';
+    })]));
+$('speed').innerHTML=table(['项目','关','开'],[
+  ['流式中位数 ms',...perf(x=>x.stream_ms.median)],
+  ['总计算中位数 ms',...perf(x=>x.total_ms.median)],
+  ['总计算 P95 ms',...perf(x=>x.total_ms.p95)],
+  ['复核次数（含超时）',...perf(x=>x.fallbacks)],
+  ['超时',...perf(x=>x.timeouts)],
+  ['仅先导唤醒',...perf((x,a)=>pos[a].cueOnly+neg[a].cueOnly)]
+])+'<p class="note">仅先导唤醒计入自动。用户能否看到完整通知还取决于服务和通知设置。</p>';
+const u=s.resources.all;
+$('resources').innerHTML=table(['计量项','合计或范围'],[
+  ['文件判定（含重复）',u.decisions+' 次'],
+  ['应用 UID 收 / 发字节',pairs(u.receivedBytes,u.sentBytes)],
+  ['累计运行时长',(u.elapsedMs/60000).toFixed(1)+' 分钟'],
+  ['进程 CPU 时间',(u.cpuMs/60000).toFixed(1)+' 分钟'],
+  ['结束 PSS 最大值',(u.largestEndPssKiB/1024).toFixed(1)+' MiB'],
+  ['电池温度',u.batteryRangeC?u.batteryRangeC.join(' 至 ')+' ℃':'未测得']
+]);
+for(const filename of Object.values(files)){
+  const link=document.createElement('a');
+  link.href=filename; link.download=filename;
+  link.textContent=filename;
+  const icon=document.createElement('span');
+  icon.setAttribute('aria-hidden','true'); icon.textContent='↓'; link.append(icon);
+  $('exports').append(link);
+}
+$('digest').innerHTML='本轮实验 APK 的 SHA-256　<code>'+esc(s.apkSha256)+'</code>';
+</script>
+</body>
+</html>

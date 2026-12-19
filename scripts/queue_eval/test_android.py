@@ -1,6 +1,7 @@
 """Synthetic validation fixtures only. No device observations."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
 import unittest
 import json
 
@@ -185,6 +186,35 @@ class PairValidation(unittest.TestCase):
             name = sample['target']
             seen.add((sample['voice'], 'digits' if name.isdigit() else len(name)))
         self.assertEqual(len(seen), 6)
+
+    def test_repeated_play_signals_cannot_trigger_extra_audio(self):
+        phone = runner.phone
+        plan = air.config(False)
+        plan['count'] = '2'
+        clips = [air.SAMPLES/(key+'.wav') for key in air.CLIPS[:2]]
+        def simulate(messages, mock_audio):
+            proc = Mock()
+            proc.stdout = ['INSTRUMENTATION_STATUS: data='+json.dumps(item)+'\n' for item in messages]
+            proc.stdout.append('INSTRUMENTATION_CODE: -1\n')
+            proc.wait.return_value = 0
+            with patch.object(phone.subprocess, 'Popen', return_value=proc), \
+                    patch.object(phone, 'adb_check', return_value=''), patch.object(phone.time, 'sleep'), \
+                    patch.object(phone, 'play_wav', mock_audio), patch('builtins.print'):
+                phone.run_instrument('never-called', None, runner.PACKAGE,
+                                     self.folder/'fixture.jsonl', plan, clips)
+        ready = dict(event='ready')
+        play = dict(event='play', i=0)
+        result = dict(event='result', i=0, strictQueue=False, decision='MISS')
+        for invalid in (play, dict(play, i=True), dict(play, i=-1), dict(play, i='1'),
+                        dict(event='lock_play', trial=1), dict(play, i=2)):
+            with self.subTest(invalid=invalid):
+                speaker = Mock(return_value=(123, ''))
+                with self.assertRaisesRegex(RuntimeError, 'playback'):
+                    simulate([ready, play, result, invalid], speaker)
+                self.assertEqual(speaker.call_count, 1)
+        speaker = Mock(return_value=(123, ''))
+        simulate([ready, play, result, dict(play, i=1), dict(result, i=1)], speaker)
+        self.assertEqual([args.args[0] for args in speaker.call_args_list], clips)
 
     def test_live_commands_fail_before_writing_or_touching_adb(self):
         for mode in ('nearfield', 'quiet_wait', 'locked_service'):
