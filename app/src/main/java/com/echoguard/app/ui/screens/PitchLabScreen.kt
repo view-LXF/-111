@@ -47,6 +47,7 @@ fun PitchLabScreen(
     isDarkTheme: Boolean = false,
     onToggleTheme: () -> Unit = {},
     onOpenStylePalette: () -> Unit = {},
+    onQueueComparison: () -> Unit,
     onRunScenario1: () -> Unit,
     onRunScenario2: () -> Unit,
     onRunScenario3: (HazardDirection) -> Unit,
@@ -69,6 +70,34 @@ fun PitchLabScreen(
                 onToggleTheme = onToggleTheme,
                 onOpenStylePalette = onOpenStylePalette
             )
+        }
+
+        item {
+            EchoCard(contentPadding = PaddingValues(18.dp)) {
+                Text("目标 F36 · 带噪叫号与相似号对照", fontSize = 17.sp, color = c.textPrimary,
+                    fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text("分别测试带噪叫号和相似号码。先读号，再与 F36 对照。仅演示复核步骤，不触发真实提醒。",
+                    color = c.textSecondary, fontSize = 13.sp, lineHeight = 20.sp)
+                Spacer(Modifier.height(12.dp))
+                EchoPrimaryButton(
+                    text = if (state.areModelsReady) "运行两段合成样音" else "等待模型就绪",
+                    onClick = onQueueComparison, icon = Icons.Rounded.PlayArrow,
+                    enabled = state.areModelsReady && !state.isDemoRunning, modifier = Modifier.fillMaxWidth()
+                )
+                state.queueDemoRows.forEach { row ->
+                    Spacer(Modifier.height(12.dp))
+                    Surface(shape = RoundedCornerShape(12.dp), color = c.cardBgSoft, modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("${row.label} · ${row.elapsedMs} ms", color = c.textSecondary, fontSize = 12.sp)
+                            Text("主转写  " + row.primary.ifBlank { "未识别到语音" }, color = c.textPrimary, fontSize = 14.sp)
+                            Text("原声  ${row.rawCode ?: "未读全"}    降噪  ${row.filteredCode ?: "未读全"}",
+                                color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text(row.conclusion, color = c.brand, fontSize = 14.sp)
+                        }
+                    }
+                }
+            }
         }
 
         item {
@@ -241,7 +270,7 @@ fun PitchLabScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text("实际运行记录", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.textPrimary)
-                    if (state.pitchLogLines.isNotEmpty()) {
+                    if (state.pitchLogLines.isNotEmpty() || state.queueDemoRows.isNotEmpty()) {
                         TextButton(
                             onClick = onClearLogs,
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)

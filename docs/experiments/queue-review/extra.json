@@ -1,0 +1,453 @@
+{
+  "voice": "Microsoft Huihui Desktop",
+  "cases": [
+    {
+      "id": "new_00_clean",
+      "target": "A67",
+      "kind": "pos_clean",
+      "sentence": "请爱六十七号顾客到自提区领取商品",
+      "audioFile": "new_00_clean.wav",
+      "audioSha256": "370a8fec5ffe273408bb71fcd09eaeaa214544681103885b5d89caa4ce2f63cb"
+    },
+    {
+      "id": "new_00_noise8",
+      "target": "A67",
+      "kind": "pos_noise8",
+      "sentence": "请爱六十七号顾客到自提区领取商品",
+      "audioFile": "new_00_noise8.wav",
+      "audioSha256": "f5ead5dad89e162f0a5a09d802dffff31f79d71728dcf7a6cc950974f855c223"
+    },
+    {
+      "id": "new_01_clean",
+      "target": "A67",
+      "kind": "neg_clean",
+      "sentence": "请爱六百七十号顾客到自提区领取商品",
+      "audioFile": "new_01_clean.wav",
+      "audioSha256": "a4f69650e7700078499433cdf81c02ffdee0702b658c7eb784177d5a676fa2c1"
+    },
+    {
+      "id": "new_01_noise8",
+      "target": "A67",
+      "kind": "neg_noise8",
+      "sentence": "请爱六百七十号顾客到自提区领取商品",
+      "audioFile": "new_01_noise8.wav",
+      "audioSha256": "18dad97cc6047fe01402e7ea98aa93d9c6233da839570ba698144a56332377f6"
+    },
+    {
+      "id": "new_02_clean",
+      "target": "B43",
+      "kind": "pos_clean",
+      "sentence": "请比四十三号到服务台领取包裹",
+      "audioFile": "new_02_clean.wav",
+      "audioSha256": "351d3f2236e70eeae2ce51cfda40debefc6453ad666a0f1953d79eb3f2787a73"
+    },
+    {
+      "id": "new_02_noise8",
+      "target": "B43",
+      "kind": "pos_noise8",
+      "sentence": "请比四十三号到服务台领取包裹",
+      "audioFile": "new_02_noise8.wav",
+      "audioSha256": "459cd387926f47f0d107360e231e245a7d6fb953df3b185761304f793abb7f24"
+    },
+    {
+      "id": "new_03_clean",
+      "target": "B43",
+      "kind": "neg_clean",
+      "sentence": "请弟四十三号到服务台领取包裹",
+      "audioFile": "new_03_clean.wav",
+      "audioSha256": "e084a1bd49baeae489d69bf9190996c9fa4f0a4272e4449a20df0203e252bc1b"
+    },
+    {
+      "id": "new_03_noise8",
+      "target": "B43",
+      "kind": "neg_noise8",
+      "sentence": "请弟四十三号到服务台领取包裹",
+      "audioFile": "new_03_noise8.wav",
+      "audioSha256": "bf760f37a0483be4c1626e48a90060cb6f58f6b75affc722672c3ad86ef1bc85"
+    },
+    {
+      "id": "new_04_clean",
+      "target": "C81",
+      "kind": "pos_clean",
+      "sentence": "请西八十一号顾客到药房取药",
+      "audioFile": "new_04_clean.wav",
+      "audioSha256": "db201ffa8f89739e2e8cd9bad18f89bbcc73dea5abcbc782be95df02baad6356"
+    },
+    {
+      "id": "new_04_noise8",
+      "target": "C81",
+      "kind": "pos_noise8",
+      "sentence": "请西八十一号顾客到药房取药",
+      "audioFile": "new_04_noise8.wav",
+      "audioSha256": "6f807392ac47f40f00467d500b5b2c891e055e32701ebf9ce0021ef4b4a58224"
+    },
+    {
+      "id": "new_05_clean",
+      "target": "C81",
+      "kind": "neg_clean",
+      "sentence": "请西十八号顾客到药房取药",
+      "audioFile": "new_05_clean.wav",
+      "audioSha256": "366424b31dce578334f55c7f2773f2cf5e7dfc52f75c47439dc65453d11bd199"
+    },
+    {
+      "id": "new_05_noise8",
+      "target": "C81",
+      "kind": "neg_noise8",
+      "sentence": "请西十八号顾客到药房取药",
+      "audioFile": "new_05_noise8.wav",
+      "audioSha256": "99096a187f1901d51aa6eae12496087d4855414a06d7f627297dca4b6e65b032"
+    },
+    {
+      "id": "new_06_clean",
+      "target": "D27",
+      "kind": "pos_clean",
+      "sentence": "请弟二十七号顾客到自提区领取商品",
+      "audioFile": "new_06_clean.wav",
+      "audioSha256": "43055b008de3a1c29c628abce4149308fa95cff5e68cd19e45a44e1b4d5ad13a"
+    },
+    {
+      "id": "new_06_noise8",
+      "target": "D27",
+      "kind": "pos_noise8",
+      "sentence": "请弟二十七号顾客到自提区领取商品",
+      "audioFile": "new_06_noise8.wav",
+      "audioSha256": "b9d30a7b2ca7675d48086b74e32082a78239b5e3079aa4872bf72eb04ce5d0dc"
+    },
+    {
+      "id": "new_07_clean",
+      "target": "D27",
+      "kind": "neg_clean",
+      "sentence": "请弟二十九号顾客到自提区领取商品",
+      "audioFile": "new_07_clean.wav",
+      "audioSha256": "440cece0c6d4f01af8e4f629d2dc3542d67eaa31669cf0d77875bfa053800c88"
+    },
+    {
+      "id": "new_07_noise8",
+      "target": "D27",
+      "kind": "neg_noise8",
+      "sentence": "请弟二十九号顾客到自提区领取商品",
+      "audioFile": "new_07_noise8.wav",
+      "audioSha256": "c5a34cafa37435151d259467b1390ca505408bebd9e1ba818576a25ede457ddc"
+    },
+    {
+      "id": "new_08_clean",
+      "target": "F52",
+      "kind": "pos_clean",
+      "sentence": "请艾弗五十二号到服务台领取包裹",
+      "audioFile": "new_08_clean.wav",
+      "audioSha256": "34dcc3194e449cfa853df18039f80aedac24610dbcd08e9b46821550a3c10114"
+    },
+    {
+      "id": "new_08_noise8",
+      "target": "F52",
+      "kind": "pos_noise8",
+      "sentence": "请艾弗五十二号到服务台领取包裹",
+      "audioFile": "new_08_noise8.wav",
+      "audioSha256": "11be5d38453b6ecd67dac72a4f4c1d5b850e70be6718621fb88aeb9a040cccd8"
+    },
+    {
+      "id": "new_09_clean",
+      "target": "F52",
+      "kind": "neg_clean",
+      "sentence": "请艾弗五百二十号到服务台领取包裹",
+      "audioFile": "new_09_clean.wav",
+      "audioSha256": "9680d2930c612144c5572e858bb34ca35a6ae44140922201769851af06f675bf"
+    },
+    {
+      "id": "new_09_noise8",
+      "target": "F52",
+      "kind": "neg_noise8",
+      "sentence": "请艾弗五百二十号到服务台领取包裹",
+      "audioFile": "new_09_noise8.wav",
+      "audioSha256": "f2e1a01d8261c00347303bcdb87944c6c43498a3735a7c6b17137ece9186e87a"
+    },
+    {
+      "id": "new_10_clean",
+      "target": "K96",
+      "kind": "pos_clean",
+      "sentence": "请凯九十六号顾客到药房取药",
+      "audioFile": "new_10_clean.wav",
+      "audioSha256": "e33256899952ee6213aa559a6419fbb4911019c7598366bb99a6982b40db6030"
+    },
+    {
+      "id": "new_10_noise8",
+      "target": "K96",
+      "kind": "pos_noise8",
+      "sentence": "请凯九十六号顾客到药房取药",
+      "audioFile": "new_10_noise8.wav",
+      "audioSha256": "4ce53f55f622be7cd806951993bf62bc339b80334d3f4c2eda839875406af0fd"
+    },
+    {
+      "id": "new_11_clean",
+      "target": "K96",
+      "kind": "neg_clean",
+      "sentence": "请九十六号顾客到药房取药",
+      "audioFile": "new_11_clean.wav",
+      "audioSha256": "ba617286612889c0d97dfe028f0c3689fac7a54ec646b0b37d74846b602dca77"
+    },
+    {
+      "id": "new_11_noise8",
+      "target": "K96",
+      "kind": "neg_noise8",
+      "sentence": "请九十六号顾客到药房取药",
+      "audioFile": "new_11_noise8.wav",
+      "audioSha256": "7b5a79b432cc1300839607e252eb853d517381216c659ebf87f6baccaeca8919"
+    },
+    {
+      "id": "new_12_clean",
+      "target": "L04",
+      "kind": "pos_clean",
+      "sentence": "请艾尔零四号顾客到自提区领取商品",
+      "audioFile": "new_12_clean.wav",
+      "audioSha256": "f86ec88ea17351b7524f6c9c7c699c300da6d8763f8c198f16fdbe593c87bcfe"
+    },
+    {
+      "id": "new_12_noise8",
+      "target": "L04",
+      "kind": "pos_noise8",
+      "sentence": "请艾尔零四号顾客到自提区领取商品",
+      "audioFile": "new_12_noise8.wav",
+      "audioSha256": "be33664f1ac931508cb13cd43588d8bb61e6229e5a0ce40392c87a788e65ae9f"
+    },
+    {
+      "id": "new_13_clean",
+      "target": "L04",
+      "kind": "neg_clean",
+      "sentence": "请艾尔四十号顾客到自提区领取商品",
+      "audioFile": "new_13_clean.wav",
+      "audioSha256": "4c045e3cdfe60b00e94ac5ba32845aded1ff34c3bb408df4d32b45b8ca20770d"
+    },
+    {
+      "id": "new_13_noise8",
+      "target": "L04",
+      "kind": "neg_noise8",
+      "sentence": "请艾尔四十号顾客到自提区领取商品",
+      "audioFile": "new_13_noise8.wav",
+      "audioSha256": "fce20ed4f5a21dbcbdd09b04d18536834a404465601c6f2c524eb951fb7ecf16"
+    },
+    {
+      "id": "new_14_clean",
+      "target": "H39",
+      "kind": "pos_clean",
+      "sentence": "请艾尺三十九号到服务台领取包裹",
+      "audioFile": "new_14_clean.wav",
+      "audioSha256": "69b6b12d795d77c543576731e4dd5a6b7a48c9b5ae41212b116231e7efb89546"
+    },
+    {
+      "id": "new_14_noise8",
+      "target": "H39",
+      "kind": "pos_noise8",
+      "sentence": "请艾尺三十九号到服务台领取包裹",
+      "audioFile": "new_14_noise8.wav",
+      "audioSha256": "583c99bdaa9ff36b5b7060583e45f07bfdbffd92b2e67892dc9179cb282eea54"
+    },
+    {
+      "id": "new_15_clean",
+      "target": "H39",
+      "kind": "neg_clean",
+      "sentence": "请爱三十九号到服务台领取包裹",
+      "audioFile": "new_15_clean.wav",
+      "audioSha256": "d529e5b175f9f49bad155f4f0b1876dba6ca7ade8a75a1e5d6a27486807aa1cc"
+    },
+    {
+      "id": "new_15_noise8",
+      "target": "H39",
+      "kind": "neg_noise8",
+      "sentence": "请爱三十九号到服务台领取包裹",
+      "audioFile": "new_15_noise8.wav",
+      "audioSha256": "61462246afa1690ca45f04ed423e55784417caaa89c5cbc0229c5243ceffdee5"
+    },
+    {
+      "id": "new_16_clean",
+      "target": "6831",
+      "kind": "pos_clean",
+      "sentence": "请六八三一号顾客到药房取药",
+      "audioFile": "new_16_clean.wav",
+      "audioSha256": "ee52e0d037173bf6ea47ca1cebbaee5d68821455792c4cd42eb92ffa07962ed2"
+    },
+    {
+      "id": "new_16_noise8",
+      "target": "6831",
+      "kind": "pos_noise8",
+      "sentence": "请六八三一号顾客到药房取药",
+      "audioFile": "new_16_noise8.wav",
+      "audioSha256": "a826990c328f02791b9f302aea113d1698de6be4ffaaab04a499a03dad19d9ab"
+    },
+    {
+      "id": "new_17_clean",
+      "target": "6831",
+      "kind": "neg_clean",
+      "sentence": "请六八一三号顾客到药房取药",
+      "audioFile": "new_17_clean.wav",
+      "audioSha256": "3ef196c5b281efb4c1dbeff2d51eb9d032843781bbe6d3963cae50d0c363a855"
+    },
+    {
+      "id": "new_17_noise8",
+      "target": "6831",
+      "kind": "neg_noise8",
+      "sentence": "请六八一三号顾客到药房取药",
+      "audioFile": "new_17_noise8.wav",
+      "audioSha256": "dee10b41a2a0e5846a4085a3b5f8edabd164b12c03404ec537df506f31e6feac"
+    },
+    {
+      "id": "new_18_clean",
+      "target": "4072",
+      "kind": "pos_clean",
+      "sentence": "请四零七二号顾客到自提区领取商品",
+      "audioFile": "new_18_clean.wav",
+      "audioSha256": "f193d2d49389339ea93c67a0511bd7cd70f63c4ad0050889a100f9a89436209a"
+    },
+    {
+      "id": "new_18_noise8",
+      "target": "4072",
+      "kind": "pos_noise8",
+      "sentence": "请四零七二号顾客到自提区领取商品",
+      "audioFile": "new_18_noise8.wav",
+      "audioSha256": "5c1bd647ccca477f16b1011f867924749c9642a2bef8851ed32a75a9d326145c"
+    },
+    {
+      "id": "new_19_clean",
+      "target": "4072",
+      "kind": "neg_clean",
+      "sentence": "请四零七三号顾客到自提区领取商品",
+      "audioFile": "new_19_clean.wav",
+      "audioSha256": "fdda6cbab8b3545abca7ab0552539183dd59ac4623a609a6b401d1420b4c7d19"
+    },
+    {
+      "id": "new_19_noise8",
+      "target": "4072",
+      "kind": "neg_noise8",
+      "sentence": "请四零七三号顾客到自提区领取商品",
+      "audioFile": "new_19_noise8.wav",
+      "audioSha256": "c128c4d08b2b000ae23c67bf89cdf6d603d105994984b71f18598ee90c4971dc"
+    },
+    {
+      "id": "new_20_clean",
+      "target": "2506",
+      "kind": "pos_clean",
+      "sentence": "请二五零六号到服务台领取包裹",
+      "audioFile": "new_20_clean.wav",
+      "audioSha256": "ba14dcc8179514010bdbf062cfa224b5624629addbcb728fd8455d9ecab2bff5"
+    },
+    {
+      "id": "new_20_noise8",
+      "target": "2506",
+      "kind": "pos_noise8",
+      "sentence": "请二五零六号到服务台领取包裹",
+      "audioFile": "new_20_noise8.wav",
+      "audioSha256": "e33f62485a902ac0967cf06f5dc77982b677b77b120338c2d915628f9938af98"
+    },
+    {
+      "id": "new_21_clean",
+      "target": "2506",
+      "kind": "neg_clean",
+      "sentence": "请二五零六八号到服务台领取包裹",
+      "audioFile": "new_21_clean.wav",
+      "audioSha256": "90c8ef8cb9abba45e79de4ff056b32389564a53b884f154af2035174b66d7a22"
+    },
+    {
+      "id": "new_21_noise8",
+      "target": "2506",
+      "kind": "neg_noise8",
+      "sentence": "请二五零六八号到服务台领取包裹",
+      "audioFile": "new_21_noise8.wav",
+      "audioSha256": "36e58ea10ed935801c31ee59b5459c6b2d843bd4ef3d8a4121ffb75dace3965b"
+    },
+    {
+      "id": "new_22_clean",
+      "target": "7319",
+      "kind": "pos_clean",
+      "sentence": "请七三一九号顾客到药房取药",
+      "audioFile": "new_22_clean.wav",
+      "audioSha256": "b207a547bd4fa856f84b4691e2350f7c329ecf9411cb7115851b5db8f48c7d2e"
+    },
+    {
+      "id": "new_22_noise8",
+      "target": "7319",
+      "kind": "pos_noise8",
+      "sentence": "请七三一九号顾客到药房取药",
+      "audioFile": "new_22_noise8.wav",
+      "audioSha256": "e58c87f3237e4bbffae9386f04f6ecc171c0bdb48b14f12af30ce59629564166"
+    },
+    {
+      "id": "new_23_clean",
+      "target": "7319",
+      "kind": "neg_clean",
+      "sentence": "请七三九一号顾客到药房取药",
+      "audioFile": "new_23_clean.wav",
+      "audioSha256": "73049241487a961702f5fa31cae2fc5687ccaabd1327d746a0bd2d856fa5abf7"
+    },
+    {
+      "id": "new_23_noise8",
+      "target": "7319",
+      "kind": "neg_noise8",
+      "sentence": "请七三九一号顾客到药房取药",
+      "audioFile": "new_23_noise8.wav",
+      "audioSha256": "cfd7cf2a98616978978b7714ea760ac321115121fc8c852e4957f7ba9cb0d503"
+    },
+    {
+      "id": "new_24_clean",
+      "target": "43",
+      "kind": "neg_clean",
+      "sentence": "请到四十三号窗口领取物品",
+      "audioFile": "new_24_clean.wav",
+      "audioSha256": "d8a3b9fb4082bb8b2b0c712d9dc99214a8ab7026ca966d9f9e41032d48661ca2"
+    },
+    {
+      "id": "new_24_noise8",
+      "target": "43",
+      "kind": "neg_noise8",
+      "sentence": "请到四十三号窗口领取物品",
+      "audioFile": "new_24_noise8.wav",
+      "audioSha256": "25ccafbabc6118a345fe109e426e440b5562bbb25ae2fbe12ee0bfffd9d85800"
+    },
+    {
+      "id": "new_25_clean",
+      "target": "81",
+      "kind": "neg_clean",
+      "sentence": "车厢温度为八十一度",
+      "audioFile": "new_25_clean.wav",
+      "audioSha256": "908bd847ac257d5396554ec1a5aa647a721978414f75ae1efa72228cf1f9b263"
+    },
+    {
+      "id": "new_25_noise8",
+      "target": "81",
+      "kind": "neg_noise8",
+      "sentence": "车厢温度为八十一度",
+      "audioFile": "new_25_noise8.wav",
+      "audioSha256": "e5c69dcdb7eb8788dc16aaffa798b3013c8d7dc6004da5853af3ba92318e1651"
+    },
+    {
+      "id": "new_26_clean",
+      "target": "67",
+      "kind": "neg_clean",
+      "sentence": "这件衣服打折后只要六十七元",
+      "audioFile": "new_26_clean.wav",
+      "audioSha256": "feed4e38d6f36e6254fe9963416a972dad88cbe368b9f7c84847068bcdeed6a1"
+    },
+    {
+      "id": "new_26_noise8",
+      "target": "67",
+      "kind": "neg_noise8",
+      "sentence": "这件衣服打折后只要六十七元",
+      "audioFile": "new_26_noise8.wav",
+      "audioSha256": "12d29f0baa29ac9891ba45806b978f052c72311728db1b9a07710a3b089f031e"
+    },
+    {
+      "id": "new_27_clean",
+      "target": "27",
+      "kind": "neg_clean",
+      "sentence": "请前往二十七号柜台办理手续",
+      "audioFile": "new_27_clean.wav",
+      "audioSha256": "efaa8a94adf069b7f5c69a3172b85fe492815671fd23dcc06bd3b72caff22278"
+    },
+    {
+      "id": "new_27_noise8",
+      "target": "27",
+      "kind": "neg_noise8",
+      "sentence": "请前往二十七号柜台办理手续",
+      "audioFile": "new_27_noise8.wav",
+      "audioSha256": "4fc944d7bdbb1449b834a0ff19c8fe4d4e2059f6ee82efa730b274d74b8d7209"
+    }
+  ]
+}

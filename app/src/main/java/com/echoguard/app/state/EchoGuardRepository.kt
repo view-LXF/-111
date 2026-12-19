@@ -26,6 +26,8 @@ import com.echoguard.app.core.audio.CircularAudioBuffer
 import com.echoguard.app.core.audio.FarFieldAudioBooster
 import com.echoguard.app.core.audio.SpectralVoiceEnhancer
 import com.echoguard.app.core.domain.NoiseReviewPipeline
+import com.echoguard.app.core.domain.QueueCallReview
+import com.echoguard.app.core.audio.NoiseReviewFilter
 import com.echoguard.app.core.domain.DialectReviewPolicy
 import com.echoguard.app.core.domain.BoundedReviewQueue
 import com.echoguard.app.core.domain.QueueNumberMatcher
@@ -111,6 +113,15 @@ class EchoGuardRepository(context: Context) {
         }
     }
 
+    data class QueueDemoRow(
+        val label: String,
+        val primary: String,
+        val rawCode: String?,
+        val filteredCode: String?,
+        val conclusion: String,
+        val elapsedMs: Long
+    )
+
     data class UiState(
         val isMonitoring: Boolean = false,
         val monitoringMode: MonitoringMode = MonitoringMode.CONTINUOUS,
@@ -146,6 +157,7 @@ class EchoGuardRepository(context: Context) {
         val lastOcrRawText: String = "",
         val isOcrRunning: Boolean = false,
         val pitchLogLines: List<String> = emptyList(),
+        val queueDemoRows: List<QueueDemoRow> = emptyList(),
         val lastError: String? = null,
         val inputRouteLabel: String = "未监听",
         val processingDroppedFrames: Long = 0L,
@@ -773,12 +785,12 @@ class EchoGuardRepository(context: Context) {
         if (request.useNoise && numeric.any { it.id !in handled } && stillRelevant() && beginNoiseReview(request)) {
             try {
                 val review = NoiseReviewPipeline.run(request.primary, request.raw, numeric, System.currentTimeMillis(),
-                    speechEngine::transcribePrimaryPcm, speechEngine::transcribePrimaryAlternatives)
+                    speechEngine::transcribePrimaryPcm, speechEngine::transcribePrimaryAlternatives, speechEngine::transcribeQueueCall)
                 val match = review.match?.takeIf { it.task.id !in handled }
                 if (match != null && stillRelevant() && _uiState.value.scenarioControl.enableNoiseReview) {
                     val dispatched = dispatchSpeechMatchEvent(match.task, review.reviewedText, match.confidence, MatchLevel.FUZZY_SUSPECT,
                         DataProvenance.REAL_DEVICE_SENSOR, request.raw.copyOf(),
-                        if (review.path == "consensus") "候选结果复核，仅供核对" else "降噪复核，仅供核对",
+                        review.label,
                         expectedCaptureSession = request.session, expectedReviewGeneration = request.generation,
                         expectedReviewEndSample = request.endSample)
                     if (dispatched) _uiState.update { it.copy(noiseReviewMatches = it.noiseReviewMatches + 1) }
@@ -1289,7 +1301,7 @@ class EchoGuardRepository(context: Context) {
 
     /** 清空实验室逐帧运行日志。 */
     fun clearPitchLogs() {
-        _uiState.update { it.copy(pitchLogLines = emptyList()) }
+        _uiState.update { it.copy(pitchLogLines = emptyList(), queueDemoRows = emptyList()) }
     }
 
     /** 清空历史阈值校准记录。 */
@@ -1394,6 +1406,50 @@ class EchoGuardRepository(context: Context) {
         } }
     }
 
+    /** 复用已加载的模型，各解码器只处理内置样音，不写入真实提醒或用户任务。 */
+    fun runQueueComparison() {
+        if (!demoMutex.tryLock()) return
+        val generation = demoGeneration.get()
+        _uiState.update { it.copy(isDemoRunning = true, queueDemoRows = emptyList()) }
+        scope.launch {
+            try {
+                val task = WatchTask("demo", "F36", TaskCategory.QUEUE_NUMBER, expiresAtMs = null)
+                val clips = listOf("带噪叫号" to "fresh_noisy8db_03", "相似号码" to "fresh_negative_03")
+                for ((label, file) in clips) {
+                    if (generation != demoGeneration.get()) break
+                    val pcm = loadAssetWavPcm16k("demo_clips/$file.wav") ?: error("找不到内置样音")
+                    try {
+                        val start = android.os.SystemClock.elapsedRealtime()
+                        val primary = speechEngine.transcribePrimaryPcm(pcm)
+                        val raw = speechEngine.transcribeQueueCall(pcm)
+                        val filtered = NoiseReviewFilter.process(pcm)
+                        val clean = try { speechEngine.transcribeQueueCall(filtered) } finally { filtered.fill(0) }
+                        val rawCode = QueueCallReview.identifier(raw)
+                        val cleanCode = QueueCallReview.identifier(clean)
+                        val match = QueueCallReview.choose(primary, raw, clean, listOf(task), 0)
+                        val conclusion = when {
+                            match != null -> "两次读到目标，建议核对"
+                            rawCode == null || cleanCode == null -> "未读全号码，保持安静"
+                            rawCode != cleanCode -> "两次读号不一致，保持安静"
+                            rawCode != task.keyword -> "与目标不同，保持安静"
+                            else -> "主转写证据不足或冲突，保持安静"
+                        }
+                        val row = QueueDemoRow(label, primary, rawCode, cleanCode, conclusion,
+                            android.os.SystemClock.elapsedRealtime() - start)
+                        if (generation == demoGeneration.get()) _uiState.update {
+                            it.copy(queueDemoRows = it.queueDemoRows + row)
+                        }
+                    } finally { pcm.fill(0) }
+                }
+            } catch (error: Exception) {
+                if (isActive) reportError("读号实验未完成：" + error.message)
+            } finally {
+                _uiState.update { it.copy(isDemoRunning = false) }
+                demoMutex.unlock()
+            }
+        }
+    }
+
     fun runPitchScenario2FuzzySubtleCheck() {
         scope.launch { demoMutex.withLock {
             _uiState.update { it.copy(isDemoRunning = true) }
@@ -1478,7 +1534,8 @@ class EchoGuardRepository(context: Context) {
             if (eventCount == 0 && _uiState.value.scenarioControl.enableNoiseReview && generation == demoGeneration.get()) {
                     val primary = engine.transcribePrimaryPcm(pcm)
                     val review = NoiseReviewPipeline.run(primary, pcm, tasks, System.currentTimeMillis(),
-                        engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives)
+                        engine::transcribePrimaryPcm, engine::transcribePrimaryAlternatives, engine::transcribeQueueCall)
+                    if (review.path == "queue_pair") appendPitchLog("两次独立输入同一词表，均读到 " + demoKeyword + "，只提示核对")
                     val reviewed = review.reviewedText
                     val match = review.match
                     appendPitchLog(assetWavName + "：降噪复核「" + reviewed.ifBlank { "无文本输出" } + "」")
@@ -1486,7 +1543,7 @@ class EchoGuardRepository(context: Context) {
                         eventCount++
                         dispatchSpeechMatchEvent(match.task, reviewed, match.confidence, MatchLevel.FUZZY_SUSPECT,
                             DataProvenance.DEMO_SIMULATION, pcm.copyOf(),
-                            if (review.path == "consensus") "候选结果复核，仅供核对" else "降噪复核，仅供核对", expectedDemoGeneration = generation)
+                            review.label, expectedDemoGeneration = generation)
                     }
             }
             appendPitchLog(assetWavName + "：实际识别「" + recognized.ifBlank { "无文本输出" } + "」，提醒 " + eventCount + " 次")

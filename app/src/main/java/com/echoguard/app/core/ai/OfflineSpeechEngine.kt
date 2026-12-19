@@ -3,7 +3,7 @@ package com.echoguard.app.core.ai
 import com.echoguard.app.core.domain.MatchLevel
 import com.echoguard.app.core.domain.PinyinFuzzyMatcher
 import com.echoguard.app.core.domain.WatchTask
-import com.echoguard.app.core.domain.QueueNumberMatcher
+import com.echoguard.app.core.domain.QueueCallReview
 import com.echoguard.app.core.domain.SpeechMatchPolicy
 import org.json.JSONArray
 import org.json.JSONObject
@@ -241,6 +241,31 @@ class OfflineSpeechEngine {
         } finally { rec.close() }
     }
 
+    /** 固定词表不接收目标号码。一个窗口出现多段有效转写时放弃，不能跨句拼接。 */
+    fun transcribeQueueCall(pcm: ShortArray): String {
+        val rec = synchronized(this) { model?.let { Recognizer(it, 16_000f, queueCallGrammar) } } ?: return ""
+        try {
+            var text = ""
+            fun accept(json: String): Boolean {
+                val part = extractJsonField(json, "text").replace(" ", "").trim()
+                if (part.isEmpty()) return true
+                if (text.isNotEmpty()) return false
+                text = part
+                return true
+            }
+            var offset = 0
+            while (offset < pcm.size) {
+                val end = minOf(pcm.size, offset + 1600)
+                val frame = pcm.copyOfRange(offset, end)
+                try {
+                    if (rec.acceptWaveForm(frame, frame.size) && !accept(rec.result)) return ""
+                } finally { frame.fill(0) }
+                offset = end
+            }
+            return if (accept(rec.finalResult)) text else ""
+        } finally { rec.close() }
+    }
+
     /** Full-vocabulary top three per segment; no task grammar or cross-segment splicing. */
     fun transcribePrimaryAlternatives(pcm: ShortArray): List<String> {
         val rec = synchronized(this) { model?.let { Recognizer(it, 16_000f) } } ?: return emptyList()
@@ -338,6 +363,7 @@ class OfflineSpeechEngine {
     }
 
     companion object {
+        private val queueCallGrammar by lazy { JSONArray(QueueCallReview.vocabulary).toString() }
         private val biasExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { runnable ->
             Thread(runnable, "EchoGuard-BiasASR").apply { isDaemon = true }
         }

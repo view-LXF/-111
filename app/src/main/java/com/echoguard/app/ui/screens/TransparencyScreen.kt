@@ -264,7 +264,7 @@ fun TransparencyScreen(
                 EchoInsetDivider(startIndent = 20.dp, endIndent = 20.dp)
                 ToggleRow(
                     label = "语句结束后降噪复核",
-                    subtitle = "没听清时再降噪识别一次，只提示核对，可能增加耗电。",
+                    subtitle = "首轮未命中时尝试降噪。排号还会对照原声与降噪版读号，仅提示核对，可能增加耗电。",
                     checked = state.scenarioControl.enableNoiseReview
                 ) {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)

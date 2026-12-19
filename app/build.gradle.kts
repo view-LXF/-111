@@ -20,6 +20,10 @@ android {
         }
     }
 
+    // Separate install and launcher name for paired field trials.
+    val paired = providers.gradleProperty("competitionInstall").orNull == "true"
+    if (paired) sourceSets["debug"].res.srcDir("src/competition/res")
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -30,7 +34,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         debug {
-            applicationIdSuffix = ".pixel"
+            applicationIdSuffix = if (paired) ".competition" else ".pixel"
             isMinifyEnabled = false
         }
     }

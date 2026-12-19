@@ -124,6 +124,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun testDirectionalAlert(direction: HazardDirection) =
         repo.testDirectionalAlert(direction)
 
+    fun runQueueComparison() = repo.runQueueComparison()
+
     fun runPitchScenario1() = repo.runPitchScenario1AntiInterference()
 
     fun runPitchScenario2() = repo.runPitchScenario2FuzzySubtleCheck()

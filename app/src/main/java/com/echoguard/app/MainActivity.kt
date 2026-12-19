@@ -674,6 +674,7 @@ private fun EchoGuardRootScreen(
                                             selectedTab = NavTab.HOME.ordinal
                                             viewModel.runSampleTicketOcr(sample)
                                         },
+                                        onQueueComparison = viewModel::runQueueComparison,
                                         onRunScenario1 = { viewModel.runPitchScenario1() },
                                         onRunScenario2 = { viewModel.runPitchScenario2() },
                                         onRunDialectDemo = { viewModel.runPitchScenarioDialect() },

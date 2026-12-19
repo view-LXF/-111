@@ -31,9 +31,11 @@ object QueueNumberMatcher {
         "维" to "V", "薇" to "V",
         "歪" to "Y", "贼" to "Z"
     )
-    private val destinationAfter = Regex("^(?:号|个)?\\s*(?:窗口|柜台|柜才|诊室|科室|餐台|餐才|收银台|吧台|桌|楼|层|通道|出口|入口)")
+    private val destinationAfter = Regex("^(?:号|好|个)?\\s*(?:窗口|柜台|柜才|诊室|科室|餐台|餐才|收银台|吧台|桌|楼|层|通道|出口|入口)")
     private val casualAfter = Regex("^(?:会儿|会|下|点钟|点|起|般|直|定|样|边|旁|同|共|次|个|位|名|人|碗|份|杯|分钟|秒|小时|天|岁|元|块|毛|角|斤|米|公里|千米|年|月|日|钱)")
     private val metricUnitAfter = Regex("^(?:岁|元|块|毛|角|斤|米|公里|千米|年|月|日|点钟|分钟|秒|小时|度|摄氏度|华氏度|折|倍|分贝|升|毫升|瓦|千瓦|伏|安|公斤|克|厘米|毫米|%)")
+    // 单位在转写中丢失时，仍可从紧邻数字的测量语境排除误报。
+    private val measurementBefore = Regex("""(?:温度|气温|湿度|时速|体温)\s*(?:为|是|达到|约为|约|达)?\s*(?:零下|负)?$""")
     private val casualBeforeOne = Regex("(?:万|唯|统|单|专|逐)$")
     private val deLeadBeforeRegex = Regex("(?:^|请|号牌|排号|取餐号|就诊号|办理号|和|与|及|、|，|,)$")
     private val deQueueAfterRegex = Regex("^(?:[A-Za-z]\\s*)?(?:号|好(?:顾客|请|到|取|就|旅|办|$)|检票|登机|顾客|取餐|拿餐|领餐|拎餐|攞餐|取茶|取饮|取药|领药|抓药|抽血|缴费|取件|拿件|取号|就诊|候诊|进诊|办理)")
@@ -72,6 +74,9 @@ object QueueNumberMatcher {
     fun isNumberTask(task: WatchTask): Boolean =
         target(task) != null &&
             task.category != TaskCategory.PERSONAL_NAME
+
+    internal fun isExactPrefix(token: String, expected: String): Boolean =
+        token.uppercase() == expected || aliases[token] == expected
 
     /** 匹配前置中文口语字母别名（支持双字母前缀如 MU -> 艾姆优、CA -> 西诶）。 */
     private fun matchSpokenLetterPrefix(before: String): String {
@@ -142,6 +147,7 @@ object QueueNumberMatcher {
             val afterUnitView = spokenGoodAsNumberRegex.replace(trimmedAfter, "号")
             var isDestination = false
             var isCasual = (metricUnitAfter.containsMatchIn(afterUnitView) ||
+                (prefix.isEmpty() && measurementBefore.containsMatchIn(before)) ||
                 ((before.endsWith("打") || Regex("衣服|服装|商品|折扣|打折|优惠|促销|售价|原价|现价|价格").containsMatchIn(before)) && Regex("^(?:折|着)").containsMatchIn(afterUnitView)) ||
                 before.endsWith("百分之")) && !afterUnitView.startsWith("号")
             if (!isCasual && prefix.isEmpty() && suffix.isEmpty()) {

@@ -4,6 +4,13 @@
 
 > 请使用当前分支的源码。仓库根目录里的 v2.6.0 历史压缩包不含后续修复。离线模型和部分原生依赖需要按下方构建说明另行还原。
 
+## 叫号复核与参赛演示
+
+在「设置 → 打开音频实验室」运行两段合成样音，查看 F36 和相似号的实际读号结果。新增的固定词表复核只会提示人工判断。用 `gradlew.bat -PcompetitionInstall=true :app:assembleDebug` 生成「听界·复核」（`com.echoguard.app.competition`），可与上版「听界·像素」并存。普通调试构建仍使用原包名。使用真机评测脚本时，按实际安装包设置全局参数 `--package com.echoguard.app.competition`。
+
+- [两组可复现的合成音频实验](docs/experiments/queue-review/README.md)分别列出 113 条历史录音的模拟增量和 56 条新合成压力测试，保留漏检及误命中。
+- [演示流程和真人对照测试方案](docs/experiments/queue-review/答辩与实测.md)配套 [生成与统计脚本](scripts/field-trials.py)。新版尚未完成真人场景验证。
+
 ## 2026-12-12 手机真机五维综合实验与评测套件
 
 [五维真机实验报告](docs/experiments/2026-12-12/REPORT.txt)记录了在实体 iQOO 13（Android 16）上基于 PR #2 代码的扩展实测结果，并配套合入 `debug` 真机评测探针（[PhoneExperimentInstrumentation.kt](app/src/debug/java/com/echoguard/app/testing/PhoneExperimentInstrumentation.kt)）与主机控制脚本（[run-phone-experiments.py](scripts/run-phone-experiments.py)）：

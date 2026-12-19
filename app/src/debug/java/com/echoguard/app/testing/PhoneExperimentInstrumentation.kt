@@ -396,7 +396,8 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                 tasks,
                 nowMs,
                 engine::transcribePrimaryPcm,
-                engine::transcribePrimaryAlternatives
+                engine::transcribePrimaryAlternatives,
+                engine::transcribeQueueCall
             )
             if (review.match != null) {
                 path = review.path
