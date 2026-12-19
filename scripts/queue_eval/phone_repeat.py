@@ -43,6 +43,17 @@ def profile(rows):
     return result
 
 
+def within_budget(rows):
+    """Post hoc sensitivity only. Exclude the entire pair on a timeout in either arm."""
+    kept, omitted = [], []
+    for row in rows:
+        if any(row[a]['path'] == 'timeout' for a in ARMS):
+            omitted.append(row['id'])
+        else:
+            kept.append(row)
+    return dict(omitted=omitted, retained=profile(kept))
+
+
 def compare_versions(old, new):
     """Keep all changes, including upgrades, downgrades, misses and changes to the timeout flag."""
     check(len(old) == len(new) and len({r['wavSha256'] for r in old}) == len(old), 'Reused primary WAV')
@@ -117,6 +128,17 @@ def resource_summary(blocks, runs):
                 batteryRangeC=[min(temperatures), max(temperatures)] if temperatures else None)
 
 
+def check_windows(table, blocks):
+    """Initialisation precedes sequential decoding, even with multiple CPU threads."""
+    for run, block in zip(table['runs'], blocks, strict=True):
+        first = run['start']
+        selected = [r for r in table['rows'] if r['suite'] == run['suite']
+                    and first <= r['i'] < first + run['count']]
+        check(len(selected) == run['count'], 'Missing decisions for resource window')
+        busy = sum(r[run['policy']]['total_ms'] for r in selected)
+        check(run['init_ms'] + busy <= block['wall_duration_ms'], 'Timing exceeds process window')
+
+
 def analyze(main, dev, reverse, resources):
     old = read(PREVIOUS)
     for table, stage in ((main, 'holdout'), (old, 'holdout'), (dev, 'development'), (reverse, 'reverse')):
@@ -143,6 +165,9 @@ def analyze(main, dev, reverse, resources):
     usage = resource_summary(resources, runs)
     start_dev = len(main['runs'])
     start_probe = start_dev + len(dev['runs'])
+    check_windows(main, resources[:start_dev])
+    check_windows(dev, resources[start_dev:start_probe])
+    check_windows(reverse, resources[start_probe:])
     totals = dict(all=usage, primary=resource_summary(resources[:start_dev], main['runs']),
                   development=resource_summary(resources[start_dev:start_probe], dev['runs']),
                   reverse=resource_summary(resources[start_probe:], reverse['runs']))
@@ -152,6 +177,9 @@ def analyze(main, dev, reverse, resources):
                 byScene={k: profile([r for r in rows if r['scene'] == k]) for k in ('quiet', 'pcafe', 'pstation')},
                 byFormat=stratify(rows), previousByFormat=stratify(old['rows']),
                 legacy=profile(legacy), legacyUnique=profile(unique), repeats=repeats, extra=profile(extra),
+                withinBudget={key: within_budget(group) for key, group in
+                              [('primary', rows), ('legacy', legacy), ('legacyUnique', unique),
+                               ('extra', extra), ('reverse', probe)]},
                 orderCheck=order, resources=totals,
                 sensitivity=paired_robustness.analyze(main, read(DATA/'holdout.json')))
 
