@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import wave
@@ -91,7 +92,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(folder, source):
+def build(folder, source, clean=None):
     require(sys.byteorder=='little','little endian required')
     folder=folder.resolve()
     folder.mkdir(parents=True,exist_ok=False)
@@ -111,8 +112,13 @@ def build(folder, source):
         writer.writeheader()
         for r in rows:
             writer.writerow(dict(voice=r['voice'],line=r['line'],rate=r['rate'],wav=r['base']+'_quiet.wav'))
-    subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-File',str(script),'speech.csv'],
-                   cwd=folder,check=True)
+    if clean is None:
+        subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-File',str(script),'speech.csv'],
+                       cwd=folder,check=True)
+    else:
+        for r in rows:
+            name=r['base']+'_quiet.wav'
+            shutil.copyfile(clean/name,folder/name)
     cases=[]
     for i,r in enumerate(rows):
         speech=read(folder/(r['base']+'_quiet.wav'))
@@ -133,6 +139,9 @@ def build(folder, source):
             cases.append(dict(r,id=key,scene=scene,snrDb=db,offset=offset,
                               audioFile=path.name,audioSha256=sha(path)))
     (folder/'holdout.json').write_text(json.dumps(dict(noise=NOISE,cases=cases),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    if clean is not None:
+        frozen=ROOT/'docs/experiments/queue-guard/holdout.json'
+        require(json.loads(frozen.read_text('utf8'))['cases']==cases, 'Did not reconstruct the original audio')
     print('Created',len(cases),'files',sha(folder/'holdout.json'))
 
 
@@ -140,5 +149,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--source',type=Path,required=True)
     p.add_argument('--folder',type=Path,required=True)
+    p.add_argument('--clean',type=Path,help='Use 108 existing clean WAVs and check all 324 against the original')
     args=p.parse_args()
-    build(args.folder,args.source)
+    build(args.folder,args.source,args.clean)
