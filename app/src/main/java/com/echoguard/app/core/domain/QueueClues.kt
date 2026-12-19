@@ -32,7 +32,8 @@ data class QueueClues internal constructor(
 
     companion object {
         const val LIFETIME_MS = 15_000L
-        const val WINDOW_MS = 5_000L
+        // Keep four seconds of a call even if the button is pressed three seconds after it ends.
+        const val WINDOW_MS = 7_000L
 
         internal fun sharedReading(first: List<String>, second: List<String>?): String? {
             val a = first.singleOrNull() ?: return null

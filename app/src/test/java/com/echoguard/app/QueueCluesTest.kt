@@ -66,6 +66,18 @@ class QueueCluesTest {
         assertEquals("025",QueueClues.sharedReading(listOf("B025"),listOf("025")))
     }
 
+    @Test fun lateTapStillIncludesFourSecondsOfAnnouncement() {
+        val ring = com.echoguard.app.core.audio.CircularAudioBuffer()
+        val call = ShortArray(4 * 16_000) { 230 }
+        ring.write(call)
+        ring.write(ShortArray(3 * 16_000))
+        val clip = ring.readLastMillis(QueueClues.WINDOW_MS)
+        assertEquals(7 * 16_000, clip.size)
+        assertArrayEquals(call, clip.copyOfRange(0, call.size))
+        ring.clear()
+        assertTrue(ring.readLastMillis(QueueClues.WINDOW_MS).isEmpty())
+    }
+
     @Test fun cancellationAndDecoderErrorsEraseTheCopiedWindow() {
         for (failure in listOf(false,true)) {
             val pcm = ShortArray(8_000) { 900 }

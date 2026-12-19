@@ -87,7 +87,7 @@ internal fun CallReadout(ready: Boolean, onRead: suspend () -> QueueClues) {
                         fontSize = if (elder) 19.sp else 16.sp,
                         color = if (ready) colors.textPrimary else colors.textSecondary, fontWeight = FontWeight.Bold)
                 }
-                Text("从已有缓存中找排号。只显示两路一致的部分，不播放声音。",
+                Text("只看已有缓存，不播放声音。可能包含前一位的号码。",
                     color = colors.textSecondary, fontSize = if (elder) 15.sp else 12.sp)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
