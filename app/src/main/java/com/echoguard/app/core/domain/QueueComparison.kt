@@ -22,6 +22,8 @@ data class QueueVerdict(val decision: QueueDecision, val path: String, val attem
     }
 
     val explanation: String get() = when (path) {
+        "location" -> "听到的是窗口或柜台等地点"
+        "ambiguous" -> "字母或叫号边界容易混淆，请听原声核对"
         "main" -> if (decision == QueueDecision.AUTO) "主转写命中完整号码" else "主转写疑似命中"
         "dialect" -> "辅助转写读到了号码"
         "denoise" -> "降噪后读到了号码"
@@ -38,28 +40,40 @@ data class QueueVerdict(val decision: QueueDecision, val path: String, val attem
 /** Full-utterance benchmark. It does not model microphone/VAD or streaming early cues. */
 object QueueComparison {
     fun decide(observation: QueueObservation, keyword: String, strict: Boolean,
-               retry: Boolean = true, mainOnly: Boolean = false, letterReview: Boolean = false): QueueVerdict {
+               retry: Boolean = true, mainOnly: Boolean = false, letterReview: Boolean = false,
+               deliveryRules: Boolean = true): QueueVerdict {
         val task = WatchTask("trial", keyword, TaskCategory.QUEUE_NUMBER, createdAtMs = 0, expiresAtMs = null)
         val tasks = listOf(task)
         val primary = observation.primary
         val original = QueueNumberMatcher.match(primary, task)
-        val first = if (strict) original?.let(QueueGuard::primary) else original
+        val first = when {
+            !strict -> original
+            deliveryRules -> original?.let(QueueDelivery::primary)
+            else -> original?.let(QueueGuard::primary)
+        }
         if (first != null) return QueueVerdict(
-            if (first.level == MatchLevel.HIGH_CONFIDENCE) QueueDecision.AUTO else QueueDecision.REVIEW, "main"
+            if (first.level == MatchLevel.HIGH_CONFIDENCE) QueueDecision.AUTO else QueueDecision.REVIEW,
+            if (strict && deliveryRules && first.level == MatchLevel.FUZZY_SUSPECT &&
+                original?.let(QueueGuard::primary)?.level == MatchLevel.HIGH_CONFIDENCE) "ambiguous" else "main"
         )
         if (mainOnly) return QueueVerdict(QueueDecision.MISS, "none")
-        val dialect = DialectReviewPolicy.choose(primary, observation.dialect, tasks, 0, strictQueue = strict)
+        val dialect = DialectReviewPolicy.choose(primary, observation.dialect, tasks, 0,
+            strictQueue = strict, deliveryRules = deliveryRules)
         if (dialect != null) return QueueVerdict(QueueDecision.REVIEW, "dialect")
+        if (deliveryRules && strict && QueueDelivery.skipNoise(primary, tasks, 0, letterReview))
+            return QueueVerdict(QueueDecision.MISS, "other")
         var attempted = false
         val inputs = NoiseReviewPipeline.Inputs(
             { observation.clean }, { observation.rawCandidates }, { observation.cleanCandidates },
             { if (it) observation.fixedClean else observation.fixed },
             if (retry) ({ attempted = true; observation.retry }) else null
         )
-        val result = NoiseReviewPipeline.decide(primary, tasks, 0, strict, observation.dialect, inputs, letterReview)
+        val result = NoiseReviewPipeline.decide(primary, tasks, 0, strict, observation.dialect, inputs, letterReview, deliveryRules)
         if (result.match != null) return QueueVerdict(QueueDecision.REVIEW, result.path, attempted)
         val reason = when {
             !strict -> "none"
+            deliveryRules && (result.path == "location" || QueueDelivery.repeatedLocation(primary, task) ||
+                QueueDelivery.repeatedLocation(observation.dialect, task)) -> "location"
             QueueGuard.conflict(primary, task) || QueueGuard.conflict(observation.dialect, task) -> "other"
             original != null -> "incomplete"
             else -> "none"

@@ -49,7 +49,7 @@ class SpeechEventTracker(
             val item = iterator.next().value
             if (QueueNumberMatcher.isNumberTask(item.match.task)) {
                 val revised = QueueNumberMatcher.match(text, item.match.task)?.let {
-                    if (strictQueue()) QueueGuard.primary(it) else it
+                    if (strictQueue()) QueueDelivery.primary(it) else it
                 }
                 if (revised == null && (isFinal || hasNumbers)) iterator.remove()
                 else if (revised != null && rank(revised.level) < rank(item.match.level)) item.match = revised
@@ -73,7 +73,7 @@ class SpeechEventTracker(
 
     @Synchronized
     fun offer(match: PinyinFuzzyMatcher.MatchEvaluation, endSample: Long) {
-        val accepted = if (strictQueue()) QueueGuard.primary(match) ?: return else match
+        val accepted = if (strictQueue()) QueueDelivery.primary(match) ?: return else match
         enqueue(accepted, endSample)
     }
 
@@ -107,7 +107,7 @@ class SpeechEventTracker(
     fun pollInstantWake(endSample: Long): List<PinyinFuzzyMatcher.MatchEvaluation> {
         val woken = ArrayList<PinyinFuzzyMatcher.MatchEvaluation>()
         for (item in pending.values) {
-            if (item.instantNotified || item.match.level != MatchLevel.HIGH_CONFIDENCE) continue
+            if (endSample < item.triggerSample || item.instantNotified || item.match.level != MatchLevel.HIGH_CONFIDENCE) continue
             val locked = isRightBoundaryLocked(item.match)
             if (locked) {
                 item.instantNotified = true
@@ -133,8 +133,8 @@ class SpeechEventTracker(
             val item = entry.value
             val timedOut = endSample - item.triggerSample >= samples(maxWaitMs)
             val quietTail = endSample - lastVoiceEnd >= samples(tailSilenceMs)
-            if (!isFinal && strictQueue() && item.match.level == MatchLevel.HIGH_CONFIDENCE &&
-                !QueueGuard.canWakeEarly(item.match)) continue
+            // A tentative review can still become a window label or a longer number.
+            if (!isFinal && strictQueue() && !QueueGuard.canWakeEarly(item.match)) continue
             if (isFinal || quietTail || timedOut) {
                 val clipEnd = minOf(endSample, lastVoiceEnd + samples(250))
                     .coerceAtLeast(item.triggerSample)

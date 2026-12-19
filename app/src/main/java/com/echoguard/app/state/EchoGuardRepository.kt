@@ -31,6 +31,7 @@ import com.echoguard.app.core.audio.NoiseReviewFilter
 import com.echoguard.app.core.domain.DialectReviewPolicy
 import com.echoguard.app.core.domain.BoundedReviewQueue
 import com.echoguard.app.core.domain.QueueNumberMatcher
+import com.echoguard.app.core.domain.QueueDelivery
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.isActive
 import com.echoguard.app.core.audio.TwoStageVadGate
@@ -756,7 +757,9 @@ class EchoGuardRepository(context: Context) {
         val now = android.os.SystemClock.elapsedRealtime()
         val doDialect = control.enableDialectReview && dialectSpeechEngine.isReady &&
             (state.monitoringMode.showLiveText || currentTasks.any { it.id !in notifiedTaskIds })
-        val doNoise = control.enableNoiseReview && numeric.any { it.id !in notifiedTaskIds } && now - lastNoiseReviewAt >= 8000
+        val doNoise = control.enableNoiseReview && numeric.any { it.id !in notifiedTaskIds } &&
+            now - lastNoiseReviewAt >= 8000 && !(control.strictQueue &&
+                QueueDelivery.skipNoise(primary, numeric, System.currentTimeMillis(), control.useLetterReview))
         if ((!doDialect && !doNoise) || !scope.isActive) return
         val raw = audioBuffer.readRange(maxOf(start, frame.endSample - 120_000), frame.endSample)
         if (raw.size < 8_000) { raw.fill(0); return }

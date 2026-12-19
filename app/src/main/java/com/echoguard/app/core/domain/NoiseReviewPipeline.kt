@@ -25,6 +25,8 @@ object NoiseReviewPipeline {
         queueDecoder: ((ShortArray) -> String)? = null,
         strictQueue: Boolean = false, dialectText: String = "",
         letterReview: Boolean = false, retryDecoder: ((ShortArray) -> String)? = null): NoiseReviewResult {
+        if (strictQueue && QueueDelivery.skipNoise(primary, tasks, now, letterReview))
+            return NoiseReviewResult(path = "contradiction")
         val filtered = NoiseReviewFilter.process(raw)
         return try {
             val inputs = Inputs(
@@ -51,7 +53,19 @@ object NoiseReviewPipeline {
     )
 
     internal fun decide(primary: String, tasks: List<WatchTask>, now: Long, strictQueue: Boolean,
-        dialectText: String, inputs: Inputs, letterReview: Boolean = false): NoiseReviewResult {
+        dialectText: String, inputs: Inputs, letterReview: Boolean = false,
+        deliveryRules: Boolean = true): NoiseReviewResult {
+        val result = evaluateViews(primary, tasks, now, strictQueue, dialectText, inputs, letterReview)
+        if (!strictQueue || !deliveryRules) return result
+        val task = result.match?.task ?: return result
+        if (QueueDelivery.repeatedLocation(primary, task) || QueueDelivery.repeatedLocation(dialectText, task) ||
+            QueueDelivery.repeatedLocation(result.reviewedText, task))
+            return result.copy(match = null, path = "location")
+        return result
+    }
+
+    private fun evaluateViews(primary: String, tasks: List<WatchTask>, now: Long, strictQueue: Boolean,
+        dialectText: String, inputs: Inputs, letterReview: Boolean): NoiseReviewResult {
         val reviewed = inputs.cleanedText()
         val ordinary = NoiseReviewPolicy.choose(primary, reviewed, tasks, now)
             ?.takeIf { !strictQueue || QueueGuard.acceptsReview(primary, reviewed, it.task) }

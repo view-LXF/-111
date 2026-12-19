@@ -1,0 +1,1442 @@
+{
+  "legacy": {
+    "referenceSha256Lf": "b4f5410e4f2b8b1298cd1d944eef49ba2c784428fe2f2b8851a21d482775ca65",
+    "groups": {
+      "all/pos": {
+        "n": 77,
+        "guard": {
+          "AUTO": 42,
+          "REVIEW": 28,
+          "MISS": 7
+        },
+        "delivery": {
+          "AUTO": 36,
+          "REVIEW": 34,
+          "MISS": 7
+        },
+        "changes": [
+          "diag_d12",
+          "fresh_clean_02",
+          "fresh_weak_02",
+          "fresh_noisy8db_02",
+          "p04",
+          "p08"
+        ],
+        "skippedNoise": 2
+      },
+      "scene/clean/pos": {
+        "n": 40,
+        "guard": {
+          "AUTO": 25,
+          "REVIEW": 13,
+          "MISS": 2
+        },
+        "delivery": {
+          "AUTO": 22,
+          "REVIEW": 16,
+          "MISS": 2
+        },
+        "changes": [
+          "diag_d12",
+          "fresh_clean_02",
+          "p04"
+        ],
+        "skippedNoise": 0
+      },
+      "type/pos_clean/pos": {
+        "n": 40,
+        "guard": {
+          "AUTO": 25,
+          "REVIEW": 13,
+          "MISS": 2
+        },
+        "delivery": {
+          "AUTO": 22,
+          "REVIEW": 16,
+          "MISS": 2
+        },
+        "changes": [
+          "diag_d12",
+          "fresh_clean_02",
+          "p04"
+        ],
+        "skippedNoise": 0
+      },
+      "scene/noisy/pos": {
+        "n": 13,
+        "guard": {
+          "AUTO": 7,
+          "REVIEW": 3,
+          "MISS": 3
+        },
+        "delivery": {
+          "AUTO": 6,
+          "REVIEW": 4,
+          "MISS": 3
+        },
+        "changes": [
+          "p08"
+        ],
+        "skippedNoise": 1
+      },
+      "type/pos_noisy/pos": {
+        "n": 13,
+        "guard": {
+          "AUTO": 7,
+          "REVIEW": 3,
+          "MISS": 3
+        },
+        "delivery": {
+          "AUTO": 6,
+          "REVIEW": 4,
+          "MISS": 3
+        },
+        "changes": [
+          "p08"
+        ],
+        "skippedNoise": 1
+      },
+      "all/neg": {
+        "n": 36,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 36
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 36
+        },
+        "changes": [],
+        "skippedNoise": 9
+      },
+      "scene/confusion/neg": {
+        "n": 13,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 13
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 13
+        },
+        "changes": [],
+        "skippedNoise": 6
+      },
+      "type/neg_confusion/neg": {
+        "n": 13,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 13
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 13
+        },
+        "changes": [],
+        "skippedNoise": 6
+      },
+      "scene/everyday/neg": {
+        "n": 7,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 7
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 7
+        },
+        "changes": [],
+        "skippedNoise": 0
+      },
+      "type/neg_everyday/neg": {
+        "n": 7,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 7
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 7
+        },
+        "changes": [],
+        "skippedNoise": 0
+      },
+      "scene/weak/pos": {
+        "n": 12,
+        "guard": {
+          "AUTO": 5,
+          "REVIEW": 5,
+          "MISS": 2
+        },
+        "delivery": {
+          "AUTO": 4,
+          "REVIEW": 6,
+          "MISS": 2
+        },
+        "changes": [
+          "fresh_weak_02"
+        ],
+        "skippedNoise": 1
+      },
+      "type/pos_weak/pos": {
+        "n": 12,
+        "guard": {
+          "AUTO": 5,
+          "REVIEW": 5,
+          "MISS": 2
+        },
+        "delivery": {
+          "AUTO": 4,
+          "REVIEW": 6,
+          "MISS": 2
+        },
+        "changes": [
+          "fresh_weak_02"
+        ],
+        "skippedNoise": 1
+      },
+      "scene/noisy8db/pos": {
+        "n": 12,
+        "guard": {
+          "AUTO": 5,
+          "REVIEW": 7,
+          "MISS": 0
+        },
+        "delivery": {
+          "AUTO": 4,
+          "REVIEW": 8,
+          "MISS": 0
+        },
+        "changes": [
+          "fresh_noisy8db_02"
+        ],
+        "skippedNoise": 0
+      },
+      "type/pos_noisy8db/pos": {
+        "n": 12,
+        "guard": {
+          "AUTO": 5,
+          "REVIEW": 7,
+          "MISS": 0
+        },
+        "delivery": {
+          "AUTO": 4,
+          "REVIEW": 8,
+          "MISS": 0
+        },
+        "changes": [
+          "fresh_noisy8db_02"
+        ],
+        "skippedNoise": 0
+      },
+      "scene/fresh/neg": {
+        "n": 16,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "changes": [],
+        "skippedNoise": 3
+      },
+      "type/neg_fresh/neg": {
+        "n": 16,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "changes": [],
+        "skippedNoise": 3
+      }
+    },
+    "changes": [
+      {
+        "id": "diag_d12",
+        "positive": true,
+        "kind": "pos_clean",
+        "scene": "clean",
+        "target": "D12",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "fresh_clean_02",
+        "positive": true,
+        "kind": "pos_clean",
+        "scene": "clean",
+        "target": "D19",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "fresh_weak_02",
+        "positive": true,
+        "kind": "pos_weak",
+        "scene": "weak",
+        "target": "D19",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "fresh_noisy8db_02",
+        "positive": true,
+        "kind": "pos_noisy8db",
+        "scene": "noisy8db",
+        "target": "D19",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "p04",
+        "positive": true,
+        "kind": "pos_clean",
+        "scene": "clean",
+        "target": "D16",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "p08",
+        "positive": true,
+        "kind": "pos_noisy",
+        "scene": "noisy",
+        "target": "D16",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      }
+    ],
+    "skipped": [
+      "hn_k_a309",
+      "neg_pre_c16",
+      "neg_dif_d05",
+      "neg_pre_f29",
+      "neg_ord_b38",
+      "neg_builtin_b24",
+      "neg_builtin_b25",
+      "fresh_weak_05",
+      "fresh_negative_00",
+      "fresh_negative_02",
+      "fresh_negative_05"
+    ]
+  },
+  "extra": {
+    "referenceSha256Lf": "66152af07a073bd15562cf251c319e651f75b152fe694a394c13b8c045a9ab5f",
+    "groups": {
+      "all/pos": {
+        "n": 24,
+        "guard": {
+          "AUTO": 4,
+          "REVIEW": 13,
+          "MISS": 7
+        },
+        "delivery": {
+          "AUTO": 3,
+          "REVIEW": 14,
+          "MISS": 7
+        },
+        "changes": [
+          "new_06_clean"
+        ],
+        "skippedNoise": 1
+      },
+      "scene/clean/pos": {
+        "n": 12,
+        "guard": {
+          "AUTO": 4,
+          "REVIEW": 6,
+          "MISS": 2
+        },
+        "delivery": {
+          "AUTO": 3,
+          "REVIEW": 7,
+          "MISS": 2
+        },
+        "changes": [
+          "new_06_clean"
+        ],
+        "skippedNoise": 1
+      },
+      "type/pos_clean/pos": {
+        "n": 12,
+        "guard": {
+          "AUTO": 4,
+          "REVIEW": 6,
+          "MISS": 2
+        },
+        "delivery": {
+          "AUTO": 3,
+          "REVIEW": 7,
+          "MISS": 2
+        },
+        "changes": [
+          "new_06_clean"
+        ],
+        "skippedNoise": 1
+      },
+      "scene/noise8/pos": {
+        "n": 12,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 7,
+          "MISS": 5
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 7,
+          "MISS": 5
+        },
+        "changes": [],
+        "skippedNoise": 0
+      },
+      "type/pos_noise8/pos": {
+        "n": 12,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 7,
+          "MISS": 5
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 7,
+          "MISS": 5
+        },
+        "changes": [],
+        "skippedNoise": 0
+      },
+      "all/neg": {
+        "n": 32,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 32
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 32
+        },
+        "changes": [],
+        "skippedNoise": 12
+      },
+      "scene/clean/neg": {
+        "n": 16,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "changes": [],
+        "skippedNoise": 9
+      },
+      "type/neg_clean/neg": {
+        "n": 16,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "changes": [],
+        "skippedNoise": 9
+      },
+      "scene/noise8/neg": {
+        "n": 16,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "changes": [],
+        "skippedNoise": 3
+      },
+      "type/neg_noise8/neg": {
+        "n": 16,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 16
+        },
+        "changes": [],
+        "skippedNoise": 3
+      }
+    },
+    "changes": [
+      {
+        "id": "new_06_clean",
+        "positive": true,
+        "kind": "pos_clean",
+        "scene": "clean",
+        "target": "D27",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      }
+    ],
+    "skipped": [
+      "new_02_clean",
+      "new_03_clean",
+      "new_05_clean",
+      "new_05_noise8",
+      "new_07_clean",
+      "new_07_noise8",
+      "new_17_clean",
+      "new_19_clean",
+      "new_21_clean",
+      "new_23_clean",
+      "new_24_clean",
+      "new_27_clean",
+      "new_27_noise8"
+    ]
+  },
+  "holdout": {
+    "referenceSha256Lf": "ed5cc90014c8e23932dc6dfb0bec1a62b72d98db38713a726b688a2d765183e6",
+    "groups": {
+      "all/pos": {
+        "n": 108,
+        "guard": {
+          "AUTO": 22,
+          "REVIEW": 57,
+          "MISS": 29
+        },
+        "delivery": {
+          "AUTO": 22,
+          "REVIEW": 57,
+          "MISS": 29
+        },
+        "changes": [],
+        "skippedNoise": 4
+      },
+      "scene/quiet/pos": {
+        "n": 36,
+        "guard": {
+          "AUTO": 11,
+          "REVIEW": 14,
+          "MISS": 11
+        },
+        "delivery": {
+          "AUTO": 11,
+          "REVIEW": 14,
+          "MISS": 11
+        },
+        "changes": [],
+        "skippedNoise": 3
+      },
+      "type/positive/pos": {
+        "n": 108,
+        "guard": {
+          "AUTO": 22,
+          "REVIEW": 57,
+          "MISS": 29
+        },
+        "delivery": {
+          "AUTO": 22,
+          "REVIEW": 57,
+          "MISS": 29
+        },
+        "changes": [],
+        "skippedNoise": 4
+      },
+      "scene/pcafe/pos": {
+        "n": 36,
+        "guard": {
+          "AUTO": 7,
+          "REVIEW": 20,
+          "MISS": 9
+        },
+        "delivery": {
+          "AUTO": 7,
+          "REVIEW": 20,
+          "MISS": 9
+        },
+        "changes": [],
+        "skippedNoise": 1
+      },
+      "scene/pstation/pos": {
+        "n": 36,
+        "guard": {
+          "AUTO": 4,
+          "REVIEW": 23,
+          "MISS": 9
+        },
+        "delivery": {
+          "AUTO": 4,
+          "REVIEW": 23,
+          "MISS": 9
+        },
+        "changes": [],
+        "skippedNoise": 0
+      },
+      "all/neg": {
+        "n": 216,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 0,
+          "MISS": 215
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 1,
+          "MISS": 215
+        },
+        "changes": [
+          "v2_09_longer_pstation"
+        ],
+        "skippedNoise": 42
+      },
+      "scene/quiet/neg": {
+        "n": 72,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 72
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 72
+        },
+        "changes": [],
+        "skippedNoise": 18
+      },
+      "type/near/neg": {
+        "n": 108,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 108
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 108
+        },
+        "changes": [],
+        "skippedNoise": 21
+      },
+      "scene/pcafe/neg": {
+        "n": 72,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 72
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 72
+        },
+        "changes": [],
+        "skippedNoise": 13
+      },
+      "scene/pstation/neg": {
+        "n": 72,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 0,
+          "MISS": 71
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 1,
+          "MISS": 71
+        },
+        "changes": [
+          "v2_09_longer_pstation"
+        ],
+        "skippedNoise": 11
+      },
+      "type/prefix/neg": {
+        "n": 24,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 24
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 24
+        },
+        "changes": [],
+        "skippedNoise": 1
+      },
+      "type/bare/neg": {
+        "n": 24,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 24
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 24
+        },
+        "changes": [],
+        "skippedNoise": 11
+      },
+      "type/longer/neg": {
+        "n": 24,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 0,
+          "MISS": 23
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 1,
+          "MISS": 23
+        },
+        "changes": [
+          "v2_09_longer_pstation"
+        ],
+        "skippedNoise": 1
+      },
+      "type/window/neg": {
+        "n": 18,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 18
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 18
+        },
+        "changes": [],
+        "skippedNoise": 8
+      },
+      "type/amount/neg": {
+        "n": 18,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 18
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 18
+        },
+        "changes": [],
+        "skippedNoise": 0
+      }
+    },
+    "changes": [
+      {
+        "id": "v2_09_longer_pstation",
+        "positive": false,
+        "kind": "longer",
+        "scene": "pstation",
+        "target": "A406",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      }
+    ],
+    "skipped": [
+      "v1_02_near_pcafe",
+      "v1_03_positive_quiet",
+      "v1_03_prefix_pcafe",
+      "v1_04_positive_quiet",
+      "v1_04_positive_pcafe",
+      "v1_04_near_quiet",
+      "v1_04_near_pcafe",
+      "v1_05_bare_quiet",
+      "v1_05_bare_pcafe",
+      "v1_05_bare_pstation",
+      "v1_08_bare_quiet",
+      "v1_08_bare_pcafe",
+      "v1_08_bare_pstation",
+      "v1_10_near_pcafe",
+      "v1_10_near_pstation",
+      "v1_10_longer_pcafe",
+      "v1_12_near_quiet",
+      "v1_12_near_pstation",
+      "v1_13_near_quiet",
+      "v1_13_window_quiet",
+      "v1_14_window_quiet",
+      "v1_17_near_quiet",
+      "v1_17_near_pcafe",
+      "v1_17_near_pstation",
+      "v2_02_near_quiet",
+      "v2_05_bare_quiet",
+      "v2_05_bare_pcafe",
+      "v2_06_bare_pstation",
+      "v2_08_bare_quiet",
+      "v2_08_bare_pstation",
+      "v2_10_near_pcafe",
+      "v2_12_near_quiet",
+      "v2_13_near_pcafe",
+      "v2_13_near_pstation",
+      "v2_13_window_quiet",
+      "v2_13_window_pstation",
+      "v2_14_positive_quiet",
+      "v2_14_window_quiet",
+      "v2_14_window_pcafe",
+      "v2_14_window_pstation",
+      "v2_15_near_quiet",
+      "v2_15_near_pstation",
+      "v2_15_window_quiet",
+      "v2_17_near_quiet",
+      "v2_18_near_quiet",
+      "v2_18_near_pcafe"
+    ]
+  },
+  "restaurant": {
+    "referenceSha256Lf": "78889b2f3f8af029f3f93b61f18987e0fd3bc2f027b03a41bc383dc5df5a5687",
+    "groups": {
+      "all/pos": {
+        "n": 96,
+        "guard": {
+          "AUTO": 11,
+          "REVIEW": 33,
+          "MISS": 52
+        },
+        "delivery": {
+          "AUTO": 8,
+          "REVIEW": 36,
+          "MISS": 52
+        },
+        "changes": [
+          "r1_02_pos_call_quiet",
+          "r1_10_pos_call_quiet",
+          "r2_10_pos_call_quiet"
+        ],
+        "skippedNoise": 4
+      },
+      "scene/quiet/pos": {
+        "n": 48,
+        "guard": {
+          "AUTO": 9,
+          "REVIEW": 25,
+          "MISS": 14
+        },
+        "delivery": {
+          "AUTO": 6,
+          "REVIEW": 28,
+          "MISS": 14
+        },
+        "changes": [
+          "r1_02_pos_call_quiet",
+          "r1_10_pos_call_quiet",
+          "r2_10_pos_call_quiet"
+        ],
+        "skippedNoise": 3
+      },
+      "type/pos_call/pos": {
+        "n": 96,
+        "guard": {
+          "AUTO": 11,
+          "REVIEW": 33,
+          "MISS": 52
+        },
+        "delivery": {
+          "AUTO": 8,
+          "REVIEW": 36,
+          "MISS": 52
+        },
+        "changes": [
+          "r1_02_pos_call_quiet",
+          "r1_10_pos_call_quiet",
+          "r2_10_pos_call_quiet"
+        ],
+        "skippedNoise": 4
+      },
+      "scene/presto/pos": {
+        "n": 48,
+        "guard": {
+          "AUTO": 2,
+          "REVIEW": 8,
+          "MISS": 38
+        },
+        "delivery": {
+          "AUTO": 2,
+          "REVIEW": 8,
+          "MISS": 38
+        },
+        "changes": [],
+        "skippedNoise": 1
+      },
+      "all/neg": {
+        "n": 576,
+        "guard": {
+          "AUTO": 2,
+          "REVIEW": 6,
+          "MISS": 568
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 3,
+          "MISS": 573
+        },
+        "changes": [
+          "r0_06_neg_window_quiet",
+          "r0_06_neg_window_presto",
+          "r1_02_neg_ordinal_quiet",
+          "r2_06_neg_window_quiet",
+          "r2_06_neg_window_presto",
+          "r2_07_neg_window_quiet",
+          "r2_10_neg_long_quiet"
+        ],
+        "skippedNoise": 118
+      },
+      "scene/quiet/neg": {
+        "n": 288,
+        "guard": {
+          "AUTO": 2,
+          "REVIEW": 3,
+          "MISS": 283
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 2,
+          "MISS": 286
+        },
+        "changes": [
+          "r0_06_neg_window_quiet",
+          "r1_02_neg_ordinal_quiet",
+          "r2_06_neg_window_quiet",
+          "r2_07_neg_window_quiet",
+          "r2_10_neg_long_quiet"
+        ],
+        "skippedNoise": 100
+      },
+      "type/neg_suffix/neg": {
+        "n": 96,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 96
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 96
+        },
+        "changes": [],
+        "skippedNoise": 8
+      },
+      "scene/presto/neg": {
+        "n": 288,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 3,
+          "MISS": 285
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 1,
+          "MISS": 287
+        },
+        "changes": [
+          "r0_06_neg_window_presto",
+          "r2_06_neg_window_presto"
+        ],
+        "skippedNoise": 18
+      },
+      "type/neg_prefix/neg": {
+        "n": 96,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 1,
+          "MISS": 95
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 1,
+          "MISS": 95
+        },
+        "changes": [],
+        "skippedNoise": 13
+      },
+      "type/neg_long/neg": {
+        "n": 96,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 0,
+          "MISS": 95
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 1,
+          "MISS": 95
+        },
+        "changes": [
+          "r2_10_neg_long_quiet"
+        ],
+        "skippedNoise": 6
+      },
+      "type/neg_bare/neg": {
+        "n": 96,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 96
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 96
+        },
+        "changes": [],
+        "skippedNoise": 34
+      },
+      "type/neg_ordinal/neg": {
+        "n": 96,
+        "guard": {
+          "AUTO": 1,
+          "REVIEW": 0,
+          "MISS": 95
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 1,
+          "MISS": 95
+        },
+        "changes": [
+          "r1_02_neg_ordinal_quiet"
+        ],
+        "skippedNoise": 45
+      },
+      "type/neg_window/neg": {
+        "n": 96,
+        "guard": {
+          "AUTO": 0,
+          "REVIEW": 5,
+          "MISS": 91
+        },
+        "delivery": {
+          "AUTO": 0,
+          "REVIEW": 0,
+          "MISS": 96
+        },
+        "changes": [
+          "r0_06_neg_window_quiet",
+          "r0_06_neg_window_presto",
+          "r2_06_neg_window_quiet",
+          "r2_06_neg_window_presto",
+          "r2_07_neg_window_quiet"
+        ],
+        "skippedNoise": 12
+      }
+    },
+    "changes": [
+      {
+        "id": "r0_06_neg_window_quiet",
+        "positive": false,
+        "kind": "neg_window",
+        "scene": "quiet",
+        "target": "L63",
+        "guard": {
+          "result": "REVIEW",
+          "path": "dialect",
+          "retried": false
+        },
+        "delivery": {
+          "result": "MISS",
+          "path": "location",
+          "retried": true
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "r0_06_neg_window_presto",
+        "positive": false,
+        "kind": "neg_window",
+        "scene": "presto",
+        "target": "L63",
+        "guard": {
+          "result": "REVIEW",
+          "path": "queue_retry",
+          "retried": true
+        },
+        "delivery": {
+          "result": "MISS",
+          "path": "location",
+          "retried": true
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "r1_02_pos_call_quiet",
+        "positive": true,
+        "kind": "pos_call",
+        "scene": "quiet",
+        "target": "D76",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "r1_02_neg_ordinal_quiet",
+        "positive": false,
+        "kind": "neg_ordinal",
+        "scene": "quiet",
+        "target": "D76",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "r1_10_pos_call_quiet",
+        "positive": true,
+        "kind": "pos_call",
+        "scene": "quiet",
+        "target": "D542",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "r2_06_neg_window_quiet",
+        "positive": false,
+        "kind": "neg_window",
+        "scene": "quiet",
+        "target": "L63",
+        "guard": {
+          "result": "REVIEW",
+          "path": "dialect",
+          "retried": false
+        },
+        "delivery": {
+          "result": "MISS",
+          "path": "location",
+          "retried": true
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "r2_06_neg_window_presto",
+        "positive": false,
+        "kind": "neg_window",
+        "scene": "presto",
+        "target": "L63",
+        "guard": {
+          "result": "REVIEW",
+          "path": "queue_retry",
+          "retried": true
+        },
+        "delivery": {
+          "result": "MISS",
+          "path": "location",
+          "retried": true
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "r2_07_neg_window_quiet",
+        "positive": false,
+        "kind": "neg_window",
+        "scene": "quiet",
+        "target": "M87",
+        "guard": {
+          "result": "REVIEW",
+          "path": "dialect",
+          "retried": false
+        },
+        "delivery": {
+          "result": "MISS",
+          "path": "location",
+          "retried": true
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "r2_10_pos_call_quiet",
+        "positive": true,
+        "kind": "pos_call",
+        "scene": "quiet",
+        "target": "D542",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      },
+      {
+        "id": "r2_10_neg_long_quiet",
+        "positive": false,
+        "kind": "neg_long",
+        "scene": "quiet",
+        "target": "D542",
+        "guard": {
+          "result": "AUTO",
+          "path": "main",
+          "retried": false
+        },
+        "delivery": {
+          "result": "REVIEW",
+          "path": "ambiguous",
+          "retried": false
+        },
+        "skippedNoise": false
+      }
+    ],
+    "skipped": [
+      "r0_00_neg_prefix_quiet",
+      "r0_00_neg_bare_quiet",
+      "r0_00_neg_ordinal_quiet",
+      "r0_00_neg_window_quiet",
+      "r0_00_neg_window_presto",
+      "r0_01_pos_call_quiet",
+      "r0_01_neg_suffix_quiet",
+      "r0_01_neg_prefix_quiet",
+      "r0_01_neg_long_quiet",
+      "r0_01_neg_bare_presto",
+      "r0_01_neg_ordinal_quiet",
+      "r0_01_neg_window_quiet",
+      "r0_02_neg_suffix_quiet",
+      "r0_02_neg_bare_quiet",
+      "r0_02_neg_ordinal_quiet",
+      "r0_03_neg_ordinal_quiet",
+      "r0_04_neg_ordinal_quiet",
+      "r0_04_neg_ordinal_presto",
+      "r0_05_neg_bare_quiet",
+      "r0_05_neg_bare_presto",
+      "r0_05_neg_ordinal_quiet",
+      "r0_06_neg_bare_quiet",
+      "r0_06_neg_ordinal_quiet",
+      "r0_07_neg_ordinal_quiet",
+      "r0_08_neg_prefix_quiet",
+      "r0_08_neg_bare_quiet",
+      "r0_08_neg_ordinal_quiet",
+      "r0_09_neg_prefix_quiet",
+      "r0_10_pos_call_quiet",
+      "r0_10_neg_suffix_presto",
+      "r0_11_neg_ordinal_quiet",
+      "r0_13_neg_prefix_quiet",
+      "r0_13_neg_bare_quiet",
+      "r0_13_neg_ordinal_quiet",
+      "r0_13_neg_window_quiet",
+      "r0_14_neg_bare_quiet",
+      "r0_14_neg_bare_presto",
+      "r0_14_neg_ordinal_quiet",
+      "r0_15_neg_suffix_quiet",
+      "r0_15_neg_bare_quiet",
+      "r0_15_neg_ordinal_quiet",
+      "r0_15_neg_window_quiet",
+      "r1_00_neg_prefix_quiet",
+      "r1_00_neg_ordinal_quiet",
+      "r1_01_pos_call_quiet",
+      "r1_01_neg_suffix_quiet",
+      "r1_01_neg_prefix_quiet",
+      "r1_01_neg_long_quiet",
+      "r1_01_neg_bare_quiet",
+      "r1_01_neg_ordinal_quiet",
+      "r1_01_neg_ordinal_presto",
+      "r1_02_neg_long_quiet",
+      "r1_02_neg_bare_quiet",
+      "r1_02_neg_bare_presto",
+      "r1_03_neg_bare_quiet",
+      "r1_03_neg_ordinal_quiet",
+      "r1_04_neg_ordinal_quiet",
+      "r1_05_neg_suffix_quiet",
+      "r1_05_neg_prefix_quiet",
+      "r1_05_neg_long_quiet",
+      "r1_05_neg_bare_quiet",
+      "r1_05_neg_bare_presto",
+      "r1_05_neg_ordinal_quiet",
+      "r1_05_neg_window_quiet",
+      "r1_06_neg_bare_quiet",
+      "r1_06_neg_ordinal_quiet",
+      "r1_06_neg_ordinal_presto",
+      "r1_07_neg_long_quiet",
+      "r1_07_neg_ordinal_quiet",
+      "r1_07_neg_ordinal_presto",
+      "r1_07_neg_window_quiet",
+      "r1_08_neg_prefix_quiet",
+      "r1_08_neg_window_quiet",
+      "r1_10_neg_suffix_quiet",
+      "r1_10_neg_prefix_quiet",
+      "r1_10_neg_bare_quiet",
+      "r1_11_neg_bare_quiet",
+      "r1_12_neg_bare_quiet",
+      "r1_12_neg_ordinal_quiet",
+      "r1_13_neg_bare_quiet",
+      "r1_13_neg_ordinal_quiet",
+      "r1_14_neg_bare_quiet",
+      "r1_14_neg_ordinal_quiet",
+      "r2_00_neg_bare_quiet",
+      "r2_00_neg_bare_presto",
+      "r2_00_neg_ordinal_quiet",
+      "r2_00_neg_window_quiet",
+      "r2_00_neg_window_presto",
+      "r2_01_pos_call_presto",
+      "r2_01_neg_prefix_quiet",
+      "r2_01_neg_bare_quiet",
+      "r2_01_neg_ordinal_quiet",
+      "r2_01_neg_ordinal_presto",
+      "r2_02_neg_bare_presto",
+      "r2_02_neg_ordinal_quiet",
+      "r2_03_neg_ordinal_quiet",
+      "r2_04_neg_ordinal_quiet",
+      "r2_04_neg_ordinal_presto",
+      "r2_05_neg_bare_quiet",
+      "r2_05_neg_ordinal_quiet",
+      "r2_06_neg_bare_quiet",
+      "r2_06_neg_ordinal_quiet",
+      "r2_06_neg_ordinal_presto",
+      "r2_07_neg_ordinal_quiet",
+      "r2_08_neg_bare_quiet",
+      "r2_08_neg_ordinal_quiet",
+      "r2_11_neg_prefix_quiet",
+      "r2_11_neg_bare_quiet",
+      "r2_11_neg_ordinal_quiet",
+      "r2_12_neg_ordinal_quiet",
+      "r2_13_neg_suffix_quiet",
+      "r2_13_neg_prefix_quiet",
+      "r2_13_neg_long_quiet",
+      "r2_13_neg_bare_quiet",
+      "r2_13_neg_ordinal_quiet",
+      "r2_13_neg_window_quiet",
+      "r2_14_neg_bare_quiet",
+      "r2_14_neg_ordinal_quiet",
+      "r2_14_neg_ordinal_presto",
+      "r2_15_neg_bare_quiet",
+      "r2_15_neg_ordinal_quiet",
+      "r2_15_neg_window_quiet"
+    ]
+  }
+}

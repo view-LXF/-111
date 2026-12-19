@@ -32,21 +32,27 @@ object ReviewReplay {
                         println(first + "\t" + Base64.getEncoder().encodeToString(data.array()))
                     }
                 }
-                "compare", "letters" -> {
+                "compare", "letters", "delivery" -> {
                     val keyword = fields[1]
                     val text = fields.drop(2).map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
                     val observation = QueueObservation(text[0], text[1], text[2], text[3],
                         text[4].lines(), text[5].lines(), text[6], text[7])
+                    val live = fields[0] == "delivery"
                     val verdicts = listOf(
                         QueueComparison.decide(observation, keyword, strict = false, mainOnly = true),
                         QueueComparison.decide(observation, keyword, strict = false),
-                        QueueComparison.decide(observation, keyword, strict = true, retry = false),
-                        QueueComparison.decide(observation, keyword, strict = true)
+                        QueueComparison.decide(observation, keyword, strict = true, retry = false, deliveryRules = live),
+                        QueueComparison.decide(observation, keyword, strict = true, deliveryRules = live)
                     )
                     val output = if (fields[0] == "letters") verdicts + QueueComparison.decide(
-                        observation, keyword, strict = true, letterReview = true
+                        observation, keyword, strict = true, letterReview = true, deliveryRules = false
                     ) else verdicts
                     println(output.joinToString("\t") { it.decision.name + "," + it.path + "," + it.attemptedRetry })
+                }
+                "skip" -> {
+                    val task = WatchTask("probe", fields[1], TaskCategory.QUEUE_NUMBER, expiresAtMs = null)
+                    val text = String(Base64.getDecoder().decode(fields[2]), Charsets.UTF_8)
+                    println(QueueDelivery.skipNoise(text, listOf(task), 0, false))
                 }
                 "score" -> {
                     val (_, keyword, primary, raw, filtered) = fields

@@ -31,6 +31,7 @@ object QueueNumberMatcher {
         "维" to "V", "薇" to "V",
         "歪" to "Y", "贼" to "Z"
     )
+    private val repeatedMarker = Regex("^(?:[号好]\\s*){2,}")
     private val destinationAfter = Regex("^(?:号|好|个)?\\s*(?:窗口|柜台|柜才|诊室|科室|餐台|餐才|收银台|吧台|桌|楼|层|通道|出口|入口)")
     private val casualAfter = Regex("^(?:会儿|会|下|点钟|点|起|般|直|定|样|边|旁|同|共|次|个|位|名|人|碗|份|杯|分钟|秒|小时|天|岁|元|块|毛|角|斤|米|公里|千米|年|月|日|钱)")
     private val metricUnitAfter = Regex("^(?:岁|元|块|毛|角|斤|米|公里|千米|年|月|日|点钟|分钟|秒|小时|度|摄氏度|华氏度|折|倍|分贝|升|毫升|瓦|千瓦|伏|安|公斤|克|厘米|毫米|%)")
@@ -65,7 +66,9 @@ object QueueNumberMatcher {
         val isCasualContext: Boolean = false,
         val isRightBoundaryClosed: Boolean = false,
         val hasPlaceSuffix: Boolean = false,
-        val hasCallAction: Boolean = false
+        val hasCallAction: Boolean = false,
+        val repeatedPlaceMarker: Boolean = false,
+        val ambiguousCall: Boolean = false
     ) {
         fun isContextualNonIdentifier(task: WatchTask): Boolean =
             isCasualContext || (isDestinationContext && task.category != TaskCategory.STATION_GATE)
@@ -164,7 +167,11 @@ object QueueNumberMatcher {
             val closedTail = if (prefix.isEmpty() && suffix.isEmpty()) closedBareNumberTail else closedNumberTail
             SpokenNumber(prefix, digits, suffix, isDestination, isCasual, closedTail.containsMatchIn(tail),
                 hasPlaceSuffix = destinationAfter.containsMatchIn(tail),
-                hasCallAction = closedBareNumberTail.containsMatchIn(tail))
+                hasCallAction = closedBareNumberTail.containsMatchIn(tail),
+                repeatedPlaceMarker = repeatedMarker.containsMatchIn(tail) &&
+                    destinationAfter.containsMatchIn(tail.replaceFirst(repeatedMarker, "号")),
+                ambiguousCall = tail.startsWith("到") || (prefix == "D" &&
+                    (before.endsWith("的") || before.endsWith("地") || before.endsWith("第"))))
         }.toList()
     }
 

@@ -84,7 +84,7 @@ def kotlin():
     cp = [classes / 'debug', classes / 'debugUnitTest',
           next(cache.glob('org.jetbrains.kotlin/kotlin-stdlib/1.9.24/*/kotlin-stdlib-1.9.24.jar')),
           next(cache.glob('com.belerweb/pinyin4j/2.5.1/*/pinyin4j-2.5.1.jar'))]
-    java = Path(os.environ['JAVA_HOME']) / 'bin/java.exe' if 'JAVA_HOME' in os.environ else 'java'
+    java = Path(os.environ['JAVA_HOME']) / ('bin/java.exe' if os.name=='nt' else 'bin/java') if 'JAVA_HOME' in os.environ else 'java'
     return subprocess.Popen([java, '-Dfile.encoding=UTF-8', '-cp', os.pathsep.join(map(str, cp)),
                              'com.echoguard.app.ReviewReplay'], stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, text=True, encoding='utf8')
