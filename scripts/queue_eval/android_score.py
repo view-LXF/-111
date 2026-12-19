@@ -122,7 +122,7 @@ def audit(doc):
               'Unexpected pair field')
         check(row['suite']==suite and row['i']==i and row['id']==c['id'] and
               row['wavSha256']==c['audioSha256'].lower() and row['kind']==c['kind']
-              and row['positive']==c['kind'].startswith('pos') and row['target']==c['target']
+              and row['positive'] is c['kind'].startswith('pos') and row['target']==c['target']
               and row['scene']==c.get('scene',c['kind'].split('_',1)[-1]), 'Pair metadata')
         check(unsigned(row['audio_ms']) and unsigned(row['input_ms']) and unsigned(row['i'])
               and row['audio_ms']==row['input_ms']+4200 and row['input_ms']>0, 'Padding')
@@ -130,6 +130,11 @@ def audit(doc):
             m=row[a]
             check(set(m)==set(KEEP),'Unexpected measurement')
             check_measurement(m, a == 'guard')
+        # Android floors samples / 16 for milliseconds, but ceils samples / 800 for frames.
+        # At an exact 50 ms boundary the last sub-millisecond tail can add one frame.
+        duration = row['audio_ms']
+        check((duration+49)//50 <= row['baseline']['frames'] == row['guard']['frames'] <= duration//50+1,
+              'Frame count or paired duration differs')
     check(all(doc[k]==v for k,v in summarize(rows).items()),'Summary has changed')
 
 

@@ -52,6 +52,20 @@ class PairValidation(unittest.TestCase):
         with self.assertRaises(ValueError):
             scores.audit(data)
 
+    def test_pair_frame_count_requires_both_arms_and_rounding_rule(self):
+        doc = scores.score(self.folder, 'holdout', 1)
+        first = doc['rows'][0]
+        for count1, count2 in ((109, 109), (110, 111), (112, 112)):
+            with self.subTest(counts=(count1, count2)), self.assertRaises(ValueError):
+                first['baseline']['frames'], first['guard']['frames'] = count1, count2
+                scores.audit(doc)
+        # A final fractional millisecond can occupy a separate 50 ms frame.
+        first['baseline']['frames'] = first['guard']['frames'] = 111
+        scores.audit(doc)
+        first['positive'] = 1
+        with self.assertRaises(ValueError):
+            scores.audit(doc)
+
     def test_raw_rejects_bad_status_label_order_policy_and_digest(self):
         arm=runner.schedule('holdout')[1]
         path=self.folder/arm.file()
