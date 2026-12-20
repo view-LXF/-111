@@ -150,7 +150,7 @@ namespace EchoGuardDesktop
                     engine.ResetRealtimeSession();
                     short[] pcm=LoadWav(Path.Combine(Program.RuntimeRootDir,"demo_clips",name));
                     if(pcm==null || pcm.Length==0) { AppendLog(name+"：音频读取失败");continue; }
-                    var ring=new CircularAudioBuffer(); var tracker=new SpeechEventTracker(); var gate=new TwoStageVadGate();
+                    var ring=new CircularAudioBuffer(); var tracker=new SpeechEventTracker(strictQueue:true); var gate=new TwoStageVadGate();
                     string recognized=""; int count=0;
                     for(int offset=0;offset<pcm.Length+32000 && demoGeneration==Interlocked.Read(ref _demoGeneration);offset+=1600) {
                         var frame=new short[1600];

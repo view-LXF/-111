@@ -16,7 +16,8 @@ namespace EchoGuardDesktop
             string dialectText,
             IList<WatchTask> tasks,
             long nowMs,
-            ISet<string> alreadyNotifiedTaskIds = null)
+            ISet<string> alreadyNotifiedTaskIds = null,
+            bool strictQueue = true)
         {
             if (string.IsNullOrWhiteSpace(dialectText) || tasks == null || tasks.Count == 0) return null;
             var active = new List<WatchTask>();
@@ -43,6 +44,7 @@ namespace EchoGuardDesktop
                             AnyNotifiedDistinct(primary ?? "", dialectText, notified, task);
                         if (!separatelySpoken) continue;
                     }
+                    if (strictQueue && !QueueNumberMatcher.AcceptsQueueReview(primary, dialectText, task)) continue;
                     var numMatch = QueueNumberMatcher.MatchNumber(dialectText, task);
                     if (numMatch != null && numMatch.Confidence >= 0.82f) match = numMatch;
                 }

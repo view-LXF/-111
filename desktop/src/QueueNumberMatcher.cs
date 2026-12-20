@@ -38,6 +38,7 @@ namespace EchoGuardDesktop
         static readonly Regex DestinationAfter = new Regex(@"^(?:号|个)?\s*(?:窗口|柜台|柜才|诊室|科室|餐台|餐才|收银台|吧台|桌|楼|层|通道|出口|入口)");
         const string ServiceAction = @"(?:取餐|拿餐|领餐|拎餐|攞餐|取茶|取饮|取药|领药|抓药|抽血|缴费|取件|拿件|取号|就诊|候诊|进诊|办理)";
         static readonly Regex QueueMarker = new Regex(@"^(?:[号好][\s，,、：:]*)+");
+        static readonly Regex BareQueueLead = new Regex(@"(?:^|请|第|轮到|叫号|排号|取餐号|下一位|下一个|现在)[\s，,：:]*$");
         static readonly Regex Direction = new Regex(@"(?:(?<!轮)到|去|至|前往)$");
         static readonly Regex CounterAction = new Regex(@"^号?(?:" + ServiceAction + @"|领取|挂号)\s*");
         static readonly Regex CounterTail = new Regex(@"^(?:窗口|窗$|柜|口)");
@@ -74,7 +75,7 @@ namespace EchoGuardDesktop
             public string Prefix, Digits, Suffix;
             public bool IsDestinationContext, IsCasualContext;
             public bool IsRightBoundaryClosed;
-            internal bool IsQueuePlace, IsDirectedFragment, HasCallAction, HasCallEvidence;
+            internal bool IsQueuePlace, IsDirectedFragment, HasCallAction, HasCallEvidence, IsBareCall;
             public bool IsContextualNonIdentifier(WatchTask task)
             {
                 return IsCasualContext || (IsDestinationContext && task.Category != TaskCategory.STATION_GATE) ||
@@ -193,6 +194,7 @@ namespace EchoGuardDesktop
                 bool inferredD = prefix == "D" && (before.EndsWith("的",StringComparison.Ordinal) || before.EndsWith("地",StringComparison.Ordinal));
                 result.Add(new Number { Prefix = prefix, Digits = digits, Suffix = suffix, IsDestinationContext = isDestination, IsCasualContext = isCasual,
                     IsQueuePlace = place, IsDirectedFragment = directed && Regex.IsMatch(queueTail, @"^号?[\s，。！？、,.!?]*$"),
+                    IsBareCall = prefix.Length == 0 && suffix.Length == 0 && BareQueueLead.IsMatch(before),
                     HasCallAction = action && !counter.Success && !inferredD,
                     HasCallEvidence = !inferredD && (action || CompleteCall.IsMatch(queueTail)),
                     IsRightBoundaryClosed = (prefix.Length == 0 && suffix.Length == 0 ? ClosedBareNumberTail : ClosedNumberTail).IsMatch(tail) });
@@ -297,6 +299,39 @@ namespace EchoGuardDesktop
             if (score < task.FuzzyThreshold) return null;
             return new PinyinFuzzyMatcher.MatchResult { Task=task, MatchedSnippet=match.MatchedSnippet,
                 Confidence=score, Level=MatchLevel.FUZZY_SUSPECT };
+        }
+
+        static bool ReviewableCall(Number n, WatchTask task)
+        {
+            return !n.IsContextualNonIdentifier(task) && !n.IsDirectedFragment &&
+                (n.IsRightBoundaryClosed || n.HasCallEvidence);
+        }
+
+        // Secondary decoders may request a manual check, but cannot supply a missing
+        // letter from the watch list or turn an explicit "第38号" into "D38".
+        internal static bool AcceptsQueueReview(string primary, string reviewed, WatchTask task, bool consensus = false)
+        {
+            if (task.Category != TaskCategory.QUEUE_NUMBER) return true;
+            Match target = GetTarget(task);
+            if (!target.Success || target.Groups[1].Length > 1 || target.Groups[2].Length < 2 ||
+                target.Groups[3].Length != 0) return true;
+            string prefix = target.Groups[1].Value.ToUpperInvariant(), digits = target.Groups[2].Value;
+            Predicate<Number> complete = n => ReviewableCall(n, task) && n.Prefix == prefix &&
+                n.Digits == digits && n.Suffix.Length == 0;
+            if (!Extract(reviewed).Exists(complete)) return false;
+            if (string.IsNullOrWhiteSpace(primary)) return true;
+
+            // An independent complete call in the same sentence takes precedence.
+            var spoken = Extract(primary);
+            if (spoken.Exists(complete)) return true;
+            if (OnlyNamesPlace(spoken, task, prefix, digits, "")) return false;
+            if (consensus && HasConflictingIdentifier(primary, task)) return false;
+            foreach (var n in spoken) {
+                if (!ReviewableCall(n, task)) continue;
+                if (prefix.Length != 0 && n.IsBareCall) return false;
+                if (n.Prefix == prefix && n.Digits != digits && DigitsEquivalent(n.Digits, digits)) return false;
+            }
+            return true;
         }
 
         public static bool HasConflictingIdentifier(string text, WatchTask task)

@@ -228,11 +228,14 @@ namespace EchoGuardDesktop
 
         public static int Main(string[] args)
         {
-            if (args.Length < 4)
+            if (args.Length < 4 || args.Length > 5 || (args.Length == 5 && args[4] != "--strict-queue"))
             {
-                Console.Error.WriteLine("Usage: SpeechAblationProbe <projectRoot> <runtimeBinDir> <manifestTsv> <outputJson>");
+                Console.Error.WriteLine("Usage: SpeechAblationProbe <projectRoot> <runtimeBinDir> <manifestTsv> <outputJson> [--strict-queue]");
                 return 1;
             }
+            // Keep four-argument benchmarks comparable. Both modes use the probe's
+            // fixed timing budget and decoder order, not live microphone scheduling.
+            bool strictQueue = args.Length == 5;
             string root = args[0], binDir = args[1], manifestPath = args[2], outJson = args[3];
             PinyinFuzzyMatcher.LoadPinyinDictionary(Path.Combine(root, "desktop/assets/pinyin_map.txt"));
 
@@ -293,8 +296,8 @@ namespace EchoGuardDesktop
 
                     engine.ResetRealtimeSession();
                     var gate = new TwoStageVadGate();
-                    var t2 = new SpeechEventTracker();
-                    var t3 = new SpeechEventTracker();
+                    var t2 = new SpeechEventTracker(strictQueue);
+                    var t3 = new SpeechEventTracker(strictQueue);
                     var booster = new FarFieldAudioBooster();
                     bool wasAwake = false;
 
@@ -422,7 +425,7 @@ namespace EchoGuardDesktop
                     {
                         var reviewClock = System.Diagnostics.Stopwatch.StartNew();
                         review = NoiseReviewPipeline.Run(lastPrimary, speech, tasks, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-                            engine.TranscribePrimaryPcm, engine.TranscribePrimaryAlternatives);
+                            engine.TranscribePrimaryPcm, engine.TranscribePrimaryAlternatives, strictQueue);
                         reviewDecodeMs = reviewClock.Elapsed.TotalMilliseconds;
                         reviewedText = review.ReviewedText;
                         if (review.Match != null && reviewDecodeMs <= 6000)
@@ -432,7 +435,7 @@ namespace EchoGuardDesktop
                         else if (review.Match == null && dialect.IsReady && reviewDecodeMs < 6000)
                         {
                             string dialectText = dialect.Transcribe(speech);
-                            var dMatch = DialectReviewPolicy.Choose(lastPrimary, dialectText, tasks, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+                            var dMatch = DialectReviewPolicy.Choose(lastPrimary, dialectText, tasks, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), strictQueue: strictQueue);
                             reviewDecodeMs = reviewClock.Elapsed.TotalMilliseconds;
                             if (dMatch != null && reviewDecodeMs <= 6000)
                             {
@@ -522,6 +525,7 @@ namespace EchoGuardDesktop
                 {"scope", "Host synthesized TTS + deterministic +8dB ambient noise + built-in demo_clips; excludes physical phone mic, OS scheduling and Bluetooth latency"},
                 {"sample_count", specs.Count},
                 {"pipeline", new Dictionary<string, object> {
+                    {"strict_queue", strictQueue}, {"review_budget_ms", 6000}, {"review_order", "noise_then_dialect"},
                     {"frame_samples", 800}, {"sample_rate", 16000}, {"far_field_booster", true},
                     {"gain_profile", "linear PCM; soft limiting only above magnitude 28000"},
                     {"wake_preroll_samples", 4800}, {"instant_wake_evaluated", true},

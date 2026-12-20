@@ -308,11 +308,11 @@ namespace EchoGuardDesktop
                     delegate(short[] pcm){return new List<string>();});}catch(InvalidOperationException){failed=true;}
                 Check(failed && Array.TrueForAll(scratch,x=>x==0) && raw[0]==120,"exception cleanup lost");
             });
-            Test("review pipeline recovers consensus without trusting path likelihood",delegate {
+            Test("legacy replay recovers consensus without trusting path likelihood",delegate {
                 int calls=0;var raw=new short[]{120,-240};
                 var review=NoiseReviewPipeline.Run("请A380号取餐",raw,new List<WatchTask>{Target},0,
                     delegate(short[] pcm){return "听不清";},
-                    delegate(short[] pcm){calls++;return new List<string>{"请A38号取餐"};});
+                    delegate(short[] pcm){calls++;return new List<string>{"请A38号取餐"};},strictQueue:false);
                 Check(calls==2 && review.Path=="consensus" && review.Match.Level==MatchLevel.FUZZY_SUSPECT,"consensus path not used");
                 Check(review.RawAlternatives.Count==1 && review.FilteredAlternatives.Count==1,"audit alternatives missing");
                 Check(NoiseReviewPolicy.Choose("请A380号取餐","请A38号取餐",new List<WatchTask>{Target},0)==null,"legacy conflicting-primary veto weakened");

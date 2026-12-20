@@ -39,25 +39,26 @@ namespace EchoGuardDesktop
     }
     public static class NoiseReviewPolicy
     {
-        static PinyinFuzzyMatcher.MatchResult ExactCandidate(IList<string> texts,WatchTask task) {
+        static PinyinFuzzyMatcher.MatchResult ExactCandidate(IList<string> texts,WatchTask task,bool strictQueue) {
             if(texts==null)return null;
             foreach(string text in texts) {
                 var match=QueueNumberMatcher.MatchNumber(text??"",task);
-                if(match!=null && match.Confidence>=.99f && QueueNumberMatcher.HasClosedTargetBoundary(text??"",task))return match;
+                if(match!=null && match.Confidence>=.99f && QueueNumberMatcher.HasClosedTargetBoundary(text??"",task) &&
+                    (!strictQueue || QueueNumberMatcher.AcceptsQueueReview("",text,task)))return match;
             }
             return null;
         }
-        public static bool HasConsensusCandidate(IList<string> raw,IList<WatchTask> tasks,long now) {
+        public static bool HasConsensusCandidate(IList<string> raw,IList<WatchTask> tasks,long now,bool strictQueue=true) {
             foreach(var task in tasks)
-                if(task.IsActive && !task.IsExpired(now) && QueueNumberMatcher.CanHandle(task) && ExactCandidate(raw,task)!=null)return true;
+                if(task.IsActive && !task.IsExpired(now) && QueueNumberMatcher.CanHandle(task) && ExactCandidate(raw,task,strictQueue)!=null)return true;
             return false;
         }
-        public static PinyinFuzzyMatcher.MatchResult ChooseConsensus(IList<string> raw,IList<string> filtered,IList<WatchTask> tasks,long now) {
+        public static PinyinFuzzyMatcher.MatchResult ChooseConsensus(IList<string> raw,IList<string> filtered,IList<WatchTask> tasks,long now,bool strictQueue=true) {
             PinyinFuzzyMatcher.MatchResult selected=null;
             foreach(var task in tasks) {
                 if(!task.IsActive || task.IsExpired(now) || !QueueNumberMatcher.CanHandle(task))continue;
-                var match=ExactCandidate(raw,task);
-                if(match==null || ExactCandidate(filtered,task)==null)continue;
+                var match=ExactCandidate(raw,task,strictQueue);
+                if(match==null || ExactCandidate(filtered,task,strictQueue)==null)continue;
                 float score=Math.Min(.84f,task.HighThreshold-.01f);
                 if(score<task.FuzzyThreshold)continue;
                 if(selected!=null && selected.Task.Id!=task.Id)return null;
@@ -65,11 +66,12 @@ namespace EchoGuardDesktop
             }
             return selected;
         }
-        public static PinyinFuzzyMatcher.MatchResult Choose(string primary,string reviewed,IList<WatchTask> tasks,long now) {
+        public static PinyinFuzzyMatcher.MatchResult Choose(string primary,string reviewed,IList<WatchTask> tasks,long now,bool strictQueue=true) {
             var candidates=new List<PinyinFuzzyMatcher.MatchResult>();
             foreach(var task in tasks) {
                 if(!task.IsActive || task.IsExpired(now) || !QueueNumberMatcher.CanHandle(task))continue;
                 if(QueueNumberMatcher.HasConflictingIdentifier(primary,task))continue;
+                if(strictQueue && !QueueNumberMatcher.AcceptsQueueReview(primary,reviewed,task))continue;
                 var found=QueueNumberMatcher.MatchNumber(reviewed,task);
                 if(found==null || found.Confidence<.82f)continue;
                 float score=Math.Min(.85f,Math.Min(task.HighThreshold-.01f,found.Confidence));
@@ -88,20 +90,24 @@ namespace EchoGuardDesktop
     }
     public static class NoiseReviewPipeline {
         public static NoiseReviewResult Run(string primary,short[] raw,IList<WatchTask> tasks,long now,
-            Func<short[],string> transcribe,Func<short[],IList<string>> alternatives) {
+            Func<short[],string> transcribe,Func<short[],IList<string>> alternatives,bool strictQueue=true) {
             short[] filtered=null;
             try {
                 filtered=NoiseReviewFilter.Process(raw);
                 var result=new NoiseReviewResult();
                 result.ReviewedText=transcribe(filtered);
-                result.Match=NoiseReviewPolicy.Choose(primary,result.ReviewedText,tasks,now);
+                result.Match=NoiseReviewPolicy.Choose(primary,result.ReviewedText,tasks,now,strictQueue);
                 if(result.Match!=null){result.Path="denoise";return result;}
                 result.RawAlternatives=alternatives(raw);
-                if(!NoiseReviewPolicy.HasConsensusCandidate(result.RawAlternatives,tasks,now))return result;
+                if(!NoiseReviewPolicy.HasConsensusCandidate(result.RawAlternatives,tasks,now,strictQueue))return result;
                 result.FilteredAlternatives=alternatives(filtered);
-                result.Match=NoiseReviewPolicy.ChooseConsensus(result.RawAlternatives,result.FilteredAlternatives,tasks,now);
-                if (result.Match!=null && QueueNumberMatcher.OnlyNamesPlace(primary,result.Match.Task))
-                    result.Match=null;
+                result.Match=NoiseReviewPolicy.ChooseConsensus(result.RawAlternatives,result.FilteredAlternatives,tasks,now,strictQueue);
+                if (result.Match!=null) {
+                    var task=result.Match.Task;
+                    if (QueueNumberMatcher.OnlyNamesPlace(primary,task) ||
+                        (strictQueue && !QueueNumberMatcher.AcceptsQueueReview(primary,result.Match.MatchedSnippet,task,consensus:true)))
+                        result.Match=null;
+                }
                 if(result.Match!=null){result.Path="consensus";result.ReviewedText=result.Match.MatchedSnippet;}
                 return result;
             } finally {if(filtered!=null)Array.Clear(filtered,0,filtered.Length);}
