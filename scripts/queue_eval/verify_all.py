@@ -64,9 +64,8 @@ def read_checks():
     back_to_back.audit(read(manual/'two-calls.json'))
     recall_window.audit(read(manual/'adaptive.json'))
     print('PASS  manual readings, tap timing, two-call and de-identified speech counts', flush=True)
-    for group in ('initial', 'followup'):
-        counter_check.verify(counter_check.DATA/group, group, verbose=False)
-    print('PASS  customer and window scripts, WAV links and assignments (168 + 150 decisions)', flush=True)
+    counter_check.verify_all()
+    print('PASS  292 unique synthetic WAV links, models, policy snapshots and 168 + 150 + 174 assignments', flush=True)
 
 
 def kotlin_checks(source):
@@ -106,6 +105,7 @@ def kotlin_checks(source):
         compare('delivery',v/'current.json','--current')
         compare('counter_check', counter_check.DATA/'initial/current.json')
         compare('counter_check', counter_check.DATA/'followup/current.json', '--followup')
+        compare('counter_check', counter_check.DATA/'challenge/current.json', '--challenge')
         c=DATA/'recall'
         compare('shared_display',c/'shared.json','--readings',c/'readings.json')
         back_to_back.audit(read(c/'two-calls.json'),True)

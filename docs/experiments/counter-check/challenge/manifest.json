@@ -1,0 +1,803 @@
+{
+  "challenge": true,
+  "cases": [
+    {
+      "id": "v1_53_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请A五十三号顾客前往柜台取件",
+      "audioFile": "v1_53_A.wav",
+      "audioSha256": "05e243efaf857e2e711fd86b6937b51cbf556d8900bd1f539fc721e141346b5e"
+    },
+    {
+      "id": "v1_53_go_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请A五十三号去窗口办理",
+      "audioFile": "v1_53_go_A.wav",
+      "audioSha256": "0d7f531eca8261a1cb2e3fd67286310856dfab2e360bf4db75a7ad74ecd0f114"
+    },
+    {
+      "id": "v1_53_desk_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请前往A五十三号取件窗口领取包裹",
+      "audioFile": "v1_53_desk_A.wav",
+      "audioSha256": "fbbbe7a64b000dc994e1f1af34fd45a4e4ce5ea24ca1838781d1d681eceab25a"
+    },
+    {
+      "id": "v1_53_service_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到A五十三号自助取号窗口排队",
+      "audioFile": "v1_53_service_A.wav",
+      "audioSha256": "877df65ee174ed3eb5c375d52cc4a20ca74024892b024c3ab380e62a018b372c"
+    },
+    {
+      "id": "v1_53_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请B五十三号顾客前往柜台取件",
+      "audioFile": "v1_53_B.wav",
+      "audioSha256": "765c6c1fdebddc7bafa2a5000278784849e310c17586db1457fc4e40735afd1e"
+    },
+    {
+      "id": "v1_53_go_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请B五十三号去窗口办理",
+      "audioFile": "v1_53_go_B.wav",
+      "audioSha256": "b8f91d11a2c4474c79cf111fc3a405b9708f87ef837867dbc43be92fdc240432"
+    },
+    {
+      "id": "v1_53_desk_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请前往B五十三号取件窗口领取包裹",
+      "audioFile": "v1_53_desk_B.wav",
+      "audioSha256": "fbc12f3c5a446e8a31d5b8712b379aef8a92a5591e2fad8745c2cecb9e9ed224"
+    },
+    {
+      "id": "v1_53_service_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到B五十三号自助取号窗口排队",
+      "audioFile": "v1_53_service_B.wav",
+      "audioSha256": "01a15c619b14b83d5d920de24fe43ad50625d1540bf104c5d82452e42c6c3c45"
+    },
+    {
+      "id": "v1_53_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请D五十三号顾客前往柜台取件",
+      "audioFile": "v1_53_D.wav",
+      "audioSha256": "53e1f5598070090b30e6789217835740d6d1fb378fbcb46f44185c7f9b4d49a1"
+    },
+    {
+      "id": "v1_53_go_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请D五十三号去窗口办理",
+      "audioFile": "v1_53_go_D.wav",
+      "audioSha256": "22145e95f8d1af009bbada0cb20f761c557a8c9f756a59dec08e3850a1cb89c4"
+    },
+    {
+      "id": "v1_53_desk_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请前往D五十三号取件窗口领取包裹",
+      "audioFile": "v1_53_desk_D.wav",
+      "audioSha256": "8fd5ea79ef2c53fca545473b28757cb5168cefc1aad39af602afeec032547ec2"
+    },
+    {
+      "id": "v1_53_service_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到D五十三号自助取号窗口排队",
+      "audioFile": "v1_53_service_D.wav",
+      "audioSha256": "b04cef9d82e25cd1505ca0cf17a4bc1dd4611e942b21c14d28f8e2a595c9e13d"
+    },
+    {
+      "id": "v1_53_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请H五十三号顾客前往柜台取件",
+      "audioFile": "v1_53_H.wav",
+      "audioSha256": "d8f3e82c5be4feed811f630aff340ac7bd5a1ca3d5060b4fe58ae8f57bc9541d"
+    },
+    {
+      "id": "v1_53_go_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请H五十三号去窗口办理",
+      "audioFile": "v1_53_go_H.wav",
+      "audioSha256": "ba991ab7d132cabb4bf90abc34b55e8e940ad30e5cb5234c4ef0350ade204f21"
+    },
+    {
+      "id": "v1_53_desk_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请前往H五十三号取件窗口领取包裹",
+      "audioFile": "v1_53_desk_H.wav",
+      "audioSha256": "7937173461660c9af704fa4a3920d8804089415b99227c8372bd2bcbbd09b83d"
+    },
+    {
+      "id": "v1_53_service_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到H五十三号自助取号窗口排队",
+      "audioFile": "v1_53_service_H.wav",
+      "audioSha256": "e4e71e80db67490803f728b544fce1dd35053611bece05ff79ddc56351e00209"
+    },
+    {
+      "id": "v1_53_bare",
+      "voice": "Microsoft Yaoyao",
+      "line": "请五十三号顾客前往柜台取件",
+      "audioFile": "v1_53_bare.wav",
+      "audioSha256": "2580f1c98d4ade62bebd7a7a7fbe6a406011406e8a847f06ef9908433c1f361a"
+    },
+    {
+      "id": "v1_53_ordinal",
+      "voice": "Microsoft Yaoyao",
+      "line": "请第五十三号顾客前往柜台取件",
+      "audioFile": "v1_53_ordinal.wav",
+      "audioSha256": "b16730db90ce5baf7bf22c01b2283469b34b36111c302fd19dd61593f91e9884"
+    },
+    {
+      "id": "v1_53_turn",
+      "voice": "Microsoft Yaoyao",
+      "line": "轮到五十三号顾客前往柜台取件",
+      "audioFile": "v1_53_turn.wav",
+      "audioSha256": "d00fbee028e07ee0ed1140755a294b849f9e979c3ab7b77fd57cba73ee8b96d7"
+    },
+    {
+      "id": "v1_482_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请A四八二号顾客前往柜台取件",
+      "audioFile": "v1_482_A.wav",
+      "audioSha256": "d85408604df5bcfe0d440e8059a40c60ef22f6c73b057f020e20014dca9802ee"
+    },
+    {
+      "id": "v1_482_go_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请A四八二号去窗口办理",
+      "audioFile": "v1_482_go_A.wav",
+      "audioSha256": "76872360f908e5a8589a71c27d56fa906ed4a4ebe82fd2fe2363c3d7533c977f"
+    },
+    {
+      "id": "v1_482_desk_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请前往A四八二号取件窗口领取包裹",
+      "audioFile": "v1_482_desk_A.wav",
+      "audioSha256": "315487b169412994512f6aa05b95eb25e6f609c84b6b12a50ecec3a0f5dc2172"
+    },
+    {
+      "id": "v1_482_service_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到A四八二号自助取号窗口排队",
+      "audioFile": "v1_482_service_A.wav",
+      "audioSha256": "eb60f816efa469cfd032ac459b2374a8a68c8955a16ab9d1fdaaf1988089379b"
+    },
+    {
+      "id": "v1_482_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请B四八二号顾客前往柜台取件",
+      "audioFile": "v1_482_B.wav",
+      "audioSha256": "2d6b68d3e8a6c4aa0997ff3208f0ac708f99748016a307ee665b9ac52bcd210a"
+    },
+    {
+      "id": "v1_482_go_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请B四八二号去窗口办理",
+      "audioFile": "v1_482_go_B.wav",
+      "audioSha256": "155a7393e5c9d26b1df7d0827b64b9cadaf31122af9b85f10a55b856542296b8"
+    },
+    {
+      "id": "v1_482_desk_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请前往B四八二号取件窗口领取包裹",
+      "audioFile": "v1_482_desk_B.wav",
+      "audioSha256": "fdcaaf2544a8e7e4cc6da19170e1686aead538c430924cadeb695b1cf09670b6"
+    },
+    {
+      "id": "v1_482_service_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到B四八二号自助取号窗口排队",
+      "audioFile": "v1_482_service_B.wav",
+      "audioSha256": "813255b02e6148131198e2eedc4695bbe6f887f68839c7fa6597948d811f28ec"
+    },
+    {
+      "id": "v1_482_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请D四八二号顾客前往柜台取件",
+      "audioFile": "v1_482_D.wav",
+      "audioSha256": "74d2012f9722a0634e558b9f781415d0c439bd0ba879c7584119ef53aec51157"
+    },
+    {
+      "id": "v1_482_go_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请D四八二号去窗口办理",
+      "audioFile": "v1_482_go_D.wav",
+      "audioSha256": "25c6d7dbc563b4f0ddf91068c62d24565f5c2780c1a0023ed6a2e77bb69b901e"
+    },
+    {
+      "id": "v1_482_desk_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请前往D四八二号取件窗口领取包裹",
+      "audioFile": "v1_482_desk_D.wav",
+      "audioSha256": "da0a890441a20a3d141266d47e75158e9c18e45a139f9f5cd2da139b78502b28"
+    },
+    {
+      "id": "v1_482_service_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到D四八二号自助取号窗口排队",
+      "audioFile": "v1_482_service_D.wav",
+      "audioSha256": "26f47da84cf1ac556a5ba8df0383e2f147ffaa8c857bc5c7978a4bf99e39faa2"
+    },
+    {
+      "id": "v1_482_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请H四八二号顾客前往柜台取件",
+      "audioFile": "v1_482_H.wav",
+      "audioSha256": "e82cc9b973e7f593f59436ceb2d24e08bcb46b69f312958b5119429e0e77df37"
+    },
+    {
+      "id": "v1_482_go_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请H四八二号去窗口办理",
+      "audioFile": "v1_482_go_H.wav",
+      "audioSha256": "2d16a8d15d293781a59c5d20dd66074c51726b6fd4251972963fa8dd1d2f3f0b"
+    },
+    {
+      "id": "v1_482_desk_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请前往H四八二号取件窗口领取包裹",
+      "audioFile": "v1_482_desk_H.wav",
+      "audioSha256": "193a05b6865232e1358b379bf5a87c1a3dc3454d8235e3dca24a84bc72377933"
+    },
+    {
+      "id": "v1_482_service_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到H四八二号自助取号窗口排队",
+      "audioFile": "v1_482_service_H.wav",
+      "audioSha256": "7cc6c84fb76c965ec4ab49161b0e39f4022d1b864a4b6168b6dbc918e3b82344"
+    },
+    {
+      "id": "v1_482_bare",
+      "voice": "Microsoft Yaoyao",
+      "line": "请四八二号顾客前往柜台取件",
+      "audioFile": "v1_482_bare.wav",
+      "audioSha256": "d263e89b836baa7ebf96d9f5f8db4ee5efbffa5fd42e4c161911d99e8aa74877"
+    },
+    {
+      "id": "v1_482_ordinal",
+      "voice": "Microsoft Yaoyao",
+      "line": "请第四八二号顾客前往柜台取件",
+      "audioFile": "v1_482_ordinal.wav",
+      "audioSha256": "9fae76a4e56e45e819c148923b33824dff1b7e898a6f54fc75f24e8c1afef184"
+    },
+    {
+      "id": "v1_482_turn",
+      "voice": "Microsoft Yaoyao",
+      "line": "轮到四八二号顾客前往柜台取件",
+      "audioFile": "v1_482_turn.wav",
+      "audioSha256": "95a78883c0d070bb869d092a3848772dd6a00a1f5f659971d0120bee2076dce6"
+    },
+    {
+      "id": "v2_53_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请A五十三号顾客前往柜台取件",
+      "audioFile": "v2_53_A.wav",
+      "audioSha256": "3f1dcebd0139ec2c29af576bdab0b67af3dd8dd2da91586076e58acedaec3d96"
+    },
+    {
+      "id": "v2_53_go_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请A五十三号去窗口办理",
+      "audioFile": "v2_53_go_A.wav",
+      "audioSha256": "00da40b1451fdca1cb0a7cd7dc2fa6ca715c4a4ccd860a4a6f1a156b0f3ad241"
+    },
+    {
+      "id": "v2_53_desk_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请前往A五十三号取件窗口领取包裹",
+      "audioFile": "v2_53_desk_A.wav",
+      "audioSha256": "026ae24dbc28fbb1ec07be514bfb23b98557dee1b230fa6d6a3d4af4549bda01"
+    },
+    {
+      "id": "v2_53_service_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请到A五十三号自助取号窗口排队",
+      "audioFile": "v2_53_service_A.wav",
+      "audioSha256": "127603f04fb6f684b89bd206c49738a5e49bbd25448757228cae613e5b10f944"
+    },
+    {
+      "id": "v2_53_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请B五十三号顾客前往柜台取件",
+      "audioFile": "v2_53_B.wav",
+      "audioSha256": "e3201d7839152e6e1cd40b6514c3cf0acd74ae64834e9bebefc37d26109ddb31"
+    },
+    {
+      "id": "v2_53_go_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请B五十三号去窗口办理",
+      "audioFile": "v2_53_go_B.wav",
+      "audioSha256": "f7b6e1836161be9f18aa5e9dff94df13191256b4494795f0756aba46b73ae388"
+    },
+    {
+      "id": "v2_53_desk_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请前往B五十三号取件窗口领取包裹",
+      "audioFile": "v2_53_desk_B.wav",
+      "audioSha256": "d0480afa863757490172724c1f628a12d4457d9554f8f2f3dc37072646a0d5f2"
+    },
+    {
+      "id": "v2_53_service_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请到B五十三号自助取号窗口排队",
+      "audioFile": "v2_53_service_B.wav",
+      "audioSha256": "ed1e364f0887dfb0edeea64366ac3ae624e3e41eb9d2fea63b3a45d928d59a7f"
+    },
+    {
+      "id": "v2_53_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请D五十三号顾客前往柜台取件",
+      "audioFile": "v2_53_D.wav",
+      "audioSha256": "a39db225283dda8cd4adeccd953bdcf6e15ed4c14b7dfb7c37730dcccdd34b20"
+    },
+    {
+      "id": "v2_53_go_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请D五十三号去窗口办理",
+      "audioFile": "v2_53_go_D.wav",
+      "audioSha256": "649d2c086a499e1dcde5a47398a7cf582dbd9983a6897d91b0516280328d4b86"
+    },
+    {
+      "id": "v2_53_desk_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请前往D五十三号取件窗口领取包裹",
+      "audioFile": "v2_53_desk_D.wav",
+      "audioSha256": "3c0187b68b954e8ce86c7bb9b14a07c97a52df9dd62f3c987b0a7ed48556ad7b"
+    },
+    {
+      "id": "v2_53_service_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请到D五十三号自助取号窗口排队",
+      "audioFile": "v2_53_service_D.wav",
+      "audioSha256": "1d3ce0814c27a2085366d9ab2d0aa88f297a83e7a3a356bdec12707b65570367"
+    },
+    {
+      "id": "v2_53_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请H五十三号顾客前往柜台取件",
+      "audioFile": "v2_53_H.wav",
+      "audioSha256": "95a05c8179743a7b1b9ef0a63471c1f94632679118bfcffeb82cd5bdcb349aff"
+    },
+    {
+      "id": "v2_53_go_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请H五十三号去窗口办理",
+      "audioFile": "v2_53_go_H.wav",
+      "audioSha256": "fa2c00777701d7c12cfdc69ece56f7d9746d4563b5380a4ed2c1d09ae56c0a0f"
+    },
+    {
+      "id": "v2_53_desk_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请前往H五十三号取件窗口领取包裹",
+      "audioFile": "v2_53_desk_H.wav",
+      "audioSha256": "91296b43d5d745888972fec1f6465afb1ae61ab8150d206bde24e358db3bdb80"
+    },
+    {
+      "id": "v2_53_service_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请到H五十三号自助取号窗口排队",
+      "audioFile": "v2_53_service_H.wav",
+      "audioSha256": "56010ddcf37a07831c85b450d1ce6d8f57bdaa8275cc9f065ad34cf8089f4150"
+    },
+    {
+      "id": "v2_53_bare",
+      "voice": "Microsoft Kangkang",
+      "line": "请五十三号顾客前往柜台取件",
+      "audioFile": "v2_53_bare.wav",
+      "audioSha256": "af2a45740a1b3b19baf9973ae5ee3807f648eacd64d5cb4d80b39e485fbc362c"
+    },
+    {
+      "id": "v2_53_ordinal",
+      "voice": "Microsoft Kangkang",
+      "line": "请第五十三号顾客前往柜台取件",
+      "audioFile": "v2_53_ordinal.wav",
+      "audioSha256": "773e3aa16facf07a9967d7975f2b8915988548298623146f53cb5450aa4df4bf"
+    },
+    {
+      "id": "v2_53_turn",
+      "voice": "Microsoft Kangkang",
+      "line": "轮到五十三号顾客前往柜台取件",
+      "audioFile": "v2_53_turn.wav",
+      "audioSha256": "733f77291bc63d1f88aa521705899a2cf790b836876d27e691138ed12f01374e"
+    },
+    {
+      "id": "v2_482_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请A四八二号顾客前往柜台取件",
+      "audioFile": "v2_482_A.wav",
+      "audioSha256": "06ee96ebdde7ad7dac6aa03f1bc3c90ce4f265349bb5d05ba72ecadbc608dd58"
+    },
+    {
+      "id": "v2_482_go_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请A四八二号去窗口办理",
+      "audioFile": "v2_482_go_A.wav",
+      "audioSha256": "18c5d4de2ac6b980816d69f310d2f19e68aad574bb8978bd9332ac036bbc7982"
+    },
+    {
+      "id": "v2_482_desk_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请前往A四八二号取件窗口领取包裹",
+      "audioFile": "v2_482_desk_A.wav",
+      "audioSha256": "6cef94dc20eff7f0b6eb3dc4a148160615d6b4a1cd62bd7ebf51ba2aeae942c7"
+    },
+    {
+      "id": "v2_482_service_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请到A四八二号自助取号窗口排队",
+      "audioFile": "v2_482_service_A.wav",
+      "audioSha256": "abf03c74d141d1b447c6c9c295c79c556f3aa13ad691c7108626d2840dfb21b5"
+    },
+    {
+      "id": "v2_482_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请B四八二号顾客前往柜台取件",
+      "audioFile": "v2_482_B.wav",
+      "audioSha256": "d130a502b6c2c8a593e1aba9fa64858d38ad3863b4fa2c2c820e3598cb36aa33"
+    },
+    {
+      "id": "v2_482_go_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请B四八二号去窗口办理",
+      "audioFile": "v2_482_go_B.wav",
+      "audioSha256": "d2ebc5fb4b30db654920e9a3f9e3f894896ba3438716afd56c9c743e0a94579b"
+    },
+    {
+      "id": "v2_482_desk_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请前往B四八二号取件窗口领取包裹",
+      "audioFile": "v2_482_desk_B.wav",
+      "audioSha256": "e32ca73ba91e1fb23aad9a16154d1ff659f3b665e57a15099a6d6c1f66ec0d7e"
+    },
+    {
+      "id": "v2_482_service_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请到B四八二号自助取号窗口排队",
+      "audioFile": "v2_482_service_B.wav",
+      "audioSha256": "6a107faf882d8b0b957aef0b72edf70e915c7c812465d4ba9b41ec14d3d6fead"
+    },
+    {
+      "id": "v2_482_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请D四八二号顾客前往柜台取件",
+      "audioFile": "v2_482_D.wav",
+      "audioSha256": "ae469f5b0139f4182f9de20f220a7ba41d3fbb42c824a1d12df2ac85d209325e"
+    },
+    {
+      "id": "v2_482_go_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请D四八二号去窗口办理",
+      "audioFile": "v2_482_go_D.wav",
+      "audioSha256": "213e68d47bdc488ce34075eaa0fa2df084f138b77ef94d36802a1b0ce5e03f8b"
+    },
+    {
+      "id": "v2_482_desk_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请前往D四八二号取件窗口领取包裹",
+      "audioFile": "v2_482_desk_D.wav",
+      "audioSha256": "bced3aae4a5e86413a0bdcdd91fb85ad810762fe43a313856e153d77e447e071"
+    },
+    {
+      "id": "v2_482_service_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请到D四八二号自助取号窗口排队",
+      "audioFile": "v2_482_service_D.wav",
+      "audioSha256": "5020e174449d943f2de3359fe7e7a5f7e9b95f4268049f2a7990508db611fa03"
+    },
+    {
+      "id": "v2_482_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请H四八二号顾客前往柜台取件",
+      "audioFile": "v2_482_H.wav",
+      "audioSha256": "60549d67958db85844f018f4edd1eb82dd5d7773837c043ec5a350627fa6b963"
+    },
+    {
+      "id": "v2_482_go_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请H四八二号去窗口办理",
+      "audioFile": "v2_482_go_H.wav",
+      "audioSha256": "26ac3b85aa88dd2bec55eae0851e4cdfefd980b9981860563894f7f29f35cd15"
+    },
+    {
+      "id": "v2_482_desk_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请前往H四八二号取件窗口领取包裹",
+      "audioFile": "v2_482_desk_H.wav",
+      "audioSha256": "0fe13ad8573e59cdc09b5756bcb45b65e94a64dfd167c158b905afc1cc4f444f"
+    },
+    {
+      "id": "v2_482_service_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请到H四八二号自助取号窗口排队",
+      "audioFile": "v2_482_service_H.wav",
+      "audioSha256": "fa547cebfef1d10dac8f4b7d258388c5e16b9f40c950dda3127bcd157eb3260b"
+    },
+    {
+      "id": "v2_482_bare",
+      "voice": "Microsoft Kangkang",
+      "line": "请四八二号顾客前往柜台取件",
+      "audioFile": "v2_482_bare.wav",
+      "audioSha256": "0a880205a887ac6c05c0057e7cc2b86ae2db6ed2961697021cd027ffe1db38cd"
+    },
+    {
+      "id": "v2_482_ordinal",
+      "voice": "Microsoft Kangkang",
+      "line": "请第四八二号顾客前往柜台取件",
+      "audioFile": "v2_482_ordinal.wav",
+      "audioSha256": "37be0f272be84abe1bcbd96d745a79ff249de25b3c5a7390e5337a04ede442a0"
+    },
+    {
+      "id": "v2_482_turn",
+      "voice": "Microsoft Kangkang",
+      "line": "轮到四八二号顾客前往柜台取件",
+      "audioFile": "v2_482_turn.wav",
+      "audioSha256": "2b7b067b9c2022081936c874ad484051241cc53b2f65893e1aea7d7ceba58b47"
+    },
+    {
+      "id": "v3_53_A",
+      "voice": "Microsoft Huihui",
+      "line": "请A五十三号顾客前往柜台取件",
+      "audioFile": "v3_53_A.wav",
+      "audioSha256": "1d527fff899783824389f4f89e933531149952a34d9fba87c209442e68f8e8bb"
+    },
+    {
+      "id": "v3_53_go_A",
+      "voice": "Microsoft Huihui",
+      "line": "请A五十三号去窗口办理",
+      "audioFile": "v3_53_go_A.wav",
+      "audioSha256": "a804c333a89bbc02db88163e3a8ec28d62535e56c483cf9af2260db49099dff3"
+    },
+    {
+      "id": "v3_53_desk_A",
+      "voice": "Microsoft Huihui",
+      "line": "请前往A五十三号取件窗口领取包裹",
+      "audioFile": "v3_53_desk_A.wav",
+      "audioSha256": "97e0f269f4b10e4922305e5798c5fa9623f1f6998bc953e0c0e312e2291e4a55"
+    },
+    {
+      "id": "v3_53_service_A",
+      "voice": "Microsoft Huihui",
+      "line": "请到A五十三号自助取号窗口排队",
+      "audioFile": "v3_53_service_A.wav",
+      "audioSha256": "1fd8bb7827e67ee385c716e97ac4ceabacc84f37cf7eacaeeb6eb41696187380"
+    },
+    {
+      "id": "v3_53_B",
+      "voice": "Microsoft Huihui",
+      "line": "请B五十三号顾客前往柜台取件",
+      "audioFile": "v3_53_B.wav",
+      "audioSha256": "3c8fdcb6337b6839ce0da79e25e0ab4133a2d6fc3a3336d58b88d17128a6d172"
+    },
+    {
+      "id": "v3_53_go_B",
+      "voice": "Microsoft Huihui",
+      "line": "请B五十三号去窗口办理",
+      "audioFile": "v3_53_go_B.wav",
+      "audioSha256": "2b124ba97e944061dc3dd9625f2d09bec7ae1a68f426f67405794bc5fb974ccb"
+    },
+    {
+      "id": "v3_53_desk_B",
+      "voice": "Microsoft Huihui",
+      "line": "请前往B五十三号取件窗口领取包裹",
+      "audioFile": "v3_53_desk_B.wav",
+      "audioSha256": "8d18cffa14b948ec55c8acb8435a5c2ddfe89ae03a9ed4fb824c5a2b0f947c1f"
+    },
+    {
+      "id": "v3_53_service_B",
+      "voice": "Microsoft Huihui",
+      "line": "请到B五十三号自助取号窗口排队",
+      "audioFile": "v3_53_service_B.wav",
+      "audioSha256": "e4ff148ba1f0d1dfda0bfe0f568a16e48b9234fe1bee13e5dc9f2a55504cdcf8"
+    },
+    {
+      "id": "v3_53_D",
+      "voice": "Microsoft Huihui",
+      "line": "请D五十三号顾客前往柜台取件",
+      "audioFile": "v3_53_D.wav",
+      "audioSha256": "48bb3895e9436a52efd2039458bb6108cc6b0eb0b6605c97bf728aed5a1c9da7"
+    },
+    {
+      "id": "v3_53_go_D",
+      "voice": "Microsoft Huihui",
+      "line": "请D五十三号去窗口办理",
+      "audioFile": "v3_53_go_D.wav",
+      "audioSha256": "2383f7df69690aad1de5011c9c9ba713c443dbaa4dc8b5411cac127e9efdb0fd"
+    },
+    {
+      "id": "v3_53_desk_D",
+      "voice": "Microsoft Huihui",
+      "line": "请前往D五十三号取件窗口领取包裹",
+      "audioFile": "v3_53_desk_D.wav",
+      "audioSha256": "f070880c9596fb6ca12f57dac58903fda8536f6e1e2b2f8346e3c0ef7968eac1"
+    },
+    {
+      "id": "v3_53_service_D",
+      "voice": "Microsoft Huihui",
+      "line": "请到D五十三号自助取号窗口排队",
+      "audioFile": "v3_53_service_D.wav",
+      "audioSha256": "72976b41d8593f867ea099d8a658ed4de004f413b404f0718f8089408c61d32a"
+    },
+    {
+      "id": "v3_53_H",
+      "voice": "Microsoft Huihui",
+      "line": "请H五十三号顾客前往柜台取件",
+      "audioFile": "v3_53_H.wav",
+      "audioSha256": "1a4e591fde002641466815e638b40a5de840cd139577341d375443b93b2a7522"
+    },
+    {
+      "id": "v3_53_go_H",
+      "voice": "Microsoft Huihui",
+      "line": "请H五十三号去窗口办理",
+      "audioFile": "v3_53_go_H.wav",
+      "audioSha256": "60af1b52f754733ac170923ddb70690df92e5fdee23bb5dd9432780f14705578"
+    },
+    {
+      "id": "v3_53_desk_H",
+      "voice": "Microsoft Huihui",
+      "line": "请前往H五十三号取件窗口领取包裹",
+      "audioFile": "v3_53_desk_H.wav",
+      "audioSha256": "063f5de6c0d1969f1a6abd80978bbe4477e0c7addcf7b914f234711ca68cdf60"
+    },
+    {
+      "id": "v3_53_service_H",
+      "voice": "Microsoft Huihui",
+      "line": "请到H五十三号自助取号窗口排队",
+      "audioFile": "v3_53_service_H.wav",
+      "audioSha256": "9fce865b3ccb1ecf33e2a4905aa16429e33cb632595f53e5052330af05753861"
+    },
+    {
+      "id": "v3_53_bare",
+      "voice": "Microsoft Huihui",
+      "line": "请五十三号顾客前往柜台取件",
+      "audioFile": "v3_53_bare.wav",
+      "audioSha256": "3ed8073432cc3857274c49c820cdf0b8a814f05ffbe62e1960d68190dba99664"
+    },
+    {
+      "id": "v3_53_ordinal",
+      "voice": "Microsoft Huihui",
+      "line": "请第五十三号顾客前往柜台取件",
+      "audioFile": "v3_53_ordinal.wav",
+      "audioSha256": "ac9523465bf8e49740f44346c04b8ca7580816feaf7f5a354f0cb7ce8ed1aa4d"
+    },
+    {
+      "id": "v3_53_turn",
+      "voice": "Microsoft Huihui",
+      "line": "轮到五十三号顾客前往柜台取件",
+      "audioFile": "v3_53_turn.wav",
+      "audioSha256": "2f20e81c3eae263b898a85e2439178fe1efa8bd663d8d0380576380870665d18"
+    },
+    {
+      "id": "v3_482_A",
+      "voice": "Microsoft Huihui",
+      "line": "请A四八二号顾客前往柜台取件",
+      "audioFile": "v3_482_A.wav",
+      "audioSha256": "2842d9a120a76f058c7f2eafcb8620d69112d9153c16208ca1100d2bac4a5213"
+    },
+    {
+      "id": "v3_482_go_A",
+      "voice": "Microsoft Huihui",
+      "line": "请A四八二号去窗口办理",
+      "audioFile": "v3_482_go_A.wav",
+      "audioSha256": "33a525a098aa08b1c67d6f8b1dea7716b5938c05fd294d5db3a363e56451f721"
+    },
+    {
+      "id": "v3_482_desk_A",
+      "voice": "Microsoft Huihui",
+      "line": "请前往A四八二号取件窗口领取包裹",
+      "audioFile": "v3_482_desk_A.wav",
+      "audioSha256": "48d7b0f025681de411ea49930464c5f143491fb4828efce71d7d582cb811ebaf"
+    },
+    {
+      "id": "v3_482_service_A",
+      "voice": "Microsoft Huihui",
+      "line": "请到A四八二号自助取号窗口排队",
+      "audioFile": "v3_482_service_A.wav",
+      "audioSha256": "9ec9419bee2b26be1eb959486f8ef7e61db57012647d4ee40e32232fbc78a6b5"
+    },
+    {
+      "id": "v3_482_B",
+      "voice": "Microsoft Huihui",
+      "line": "请B四八二号顾客前往柜台取件",
+      "audioFile": "v3_482_B.wav",
+      "audioSha256": "9cc6c085ebf0102206e937da695e149fbb6364219d5b512cb5949e04c65e375d"
+    },
+    {
+      "id": "v3_482_go_B",
+      "voice": "Microsoft Huihui",
+      "line": "请B四八二号去窗口办理",
+      "audioFile": "v3_482_go_B.wav",
+      "audioSha256": "3f8437c729d99873b852a063b868da72c1b7c2837af3b7e7458db2c92fceee44"
+    },
+    {
+      "id": "v3_482_desk_B",
+      "voice": "Microsoft Huihui",
+      "line": "请前往B四八二号取件窗口领取包裹",
+      "audioFile": "v3_482_desk_B.wav",
+      "audioSha256": "3ebd6f3245320091f83153953d274f00c8f3ef2a5a470c7353c7053356552f61"
+    },
+    {
+      "id": "v3_482_service_B",
+      "voice": "Microsoft Huihui",
+      "line": "请到B四八二号自助取号窗口排队",
+      "audioFile": "v3_482_service_B.wav",
+      "audioSha256": "8816bdcef8d582b7defda75a8561ef6a6ae2a4a1309048a4a8ad153315dbd3e5"
+    },
+    {
+      "id": "v3_482_D",
+      "voice": "Microsoft Huihui",
+      "line": "请D四八二号顾客前往柜台取件",
+      "audioFile": "v3_482_D.wav",
+      "audioSha256": "7e1c1dffc0532f685ec6f10af0408cab5f4d50c7d77866df01ab0ff044788368"
+    },
+    {
+      "id": "v3_482_go_D",
+      "voice": "Microsoft Huihui",
+      "line": "请D四八二号去窗口办理",
+      "audioFile": "v3_482_go_D.wav",
+      "audioSha256": "e603f5e66e00ecd5db17c37001bb00d395af3539c73a6063d600048b5d7236d3"
+    },
+    {
+      "id": "v3_482_desk_D",
+      "voice": "Microsoft Huihui",
+      "line": "请前往D四八二号取件窗口领取包裹",
+      "audioFile": "v3_482_desk_D.wav",
+      "audioSha256": "d8f49683575e5171d7ab213c5a59bf4abd2fa995d28303e54ff97ab4db9b209e"
+    },
+    {
+      "id": "v3_482_service_D",
+      "voice": "Microsoft Huihui",
+      "line": "请到D四八二号自助取号窗口排队",
+      "audioFile": "v3_482_service_D.wav",
+      "audioSha256": "05346bb771c2605b3f43a01a8634ce1691efa1258a0fa5ef059671203dd1dbb2"
+    },
+    {
+      "id": "v3_482_H",
+      "voice": "Microsoft Huihui",
+      "line": "请H四八二号顾客前往柜台取件",
+      "audioFile": "v3_482_H.wav",
+      "audioSha256": "8925f765f655561c75b0b38f3b8a23a2ba7b014d84501cebb01a148f220256d1"
+    },
+    {
+      "id": "v3_482_go_H",
+      "voice": "Microsoft Huihui",
+      "line": "请H四八二号去窗口办理",
+      "audioFile": "v3_482_go_H.wav",
+      "audioSha256": "0e807b59e86fd9e4e032da926effd02b18394ce48d451251ddc483f21f06e343"
+    },
+    {
+      "id": "v3_482_desk_H",
+      "voice": "Microsoft Huihui",
+      "line": "请前往H四八二号取件窗口领取包裹",
+      "audioFile": "v3_482_desk_H.wav",
+      "audioSha256": "092f36e2f344c3146b4fd3372eecb26ef3a52f40d96225c0692af92878c286e6"
+    },
+    {
+      "id": "v3_482_service_H",
+      "voice": "Microsoft Huihui",
+      "line": "请到H四八二号自助取号窗口排队",
+      "audioFile": "v3_482_service_H.wav",
+      "audioSha256": "f69f8d8a58565c2c7e4d5134bde355ce7aad32d05f27d521f801bd904014ad85"
+    },
+    {
+      "id": "v3_482_bare",
+      "voice": "Microsoft Huihui",
+      "line": "请四八二号顾客前往柜台取件",
+      "audioFile": "v3_482_bare.wav",
+      "audioSha256": "237db2541a4ca5cbc598e3763b875964cc1cbca007257fee6bc44e65de9a32ae"
+    },
+    {
+      "id": "v3_482_ordinal",
+      "voice": "Microsoft Huihui",
+      "line": "请第四八二号顾客前往柜台取件",
+      "audioFile": "v3_482_ordinal.wav",
+      "audioSha256": "c1c88093368fc298e700c5755197545ad7ffd389ceeca7769e1d51ee9d7462cd"
+    },
+    {
+      "id": "v3_482_turn",
+      "voice": "Microsoft Huihui",
+      "line": "轮到四八二号顾客前往柜台取件",
+      "audioFile": "v3_482_turn.wav",
+      "audioSha256": "a276eb259a995eb9e5ef7d9546caea809a30d4f1318e12ee88ac089b00af828d"
+    }
+  ]
+}

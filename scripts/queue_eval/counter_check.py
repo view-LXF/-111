@@ -17,6 +17,9 @@ SUFFIXES = {'initial': ('32', '71', '274', '615'), 'followup': ('79', '356'), 'c
 SIZES = {'initial': (88, 168), 'followup': (90, 150), 'challenge': (114, 174)}
 # Immutable historical outputs. The current rules are independently rerun by verify_all --kotlin.
 REFERENCES = {
+    'challenge': {
+        'bd7644a': 'e8ab3e10c336322444d5ce79dc58afa4eff7671690f4be477c08d8758bbdc776',
+    },
     'initial': {
         'bd7644a': '30e14792611addf1e9f3b5c78970f0c30e5f358970642072e0fdb90d08069c69',
         'ac2159e': 'c08601e09d5136324b05646cfd4fd8cff561418fcc0651b0d9254a5acc6e9aae',
@@ -143,7 +146,7 @@ def calculate(folder, group, classes=None):
 
 
 def verify(folder, group, *, verbose=True):
-    hashes, _, _ = inputs(folder, group)
+    hashes, _, decoded = inputs(folder, group)
     for revision in (*REFERENCES[group], 'current'):
         path = folder/(revision+'.json')
         if revision != 'current':
@@ -155,11 +158,22 @@ def verify(folder, group, *, verbose=True):
               and len(rows) == SIZES[group][1],
               'Target assignment mismatch')
         for arm in ('text', 'audio'):
-            check(all(r[arm]['result'] in ('AUTO', 'REVIEW', 'MISS') and
+            check(all(type(r[arm]['retried']) is bool and isinstance(r[arm]['path'], str) and
+                      r[arm]['result'] in ('AUTO', 'REVIEW', 'MISS') and
                       (r[arm]['result'] != 'AUTO' or r[arm]['path'] == 'main') for r in rows),
                   'Invalid decision or secondary escalation')
             if verbose:
                 print(revision, arm, Counter((r['kind'], r[arm]['result']) for r in rows))
+    return {row['sha256'] for row in decoded.values()}
+
+
+def verify_all():
+    distinct = set()
+    for group in SIZES:
+        hashes = verify(DATA/group, group, verbose=False)
+        check(not distinct.intersection(hashes), 'Recording reused in multiple counter groups')
+        distinct.update(hashes)
+    check(len(distinct) == 292, 'Incomplete synthetic counter archive')
 
 
 if __name__ == '__main__':
