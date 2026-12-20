@@ -1,10 +1,11 @@
 * text=auto
-*.ps1 text eol=crlf
-*.bat text eol=crlf
-*.kt text eol=lf
-*.cs text eol=crlf
-*.py text eol=lf
-*.md text eol=lf
+# Preserve legacy CRLF blobs on checkout. Apply the preferred endings to new files.
+*.ps1 text=auto eol=crlf
+*.bat text=auto eol=crlf
+*.kt text=auto eol=lf
+*.cs text=auto eol=crlf
+*.py text=auto eol=lf
+*.md text=auto eol=lf
 
 *.png binary
 *.wav binary
@@ -13,3 +14,6 @@
 *.docx binary
 *.pptx binary
 *.jar binary
+
+# These offline measurements are verified byte-for-byte against their manifest.
+docs/experiments/2026-12-12/* text eol=lf
