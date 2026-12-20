@@ -42,6 +42,8 @@ def prepare(folder, letters=None):
     TRIALS.prepare(folder/'备用表格', letters)
     shutil.copyfile(SOURCE,folder/'field-trials.py')
     shutil.copyfile(HERE/('LETTERS.md' if letters else 'README.md'), folder/'使用说明.md')
+    if not letters:
+        shutil.copyfile(HERE/'LETTERS.md', folder/'LETTERS.md')
     print('Generated',len(trials),'blind record rows and separate reading and scoring sheets')
 
 

@@ -166,7 +166,7 @@ function exportNow(omitNotes=false){
     return
   }
   window.removeEventListener('beforeunload',unsaved)
-  toast(n===N?'请确认 CSV 已下载，再交给主持人评分。':'请确认 CSV 已下载。尚有 '+(N-n)+' 组未完成。')
+  toast('备份含备注，请内部保管。'+(n===N?'交接评分请另选「导出去备注 CSV」。':'尚有 '+(N-n)+' 组未完成。'))
 }
 el('scene').onchange=el('person').onchange=chooseGroup
 el('memo').oninput=()=>{rows[index][4]=el('memo').value;stats();save()}
