@@ -12,6 +12,45 @@ class QueueDestinationTest {
         QueueComparison.decide(QueueObservation(primary, secondary, secondary, secondary,
             listOf(secondary), listOf(secondary), secondary, secondary), target, strict = true).decision
 
+    @Test fun aBiasedTranscriptCannotSupplyThePrefixMissingFromThePrimary() {
+        val primary = "请三十八号顾客取餐"
+        val raw = QueueNumberMatcher.match(primary, task)!!
+        val biased = QueueNumberMatcher.match("请爱三十八号顾客取餐", task)!!
+        val selected = SpeechMatchPolicy.choose(raw, biased, primary)!!
+        assertEquals(MatchLevel.FUZZY_SUSPECT, selected.level)
+        assertEquals(primary, selected.matchedSnippet)
+        assertNull(QueueDelivery.primary(selected))
+        val tracker = SpeechEventTracker(strictQueue = { true })
+        tracker.offer(selected, 16000)
+        assertTrue(tracker.advance(17000, false, true).isEmpty())
+    }
+
+    @Test fun aWindowNameMustNotSupplyAnInferredLetterOrEarlyWake() {
+        val primary = "请爱辅三十八号取餐服务窗口"
+        val dialect = "请艾付三十八号取餐服务窗口"
+        assertFalse(QueueGuard.corroboratesPrefix(primary, dialect, task.copy(keyword = "F38")))
+        assertEquals(QueueDecision.MISS, decide(primary, dialect, target = "F38"))
+        for (part in listOf("取餐", "取餐服", "取餐服务", "取餐服务窗")) {
+            val match = QueueNumberMatcher.match("请A38号$part", task)!!
+            assertFalse(part, QueueGuard.canWakeEarly(match))
+        }
+        assertTrue(QueueGuard.canWakeEarly(QueueNumberMatcher.match(call, task)!!))
+    }
+
+    @Test fun directedServiceNamesCanContainVerbsAndRepeatedMarkers() {
+        for (text in listOf("请到A38号人工挂号窗口", "请到A38号自助取号窗口",
+                "请到A38号报到窗口", "请到A38号号取餐", "请到 A38 号 去餐 窗口")) {
+            assertEquals(text, QueueDecision.MISS, decide(text))
+            assertTrue(text, QueueClues.extract(text).isEmpty())
+        }
+        for (text in listOf("请A38号去窗口取餐", "请A38号顾客去餐厅窗口", "请A38号到窗口")) {
+            assertEquals(text, QueueDecision.AUTO, decide(text))
+        }
+        assertFalse(QueueNumberMatcher.hasPlaceSuffix("好啊窗口"))
+        assertTrue(QueueNumberMatcher.hasPlaceSuffix("好聚餐窗口"))
+        assertTrue(QueueNumberMatcher.hasPlaceSuffix("号东窗口"))
+    }
+
     @Test fun serviceCountersArePlacesEvenWhenTheirNamesBeginWithAnAction() {
         for (text in listOf("请到A38号取餐窗口", "前往艾三十八号取药窗口", "A38号取件柜",
             "请去A38号办理窗口", "请至A38号取餐口", "请到A38号 缴费 柜台",
