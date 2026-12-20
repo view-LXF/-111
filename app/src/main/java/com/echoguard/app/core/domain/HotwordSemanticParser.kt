@@ -24,6 +24,10 @@ object HotwordSemanticParser {
     private val trainCodeRegex = Regex("""(?<![A-Za-z0-9])([GDCTZK]\d{1,4})(?![A-Za-z0-9])""")
     private val flightCodeRegex = Regex("""(?<![A-Za-z0-9])([A-Za-z]{2}\d{3,4})(?![A-Za-z0-9])""")
 
+    // Only realign two exact headings over two complete values. Keep the original OCR text for review.
+    private val ticketColumns = Regex("""(?m)^[ \t]*(取餐号|取茶号|办理号|排号|取件码|窗口|柜台)[ \t]+(取餐号|取茶号|办理号|排号|取件码|窗口|柜台)[ \t]*\n[ \t]*([A-Za-z]?[0-9]{1,5})[ \t]+([A-Za-z]?[0-9]{1,5})[ \t]*$""")
+    private val serviceCounter = Regex("""(?:窗口|柜台)(?:号码?)?[ \t]*(?:[:#][ \t]*(?:\n[ \t]*)?)?([A-Za-z]{1,2}[- ]?[0-9]{1,5})(?![A-Za-z0-9])|(?<![A-Za-z0-9])([A-Za-z]{1,2}[- ]?[0-9]{1,5})[ \t]*号[ \t]*(?:取餐|取件|服务)?(?:窗口|柜台)""")
+
     // Only fold full-width digits and Roman letters. Do not change names or other scripts.
     fun halfWidthCode(text: String): String = buildString(text.length) {
         for (ch in text) append(when (ch) {
@@ -64,6 +68,15 @@ object HotwordSemanticParser {
             .replace('：', ':')
             .replace("\r\n", "\n")
             .trim()
+            .replace(ticketColumns) { match ->
+                val (a, b, first, second) = match.destructured
+                if ((a == "窗口" || a == "柜台") == (b == "窗口" || b == "柜台")) match.value
+                else "$a: $first\n$b: $second"
+            }
+        // Compare positions, not values. The customer and window may share a code.
+        val counterOffsets = serviceCounter.findAll(normalized).map {
+            (it.groups[1] ?: it.groups[2]!!).range.first
+        }.toSet()
 
         val results = LinkedHashMap<String, ExtractedTaskCandidate>()
 
@@ -82,12 +95,14 @@ object HotwordSemanticParser {
         // 1. 车次、航班优先于无标签的普通排号，显式的取餐号等标签仍优先。
         val trainCodes = mutableSetOf<String>()
         trainCodeRegex.findAll(normalized).forEach { match ->
+            if (match.range.first in counterOffsets) return@forEach
             val code = match.groupValues[1].uppercase()
             trainCodes.add(code)
         }
         val flightCodes = mutableSetOf<String>()
         if (isFlight) {
             flightCodeRegex.findAll(normalized).forEach { match ->
+                if (match.range.first in counterOffsets) return@forEach
                 flightCodes.add(match.groupValues[1].uppercase())
             }
         }
@@ -152,6 +167,7 @@ object HotwordSemanticParser {
         val receipt = normalized.contains("取餐") || normalized.contains("取茶") ||
             normalized.contains("商品") || normalized.contains("小票") || normalized.contains("金额")
         alphaNumericQueueRegex.findAll(normalized).forEach { match ->
+            if (match.range.first in counterOffsets) return@forEach
             val letter = match.groupValues[1].uppercase()
             val digits = match.groupValues[2]
             val combined = "$letter$digits"

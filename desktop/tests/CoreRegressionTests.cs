@@ -230,6 +230,20 @@ namespace EchoGuardDesktop
                 string interoperability=sender.Encode("{\"type\":\"ALERT\",\"transcript\":\"跨端A38\"}",1000000);
                 Console.WriteLine("INTEROP_PACKET="+interoperability);
             });
+            Test("ticket counters do not become customer tasks",delegate{
+                foreach (var text in new[]{"取餐号 A38、窗口 B32", "取餐号 A38\n窗口：\nB32", "取餐号 Ａ３８ 柜台 Ｂ３２",
+                    "取餐号 窗口\nA38 B32", "窗口 取餐号\nB32 A38", "取餐号 A38\n去 B32号取餐窗口", "取餐号 A38\n窗口 D27"}) {
+                    var items=HotwordSemanticParser.Parse(text);
+                    Check(items.Count==1 && items[0].Keyword=="A38" && items[0].Category==TaskCategory.QUEUE_NUMBER,text);
+                }
+                Check(HotwordSemanticParser.Parse("取餐号 B32，窗口 B32").Count==1,"same number across roles");
+                Check(HotwordSemanticParser.Parse("取餐号 A38，取餐号 B32").Count==2,"two customer tickets");
+                var gate=HotwordSemanticParser.Parse("登机口 B32");
+                Check(gate.Count==1 && gate[0].Keyword=="B32登机口" && gate[0].Category==TaskCategory.STATION_GATE,"gate");
+                var d=HotwordSemanticParser.Parse("取餐号 D27");
+                Check(d.Count==1 && d[0].Category==TaskCategory.QUEUE_NUMBER,"D ticket became train number");
+                Check(HotwordSemanticParser.Parse("取餐号 A123456").Count==0,"truncated a long identifier");
+            });
             Test("ticket text parser",delegate{
                 var candidates=HotwordSemanticParser.Parse("取茶号: A38\n请留意叫号");
                 Check(candidates.Exists(x=>x.Keyword=="A38"),"A38 not extracted");

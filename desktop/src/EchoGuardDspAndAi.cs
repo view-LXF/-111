@@ -1292,17 +1292,35 @@ namespace EchoGuardDesktop
             public string Reason;
         }
 
-        private static readonly Regex QueueLabeled = new Regex(@"(?:取餐号|取餐码|取茶号|取茶码|取药号|领药号|抽血号|缴费号|桌号|牌号|排号|排队号|叫号|诊室号|就诊号|预约号|办理号|号码|单号|取件码|号牌)[:：\s]*([A-Za-z]{0,2}\d{1,5}[号]?)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex QueueLabeled = new Regex(@"(?:取餐号|取餐码|取茶号|取茶码|取药号|领药号|抽血号|缴费号|桌号|牌号|排号|排队号|叫号|诊室号|就诊号|预约号|办理号|号码|单号|取件码|号牌)[:：\s]*([A-Za-z]{0,2}\d{1,5}[号]?)(?![A-Za-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex GateRegex = new Regex(@"(?:(检票口|登机口|候车室)[:：\s]*([A-Za-z0-9]{1,5})|([A-Za-z]?\d{1,3}[A-Za-z]?)\s*(检票口|登机口))", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex StationRegex = new Regex(@"([\u4e00-\u9fa5]{2,5}(?:南站|北站|东站|西站|虹桥站|站|机场))", RegexOptions.Compiled);
         private static readonly Regex TrainCodeRegex = new Regex(@"\b([GDCTZK]\d{1,4})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex FlightCodeRegex = new Regex(@"\b([A-Za-z]{2}\d{3,4})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex StandaloneQueue = new Regex(@"\b([A-HJ-NP-Z]\d{2,4})\b", RegexOptions.Compiled);
 
+        private static readonly Regex TicketColumns = new Regex(@"(?m)^[ \t]*(取餐号|取茶号|办理号|排号|取件码|窗口|柜台)[ \t]+(取餐号|取茶号|办理号|排号|取件码|窗口|柜台)[ \t]*\n[ \t]*([A-Za-z]?[0-9]{1,5})[ \t]+([A-Za-z]?[0-9]{1,5})[ \t]*$");
+        private static readonly Regex ServiceCounter = new Regex(@"(?:窗口|柜台)(?:号码?)?[ \t]*(?:[:#][ \t]*(?:\n[ \t]*)?)?([A-Za-z]{1,2}[- ]?[0-9]{1,5})(?![A-Za-z0-9])|(?<![A-Za-z0-9])([A-Za-z]{1,2}[- ]?[0-9]{1,5})[ \t]*号[ \t]*(?:取餐|取件|服务)?(?:窗口|柜台)");
+
         public static List<Candidate> Parse(string rawText)
         {
             List<Candidate> list = new List<Candidate>();
             if (string.IsNullOrWhiteSpace(rawText)) return list;
+            // Normalize only the code alphabet. Do not change the text shown in the OCR preview.
+            char[] chars = rawText.Replace("\r\n","\n").Replace('：',':').ToCharArray();
+            for (int i=0; i<chars.Length; ++i) {
+                char c=chars[i];
+                if ((c>='０' && c<='９') || (c>='Ａ' && c<='Ｚ') || (c>='ａ' && c<='ｚ'))
+                    chars[i]=(char)(c-0xfee0);
+            }
+            rawText = TicketColumns.Replace(new string(chars), delegate(Match m) {
+                string a=m.Groups[1].Value, b=m.Groups[2].Value;
+                if ((a=="窗口" || a=="柜台") == (b=="窗口" || b=="柜台")) return m.Value;
+                return a+": "+m.Groups[3].Value+"\n"+b+": "+m.Groups[4].Value;
+            });
+            var counterOffsets = new HashSet<int>();
+            foreach (Match m in ServiceCounter.Matches(rawText))
+                counterOffsets.Add(m.Groups[1].Success ? m.Groups[1].Index : m.Groups[2].Index);
             HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             bool isFlight = rawText.Contains("航班") || rawText.Contains("登机") || rawText.Contains("机场") || rawText.Contains("航站楼");
@@ -1310,14 +1328,14 @@ namespace EchoGuardDesktop
             HashSet<string> trainCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (Match m in TrainCodeRegex.Matches(rawText))
             {
-                trainCodes.Add(m.Groups[1].Value.ToUpperInvariant());
+                if (!counterOffsets.Contains(m.Index)) trainCodes.Add(m.Groups[1].Value.ToUpperInvariant());
             }
             HashSet<string> flightCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (isFlight)
             {
                 foreach (Match m in FlightCodeRegex.Matches(rawText))
                 {
-                    flightCodes.Add(m.Groups[1].Value.ToUpperInvariant());
+                    if (!counterOffsets.Contains(m.Index)) flightCodes.Add(m.Groups[1].Value.ToUpperInvariant());
                 }
             }
 
@@ -1352,11 +1370,12 @@ namespace EchoGuardDesktop
             foreach (Match m in QueueLabeled.Matches(rawText))
             {
                 string kw = m.Groups[1].Value.TrimEnd('号').ToUpperInvariant();
-                if (!trainCodes.Contains(kw) && !flightCodes.Contains(kw) && seen.Add(kw))
+                if (!counterOffsets.Contains(m.Groups[1].Index) && seen.Add(kw))
                     list.Add(new Candidate { Keyword = kw, Category = TaskCategory.QUEUE_NUMBER, SuggestedTtl = 60, Reason = "识别到票面/预约排号标签" });
             }
             foreach (Match m in StandaloneQueue.Matches(rawText))
             {
+                if (counterOffsets.Contains(m.Index)) continue;
                 string kw = m.Groups[1].Value.ToUpperInvariant();
                 bool isGatePrefix = false;
                 foreach (string existing in seen)
