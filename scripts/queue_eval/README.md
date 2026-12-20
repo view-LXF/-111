@@ -40,6 +40,7 @@ python -X utf8 scripts/queue_eval/verify_all.py --kotlin
 
 | 要核实的问题 | 先看哪份材料 | 对应的复算程序 |
 |---|---|---|
+| Windows 如何查出提示减少的样本 | [Windows 两种回放配置](../../docs/experiments/windows-queue/README.md) | windows_pair.py，可同时核对 WAV |
 | 顾客号与同号服务窗口会混淆吗 | [三组 492 个目标配对](../../docs/experiments/counter-check/README.md) | counter_check.py、counter_report.py |
 | 换号码能否消除近号干扰 | [324 条独立号码](../../docs/experiments/queue-guard/README.md) | score.py、verify_baseline.py |
 | 相同语音换字母，结果是否随任务变化 | [读音诊断](../../docs/experiments/pronunciation/README.md) | cross_score.py、letter_check.py |

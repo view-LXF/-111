@@ -40,6 +40,7 @@ python -X utf8 scripts/queue_eval/verify_all.py --kotlin
 
 | 问题 | 已有记录 | 能够说明什么 |
 |---|---|---|
+| Windows 严格核对有什么代价 | [同一版的两种文件回放配置](docs/experiments/windows-queue/README.md) | 在 49 个输入中，严格配置把干扰误提示从 1/16 降至 0/16，真叫号有提示从 27/33 降至 24/33。没有现场收音。 |
 | 严格核对是否有用 | [手机同一批 324 个输入](docs/experiments/android-pairs/README.md) | 在 9d5f64d 的单机流式测试中，108 条叫号的提示从 68 增至 82，216 条干扰的误提示从 42 降至 0。82 条中只有 19 条是自动提醒。 |
 | 收益受个别号码影响吗 | [逐号剔除与分层重抽](docs/experiments/paired-robustness/README.md) | 去掉任一号码，提示变化仍为正，自动提醒变化仍为负。分层重抽仅描述这批号码的权重变化。 |
 | 外放后是否还能听见 | [首轮 20 个收音窗口](docs/experiments/android-pairs/AIR.md)和[电平对照](docs/experiments/digital/README.md) | 只有 5 种声音。两种设置各 4 次真叫号都只提示了 1 次，带噪 A38 全漏。第二轮只读文件，没有外放。 |
