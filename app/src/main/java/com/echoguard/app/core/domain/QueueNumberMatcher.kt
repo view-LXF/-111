@@ -103,7 +103,8 @@ object QueueNumberMatcher {
         if (shortCallEnding.matches(tail)) return leadBeforePrefix(before, prefix) in shortCallLeads
         val after = callMarker.replaceFirst(tail.replaceFirst(repeatedMarker, "号"), "")
         return closedBareNumberTail.containsMatchIn("号$after") ||
-            after.startsWith("领取") || after.startsWith("前往")
+            after.startsWith("领取") || after.startsWith("前往") ||
+            after.startsWith("去窗口") || after.startsWith("去柜台")
     }
 
     data class SpokenNumber(

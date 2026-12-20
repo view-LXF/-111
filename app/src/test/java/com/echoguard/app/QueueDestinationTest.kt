@@ -46,6 +46,9 @@ class QueueDestinationTest {
         for (text in listOf("请A38号去窗口取餐", "请A38号顾客去餐厅窗口", "请A38号到窗口")) {
             assertEquals(text, QueueDecision.AUTO, decide(text))
         }
+        assertEquals(QueueDecision.REVIEW, decide("请A38号去看窗口"))
+        assertEquals(QueueDecision.MISS, decide("请到A38号去看窗口"))
+        assertFalse(QueueGuard.canWakeEarly(QueueNumberMatcher.match("请A38号去窗口", task)!!))
         assertFalse(QueueNumberMatcher.hasPlaceSuffix("好啊窗口"))
         assertTrue(QueueNumberMatcher.hasPlaceSuffix("好聚餐窗口"))
         assertTrue(QueueNumberMatcher.hasPlaceSuffix("号东窗口"))
