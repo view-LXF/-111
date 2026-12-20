@@ -46,7 +46,7 @@ namespace EchoGuardDesktop
         static readonly Regex CustomerRole = new Regex(@"顾客|客人|旅客|乘客|患者|先生|女士|移步|请");
         static readonly Regex ServiceNoun = new Regex(@"报到|挂号|取号");
         static readonly Regex OutgoingDirection = new Regex(@"[到来去往至在号]");
-        static readonly Regex CompleteCall = new Regex(@"^号(?:[\s，。！？、,.!?]*$|领取|前往|去\s*(?:窗\s*口|柜\s*台))");
+        static readonly Regex CompleteCall = new Regex(@"^号(?:[\s，。！？、,.!?]*$|患者|客人|乘客|先生|女士|领取|前往|去\s*(?:窗\s*口|柜\s*台))");
         static readonly Regex CasualAfter = new Regex(@"^(?:会儿|会|下|点钟|点|起|般|直|定|样|边|旁|同|共|次|个|位|名|人|碗|份|杯|分钟|秒|小时|天|岁|元|块|毛|角|斤|米|公里|千米|年|月|日|钱)");
         static readonly Regex MetricUnitAfter = new Regex(@"^(?:岁|元|块|毛|角|斤|米|公里|千米|年|月|日|点钟|分钟|秒|小时|度|摄氏度|华氏度|折|倍|分贝|升|毫升|瓦|千瓦|伏|安|公斤|克|厘米|毫米|%)");
         static readonly Regex CasualBeforeOne = new Regex(@"(?:万|唯|统|单|专|逐)$");
@@ -194,7 +194,8 @@ namespace EchoGuardDesktop
                 bool inferredD = prefix == "D" && (before.EndsWith("的",StringComparison.Ordinal) || before.EndsWith("地",StringComparison.Ordinal));
                 result.Add(new Number { Prefix = prefix, Digits = digits, Suffix = suffix, IsDestinationContext = isDestination, IsCasualContext = isCasual,
                     IsQueuePlace = place, IsDirectedFragment = directed && Regex.IsMatch(queueTail, @"^号?[\s，。！？、,.!?]*$"),
-                    IsBareCall = prefix.Length == 0 && suffix.Length == 0 && BareQueueLead.IsMatch(before),
+                    IsBareCall = prefix.Length == 0 && suffix.Length == 0 && BareQueueLead.IsMatch(before) &&
+                        (action || queueTail.StartsWith("号", StringComparison.Ordinal)),
                     HasCallAction = action && !counter.Success && !inferredD,
                     HasCallEvidence = !inferredD && (action || CompleteCall.IsMatch(queueTail)),
                     IsRightBoundaryClosed = (prefix.Length == 0 && suffix.Length == 0 ? ClosedBareNumberTail : ClosedNumberTail).IsMatch(tail) });
@@ -278,14 +279,23 @@ namespace EchoGuardDesktop
                 t.Groups[2].Value, t.Groups[3].Value.ToUpperInvariant());
         }
 
+        static Match StrictQueueTarget(WatchTask task)
+        {
+            if (task.Category != TaskCategory.QUEUE_NUMBER) return null;
+            Match target = GetTarget(task);
+            if (!target.Success || target.Groups[1].Length > 1 || target.Groups[2].Length < 2 ||
+                target.Groups[3].Length != 0) return null;
+            return target;
+        }
+
         // Keep the legacy recognizer scores for replays. Live queue dispatch needs the
         // complete unprompted ticket before it can even ask the listener to confirm.
         internal static PinyinFuzzyMatcher.MatchResult LiveQueue(PinyinFuzzyMatcher.MatchResult match)
         {
-            if (match == null || match.Task.Category != TaskCategory.QUEUE_NUMBER) return match;
+            if (match == null) return null;
             WatchTask task = match.Task;
-            Match t = GetTarget(task);
-            if (!t.Success || t.Groups[1].Length > 1 || t.Groups[2].Length < 2 || t.Groups[3].Length != 0) return match;
+            Match t = StrictQueueTarget(task);
+            if (t == null) return match;
             string prefix = t.Groups[1].Value.ToUpperInvariant();
             bool found = false;
             foreach (Number n in Extract(match.MatchedSnippet ?? "")) {
@@ -307,14 +317,18 @@ namespace EchoGuardDesktop
                 (n.IsRightBoundaryClosed || n.HasCallEvidence);
         }
 
+        internal static bool AcceptsAlternative(string text, WatchTask task, bool strictQueue)
+        {
+            if (!strictQueue || StrictQueueTarget(task) == null) return HasClosedTargetBoundary(text, task);
+            return AcceptsQueueReview("", text, task);
+        }
+
         // Secondary decoders may request a manual check, but cannot supply a missing
         // letter from the watch list or turn an explicit "第38号" into "D38".
         internal static bool AcceptsQueueReview(string primary, string reviewed, WatchTask task, bool consensus = false)
         {
-            if (task.Category != TaskCategory.QUEUE_NUMBER) return true;
-            Match target = GetTarget(task);
-            if (!target.Success || target.Groups[1].Length > 1 || target.Groups[2].Length < 2 ||
-                target.Groups[3].Length != 0) return true;
+            Match target = StrictQueueTarget(task);
+            if (target == null) return true;
             string prefix = target.Groups[1].Value.ToUpperInvariant(), digits = target.Groups[2].Value;
             Predicate<Number> complete = n => ReviewableCall(n, task) && n.Prefix == prefix &&
                 n.Digits == digits && n.Suffix.Length == 0;
@@ -327,8 +341,10 @@ namespace EchoGuardDesktop
             if (OnlyNamesPlace(spoken, task, prefix, digits, "")) return false;
             if (consensus && HasConflictingIdentifier(primary, task)) return false;
             foreach (var n in spoken) {
+                // "第38号" conflicts with D38 even if the action that follows is unknown.
+                // A floor or window by itself is not a competing call.
+                if (prefix.Length != 0 && n.IsBareCall && !n.IsContextualNonIdentifier(task)) return false;
                 if (!ReviewableCall(n, task)) continue;
-                if (prefix.Length != 0 && n.IsBareCall) return false;
                 if (n.Prefix == prefix && n.Digits != digits && DigitsEquivalent(n.Digits, digits)) return false;
             }
             return true;

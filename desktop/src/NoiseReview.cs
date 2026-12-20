@@ -43,8 +43,8 @@ namespace EchoGuardDesktop
             if(texts==null)return null;
             foreach(string text in texts) {
                 var match=QueueNumberMatcher.MatchNumber(text??"",task);
-                if(match!=null && match.Confidence>=.99f && QueueNumberMatcher.HasClosedTargetBoundary(text??"",task) &&
-                    (!strictQueue || QueueNumberMatcher.AcceptsQueueReview("",text,task)))return match;
+                if(match!=null && match.Confidence>=.99f &&
+                    QueueNumberMatcher.AcceptsAlternative(text??"",task,strictQueue))return match;
             }
             return null;
         }
