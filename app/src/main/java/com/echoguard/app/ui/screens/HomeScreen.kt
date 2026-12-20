@@ -166,7 +166,7 @@ fun HomeScreen(
     var showEditor by rememberSaveable { mutableStateOf(false) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     val editing = state.tasks.firstOrNull { it.id == editingId }
-    var confirmStop by rememberSaveable { mutableStateOf(false) }
+    var confirmStop by remember(state.probeEpoch) { mutableStateOf(false) }
 
     val now = System.currentTimeMillis()
     val targets = listeningTargets(state.tasks, state.scenarioControl, now)

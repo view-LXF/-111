@@ -4,6 +4,7 @@ import com.echoguard.app.core.domain.MonitoringMode
 import com.echoguard.app.core.domain.TaskCategory
 import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.service.checkedEmptyReads
+import com.echoguard.app.service.matchesStopAction
 import com.echoguard.app.service.monitoringSummary
 import com.echoguard.app.state.EchoGuardRepository
 import org.junit.Assert.assertEquals
@@ -12,6 +13,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MicrophoneServiceTest {
+    @Test fun onlyTheCurrentNotificationCanStopAnActiveRecording() {
+        val old = "echoguard://capture/stop/old"
+        val current = "echoguard://capture/stop/current"
+        assertTrue(matchesStopAction(current, current))
+        assertTrue(!matchesStopAction(current, old))
+        assertTrue(!matchesStopAction(current, null))
+        assertTrue(!matchesStopAction(null, null))
+        assertTrue(!matchesStopAction("", ""))
+    }
+
     private val ticket = WatchTask("a", "A38", TaskCategory.QUEUE_NUMBER, 0, 2000)
     private val state = EchoGuardRepository.UiState(
         tasks = listOf(

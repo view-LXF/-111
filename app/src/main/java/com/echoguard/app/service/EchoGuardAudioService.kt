@@ -57,13 +57,20 @@ class EchoGuardAudioService : Service() {
     private var frames: Channel<EchoGuardRepository.CapturedFrame>? = null
     private var currentRecorder: AtomicReference<AudioRecord?>? = null
     private var notificationObserveJob: Job? = null
+    // Main-thread only. PendingIntent identity includes the URI, but ignores extras.
+    private var activeStopUri: String? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val repo = (application as EchoGuardApplication).repository
+        val restart = if (repo.uiState.value.monitoringMode == MonitoringMode.CONTINUOUS)
+            START_STICKY else START_NOT_STICKY
+        val running = captureJob?.isActive == true
         if (intent?.action == ACTION_STOP) {
+            if (running && !matchesStopAction(activeStopUri, intent.dataString)) return restart
             stopMonitoringInternal()
-            stopSelf()
+            stopSelfResult(startId)
             return START_NOT_STICKY
         }
 
@@ -77,7 +84,6 @@ class EchoGuardAudioService : Service() {
             return START_NOT_STICKY
         }
 
-        val repo = (application as EchoGuardApplication).repository
         if (repo.uiState.value.endWaitIfEmpty()) {
             repo.reportError("安静等候需先添加并启用至少一个监听词")
             if (repo.uiState.value.isMonitoring) stopMonitoringInternal()
@@ -85,7 +91,9 @@ class EchoGuardAudioService : Service() {
             return START_NOT_STICKY
         }
         createNotificationChannel()
-        val notification = buildNotification(repo.uiState.value.monitoringSummary())
+        val stopUri = if (running) checkNotNull(activeStopUri) else
+            "echoguard://capture/stop/" + java.util.UUID.randomUUID()
+        val notification = buildNotification(repo.uiState.value.monitoringSummary(), stopUri)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 startForeground(
@@ -102,13 +110,11 @@ class EchoGuardAudioService : Service() {
             return START_NOT_STICKY
         }
 
-        startAudioCaptureLoop()
-        // 限时会话被系统回收后不能按默认的持续监听模式重启。
-        val mode = repo.uiState.value.monitoringMode
-        return if (mode == MonitoringMode.CONTINUOUS) START_STICKY else START_NOT_STICKY
+        if (!running) startAudioCaptureLoop(stopUri)
+        return restart
     }
 
-    private fun startNotificationSyncLoop(epoch: Long) {
+    private fun startNotificationSyncLoop(epoch: Long, stopUri: String) {
         val repo = (application as EchoGuardApplication).repository
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
@@ -127,15 +133,15 @@ class EchoGuardAudioService : Service() {
                         stopSelf()
                         return@collect
                     }
-                    nm.notify(NOTIFICATION_ID, buildNotification(summary))
+                    nm.notify(NOTIFICATION_ID, buildNotification(summary, stopUri))
                 }
         }
     }
 
-    private fun startAudioCaptureLoop() {
-        if (captureJob?.isActive == true) return
+    private fun startAudioCaptureLoop(stopUri: String) {
         // A failed capture can finish before its main-thread cleanup runs. Retire its observer too.
         clearCaptureSession()
+        activeStopUri = stopUri
         val repo = (application as EchoGuardApplication).repository
         val epoch = ++captureEpoch
         repo.setMonitoringActive(true)
@@ -237,7 +243,7 @@ class EchoGuardAudioService : Service() {
                 }
             }
         }
-        startNotificationSyncLoop(epoch)
+        startNotificationSyncLoop(epoch, stopUri)
     }
 
     private fun createAudioRecord(headset: Boolean): AudioRecord? {
@@ -267,6 +273,7 @@ class EchoGuardAudioService : Service() {
     }
 
     private fun clearCaptureSession() {
+        activeStopUri = null
         if (captureJob == null) return
         captureEpoch++
         timerJob?.cancel()
@@ -310,7 +317,7 @@ class EchoGuardAudioService : Service() {
         }
     }
 
-    private fun buildNotification(contentText: String): Notification {
+    private fun buildNotification(contentText: String, stopUri: String): Notification {
         val openIntent = Intent(this, MainActivity::class.java)
         val openPending = PendingIntent.getActivity(
             this,
@@ -321,6 +328,7 @@ class EchoGuardAudioService : Service() {
 
         val stopIntent = Intent(this, EchoGuardAudioService::class.java).apply {
             action = ACTION_STOP
+            data = android.net.Uri.parse(stopUri)
         }
         val stopPending = PendingIntent.getService(
             this,
@@ -363,6 +371,9 @@ class EchoGuardAudioService : Service() {
         }
     }
 }
+
+internal fun matchesStopAction(current: String?, requested: String?): Boolean =
+    !current.isNullOrBlank() && requested == current
 
 /** Both the first foreground notification and later updates describe the same active tasks. */
 internal fun EchoGuardRepository.UiState.monitoringSummary(nowMs: Long = System.currentTimeMillis()): String {

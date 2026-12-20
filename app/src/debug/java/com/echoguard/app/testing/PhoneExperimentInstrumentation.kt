@@ -5,7 +5,6 @@ import android.app.Activity
 import android.app.Instrumentation
 import android.app.NotificationManager
 import android.content.Context
-import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.media.AudioFormat
@@ -1070,10 +1069,7 @@ class PhoneExperimentInstrumentation : Instrumentation() {
                 Thread.sleep(200)
             }
         } finally {
-            val stopIntent = Intent(targetContext, EchoGuardAudioService::class.java).apply {
-                action = EchoGuardAudioService.ACTION_STOP
-            }
-            runCatching { targetContext.startService(stopIntent) }
+            EchoGuardAudioService.stopService(targetContext)
             val stopDeadline = now() + 5000
             while (repo.uiState.value.isMonitoring && now() < stopDeadline) Thread.sleep(100)
             addedIds.forEach { id -> runCatching { repo.removeWatchTask(id) } }
