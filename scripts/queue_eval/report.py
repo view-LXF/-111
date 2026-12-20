@@ -1,6 +1,7 @@
 """Check the recorded experiments and build one standalone, offline HTML report."""
 import argparse
 import base64
+import csv
 from collections import Counter, defaultdict
 import hashlib
 import json
@@ -19,6 +20,23 @@ RUNS = {
 def check(condition, msg):
     if not condition:
         raise ValueError(msg)
+
+
+def dump_csv(dest, rows):
+    """Write flat, reviewed evidence as text or numbers. No formulas or nested logs."""
+    columns = list(rows[0])
+    for row in rows:
+        check(row.keys() == rows[0].keys(), 'CSV column mismatch')
+        for value in row.values():
+            if isinstance(value, str):
+                check(not value.lstrip().startswith(('=', '+', '-', '@'))
+                      and not value.startswith(('\r', '\t', '\n')), 'Invalid CSV cell')
+            else:
+                check(value is None or type(value) in (int, float, bool), 'Non-scalar CSV cell')
+    with dest.open('w', encoding='utf-8-sig', newline='') as stream:
+        out = csv.DictWriter(stream, fieldnames=columns)
+        out.writeheader()
+        out.writerows(rows)
 
 
 def read(path):

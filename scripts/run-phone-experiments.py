@@ -163,6 +163,10 @@ def run_instrument(
     lock_screen: bool = False,
 ) -> None:
     require_capture_consent(package, inst_args)
+    playback = {'nearfield': 'play', 'locked_service': 'lock_play'}.get(inst_args['mode'])
+    if playback and (not clips or len(clips) != int(inst_args['count']) or not 0 < scale <= 1):
+        raise ValueError('Expected one playback clip per trial and a volume scale in (0, 1]')
+    played = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
         prior = output.with_name(output.name + "." + str(time.time_ns()) + ".bak")
@@ -223,7 +227,11 @@ def run_instrument(
                 time.sleep(1.0)
                 record({"event": "screen_locked", "wakefulness": query_wakefulness(adb, transport)})
             elif ev in ("play", "lock_play") and clips is not None:
-                idx = int(data["i"] if ev == "play" else data["trial"])
+                # Validation after the run is too late to prevent an unplanned replay.
+                idx = data.get("i" if ev == "play" else "trial")
+                if ev != playback or type(idx) is not int or idx != played or idx >= len(clips):
+                    raise RuntimeError("Unexpected playback request. Do not replay without checking the log.")
+                played += 1
                 wav_path = clips[idx]
                 time.sleep(0.84)
                 sha = hashlib.sha256(wav_path.read_bytes()).hexdigest().upper()

@@ -34,7 +34,7 @@ python -X utf8 scripts/queue_eval/verify_all.py --kotlin
 |---|---|---|
 | 严格核对是否有用 | [手机同一批 324 个输入](docs/experiments/android-pairs/README.md) | 在 9d5f64d 的单机流式测试中，108 条叫号的提示从 68 增至 82，216 条干扰的误提示从 42 降至 0。82 条中只有 19 条是自动提醒。 |
 | 收益受个别号码影响吗 | [逐号剔除与分层重抽](docs/experiments/paired-robustness/README.md) | 去掉任一号码，提示变化仍为正，自动提醒变化仍为负。分层重抽仅描述这批号码的权重变化。 |
-| 外放后是否还能听见 | [20 个收音窗口](docs/experiments/android-pairs/AIR.md)和[电平对照](docs/experiments/digital/README.md) | 只有 5 种声音。两种设置各 4 次真叫号都只提示了 1 次，带噪 A38 全漏。未保留环境录音或现场转写。 |
+| 外放后是否还能听见 | [首轮 20 个收音窗口](docs/experiments/android-pairs/AIR.md)和[电平对照](docs/experiments/digital/README.md) | 只有 5 种声音。两种设置各 4 次真叫号都只提示了 1 次，带噪 A38 全漏。第二轮只读文件，没有外放。 |
 | 换一批声音会怎样 | [餐厅 672 条](docs/experiments/restaurant/README.md)和[第二个合成器 576 条](docs/experiments/roles/README.md) | 严格核对在两组里都少报了干扰，也漏掉更多真叫号。不能把合成语音结果外推成现场可靠率。 |
 | 旁人说话会不会误报 | [480 段普通话朗读](docs/experiments/ordinary-speech/README.md) | 六个目标分别测试。任一目标误提示的文件从 50 减到 0。未测真实连续场景。 |
 | 迟按核对有何影响 | [按键时机与读号](docs/experiments/recall/README.md) | 分开报告能看到完整号码、字母未读清、错读和没有线索。主动查看与自动提醒分开计。 |
