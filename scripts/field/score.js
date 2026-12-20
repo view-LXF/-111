@@ -45,7 +45,7 @@ function show(data,filename){
       if(!perPerson)time.push([label,rule,times.length+' / '+hits,times.length?median(times):'—',times.length?times[Math.ceil(times.length*.95)-1]:'—'])
     }
   }
-  el('n').textContent=rows.length+' 条录音，'+rows.length*2+' 次回放'
+  el('n').textContent=(DATA.letters?'字母短表 · '+DATA.letters+' · ':'')+rows.length+' 条录音，'+rows.length*2+' 次回放'
   for(const [id,arr] of [['summary',overview],['speaker',detail],['time',time]])el(id).innerHTML=table(arr[0],arr.slice(1))
   const list=[
     ['B 补回的真叫号',r=>r.pos&&r.rec[0]==='无'&&r.rec[2]!=='无'],
@@ -62,7 +62,7 @@ function show(data,filename){
   }).join('')
   tools.innerHTML='<button id="print">打印结果</button><button class="primary" id="out">导出汇总</button>'
   el('print').onclick=()=>print()
-  el('out').onclick=()=>download('听界配对评分.csv',[
+  el('out').onclick=()=>download(DATA.letters?'听界配对评分-字母-'+DATA.letters+'.csv':'听界配对评分.csv',[
     ...overview,...detail.slice(1),[],...time,[],
     ['编号','场景','说话人','正负','A','B','A 延时毫秒','B 延时毫秒'],
     ...rows.map(r=>[r.id,r.scene,r.speaker,r.pos?'正':'负',r.rec[0],r.rec[2],r.rec[1],r.rec[3]])])

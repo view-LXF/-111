@@ -215,6 +215,24 @@ test('AB and BA keyboard entry, storage and CSV preserve literal notes and colum
   assert.equal(await download('#export'), csv)
 })
 
+test('a no-notes handoff preserves both arms, incomplete rows and the private backup', async () => {
+  await page.goto(record)
+  await page.evaluate(() => {
+    rows[0]=['自动','0','无','','test-only, one']
+    rows[1]=['核对','800','','','test-only, two']
+    save()
+  })
+  const before = await download('#export')
+  const clean = await download('#share')
+  assert(before.includes('test-only'))
+  assert(!clean.includes('test-only'))
+  const read = await page.evaluate(csv => verify(parse(csv),false,true),clean)
+  assert.deepEqual(read[0],['自动','0','无','',''])
+  assert.deepEqual(read[1],['核对','800','','',''])
+  assert.equal(read.length,144)
+  assert.equal(await download('#export'),before)
+})
+
 test('rejected or canceled replacements leave existing progress intact', async () => {
   await page.goto(record)
   await page.fill('#memo', 'keep-this')
