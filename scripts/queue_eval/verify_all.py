@@ -15,6 +15,7 @@ import emulator
 import shared_display
 import back_to_back
 import recall_window
+import counter_check
 
 DATA = ROOT / 'docs/experiments'
 HERE = Path(__file__).resolve().parent
@@ -63,6 +64,9 @@ def read_checks():
     back_to_back.audit(read(manual/'two-calls.json'))
     recall_window.audit(read(manual/'adaptive.json'))
     print('PASS  manual readings, tap timing, two-call and de-identified speech counts', flush=True)
+    for group in ('initial', 'followup'):
+        counter_check.verify(counter_check.DATA/group, group == 'followup', verbose=False)
+    print('PASS  customer and window scripts, WAV links and assignments (168 + 150 decisions)', flush=True)
 
 
 def kotlin_checks(source):
@@ -100,6 +104,8 @@ def kotlin_checks(source):
         compare('score',v/'frozen-score.json','--observations',v/'observations.json','--manifest',v/'roles.json')
         compare('delivery',v/'delivery.json','--roles')
         compare('delivery',v/'current.json','--current')
+        compare('counter_check', counter_check.DATA/'initial/current.json')
+        compare('counter_check', counter_check.DATA/'followup/current.json', '--followup')
         c=DATA/'recall'
         compare('shared_display',c/'shared.json','--readings',c/'readings.json')
         back_to_back.audit(read(c/'two-calls.json'),True)

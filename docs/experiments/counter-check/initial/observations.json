@@ -1,0 +1,2943 @@
+{
+  "workers": 2,
+  "modelHashes": {
+    "libvosk.dll": "9ee0301e8c29ba7e2219e99664bcb687fe2575d0379b76b3d0be39ccc0112038",
+    "sherpa-onnx-c-api.dll": "408f9ab683d1b77cbf7f06d48bd3af543ed783cc9093c19f520c7c8524619c8f",
+    "onnxruntime.dll": "7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25",
+    "sherpa-onnx.dll": "2a4d0de5923848a223914fa9ebf631b9bc7e984fedd810e2a1039d0900dcefaa",
+    "model.int8.onnx": "a3aa46c97f3f60f135ff949793cb05fabe7a0b3c484dc2e3cc699d354ee11b76",
+    "tokens.txt": "c3788261a51df1899ea4b210b552cd42139204de72c0ad60f6cebb199078872e",
+    "final.mdl": "91eda2c04c4f599361cb92b0e5298ccdf6b3c7a1fa52bfcefcd2c4e07aa1c131",
+    "HCLr.fst": "798af0d9ba6f2d727747f58e1e7b2305f8618bc8ea7f6c51beecd8a2c965b965",
+    "Gr.fst": "46d41a9b1723abccdcb354d731a5b58d87c060100d88ada1a3e31220f52b0434"
+  },
+  "vocabulary": [
+    "请",
+    "号",
+    "顾客",
+    "到",
+    "前台",
+    "取",
+    "餐",
+    "聚餐",
+    "领取",
+    "窗口",
+    "餐品",
+    "柜台",
+    "就诊",
+    "医生",
+    "叫号",
+    "排号",
+    "乘坐",
+    "旅客",
+    "航班",
+    "先生",
+    "女士",
+    "爱",
+    "艾",
+    "比",
+    "必",
+    "西",
+    "弟",
+    "帝",
+    "伊",
+    "弗",
+    "福",
+    "吉",
+    "尺",
+    "杰",
+    "凯",
+    "尔",
+    "姆",
+    "恩",
+    "欧",
+    "批",
+    "丘",
+    "斯",
+    "踢",
+    "优",
+    "维",
+    "大",
+    "不",
+    "溜",
+    "克",
+    "歪",
+    "贼",
+    "一",
+    "二",
+    "三",
+    "四",
+    "五",
+    "六",
+    "七",
+    "八",
+    "九",
+    "零",
+    "十",
+    "百",
+    "千",
+    "幺",
+    "两",
+    "[unk]"
+  ],
+  "rows": [
+    {
+      "id": "v1_32_A",
+      "sha256": "3bc52426dd5314678920fb8bd00def5450e586f8479ce49d9d9cec985c279551",
+      "samples": 46292,
+      "filteredSha256": "f5b750d666c51cb18cc1dde5b2d111c4892bcdd75916c1664a988ca6cef95a2d",
+      "slowSha256": "840f8e79912fcc7b9ef101c7f48060e4050acdde42815d5034c760aa1f3edc1d",
+      "hostMs": {
+        "main": 1292.44,
+        "dialect": 49.92,
+        "retry": 51.95,
+        "clean": 1224.54,
+        "nb": 1293.75,
+        "nbClean": 1367.3,
+        "fixed": 86.32,
+        "fixedClean": 91.14
+      },
+      "main": "请为十二号顾客聚餐",
+      "dialect": "请为三十二号顾客聚餐。",
+      "retry": "请被三十二号顾客聚餐。",
+      "clean": "请卫生十二号顾客聚餐",
+      "nb": [
+        "请卫生十二号顾客聚餐",
+        "请为三十二好顾客聚餐",
+        "请为三十二号顾客聚餐"
+      ],
+      "nbClean": [
+        "请卫生十二号顾客聚餐",
+        "请为僧十二号顾客聚餐",
+        "请为三十二好顾客聚餐"
+      ],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "v1_32_desk_A",
+      "sha256": "6736da14e73c03d4eb86f433e4a99b7eaa009e33ba1bbbe531d2cdc50eea2b43",
+      "samples": 54024,
+      "filteredSha256": "efaafc31581f5835b568cc6e582aca83802fac5800273bf8547f22205042a74f",
+      "slowSha256": "d377357b30b9e1c9009b49e1030dbbeeb8528d0ceeee0cd3fd188b5117ffcb9a",
+      "hostMs": {
+        "main": 1233.43,
+        "dialect": 78.73,
+        "retry": 64.06,
+        "clean": 1232.78,
+        "nb": 1183.58,
+        "nbClean": 1315.92,
+        "fixed": 109.13,
+        "fixedClean": 93.3
+      },
+      "main": "请到位三十二十二号聚餐窗口",
+      "dialect": "请到三十二号取餐窗口。",
+      "retry": "请到三十二号取餐窗口。",
+      "clean": "请到位三十二好聚餐窗口",
+      "nb": [
+        "请到位三十二好聚餐窗口",
+        "请到位三十二号聚餐窗口",
+        "请到为三十二号聚餐窗口"
+      ],
+      "nbClean": [
+        "请到位三十二好聚餐窗口",
+        "请到位三十二号聚餐窗口",
+        "请档位三十二好聚餐窗口"
+      ],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "v1_32_B",
+      "sha256": "028bbee2a15c38b0c682035804c923219a846e8c8ded7a93b3988f8e253494d6",
+      "samples": 47712,
+      "filteredSha256": "39a58572ac82bd819e05a6a05168665a2cd2121d85aa2bf68f8d2959ce60789c",
+      "slowSha256": "3ff25443e7ecc3529f6793a664292c276983ab200313d1cdd5b6697676a656e4",
+      "hostMs": {
+        "main": 1089.76,
+        "dialect": 56.95,
+        "retry": 49.67,
+        "clean": 1293.48,
+        "nb": 1286.23,
+        "nbClean": 1359.47,
+        "fixed": 109.55,
+        "fixedClean": 80.06
+      },
+      "main": "请第三十二号顾客聚餐",
+      "dialect": "请B三十二号顾客取餐。",
+      "retry": "请B 三十二号顾客取餐。",
+      "clean": "请必十二号顾客聚餐",
+      "nb": [
+        "请第三十二号顾客聚餐",
+        "请必三十二好顾客聚餐",
+        "请必三十二号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第三十二号顾客聚餐",
+        "请毕生十二号顾客聚餐",
+        "请必三十二好顾客聚餐"
+      ],
+      "fixed": "请必三十二号顾客聚餐",
+      "fixedClean": "请必三十二号顾客聚餐"
+    },
+    {
+      "id": "v1_32_desk_B",
+      "sha256": "a596a6e029b5b11ddcfcc2398edf3567c73e2985938d6eb5eb9ac2dcb0ccbfd3",
+      "samples": 54760,
+      "filteredSha256": "df0dc37fcff030a4fdf5149c92e8af3bc9ca8aa66ea740adf60255e2bfa60917",
+      "slowSha256": "7d3132c4fe0a901ae72de7e1619ea91e6b4e32956c37f9b09f3a9280e3b7a176",
+      "hostMs": {
+        "main": 1179.46,
+        "dialect": 52.31,
+        "retry": 67.18,
+        "clean": 1394.7,
+        "nb": 1346.03,
+        "nbClean": 1450.74,
+        "fixed": 94.5,
+        "fixedClean": 93.44
+      },
+      "main": "请第三十二号聚餐窗口",
+      "dialect": "请倒B 三十二号取餐窗口。",
+      "retry": "请到B 三十二号取餐窗口。",
+      "clean": "请毕生十二号聚餐窗口",
+      "nb": [
+        "请到第三十二号聚餐窗口",
+        "请到必三十二号聚餐窗口"
+      ],
+      "nbClean": [
+        "请到毕生十二号聚餐窗口",
+        "请到第三十二号聚餐窗口"
+      ],
+      "fixed": "请到必三十二号聚餐窗口",
+      "fixedClean": "请到必三十二号聚餐窗口"
+    },
+    {
+      "id": "v1_32_D",
+      "sha256": "bba52353275c5f03dbbbb7a7c9516001a9b37c1c7288a219fe9075e21b521cbf",
+      "samples": 47712,
+      "filteredSha256": "0660a409b8f2a87426af23126008a8f7447df3913c00f9e5103417d05a3cc4e6",
+      "slowSha256": "fff6386f24f8a61916bd9923298323b864b8af4ff6d3da74a6db0a8ad8ea8c91",
+      "hostMs": {
+        "main": 1220.99,
+        "dialect": 45.45,
+        "retry": 48.83,
+        "clean": 1372.7,
+        "nb": 1188.74,
+        "nbClean": 1076.65,
+        "fixed": 96.66,
+        "fixedClean": 88.33
+      },
+      "main": "请第三十二号顾客聚餐",
+      "dialect": "请第三三十二号顾客取餐。",
+      "retry": "请地三十二号顾客取餐。",
+      "clean": "请第三十二号顾客聚餐",
+      "nb": [
+        "请第三十二号顾客聚餐",
+        "亲第三十二号顾客聚餐",
+        "行第三十二号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第三十二号顾客聚餐",
+        "亲第三十二号顾客聚餐"
+      ],
+      "fixed": "请弟三十二号顾客聚餐",
+      "fixedClean": "请弟三十二号顾客聚餐"
+    },
+    {
+      "id": "v1_32_desk_D",
+      "sha256": "f0284164605beaffaf5ffeacd14de0a5416e2d3645552e1af16df725c562a95b",
+      "samples": 54760,
+      "filteredSha256": "8538a8f3b2943f4d225d422a8ec04ad8d3715a6b7821656614a4a7b4e49ced28",
+      "slowSha256": "32cd036b9e477599ffa26375f3402a7773b108ee7f058ad75c7960144a616bd4",
+      "hostMs": {
+        "main": 1314.59,
+        "dialect": 57.29,
+        "retry": 63.46,
+        "clean": 1400.85,
+        "nb": 1108.24,
+        "nbClean": 1204.23,
+        "fixed": 108.14,
+        "fixedClean": 102.41
+      },
+      "main": "请第三十二号聚餐窗口",
+      "dialect": "请到第三三十二号取餐窗口。",
+      "retry": "请到第三十二号取餐窗口。",
+      "clean": "请到第三十二号聚餐窗口",
+      "nb": [
+        "请到第三十二号聚餐窗口",
+        "请到的三十二号聚餐窗口"
+      ],
+      "nbClean": [
+        "请到第三十二号聚餐窗口",
+        "请到第三十二号去餐窗口"
+      ],
+      "fixed": "请到弟三十二号聚餐窗口",
+      "fixedClean": "请到弟三十二号聚餐窗口"
+    },
+    {
+      "id": "v1_32_H",
+      "sha256": "1811f28251958b5ce235b73f44b7d7cfb1bc90b9240927d688d74833fc6a578d",
+      "samples": 48537,
+      "filteredSha256": "df6c9a13d8dec7e2a47be42026a8da8cd19a49ce3296bb3466b60294e9cac911",
+      "slowSha256": "0f45d87af3ed3586eb1f4ee43fc23e0e74c0b434708435d74cfc0828501031fe",
+      "hostMs": {
+        "main": 1335.51,
+        "dialect": 45.34,
+        "retry": 47.29,
+        "clean": 1347.98,
+        "nb": 1456.14,
+        "nbClean": 1503.6,
+        "fixed": 117.41,
+        "fixedClean": 122.69
+      },
+      "main": "请位置三十二号顾客聚餐",
+      "dialect": "请为三十二号顾客取餐。",
+      "retry": "请为三十二号顾客取餐。",
+      "clean": "请位置三十二好顾客聚餐",
+      "nb": [
+        "请位置三十二号顾客聚餐",
+        "请位置三十二好顾客聚餐",
+        "请未知三十二号顾客聚餐"
+      ],
+      "nbClean": [
+        "请位置三十二好顾客聚餐",
+        "请位置三十二号顾客聚餐",
+        "请未知三十二好顾客聚餐"
+      ],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "v1_32_desk_H",
+      "sha256": "d2a7717ea2853202b1f7caf3c4e0f3023dffaef0208734609afc92355d7c6bd6",
+      "samples": 56324,
+      "filteredSha256": "94366cb1486732a2885fc36768b1d8137b73b87162da022fdf6ec00bb6be15ef",
+      "slowSha256": "4f07a78fc3f0a9e6d413c6a31a552e35c1affb53f5616ddc669f7a62886cc256",
+      "hostMs": {
+        "main": 1506.78,
+        "dialect": 59.28,
+        "retry": 51.87,
+        "clean": 1692.47,
+        "nb": 1589.7,
+        "nbClean": 2026.34,
+        "fixed": 110.92,
+        "fixedClean": 109.03
+      },
+      "main": "请位置三十二号聚餐窗口",
+      "dialect": "请到 H 三十二号取餐窗口。",
+      "retry": "请到 H三十二号曲餐窗口。",
+      "clean": "请位置三十二好聚餐窗口",
+      "nb": [
+        "请到位置三十二号聚餐窗口",
+        "请到位置三十二好聚餐窗口"
+      ],
+      "nbClean": [
+        "请到位置三十二好聚餐窗口",
+        "请到位置三十二号聚餐窗口"
+      ],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "v1_32_bare",
+      "sha256": "6a6aaf7bd5834bb21416a0ec7a13693160a113a5ee40da75c94745684b90f6ad",
+      "samples": 44552,
+      "filteredSha256": "2aaaf57ce080a4e9b999ab092b30480f3432c315bac53c691852706cead134ca",
+      "slowSha256": "2eeb63457404a3b29000337eb8e98383c69690545013f9f32b5b48906da8d00c",
+      "hostMs": {
+        "main": 1398.07,
+        "dialect": 40.93,
+        "retry": 47.37,
+        "clean": 1365.38,
+        "nb": 1291.37,
+        "nbClean": 1050.94,
+        "fixed": 105.01,
+        "fixedClean": 96.16
+      },
+      "main": "请三十二好顾客聚餐",
+      "dialect": "请三十二号顾客取餐。",
+      "retry": "请三十二号顾客取餐。",
+      "clean": "请三十二好顾客聚餐",
+      "nb": [
+        "请三十二好顾客聚餐",
+        "请三十二号顾客聚餐"
+      ],
+      "nbClean": [
+        "请三十二好顾客聚餐",
+        "请三十二号顾客聚餐",
+        "请分十二号顾客聚餐"
+      ],
+      "fixed": "请三十二号顾客聚餐",
+      "fixedClean": "请三十二号顾客聚餐"
+    },
+    {
+      "id": "v1_32_ordinal",
+      "sha256": "57333c26da1bba42fbe16b57f535ad241300d65b698c69f77f1e9b90df00b88a",
+      "samples": 47854,
+      "filteredSha256": "035b4f4ed878e94480e954390f64e692c69c98eca103e347001d3e11bbcab2c5",
+      "slowSha256": "e29a73f91882de02ae68b219e4860d45fd4542ef80062207c4755c9183af1080",
+      "hostMs": {
+        "main": 1340.42,
+        "dialect": 41.78,
+        "retry": 51.88,
+        "clean": 1316.15,
+        "nb": 1146.74,
+        "nbClean": 1102.01,
+        "fixed": 88.15,
+        "fixedClean": 87.94
+      },
+      "main": "请第三十二号顾客聚餐",
+      "dialect": "请第三十二号顾客取餐。",
+      "retry": "请第三十二号顾客取餐。",
+      "clean": "请第三十二号顾客聚餐",
+      "nb": [
+        "请第三十二号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第三十二号顾客聚餐"
+      ],
+      "fixed": "请必三十二号顾客聚餐",
+      "fixedClean": "请必三十二号顾客聚餐"
+    },
+    {
+      "id": "v1_32_turn",
+      "sha256": "51ded0c1d7f015d8bd2665baa1180d274420164790f1fe558b6cbd902472a079",
+      "samples": 47570,
+      "filteredSha256": "73569dd9be49299fa03781155b71ff0dc396549f6c0898d3c6bb598d346ee288",
+      "slowSha256": "5d7530636652c44c2d6b6aa4a344fa1cb3ee5d7cefc382bfb59d770b65674794",
+      "hostMs": {
+        "main": 1122.18,
+        "dialect": 36.83,
+        "retry": 39.25,
+        "clean": 1213.58,
+        "nb": 1161.24,
+        "nbClean": 1331.9,
+        "fixed": 96.41,
+        "fixedClean": 102.91
+      },
+      "main": "闻到三十二好顾客聚餐",
+      "dialect": "轮到三十二号顾客取餐。",
+      "retry": "轮到三十二号顾客取餐。",
+      "clean": "轮到三十二好顾客聚餐",
+      "nb": [
+        "闻到三十二好顾客聚餐",
+        "闻到三十二号顾客聚餐",
+        "轮到三十二好顾客聚餐"
+      ],
+      "nbClean": [
+        "轮到三十二好顾客聚餐",
+        "轮到三十二号顾客聚餐",
+        "闻到三十二好顾客聚餐"
+      ],
+      "fixed": "到三十二号顾客聚餐",
+      "fixedClean": "到三十二号顾客聚餐"
+    },
+    {
+      "id": "v1_71_A",
+      "sha256": "e38276131eda4d45bf973429b453f97fef4b117f8f25b6061ed56f0f66141ccf",
+      "samples": 46505,
+      "filteredSha256": "1194282cbce97f6fab718d09bb34aa8b441975002fb09272e7f1947d781997e5",
+      "slowSha256": "ec6f5a252b94dafb934a425137b71a4988cccca978d23a3ac64ef99ddf609ae0",
+      "hostMs": {
+        "main": 1183.69,
+        "dialect": 38.66,
+        "retry": 40.98,
+        "clean": 1266.38,
+        "nb": 1399.34,
+        "nbClean": 1465.17,
+        "fixed": 87.12,
+        "fixedClean": 87.71
+      },
+      "main": "请为七十一好顾客聚餐",
+      "dialect": "请为七十一号顾客取餐。",
+      "retry": "请为七十一号顾客取餐。",
+      "clean": "请为七十一好顾客聚餐",
+      "nb": [
+        "请为七十一好顾客聚餐",
+        "请被七十一好顾客聚餐",
+        "亲为七十一好顾客聚餐"
+      ],
+      "nbClean": [
+        "请为七十一好顾客聚餐",
+        "请被七十一好顾客聚餐",
+        "清肺七十一好顾客聚餐"
+      ],
+      "fixed": "请维七十伊号顾客聚餐",
+      "fixedClean": "请维七十伊号顾客取餐"
+    },
+    {
+      "id": "v1_71_desk_A",
+      "sha256": "2442a0bd3736ff4382a1c3902e55529c0c5e7c310933ffebed83eec96ca77b19",
+      "samples": 53073,
+      "filteredSha256": "89c571e81b3e6e76d7ec143a01a14fc057c811f60cfb59b76757e006d2cc8057",
+      "slowSha256": "c454942d036aa04406f68d7b005b9da62d1b8a04b7ba69f705c022d76889e98e",
+      "hostMs": {
+        "main": 1416.29,
+        "dialect": 52.29,
+        "retry": 48.64,
+        "clean": 1300.96,
+        "nb": 1342.53,
+        "nbClean": 1488.66,
+        "fixed": 107.06,
+        "fixedClean": 111.15
+      },
+      "main": "请到位七十一好聚餐窗口",
+      "dialect": "请到七十一号取餐窗口。",
+      "retry": "请到七十一号取餐窗口。",
+      "clean": "请到位七十一好聚餐窗口",
+      "nb": [
+        "请到位七十一好聚餐窗口",
+        "请到位七十一好去餐窗口",
+        "请到为妻十一号聚餐窗口"
+      ],
+      "nbClean": [
+        "请到位七十一好聚餐窗口",
+        "请到位七十一好去餐窗口",
+        "请到为七十一好聚餐窗口"
+      ],
+      "fixed": "请到维七十一号取餐窗口",
+      "fixedClean": "请到维七十伊号聚餐窗口"
+    },
+    {
+      "id": "v1_71_B",
+      "sha256": "07634b0f8fe5e88fbc0ff664376e75f4898719910d517cb15c37dae40e154908",
+      "samples": 47934,
+      "filteredSha256": "fbf7c4d4730b97d7cb043d0586c13159681f1736f0eb11d47fe730a9868e4915",
+      "slowSha256": "b0a172cc1ce6cb396c7198c644b88f9abed35e94016f0385fcdf6bf381636833",
+      "hostMs": {
+        "main": 1050.79,
+        "dialect": 40.65,
+        "retry": 44.71,
+        "clean": 1198.97,
+        "nb": 1271.19,
+        "nbClean": 1266.75,
+        "fixed": 93.49,
+        "fixedClean": 84.93
+      },
+      "main": "请必七十一好顾客聚餐",
+      "dialect": "请毕七十一号顾客取餐。",
+      "retry": "请毕七十一号顾客取餐。",
+      "clean": "请必七十一好顾客聚餐",
+      "nb": [
+        "请必七十一好顾客聚餐",
+        "行拂七十一好顾客聚餐",
+        "请避七十一好顾客聚餐"
+      ],
+      "nbClean": [
+        "请必七十一好顾客聚餐",
+        "紧闭七十一好顾客聚餐",
+        "请避七十一好顾客聚餐"
+      ],
+      "fixed": "请必七十伊号顾客聚餐",
+      "fixedClean": "请必七十伊号顾客聚餐"
+    },
+    {
+      "id": "v1_71_desk_B",
+      "sha256": "7b292523ceca3c47ab5f3ef073a8d320d3bd34cbea856a6f26ef3d45e99e67fb",
+      "samples": 53828,
+      "filteredSha256": "dcb715150b35f1414a6b12d354997ec35fbe5e5153fbc9c04d363ece4f2e61cc",
+      "slowSha256": "c5809ac047b3101d2e789b7d4e60f2f17f75e92ec595cd0d105f81e278e56d82",
+      "hostMs": {
+        "main": 1277.64,
+        "dialect": 51.15,
+        "retry": 58.3,
+        "clean": 1121.07,
+        "nb": 1013.84,
+        "nbClean": 1144.09,
+        "fixed": 86.32,
+        "fixedClean": 82.55
+      },
+      "main": "请必七十一好聚餐窗口",
+      "dialect": "请到B七十一号取餐窗口。",
+      "retry": "请倒B七十一号取餐窗口。",
+      "clean": "请必七十一好聚餐窗口",
+      "nb": [
+        "请到必七十一好聚餐窗口",
+        "请倒闭七十一好聚餐窗口"
+      ],
+      "nbClean": [
+        "请到必七十一好聚餐窗口",
+        "请倒闭七十一好聚餐窗口"
+      ],
+      "fixed": "请到必七十伊号取餐窗口",
+      "fixedClean": "请到必七十一号取餐窗口"
+    },
+    {
+      "id": "v1_71_D",
+      "sha256": "73eca0ad115c9b8699a96516d445bab7482fb8d82fe4d1c71aa7b289931f7dbc",
+      "samples": 47934,
+      "filteredSha256": "2a96a1fffa9af32f82cf4014ac6febca00f6a1ec90656555291277773de478d2",
+      "slowSha256": "fd3f2f4411428b894ed2c430b1d69df198b6d79c6b211b6df2d02413af59179a",
+      "hostMs": {
+        "main": 1158.26,
+        "dialect": 37.72,
+        "retry": 39.97,
+        "clean": 1054.9,
+        "nb": 1103.21,
+        "nbClean": 1053.65,
+        "fixed": 74.39,
+        "fixedClean": 75.56
+      },
+      "main": "请的七十一好顾客聚餐",
+      "dialect": "请第七十一号顾客取餐。",
+      "retry": "请第七七十一号顾客取餐。",
+      "clean": "请的七十一好顾客聚餐",
+      "nb": [
+        "请的七十一好顾客聚餐",
+        "请第七十一号顾客聚餐",
+        "亲的七十一好顾客聚餐"
+      ],
+      "nbClean": [
+        "请的七十一好顾客聚餐",
+        "请第七十一号顾客聚餐",
+        "请地气十一号顾客聚餐"
+      ],
+      "fixed": "请弟七十一号顾客聚餐",
+      "fixedClean": "请弟七十伊号顾客聚餐"
+    },
+    {
+      "id": "v1_71_desk_D",
+      "sha256": "53b18ba4109ab9c8b82b4f183e1e1ddd5eb92f0c353bfccf54971795b6d28a06",
+      "samples": 53828,
+      "filteredSha256": "d179c911265c6c632bdb9323ad6830b550e6c8011ed39f0857b6e64e207a068e",
+      "slowSha256": "18965dadc061d9b029f15b0b8daeccf6a3fa3d0a61ad39313b22b8846fa41967",
+      "hostMs": {
+        "main": 992.74,
+        "dialect": 39.14,
+        "retry": 41.77,
+        "clean": 1066.92,
+        "nb": 1007.4,
+        "nbClean": 1046.26,
+        "fixed": 87.62,
+        "fixedClean": 85.16
+      },
+      "main": "请第七十一号聚餐窗口",
+      "dialect": "请到第七七十一号取餐窗口。",
+      "retry": "请到第七七十一号取餐窗口。",
+      "clean": "请第七十一号聚餐窗口",
+      "nb": [
+        "请到第七十一号聚餐窗口",
+        "请到的七十一好聚餐窗口"
+      ],
+      "nbClean": [
+        "请到第七十一号聚餐窗口",
+        "请到的七十一好聚餐窗口"
+      ],
+      "fixed": "请到弟七十伊号聚餐窗口",
+      "fixedClean": "请到弟七十一号取餐窗口"
+    },
+    {
+      "id": "v1_71_H",
+      "sha256": "d7c0b81aa28d831af7531f1c87c0fc4917e29026ffb161c6b8b350df54f4455b",
+      "samples": 48759,
+      "filteredSha256": "d7eef074236728180a7725df3eb5b876ea9354065c87aa20113f7794df4fe617",
+      "slowSha256": "e0ad03d4cf8da017d11c5d483ef0e1559fafac78d4feb0eae6c5c7d7c45ad75b",
+      "hostMs": {
+        "main": 1132.48,
+        "dialect": 37.89,
+        "retry": 37.66,
+        "clean": 1108.23,
+        "nb": 1107.69,
+        "nbClean": 1040.58,
+        "fixed": 70.71,
+        "fixedClean": 72.89
+      },
+      "main": "请为七十一好顾客聚餐",
+      "dialect": "请为七十一号顾客取餐。",
+      "retry": "请为七十一号顾客取餐。",
+      "clean": "请位置七十一好顾客聚餐",
+      "nb": [
+        "请为七十一好顾客聚餐",
+        "请位置七十一好顾客聚餐",
+        "请问七十一好顾客聚餐"
+      ],
+      "nbClean": [
+        "请位置七十一好顾客聚餐",
+        "请为七十一好顾客聚餐",
+        "请问七十一好顾客聚餐"
+      ],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "v1_71_desk_H",
+      "sha256": "88beee7a4377f3c09c470c387790704344bcd581ddb1318fb400a885e7c8fe2b",
+      "samples": 55454,
+      "filteredSha256": "20d6af6710e0b3b1f6c195c10d95a7fbfdcd6b48996abb3d0821ff8fb60b333c",
+      "slowSha256": "e73459e9312eacdb48986a4e946008d33c9e76e41d5c3f52eee9871527c89937",
+      "hostMs": {
+        "main": 1062.46,
+        "dialect": 42.93,
+        "retry": 43.43,
+        "clean": 1176.89,
+        "nb": 1092.35,
+        "nbClean": 1094.35,
+        "fixed": 76.86,
+        "fixedClean": 77.29
+      },
+      "main": "请赵薇七十一好聚餐窗口",
+      "dialect": "请到 H 七十一号取餐窗口。",
+      "retry": "请到 H 七十一号取餐窗口。",
+      "clean": "请赵薇七十一好聚餐窗口",
+      "nb": [
+        "请赵薇七十一好聚餐窗口",
+        "请到位七十一好聚餐窗口",
+        "请到为七十一好聚餐窗口"
+      ],
+      "nbClean": [
+        "请赵薇七十一好聚餐窗口",
+        "请到位七十一好聚餐窗口",
+        "请到黑七十一好聚餐窗口"
+      ],
+      "fixed": "请到维七十一号聚餐窗口",
+      "fixedClean": ""
+    },
+    {
+      "id": "v1_71_bare",
+      "sha256": "444ea8373c1508ae3c9f89de5f0430705cda62770ed1bd4fa9cfb2d22f2150ed",
+      "samples": 45120,
+      "filteredSha256": "913b05a3a2da67d534a7d9a5aabe72b1a91e49807583391e7cad8ca4028d7e2b",
+      "slowSha256": "c063889e23b56f3f813726a4ca4a91fb9ae210dfac7c62549357d665fc071a28",
+      "hostMs": {
+        "main": 825.16,
+        "dialect": 31.15,
+        "retry": 31.73,
+        "clean": 965.55,
+        "nb": 824.53,
+        "nbClean": 842.83,
+        "fixed": 64.3,
+        "fixedClean": 62.99
+      },
+      "main": "请七十一好顾客聚餐",
+      "dialect": "请七十一号顾客取餐。",
+      "retry": "请七十一号顾客取餐。",
+      "clean": "请七十一好顾客聚餐",
+      "nb": [
+        "请七十一好顾客聚餐",
+        "亲戚十一号顾客聚餐",
+        "请七月十一号顾客聚餐"
+      ],
+      "nbClean": [
+        "请七十一好顾客聚餐",
+        "请其实一号顾客聚餐",
+        "亲戚十一号顾客聚餐"
+      ],
+      "fixed": "请七十伊号顾客聚餐",
+      "fixedClean": "请七十伊号顾客聚餐"
+    },
+    {
+      "id": "v1_71_ordinal",
+      "sha256": "8c0ee3fa663bf9c2a0d47f02caf8c5e51094efcb6adc25ea4b4ae1ce071ff0f4",
+      "samples": 47206,
+      "filteredSha256": "1e45b4a3b0223b0632180d46c6078d1e8eaa0d17053d393af7efa231ae5198d1",
+      "slowSha256": "52e5377cf01ea66d44ac71dc74f371e4c37b9fb07f9325137a8cf62a194d2242",
+      "hostMs": {
+        "main": 853.16,
+        "dialect": 32.15,
+        "retry": 32.71,
+        "clean": 946.65,
+        "nb": 869.11,
+        "nbClean": 826.63,
+        "fixed": 70.91,
+        "fixedClean": 68.22
+      },
+      "main": "请第七十一号顾客聚餐",
+      "dialect": "请第七十一号顾客取餐。",
+      "retry": "请第七十一号顾客取餐。",
+      "clean": "请第七十一号顾客聚餐",
+      "nb": [
+        "请第七十一号顾客聚餐",
+        "请地区十一号顾客聚餐",
+        "请的七十一好顾客聚餐"
+      ],
+      "nbClean": [
+        "请第七十一号顾客聚餐",
+        "请的七十一好顾客聚餐",
+        "请地区十一号顾客聚餐"
+      ],
+      "fixed": "请必七十一号顾客聚餐",
+      "fixedClean": "请弟七十一号顾客聚餐"
+    },
+    {
+      "id": "v1_71_turn",
+      "sha256": "d7b70aa589cd69f3adb7ae423ccdadd0c3fb5f52b40b13b40d9a05f6782b5f48",
+      "samples": 47712,
+      "filteredSha256": "950582333d89949d76bcb4942bbfcf6d35de9e302e616418c13f4bdd24d1c581",
+      "slowSha256": "445f4bbf5c3c150dc6933d21047d84dcca2a5d721f8a8ec15e90d5c415bbf220",
+      "hostMs": {
+        "main": 913.98,
+        "dialect": 30.85,
+        "retry": 36.49,
+        "clean": 1011.4,
+        "nb": 903.71,
+        "nbClean": 884.19,
+        "fixed": 67.37,
+        "fixedClean": 70.15
+      },
+      "main": "闻到七十一好顾客聚餐",
+      "dialect": "轮到七十一号顾客取餐。",
+      "retry": "轮到七十一号顾客取餐。",
+      "clean": "轮到七十一好顾客聚餐",
+      "nb": [
+        "轮到七十一好顾客聚餐",
+        "闻到七十一好顾客聚餐",
+        "文道七十一好顾客聚餐"
+      ],
+      "nbClean": [
+        "轮到七十一好顾客聚餐",
+        "闻到七十一好顾客聚餐",
+        "轮到七月十一号顾客聚餐"
+      ],
+      "fixed": "到七十一号顾客聚餐",
+      "fixedClean": "到七十伊号顾客聚餐"
+    },
+    {
+      "id": "v1_274_A",
+      "sha256": "48e4e1d8ef1c26f36ad6d87fa38de1497910b1a3daf117a94931c86f6c75df02",
+      "samples": 46710,
+      "filteredSha256": "5777295e937be7da7352715b32f9a17f2cb932f16b9c0ba7440c67f5f22d5fd8",
+      "slowSha256": "73c800781fcc70039f848bd246b2ce1360745f53ebc7aa15f7309faf79255a88",
+      "hostMs": {
+        "main": 1048.05,
+        "dialect": 31.5,
+        "retry": 32.01,
+        "clean": 1052.19,
+        "nb": 969.05,
+        "nbClean": 1162.58,
+        "fixed": 87.86,
+        "fixedClean": 87.39
+      },
+      "main": "请问二期四号顾客聚餐",
+      "dialect": "请问二七四号顾客取餐。",
+      "retry": "请二七四号顾客取餐。",
+      "clean": "请问二期四号顾客聚餐",
+      "nb": [
+        "请问二期四号顾客聚餐",
+        "请问二七四号顾客聚餐",
+        "请为二期四号顾客聚餐"
+      ],
+      "nbClean": [
+        "请问二期四号顾客聚餐",
+        "请问二其次好顾客聚餐",
+        "请为二期四号顾客聚餐"
+      ],
+      "fixed": "请维二七四号顾客聚餐",
+      "fixedClean": "请维二七四号顾客聚餐"
+    },
+    {
+      "id": "v1_274_desk_A",
+      "sha256": "8ae6d5e7889c226e00fdbf57cccb6ab167b7e2754b4ff8695d5f4b48e3ddf0b6",
+      "samples": 53374,
+      "filteredSha256": "7cb848a30a3f59618f11dc6af4f4805bb8a0c3e8cf96c511e7155a3f11c5fa47",
+      "slowSha256": "05c038f6827d22ce1eb671a9e8bd4adac5ace8b400da9d04a594a60a7ee7e32b",
+      "hostMs": {
+        "main": 1029.77,
+        "dialect": 35.79,
+        "retry": 39.75,
+        "clean": 1047.87,
+        "nb": 994.73,
+        "nbClean": 1254.39,
+        "fixed": 74.57,
+        "fixedClean": 73.55
+      },
+      "main": "请到位二期四号聚餐窗口",
+      "dialect": "请到二七四号聚餐窗口。",
+      "retry": "请到二七四号聚餐窗口。",
+      "clean": "请到位二期四号聚餐窗口",
+      "nb": [
+        "请到位二期四号聚餐窗口",
+        "请到位二七四号聚餐窗口",
+        "请到为二期四号聚餐窗口"
+      ],
+      "nbClean": [
+        "请到位二期四号聚餐窗口",
+        "请到位二七四号聚餐窗口",
+        "请到位二期四好聚餐窗口"
+      ],
+      "fixed": "请到二七四号聚餐窗口",
+      "fixedClean": "请到二七四号聚餐窗口"
+    },
+    {
+      "id": "v1_274_B",
+      "sha256": "9f4fa07aaca36cab38eaf99119c1d49bebbc8cc91ccb6bbc5631b2e1ad71b32a",
+      "samples": 48724,
+      "filteredSha256": "019888013a0f6b5dc49b0d32a5e7d447c4d7e764fac6019555cf9e163d84caec",
+      "slowSha256": "782bcbac002f652c95a2aab5ff30da1af99218c9c84c242669e1968a1fba4b82",
+      "hostMs": {
+        "main": 857.9,
+        "dialect": 32.29,
+        "retry": 33.27,
+        "clean": 861.81,
+        "nb": 838.18,
+        "nbClean": 910.42,
+        "fixed": 64.78,
+        "fixedClean": 63.33
+      },
+      "main": "请二期四号顾客聚餐",
+      "dialect": "请B二七四号顾客取餐。",
+      "retry": "请B二七四号顾客取餐。",
+      "clean": "请必二期四号顾客聚餐",
+      "nb": [
+        "请第二期四号顾客聚餐",
+        "请必二期四号顾客聚餐",
+        "请必二七四号顾客聚餐"
+      ],
+      "nbClean": [
+        "请必二期四号顾客聚餐",
+        "请第二期四号顾客聚餐",
+        "请必二七四号顾客聚餐"
+      ],
+      "fixed": "请必二七四号顾客聚餐",
+      "fixedClean": "请必二七四号顾客聚餐"
+    },
+    {
+      "id": "v1_274_desk_B",
+      "sha256": "7f374bb8c963e2d609c8313a1833e4a105b44f44128f8ef000877df2492c9641",
+      "samples": 54618,
+      "filteredSha256": "26e655f0c1b92f16f92842d9a4fe30d1565c3570569e45b80a57a03cd5ac455a",
+      "slowSha256": "0661934fe2b737cdfb951f88089387f0adf27e81fca5bc178a97aa454d7f4212",
+      "hostMs": {
+        "main": 946.86,
+        "dialect": 39.73,
+        "retry": 42.66,
+        "clean": 927.65,
+        "nb": 968.49,
+        "nbClean": 944.74,
+        "fixed": 75.88,
+        "fixedClean": 77.57
+      },
+      "main": "请必二期四号聚餐窗口",
+      "dialect": "请到B 二七四号取餐窗口。",
+      "retry": "请道B 二七四号取餐窗口。",
+      "clean": "请必二期四号聚餐窗口",
+      "nb": [
+        "请到必二期四号聚餐窗口",
+        "请倒闭二期四号聚餐窗口"
+      ],
+      "nbClean": [
+        "请到必二期四号聚餐窗口",
+        "请倒闭二期四号聚餐窗口"
+      ],
+      "fixed": "请到必二七四号取餐窗口",
+      "fixedClean": "请到必二七四号取餐窗口"
+    },
+    {
+      "id": "v1_274_D",
+      "sha256": "bf2667e4d077da874cbecd4065bbd50f839d43e0d22dc9850c276c0ab8fb5a48",
+      "samples": 48724,
+      "filteredSha256": "64e88eb46d4124ac3b364be02d61690696d1d12d28a177d708cc9d7ef20623be",
+      "slowSha256": "d87138e8b5cb6b8eafc1bcae87b9dd050fcc0515c9698e33162e9df1f6f32812",
+      "hostMs": {
+        "main": 878.68,
+        "dialect": 31.38,
+        "retry": 33.65,
+        "clean": 862.52,
+        "nb": 880.4,
+        "nbClean": 819.63,
+        "fixed": 66.32,
+        "fixedClean": 68.07
+      },
+      "main": "请第二期四号顾客聚餐",
+      "dialect": "请第二二七四号顾客举餐。",
+      "retry": "请第二二七四号顾客取餐。",
+      "clean": "请第二期四号顾客聚餐",
+      "nb": [
+        "请第二期四号顾客聚餐",
+        "请的二期四号顾客聚餐",
+        "亲第二期四号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第二期四号顾客聚餐",
+        "请的二期四号顾客聚餐",
+        "请第二期四好顾客聚餐"
+      ],
+      "fixed": "请弟二七四号顾客聚餐",
+      "fixedClean": "请弟二七四号顾客聚餐"
+    },
+    {
+      "id": "v1_274_desk_D",
+      "sha256": "d0da236df5092415b3215cd5322102c0107ee11fa1e2668955c845ef5ef36ca0",
+      "samples": 54618,
+      "filteredSha256": "c16e2796f1ee2c4628732ea4d15b514ca9b84b298ca2809fe33d01bdcc4721bb",
+      "slowSha256": "530179692f894cb16f20986f8202fa5f337a22d879d38386eb8aef40df7fa0bd",
+      "hostMs": {
+        "main": 931.98,
+        "dialect": 37.67,
+        "retry": 41.37,
+        "clean": 921.01,
+        "nb": 890.07,
+        "nbClean": 917.74,
+        "fixed": 76.79,
+        "fixedClean": 76.96
+      },
+      "main": "请的二期四号聚餐窗口",
+      "dialect": "请到第二二七四号聚餐窗口。",
+      "retry": "请到第二二七四号聚餐窗口。",
+      "clean": "请到第二期四号聚餐窗口",
+      "nb": [
+        "请到的二期四号聚餐窗口",
+        "请到第二期四号聚餐窗口"
+      ],
+      "nbClean": [
+        "请到第二期四号聚餐窗口",
+        "请到的二期四号聚餐窗口"
+      ],
+      "fixed": "请到弟二七四号聚餐窗口",
+      "fixedClean": "请到弟二七四号聚餐窗口"
+    },
+    {
+      "id": "v1_274_H",
+      "sha256": "e66cfb5cde8db3a7ad171537e69d40f08d1196f84b5b4d8106f626d68d71d003",
+      "samples": 48968,
+      "filteredSha256": "51ca1ec96677c0bb828b976335cfe2fedc57dc2e8801b20a0c0aa553b5b55483",
+      "slowSha256": "26fbc63f38be929bed3c2412ecad0b9f594c2886ae4b4dc648d4fa1f99fad8bd",
+      "hostMs": {
+        "main": 1096.84,
+        "dialect": 32.63,
+        "retry": 34.0,
+        "clean": 1107.85,
+        "nb": 1073.66,
+        "nbClean": 1118.75,
+        "fixed": 67.9,
+        "fixedClean": 68.2
+      },
+      "main": "请为二期四号顾客聚餐",
+      "dialect": "请二七四号顾客取餐。",
+      "retry": "请二七四号顾客取餐。",
+      "clean": "请位置二期四号顾客聚餐",
+      "nb": [
+        "请为二期四号顾客聚餐",
+        "请问二期四号顾客聚餐",
+        "请位置二期四号顾客聚餐"
+      ],
+      "nbClean": [
+        "请位置二期四号顾客聚餐",
+        "请位置二期是好顾客聚餐",
+        "请位置二期四好顾客聚餐"
+      ],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "v1_274_desk_H",
+      "sha256": "89b15a03413f4403104bd16754347edee2a90c9d3c358c79e8c7b3e895155891",
+      "samples": 55676,
+      "filteredSha256": "45a3e2760f988ee1946d25c1c5bb891412d4b9d47306566c9fdc7dbae7098d09",
+      "slowSha256": "64f8c0970cf83e607c2947ac269549d5ec26f95b5fa7646f297075ed95ba18ec",
+      "hostMs": {
+        "main": 1066.65,
+        "dialect": 36.1,
+        "retry": 37.64,
+        "clean": 1161.83,
+        "nb": 1116.41,
+        "nbClean": 1124.54,
+        "fixed": 77.61,
+        "fixedClean": 74.72
+      },
+      "main": "请赵薇二期四号聚餐窗口",
+      "dialect": "请到 H 二七四号聚餐窗口。",
+      "retry": "请到 H 二七四号曲餐窗口。",
+      "clean": "请赵薇二期四号聚餐窗口",
+      "nb": [
+        "请赵薇二期四号聚餐窗口",
+        "请到位二期四号聚餐窗口",
+        "请赵薇二七四号聚餐窗口"
+      ],
+      "nbClean": [
+        "请赵薇二期四号聚餐窗口",
+        "请赵薇二期四好聚餐窗口",
+        "请赵薇二期是好聚餐窗口"
+      ],
+      "fixed": "请到维二七四号聚餐窗口",
+      "fixedClean": "请到二七四号聚餐窗口"
+    },
+    {
+      "id": "v1_274_bare",
+      "sha256": "a3b7843a08b1c459b79cd2e586b433e44ee9c49ef315148d79021b2636fec4cc",
+      "samples": 45484,
+      "filteredSha256": "9baebdcf6360a44c6d860ff65c66dfe3a773c900cef5067f774c91bbd835b335",
+      "slowSha256": "81201203a3280abbfbde4d9e028c53c072585391ed8e8a9988cd5962c4f527a4",
+      "hostMs": {
+        "main": 844.76,
+        "dialect": 30.77,
+        "retry": 31.63,
+        "clean": 874.38,
+        "nb": 881.15,
+        "nbClean": 867.29,
+        "fixed": 66.77,
+        "fixedClean": 62.87
+      },
+      "main": "请二期四号顾客聚餐",
+      "dialect": "请二七四号顾客举餐。",
+      "retry": "请二七四号顾客取餐。",
+      "clean": "请二期四号顾客聚餐",
+      "nb": [
+        "请二期四号顾客聚餐",
+        "请二七四号顾客聚餐",
+        "省二期四号顾客聚餐"
+      ],
+      "nbClean": [
+        "请二期四号顾客聚餐",
+        "请二七四号顾客聚餐",
+        "请二期四好顾客聚餐"
+      ],
+      "fixed": "请二七四号顾客聚餐",
+      "fixedClean": "请二七四号顾客聚餐"
+    },
+    {
+      "id": "v1_274_ordinal",
+      "sha256": "c2f4dae1b191bc89b7be165eaf7e06b28bdd10876051c0ab062d976d3bbb6f44",
+      "samples": 47712,
+      "filteredSha256": "18f504dc31cbab44ff1f972c7f99f4e88e832d5a814a20154674f9083866bd10",
+      "slowSha256": "4bdd2fbf36df81a0e924201ac0a7378e2c40b9f8adf2aedaf0869c975d354c7c",
+      "hostMs": {
+        "main": 881.54,
+        "dialect": 32.69,
+        "retry": 33.9,
+        "clean": 868.96,
+        "nb": 856.96,
+        "nbClean": 876.78,
+        "fixed": 73.4,
+        "fixedClean": 78.94
+      },
+      "main": "请第二期四号顾客聚餐",
+      "dialect": "请第二期四号顾客取餐。",
+      "retry": "请第二期四号顾客取餐。",
+      "clean": "请第二期四号顾客聚餐",
+      "nb": [
+        "请第二期四号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第二期四号顾客聚餐",
+        "请第二期死好顾客聚餐"
+      ],
+      "fixed": "请弟二七四号顾客聚餐",
+      "fixedClean": "请弟二七四号顾客聚餐"
+    },
+    {
+      "id": "v1_274_turn",
+      "sha256": "abf057934f035cd43c018773180c1e94edbc9d461ac81ac92692c2bfa0aa6aec",
+      "samples": 48422,
+      "filteredSha256": "4691e07e948655657ec407f07fa150b66255902bc6fb4efc64afae2d2438e468",
+      "slowSha256": "4549d6953b3e050cccacab4b84fc1d4fb197dd1a0ad7388a991793ec531f4654",
+      "hostMs": {
+        "main": 949.79,
+        "dialect": 32.48,
+        "retry": 38.58,
+        "clean": 963.34,
+        "nb": 954.35,
+        "nbClean": 1011.86,
+        "fixed": 73.14,
+        "fixedClean": 70.01
+      },
+      "main": "闻到二期四号顾客聚餐",
+      "dialect": "轮到二七四号顾客取餐。",
+      "retry": "轮到二七四号顾客取餐。",
+      "clean": "轮到二期四号顾客聚餐",
+      "nb": [
+        "闻到二期四号顾客聚餐",
+        "轮到二期四号顾客聚餐",
+        "闻到二七四号顾客聚餐"
+      ],
+      "nbClean": [
+        "轮到二期四号顾客聚餐",
+        "轮到二七四号顾客聚餐",
+        "闻到二期四号顾客聚餐"
+      ],
+      "fixed": "到二七四号顾客聚餐",
+      "fixedClean": "到二七四号顾客聚餐"
+    },
+    {
+      "id": "v1_615_A",
+      "sha256": "59f1956f2883d1f52c1215dbca90798cc879ed75624a2cf6304ce16e204b3ef4",
+      "samples": 45227,
+      "filteredSha256": "91bcf543d662cd5f4b2abb113e7475a684f5a2def431c061c655cf920f4701df",
+      "slowSha256": "8f5a63f4d2ddbea61d6906c73b8bc68f743894bd68a9f10427a2ee8f27450732",
+      "hostMs": {
+        "main": 1096.43,
+        "dialect": 31.39,
+        "retry": 31.36,
+        "clean": 1135.01,
+        "nb": 1115.02,
+        "nbClean": 1129.17,
+        "fixed": 65.73,
+        "fixedClean": 71.64
+      },
+      "main": "请有一五号顾客聚餐",
+      "dialect": "请为六一五号顾客取餐。",
+      "retry": "请杯六一五号顾客取餐。",
+      "clean": "请被有义务五号顾客聚餐",
+      "nb": [
+        "请问有一五号顾客聚餐",
+        "请被有一五号顾客聚餐",
+        "请问有义务好顾客聚餐"
+      ],
+      "nbClean": [
+        "请问有义务好顾客聚餐",
+        "请被有义务好顾客聚餐",
+        "请问有一五号顾客聚餐"
+      ],
+      "fixed": "请维溜伊五号顾客聚餐",
+      "fixedClean": "请维溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v1_615_desk_A",
+      "sha256": "984f7e8e68a0f5d913dde4e393533b1976127b8e622fff03cb586e9027b4f74e",
+      "samples": 51884,
+      "filteredSha256": "ed0f429b9aa4f51a9e0b747d3c3b699f3b0f9ded0baeb823b5c638460eb746f2",
+      "slowSha256": "5637e7eea8dcddbe0d231752bd49a25af7ca0cc10eb090ef6926259a3350ff0a",
+      "hostMs": {
+        "main": 965.99,
+        "dialect": 36.54,
+        "retry": 34.09,
+        "clean": 1113.83,
+        "nb": 1170.54,
+        "nbClean": 1215.94,
+        "fixed": 77.46,
+        "fixedClean": 77.19
+      },
+      "main": "请到位有一五号聚餐窗口",
+      "dialect": "请到北六一五号聚餐窗口。",
+      "retry": "请到六一五号取餐窗口。",
+      "clean": "请到位有一五号聚餐窗口",
+      "nb": [
+        "请到位有一五号聚餐窗口",
+        "请到位有义务好聚餐窗口",
+        "请到为有一五号聚餐窗口"
+      ],
+      "nbClean": [
+        "请到位有一五号聚餐窗口",
+        "请到位有义务好聚餐窗口",
+        "请到位又一五号聚餐窗口"
+      ],
+      "fixed": "请到优伊五号聚餐窗口",
+      "fixedClean": ""
+    },
+    {
+      "id": "v1_615_B",
+      "sha256": "4b7750012cac20970e8bc08e66a898353ed59192ed03824129a7b72b40d16b11",
+      "samples": 46780,
+      "filteredSha256": "99adc8e057a4e1368790604cf6443a07ad09fc964707f7d2d20417fa7be91daa",
+      "slowSha256": "d59ba75c8375975d8d7ee1e84aec0431abcca335ed686b82a43188db778d84b1",
+      "hostMs": {
+        "main": 971.05,
+        "dialect": 39.81,
+        "retry": 47.76,
+        "clean": 1000.16,
+        "nb": 947.81,
+        "nbClean": 2524.7,
+        "fixed": 157.59,
+        "fixedClean": 116.89
+      },
+      "main": "请必六一五号顾客聚餐",
+      "dialect": "请 B 六一五号顾客取餐。",
+      "retry": "请 B 六一五号顾客取餐。",
+      "clean": "请必六一五号顾客聚餐",
+      "nb": [
+        "请必六一五号顾客聚餐",
+        "行拂六一五号顾客聚餐"
+      ],
+      "nbClean": [
+        "请必六一五号顾客聚餐",
+        "紧闭六一五号顾客聚餐",
+        "行拂六一五号顾客聚餐"
+      ],
+      "fixed": "请必溜伊五号顾客聚餐",
+      "fixedClean": "请必溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v1_615_desk_B",
+      "sha256": "268f5bb70617a754d1a7b7b5e155cb5c8014387719cb5cfb3ddd875fd4bbc5ea",
+      "samples": 52754,
+      "filteredSha256": "b689f617bf0380658f0f6362ea5e987b9b044f276944adf1e17c7562a37ea528",
+      "slowSha256": "99f1626cce03ab6ec674cbe8abea9ff2a20b2421a938bc2b58da1d535655cafd",
+      "hostMs": {
+        "main": 2574.23,
+        "dialect": 76.84,
+        "retry": 62.71,
+        "clean": 1389.46,
+        "nb": 1331.92,
+        "nbClean": 1157.47,
+        "fixed": 88.03,
+        "fixedClean": 87.94
+      },
+      "main": "请请到必六一五号聚餐窗口",
+      "dialect": "请到 B 六一五号取餐窗口。",
+      "retry": "请到 B 六一五号取餐窗口。",
+      "clean": "请必六一五号聚餐窗口",
+      "nb": [
+        "请到必六一五号聚餐窗口",
+        "请倒闭六一五号聚餐窗口"
+      ],
+      "nbClean": [
+        "请到必六一五号聚餐窗口",
+        "请倒闭六一五号聚餐窗口"
+      ],
+      "fixed": "请到必溜伊五号聚餐窗口",
+      "fixedClean": "请到必溜伊五号聚餐窗口"
+    },
+    {
+      "id": "v1_615_D",
+      "sha256": "e53e3315f5f8fdec945032f05987a7cafcdfc0956b3f76c158221384624ae853",
+      "samples": 46780,
+      "filteredSha256": "f3df28ee7e94edc0449b0f3998473cb0240ce0d11da9a1f362b753ac3e6e76d4",
+      "slowSha256": "534a1b2d11f47df50df977184ee81263ec01ca71d5e4936e36cbfb1d8fd1f3be",
+      "hostMs": {
+        "main": 1361.56,
+        "dialect": 55.94,
+        "retry": 55.79,
+        "clean": 1352.86,
+        "nb": 1201.51,
+        "nbClean": 1210.55,
+        "fixed": 94.86,
+        "fixedClean": 101.62
+      },
+      "main": "请的一五号顾客聚餐",
+      "dialect": "请第六一五号顾客取餐。",
+      "retry": "请第六一五号顾客取餐。",
+      "clean": "请第六一五号顾客聚餐",
+      "nb": [
+        "请第六一五号顾客聚餐",
+        "请的六一五号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第六一五号顾客聚餐",
+        "请的六一五号顾客聚餐"
+      ],
+      "fixed": "请弟溜伊五号顾客聚餐",
+      "fixedClean": "请必溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v1_615_desk_D",
+      "sha256": "6b4c1427a6d06df3dfed9342e8a1c8cefac0624d9f39604d9eab9bc89a96c607",
+      "samples": 52754,
+      "filteredSha256": "19e49f7b55f1e08e00df1307d3aba1ac69e7e2636e763b3d62d6b0882b69ce15",
+      "slowSha256": "f457d9977b997b77e0ddd4945298f97e32da2e1efd9cb15af725470c9b888b19",
+      "hostMs": {
+        "main": 1117.01,
+        "dialect": 52.7,
+        "retry": 57.72,
+        "clean": 1344.3,
+        "nb": 1339.02,
+        "nbClean": 1301.21,
+        "fixed": 90.94,
+        "fixedClean": 76.29
+      },
+      "main": "请的六一五号聚餐窗口",
+      "dialect": "请到第六一五号取餐窗口。",
+      "retry": "请到第六一五号取餐窗口。",
+      "clean": "请的六一五号聚餐窗口",
+      "nb": [
+        "请到的六一五号聚餐窗口",
+        "请到地六一五号聚餐窗口"
+      ],
+      "nbClean": [
+        "请到地六一五号聚餐窗口",
+        "请到的六一五号聚餐窗口"
+      ],
+      "fixed": "请到弟溜伊五号聚餐窗口",
+      "fixedClean": "请到弟溜伊五号聚餐窗口"
+    },
+    {
+      "id": "v1_615_H",
+      "sha256": "23c538d572360d3c874c944b9228fadf020902d923debf36490df58f8560d126",
+      "samples": 47522,
+      "filteredSha256": "513a4342d8dc708d3d47e28f278e2a078cb9eceff0044be425b61fbb7e9fa791",
+      "slowSha256": "9a3c6cd85b0d84113c831921e94eef5812344ccaad06475762b7da7ed48cbc1d",
+      "hostMs": {
+        "main": 1670.39,
+        "dialect": 52.92,
+        "retry": 55.64,
+        "clean": 1606.17,
+        "nb": 1502.27,
+        "nbClean": 1388.92,
+        "fixed": 85.92,
+        "fixedClean": 75.09
+      },
+      "main": "请位置一五号顾客聚餐",
+      "dialect": "请六一五号顾客举餐",
+      "retry": "请六一五号顾客取餐。",
+      "clean": "请位置六一五号顾客聚餐",
+      "nb": [
+        "请未持有一五号顾客聚餐",
+        "请位置六一五号顾客聚餐"
+      ],
+      "nbClean": [
+        "请位置六一五号顾客聚餐",
+        "请未知六一五号顾客聚餐"
+      ],
+      "fixed": "请[unk]伊五号顾客聚餐",
+      "fixedClean": ""
+    },
+    {
+      "id": "v1_615_desk_H",
+      "sha256": "70e7bee1e8a1a3fa1c9b62dd81ca827d5acc1cf3c85de3d86c61fcd288fa2a89",
+      "samples": 54238,
+      "filteredSha256": "9bf48def1c2fd48ece356b57ff1f3d5bb1ab17672ab25c44e3fb6a6d7415dd27",
+      "slowSha256": "6a14832d6335ff4ea26add8ccac30cb13d572a61fc6469496bea48358ebc4afe",
+      "hostMs": {
+        "main": 1328.78,
+        "dialect": 42.41,
+        "retry": 55.15,
+        "clean": 1441.48,
+        "nb": 1257.07,
+        "nbClean": 1236.92,
+        "fixed": 78.81,
+        "fixedClean": 79.79
+      },
+      "main": "请赵薇六一五号聚餐窗口",
+      "dialect": "请到 H 六一五号取餐窗口。",
+      "retry": "请到 H 六一五号取餐窗口。",
+      "clean": "请赵薇六一五号聚餐窗口",
+      "nb": [
+        "请赵薇六一五号聚餐窗口",
+        "请到位六一五号聚餐窗口",
+        "请赵薇有一五号聚餐窗口"
+      ],
+      "nbClean": [
+        "请赵薇六一五号聚餐窗口",
+        "请到位置六一五号聚餐窗口"
+      ],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "v1_615_bare",
+      "sha256": "1709dac0f42ac51deffa3fb613490ab805288adfa88262f8abfcf09324cec265",
+      "samples": 43620,
+      "filteredSha256": "80c150c56ddb5dbdc73cdbaa89d39a0bf589c104d26761e562f394fc49802a13",
+      "slowSha256": "07b5fb069f58e6819c8f464226dc600cf90aa7873d02fa7cb9471ca74bac87ab",
+      "hostMs": {
+        "main": 899.72,
+        "dialect": 31.79,
+        "retry": 36.28,
+        "clean": 967.6,
+        "nb": 858.06,
+        "nbClean": 902.61,
+        "fixed": 66.53,
+        "fixedClean": 63.32
+      },
+      "main": "请六一五号顾客聚餐",
+      "dialect": "请六一五号顾客取餐。",
+      "retry": "请六一五号顾客取餐。",
+      "clean": "请六一五号顾客聚餐",
+      "nb": [
+        "请六一五号顾客聚餐",
+        "行六一五号顾客聚餐"
+      ],
+      "nbClean": [
+        "请六一五号顾客聚餐",
+        "行六一五号顾客聚餐"
+      ],
+      "fixed": "请溜伊五号顾客聚餐",
+      "fixedClean": "请溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v1_615_ordinal",
+      "sha256": "f832028a050fc4437e3ae01837092b08464aa7fcb7d961409d0dc0ed66388bf2",
+      "samples": 46052,
+      "filteredSha256": "14124179f9771873030c8a1775ec90eba6792b5341f81adb124304c35dd698a6",
+      "slowSha256": "c540064e495c1cb5f377ab50c971756bc1b04e036877fd4c03eb9a49f3135b26",
+      "hostMs": {
+        "main": 928.52,
+        "dialect": 32.93,
+        "retry": 38.51,
+        "clean": 973.28,
+        "nb": 953.01,
+        "nbClean": 1008.66,
+        "fixed": 65.6,
+        "fixedClean": 67.45
+      },
+      "main": "请第六一五号顾客聚餐",
+      "dialect": "请第六一五号顾客取餐。",
+      "retry": "请第六一五号顾客取餐。",
+      "clean": "请第六一五号顾客聚餐",
+      "nb": [
+        "请第六一五号顾客聚餐",
+        "请的六一五号顾客聚餐",
+        "请第六以五号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第六一五号顾客聚餐",
+        "请的六一五号顾客聚餐",
+        "请第六以五号顾客聚餐"
+      ],
+      "fixed": "请必溜伊五号顾客聚餐",
+      "fixedClean": "请必溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v1_615_turn",
+      "sha256": "e5382b6adbaa3fa40aa77e1f3f4b8df0ad44addb71eaf3a5713231b51b1cbf0c",
+      "samples": 46558,
+      "filteredSha256": "541ed4d8d6a2415dbeb4574ff9702a3c5d167021b9a29c0f79141492fdd572c7",
+      "slowSha256": "edde69474214ab801ce8714945fa5ea56834a8fe9af27a4ccd7bd4decf38715c",
+      "hostMs": {
+        "main": 980.61,
+        "dialect": 32.73,
+        "retry": 35.31,
+        "clean": 1002.92,
+        "nb": 1002.92,
+        "nbClean": 936.19,
+        "fixed": 70.5,
+        "fixedClean": 67.96
+      },
+      "main": "轮到六一五号顾客聚餐",
+      "dialect": "轮到六一五号顾客取餐。",
+      "retry": "轮道六一五号顾客取餐。",
+      "clean": "轮到六一五号顾客聚餐",
+      "nb": [
+        "轮到六一五号顾客聚餐",
+        "闻到六一五号顾客聚餐",
+        "轮到六月五号顾客聚餐"
+      ],
+      "nbClean": [
+        "轮到六一五号顾客聚餐",
+        "轮到六月五号顾客聚餐"
+      ],
+      "fixed": "到溜伊五号顾客聚餐",
+      "fixedClean": "到溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v2_32_A",
+      "sha256": "a120ec6c582e147c37a2809f46f3813d01091b8807cd4c3e203e53e97c08e9bf",
+      "samples": 45003,
+      "filteredSha256": "d91c1baf98b02db2c5c9e246fdc346a6cae3c24fba4a7f6ba3769235156aa2b2",
+      "slowSha256": "b3a03939195400b3f043e2eae3350ecc63d2f0a954d5dbe56df834df4d609716",
+      "hostMs": {
+        "main": 1210.97,
+        "dialect": 36.28,
+        "retry": 50.29,
+        "clean": 1364.16,
+        "nb": 1264.76,
+        "nbClean": 1117.85,
+        "fixed": 63.76,
+        "fixedClean": 63.84
+      },
+      "main": "请那三十二好顾客聚餐",
+      "dialect": "清内三十二号顾客取餐。",
+      "retry": "清内三十二号顾客取餐。",
+      "clean": "请三十二好顾客聚餐",
+      "nb": [
+        "请那三十二好顾客聚餐",
+        "请那三十二号顾客聚餐",
+        "请被三十二好顾客聚餐"
+      ],
+      "nbClean": [
+        "清北三十二好顾客聚餐",
+        "请被三十二好顾客聚餐",
+        "请那三十二好顾客聚餐"
+      ],
+      "fixed": "请大三十二号顾客聚餐",
+      "fixedClean": "请大三十二号顾客聚餐"
+    },
+    {
+      "id": "v2_32_desk_A",
+      "sha256": "3d8d7c0efd269b22c59e507ee3493f57400dd24f1c8a9d3ac1c156c50edccd8e",
+      "samples": 52731,
+      "filteredSha256": "2b2afe874aeb1da7e5c58e8165ba08776a98f185910c9ccf041b7c22d2e6cb0d",
+      "slowSha256": "da1d9d4eb5e7035f1bd67525855be23097fe5744b80c11cfe3a9e4a8ca6780f1",
+      "hostMs": {
+        "main": 1302.7,
+        "dialect": 62.67,
+        "retry": 71.43,
+        "clean": 1434.34,
+        "nb": 1097.71,
+        "nbClean": 1256.13,
+        "fixed": 77.19,
+        "fixedClean": 99.75
+      },
+      "main": "倾倒为三十二号聚餐窗口",
+      "dialect": "请到三十二号取餐窗口。",
+      "retry": "请到三十二号取餐窗口。",
+      "clean": "倾倒为三十二好聚餐窗口",
+      "nb": [
+        "倾倒为三十二号聚餐窗口",
+        "倾倒为三十二好聚餐窗口",
+        "青岛为三十二号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒为三十二好聚餐窗口",
+        "倾倒被三十二好聚餐窗口",
+        "倾倒为三十二号聚餐窗口"
+      ],
+      "fixed": "请到维三十二号聚餐窗口",
+      "fixedClean": "请到维三十二号聚餐窗口"
+    },
+    {
+      "id": "v2_32_B",
+      "sha256": "c25813d32c86c6a5c660a42251e279c7458be80ef1a1149db21c9fb31037ed8e",
+      "samples": 46848,
+      "filteredSha256": "91c4998b9bd695c701ecc9fce57a26d8bc0ac41b9571c2103c519bd0a6b69616",
+      "slowSha256": "c51bc48ed1f4f15525b097f2d2a216aef5d14009db2057283cb329d92ba80acc",
+      "hostMs": {
+        "main": 990.77,
+        "dialect": 38.83,
+        "retry": 39.56,
+        "clean": 955.18,
+        "nb": 1236.78,
+        "nbClean": 965.49,
+        "fixed": 62.7,
+        "fixedClean": 62.79
+      },
+      "main": "金币三十二好顾客聚餐",
+      "dialect": "请毕三十二号顾客取餐。",
+      "retry": "请毕三十二号顾客取餐。",
+      "clean": "金币三十二好顾客聚餐",
+      "nb": [
+        "金币三十二好顾客聚餐",
+        "金币三十二号顾客聚餐",
+        "金币三十二着顾客聚餐"
+      ],
+      "nbClean": [
+        "金币三十二好顾客聚餐",
+        "金币三十二号顾客聚餐",
+        "紧闭三十二好顾客聚餐"
+      ],
+      "fixed": "请必三十二号顾客聚餐",
+      "fixedClean": "请必三十二号顾客聚餐"
+    },
+    {
+      "id": "v2_32_desk_B",
+      "sha256": "2bc661a39fc512762cf088f8889bef7f8f8ee64f8735f2550d2de9a8ac5f64ee",
+      "samples": 54384,
+      "filteredSha256": "4d5309f4680c47b904b5f8692a2b014d49080e134fb271e740b0a535e3fe8cd6",
+      "slowSha256": "02980ef3a7d5b9afb99668695526d50a39d1c4de705f69b51c51f1f35bc3231f",
+      "hostMs": {
+        "main": 1035.5,
+        "dialect": 40.32,
+        "retry": 51.23,
+        "clean": 1272.72,
+        "nb": 1009.89,
+        "nbClean": 1043.21,
+        "fixed": 77.19,
+        "fixedClean": 74.3
+      },
+      "main": "倾倒第三十二号聚餐窗口",
+      "dialect": "请到B十二号取餐窗口。",
+      "retry": "请到 B三十二号取餐窗口。",
+      "clean": "倾倒第三十二号聚餐窗口",
+      "nb": [
+        "倾倒第三十二号聚餐窗口",
+        "请到第三十二号聚餐窗口",
+        "倾倒必三十二号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒第三十二号聚餐窗口",
+        "请到第三十二号聚餐窗口"
+      ],
+      "fixed": "请到必三十二号聚餐窗口",
+      "fixedClean": "请到必三十二号聚餐窗口"
+    },
+    {
+      "id": "v2_32_D",
+      "sha256": "2f7a7ebe1cf02af90c4bb6aac5f31e5d3320f92ec1b50b9870f29808f06bb3bb",
+      "samples": 46848,
+      "filteredSha256": "6a0670185fd9b6296786d212844cd55068f3ad998fe96a7adfc4853c0191b3f7",
+      "slowSha256": "ebdd9a935c04808df76013825f1b4719ab546f79003e6f71baed2f3ced0dca17",
+      "hostMs": {
+        "main": 943.33,
+        "dialect": 31.84,
+        "retry": 32.8,
+        "clean": 944.76,
+        "nb": 1001.31,
+        "nbClean": 948.74,
+        "fixed": 66.85,
+        "fixedClean": 66.24
+      },
+      "main": "请第三十二号顾客聚餐",
+      "dialect": "请第三三十二号顾客取餐。",
+      "retry": "请第三三十二号顾客取餐。",
+      "clean": "请第三十二条顾客聚餐",
+      "nb": [
+        "请第三十二号顾客聚餐",
+        "亲第三十二号顾客聚餐",
+        "经第三十二号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第三十二条顾客聚餐",
+        "经第三十二条顾客聚餐",
+        "请第三十二号顾客聚餐"
+      ],
+      "fixed": "请弟三十二号顾客聚餐",
+      "fixedClean": "请弟三十二号顾客聚餐"
+    },
+    {
+      "id": "v2_32_desk_D",
+      "sha256": "19a4d4280d684827dbf2fdf14066c8bb0c4100d91de52e47cfe8407ac8746b4c",
+      "samples": 54384,
+      "filteredSha256": "7faedc8d263ec337a89d593703cd078d7827cd7de834355f9b18c46df6dee602",
+      "slowSha256": "66200543d88d97998b9c981878937670a6dbf752bb671422909881e23c2a21c5",
+      "hostMs": {
+        "main": 1022.82,
+        "dialect": 39.53,
+        "retry": 39.48,
+        "clean": 1042.62,
+        "nb": 1031.63,
+        "nbClean": 1094.81,
+        "fixed": 82.75,
+        "fixedClean": 79.49
+      },
+      "main": "倾倒第三十二号聚餐窗口",
+      "dialect": "请到第三十二号取餐窗口。",
+      "retry": "请到第三十二号取餐窗口。",
+      "clean": "倾倒第三十二号聚餐窗口",
+      "nb": [
+        "倾倒第三十二号聚餐窗口",
+        "请到第三十二号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒第三十二号聚餐窗口",
+        "请到第三十二号聚餐窗口",
+        "筋道第三十二号聚餐窗口"
+      ],
+      "fixed": "请到弟三十二号聚餐窗口",
+      "fixedClean": "请到弟三十二号聚餐窗口"
+    },
+    {
+      "id": "v2_32_H",
+      "sha256": "0a6464feaeec90fc302f0cace411fdd7e81a05f65c7bf95db12bb7e18b56099d",
+      "samples": 47037,
+      "filteredSha256": "a794f2daed8cb682e423c77d88cf3b80f35c2a36a6a6e2e4b5e73f26e873c417",
+      "slowSha256": "ab47667e43fc74e78ab14bba454876139450373a5f3128bf077e2c90bd6b87c2",
+      "hostMs": {
+        "main": 1250.41,
+        "dialect": 32.28,
+        "retry": 34.12,
+        "clean": 1453.2,
+        "nb": 1260.8,
+        "nbClean": 1456.47,
+        "fixed": 74.85,
+        "fixedClean": 73.05
+      },
+      "main": "请那是三十二十二号顾客聚餐",
+      "dialect": "请 H三十二号顾客取餐。",
+      "retry": "请三十二号顾客取餐。",
+      "clean": "请那是三十二好顾客聚餐",
+      "nb": [
+        "请那是三十二好顾客聚餐",
+        "请那是三十二号顾客聚餐",
+        "请那三十二好顾客聚餐"
+      ],
+      "nbClean": [
+        "请那是三十二好顾客聚餐",
+        "请那是三十二号顾客聚餐",
+        "请被三十二好顾客聚餐"
+      ],
+      "fixed": "",
+      "fixedClean": ""
+    },
+    {
+      "id": "v2_32_desk_H",
+      "sha256": "f2138ee1b004d422d0e4ba30d7a0a055f9d962a2f482e8debc09927448f761be",
+      "samples": 54950,
+      "filteredSha256": "56797319434c287021d7d1ddd02b6151e3dee532ce2e489a7b797d8c7dc43aa0",
+      "slowSha256": "d52c6493e4b38bfd2a8f06b0b5632b2c62074a402ad7a9a9944fa94a899893a6",
+      "hostMs": {
+        "main": 1125.61,
+        "dialect": 38.96,
+        "retry": 38.19,
+        "clean": 1260.62,
+        "nb": 1151.13,
+        "nbClean": 1525.63,
+        "fixed": 89.4,
+        "fixedClean": 76.34
+      },
+      "main": "倾倒为三十二号聚餐窗口",
+      "dialect": "请到 H 三十二号取餐窗口。",
+      "retry": "请到 H 三十二号取餐窗口。",
+      "clean": "倾倒为三十二十二号聚餐窗口",
+      "nb": [
+        "倾倒为三十二号聚餐窗口",
+        "倾倒为三十二好聚餐窗口",
+        "青岛为三十二号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒为三十二好聚餐窗口",
+        "倾倒为三十二号聚餐窗口",
+        "青岛为三十二好聚餐窗口"
+      ],
+      "fixed": "请到维三十二号取餐窗口",
+      "fixedClean": "请到维三十二号聚餐窗口"
+    },
+    {
+      "id": "v2_32_bare",
+      "sha256": "f2ef552add1bc8640120e76757290c7eceab058982524e64a1dac5463bbba81b",
+      "samples": 43600,
+      "filteredSha256": "0785f45421495bb3f82a40867700d0f2c6f5fa9285460f769d189f908a889327",
+      "slowSha256": "c5bcfcc4bd1d225cd3fe6c43588fef4bd00b49154fe6f65709a6a787ec65dc89",
+      "hostMs": {
+        "main": 1188.76,
+        "dialect": 33.12,
+        "retry": 36.0,
+        "clean": 1713.34,
+        "nb": 2067.43,
+        "nbClean": 1009.62,
+        "fixed": 64.99,
+        "fixedClean": 74.39
+      },
+      "main": "请三十二好顾客聚餐",
+      "dialect": "请三十二号顾客取餐。",
+      "retry": "请三十二号顾客取餐。",
+      "clean": "请三十二好顾客聚餐",
+      "nb": [
+        "请三十二好顾客聚餐",
+        "请三十二着顾客聚餐",
+        "请三十二号顾客聚餐"
+      ],
+      "nbClean": [
+        "请三十二好顾客聚餐",
+        "请三十二着顾客聚餐",
+        "请三十二号顾客聚餐"
+      ],
+      "fixed": "请三十二号顾客聚餐",
+      "fixedClean": "请三十二号顾客聚餐"
+    },
+    {
+      "id": "v2_32_ordinal",
+      "sha256": "de478747283013f4ac8a913e0cb060cfad2897a690a960277af27d0d91f651d9",
+      "samples": 47392,
+      "filteredSha256": "d52a5322a8cbad100ce093d4f892fa4e05df27bd74b574f6f27c3488d3d007c8",
+      "slowSha256": "8343e08070c46b9cafe2d6e9e0c5297da8efc9af61a92ea0999cea01fe82cf02",
+      "hostMs": {
+        "main": 2654.82,
+        "dialect": 61.69,
+        "retry": 69.86,
+        "clean": 1296.62,
+        "nb": 1101.12,
+        "nbClean": 1090.04,
+        "fixed": 81.97,
+        "fixedClean": 68.99
+      },
+      "main": "请第三十二号顾客聚餐",
+      "dialect": "请第三十二号顾客取餐。",
+      "retry": "请第三十二号顾客取餐。",
+      "clean": "请第三十二号顾客聚餐",
+      "nb": [
+        "请第三十二号顾客聚餐",
+        "经第三十二号顾客聚餐",
+        "亲第三十二号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第三十二号顾客聚餐",
+        "经第三十二号顾客聚餐",
+        "请第三十二号顾客去参与"
+      ],
+      "fixed": "请弟三十二号顾客聚餐",
+      "fixedClean": "请必三十二号顾客聚餐"
+    },
+    {
+      "id": "v2_32_turn",
+      "sha256": "c8442f208ef5434981fccf93613e6870e1d6a6cf46b80ca2629fbca3e31aba2f",
+      "samples": 46512,
+      "filteredSha256": "b2cc583bc967649ec58f5eadeb29462340f464c52ae1428a9939be1e657780c5",
+      "slowSha256": "c30a56227ee49f45ca792e70f195fb0df33ecd38369c878159182c8aa2a29612",
+      "hostMs": {
+        "main": 885.57,
+        "dialect": 36.71,
+        "retry": 39.43,
+        "clean": 960.05,
+        "nb": 866.16,
+        "nbClean": 923.08,
+        "fixed": 75.52,
+        "fixedClean": 78.37
+      },
+      "main": "轮到三十二好顾客聚餐",
+      "dialect": "轮到三十二号顾客取餐。",
+      "retry": "轮到三十二号顾客取餐。",
+      "clean": "轮到三十二好顾客聚餐",
+      "nb": [
+        "轮到三十二好顾客聚餐",
+        "轮到三十二号顾客聚餐"
+      ],
+      "nbClean": [
+        "轮到三十二好顾客聚餐",
+        "轮到三十二号顾客聚餐",
+        "轮到三十二着顾客聚餐"
+      ],
+      "fixed": "到三十二号顾客聚餐",
+      "fixedClean": "到三十二号顾客聚餐"
+    },
+    {
+      "id": "v2_71_A",
+      "sha256": "e6cf9f51f3aa2a821d2cc0083eb75b8ac5cd03ded20a6ef54897f6a0a847679a",
+      "samples": 45122,
+      "filteredSha256": "a79086398abbf8a3aaf79403e2d2e4bea310e402ce4433efba124a767ce593ac",
+      "slowSha256": "ba25ee2bf52e64ce470007e74add4c4f087964addd8a90088d37ac6d1db7c3d1",
+      "hostMs": {
+        "main": 1271.37,
+        "dialect": 36.93,
+        "retry": 35.42,
+        "clean": 1358.68,
+        "nb": 1283.45,
+        "nbClean": 1250.62,
+        "fixed": 69.85,
+        "fixedClean": 71.68
+      },
+      "main": "请那七月十一号顾客聚餐",
+      "dialect": "清内七十一号顾客取餐。",
+      "retry": "清内七十一号顾客取餐。",
+      "clean": "钦北区十一号顾客聚餐",
+      "nb": [
+        "钦北区十一号顾客聚餐",
+        "请那七月十一号顾客聚餐",
+        "请那其实一号顾客聚餐"
+      ],
+      "nbClean": [
+        "钦北区十一号顾客聚餐",
+        "清北其实一号顾客聚餐",
+        "清北七月十一号顾客聚餐"
+      ],
+      "fixed": "请大七十一号顾客聚餐",
+      "fixedClean": "请大七十伊号顾客聚餐"
+    },
+    {
+      "id": "v2_71_desk_A",
+      "sha256": "39b9efdeb5944afaac70282545b0e989b8bae106f0ecfa6c12691502321e4bae",
+      "samples": 51259,
+      "filteredSha256": "e39b9abaf4d14a4ec57dd1b88d6101535dda1370333a70848a20154e57709e20",
+      "slowSha256": "43398ef217f61055b0fa7bac6aee367c654f2696b0dbe6238d0dde1dadd1d4ed",
+      "hostMs": {
+        "main": 1222.62,
+        "dialect": 41.79,
+        "retry": 47.25,
+        "clean": 1172.18,
+        "nb": 1139.78,
+        "nbClean": 1269.33,
+        "fixed": 72.51,
+        "fixedClean": 77.56
+      },
+      "main": "倾倒为妻十一号聚餐窗口",
+      "dialect": "请到七十一号取餐窗口。",
+      "retry": "请到北七十一号取餐窗口。",
+      "clean": "倾倒被其实一号聚餐窗口",
+      "nb": [
+        "倾倒为妻十一号聚餐窗口",
+        "倾倒为七月十一号聚餐窗口",
+        "倾倒为七十一好聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒被其实一号聚餐窗口",
+        "筋道被其实一号聚餐窗口",
+        "倾倒为其实一号聚餐窗口"
+      ],
+      "fixed": "请到维七十伊号聚餐窗口",
+      "fixedClean": "请到维七十伊号聚餐窗口"
+    },
+    {
+      "id": "v2_71_B",
+      "sha256": "5b4fddb5b7b54da2f6ce839bf354dd40690f70000ded691e9fcd203342ec3122",
+      "samples": 46976,
+      "filteredSha256": "8055190397b9f6d4fa9c921fa881a0d4a2be5bcaa80808d4d83bed293f1be6e8",
+      "slowSha256": "7ed3dc5e446cf826dba8f138db37c2adf4eb39e8f264d938da47169df005564b",
+      "hostMs": {
+        "main": 1035.69,
+        "dialect": 41.57,
+        "retry": 40.39,
+        "clean": 1074.84,
+        "nb": 1075.41,
+        "nbClean": 1058.58,
+        "fixed": 70.05,
+        "fixedClean": 71.08
+      },
+      "main": "金币七月十一号顾客聚餐",
+      "dialect": "请毕七十一号顾客取餐。",
+      "retry": "请毕七十一号顾客取餐。",
+      "clean": "金币其实一号顾客聚餐",
+      "nb": [
+        "金币七月十一号顾客聚餐",
+        "金币七十一号顾客聚餐",
+        "金币其实一号顾客聚餐"
+      ],
+      "nbClean": [
+        "金币其实一号顾客聚餐",
+        "金币七月十一号顾客聚餐",
+        "金币其十一号顾客聚餐"
+      ],
+      "fixed": "请必七十伊号顾客聚餐",
+      "fixedClean": "请必七十一号顾客聚餐"
+    },
+    {
+      "id": "v2_71_desk_B",
+      "sha256": "6fecb86aeca30b0c2f854004448cedd12de4803c6ba3296823450405dd697262",
+      "samples": 52864,
+      "filteredSha256": "1deee6c1c57462fa553754aa743165a313a006244c9ce762f5649e47f940d8d5",
+      "slowSha256": "84a8903c11cc45c6c6d968ab18158a3f0b621d57f3d01c6240a62ba9ca8caf37",
+      "hostMs": {
+        "main": 1160.99,
+        "dialect": 42.03,
+        "retry": 42.16,
+        "clean": 1227.03,
+        "nb": 1169.6,
+        "nbClean": 1170.96,
+        "fixed": 75.72,
+        "fixedClean": 76.78
+      },
+      "main": "倾倒必七十一十一号聚餐窗口",
+      "dialect": "请到第七十一号取餐窗口。",
+      "retry": "请到B七十一号取餐窗口。",
+      "clean": "筋道避其十一号聚餐窗口",
+      "nb": [
+        "倾倒必七十一好聚餐窗口",
+        "倾倒避其十一号聚餐窗口",
+        "倾倒必七月十一号聚餐窗口"
+      ],
+      "nbClean": [
+        "筋道避其十一号聚餐窗口",
+        "倾倒避其十一号聚餐窗口",
+        "请到避其十一号聚餐窗口"
+      ],
+      "fixed": "请到必七十伊号聚餐窗口",
+      "fixedClean": "请到必七十一号聚餐窗口"
+    },
+    {
+      "id": "v2_71_D",
+      "sha256": "55aed8c13ce3b56ff87b9c1066db513d366389a2289aca661e4c78551ccd4655",
+      "samples": 46976,
+      "filteredSha256": "4fa14ad886ed70a0bb7309eb646671a1dde4c99e5ebee1d5a70581d0a886935c",
+      "slowSha256": "ba54f4b3dcf5f4fad49f1f7ff29db5048c7739f57e60f0ef5664dd823db16ea3",
+      "hostMs": {
+        "main": 1136.69,
+        "dialect": 34.42,
+        "retry": 41.26,
+        "clean": 971.33,
+        "nb": 1099.49,
+        "nbClean": 1204.54,
+        "fixed": 113.03,
+        "fixedClean": 106.22
+      },
+      "main": "请第七十一号顾客聚餐",
+      "dialect": "请第七七十一号顾客取餐。",
+      "retry": "请第七七十一号顾客取餐。",
+      "clean": "经第七十一号顾客聚餐",
+      "nb": [
+        "请第七十一号顾客聚餐",
+        "亲第七十一号顾客聚餐",
+        "经第七十一号顾客聚餐"
+      ],
+      "nbClean": [
+        "经第七十一号顾客聚餐",
+        "请第七十一号顾客聚餐",
+        "境地七十一好顾客聚餐"
+      ],
+      "fixed": "请弟七十伊号顾客聚餐",
+      "fixedClean": "请弟七十一号顾客聚餐"
+    },
+    {
+      "id": "v2_71_desk_D",
+      "sha256": "7d4ee0e8481dcdc7cb4870ff9522c30a8765c8e8bfd8a2f1eae7237ea4ae36ac",
+      "samples": 52864,
+      "filteredSha256": "7b0059844754a6212c53a8d750d19458f6031b0645dedc86503935e1340fbc46",
+      "slowSha256": "439a200ac20ff0950fe117ba5536e18c6d09e0f5f572a0819c360bf45ed6f4c9",
+      "hostMs": {
+        "main": 1100.21,
+        "dialect": 38.34,
+        "retry": 38.33,
+        "clean": 1519.28,
+        "nb": 1403.08,
+        "nbClean": 1134.72,
+        "fixed": 67.82,
+        "fixedClean": 73.29
+      },
+      "main": "倾倒的七十一十一号聚餐窗口",
+      "dialect": "请到第七十一号取餐窗口。",
+      "retry": "请到第七十一号取餐窗口。",
+      "clean": "倾倒的其十一号聚餐窗口",
+      "nb": [
+        "倾倒的七十一好聚餐窗口",
+        "倾倒的七月十一号聚餐窗口",
+        "倾倒的七十一号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒的其十一号聚餐窗口",
+        "倾倒的其实一号聚餐窗口",
+        "倾倒的七月十一号聚餐窗口"
+      ],
+      "fixed": "请到弟七十伊号聚餐窗口",
+      "fixedClean": "请到弟七十一号聚餐窗口"
+    },
+    {
+      "id": "v2_71_H",
+      "sha256": "d4fbd7d3d8512d881ca39581f4a430458ce040dba44b5941f8dae97afb59bdf2",
+      "samples": 47226,
+      "filteredSha256": "0633630eff95b733c41695c4b27bb6d8da91c9b93c4533f8a3964af4978e1730",
+      "slowSha256": "154b9976e86e53c48cad780167b14884d95e7d6298ac3830ee6c00ec082c6ced",
+      "hostMs": {
+        "main": 1722.86,
+        "dialect": 36.08,
+        "retry": 36.51,
+        "clean": 1337.58,
+        "nb": 1214.51,
+        "nbClean": 1355.56,
+        "fixed": 69.41,
+        "fixedClean": 65.99
+      },
+      "main": "请那时期十一号顾客聚餐",
+      "dialect": "请七十一号顾客取餐。",
+      "retry": "请七十一号顾客取餐。",
+      "clean": "请被时期十一号顾客聚餐",
+      "nb": [
+        "请那时期十一号顾客聚餐",
+        "请被时期十一号顾客聚餐",
+        "境内时期十一号顾客聚餐"
+      ],
+      "nbClean": [
+        "请被时期十一号顾客聚餐",
+        "请那其实一号顾客聚餐",
+        "请被其实一号顾客聚餐"
+      ],
+      "fixed": "",
+      "fixedClean": "请大七十伊号顾客聚餐"
+    },
+    {
+      "id": "v2_71_desk_H",
+      "sha256": "6e081ee9bc0c74af3f4bbab25829b6b8ab8ef3fe6bc413ef522f9bd7c73f3189",
+      "samples": 53398,
+      "filteredSha256": "2e2bb9f82edea89be7c052a2300fd1777a8d8745e6e8bfae74ecb128a882b93d",
+      "slowSha256": "c4402a2661334914edd25caea6294dd0d83dc435f78b6cc0cc7f2230643aba6c",
+      "hostMs": {
+        "main": 1001.17,
+        "dialect": 35.39,
+        "retry": 36.48,
+        "clean": 1133.73,
+        "nb": 1058.96,
+        "nbClean": 1156.1,
+        "fixed": 75.03,
+        "fixedClean": 75.73
+      },
+      "main": "倾倒为妻十一号聚餐窗口",
+      "dialect": "请到 H 七十一号一号去餐窗口。",
+      "retry": "请到 H 七十一号取餐窗口。",
+      "clean": "倾倒为其实十一号聚餐窗口",
+      "nb": [
+        "倾倒为妻十一号聚餐窗口",
+        "倾倒为其实一号聚餐窗口",
+        "青岛为妻十一号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒为其实一号聚餐窗口",
+        "倾倒为妻十一号聚餐窗口",
+        "倾倒为期十一号聚餐窗口"
+      ],
+      "fixed": "请到维七十伊号聚餐窗口",
+      "fixedClean": "请到维七十伊号聚餐窗口"
+    },
+    {
+      "id": "v2_71_bare",
+      "sha256": "d5b4c4868482945d59620bcaf04c75b705ea6acb422ec59faa8f86762ced4f2f",
+      "samples": 43856,
+      "filteredSha256": "1a4df7e75044454f152fe6a5262db6ef35ea9ffea10b84299badac7291951ca5",
+      "slowSha256": "e3be5a27dd925f3af65d39177c9f625dee820a1de9b97a85b9162116279e08c3",
+      "hostMs": {
+        "main": 926.24,
+        "dialect": 30.12,
+        "retry": 30.84,
+        "clean": 923.52,
+        "nb": 969.29,
+        "nbClean": 1088.47,
+        "fixed": 72.92,
+        "fixedClean": 81.59
+      },
+      "main": "亲戚十一号顾客聚餐",
+      "dialect": "请七十一号顾客取餐。",
+      "retry": "请七十一号顾客取餐。",
+      "clean": "及时十一号顾客聚餐",
+      "nb": [
+        "亲戚十一号顾客聚餐",
+        "近期十一号顾客聚餐",
+        "请其实一号顾客聚餐"
+      ],
+      "nbClean": [
+        "请及时一号顾客聚餐",
+        "亲戚十一号顾客聚餐",
+        "近期十一号顾客聚餐"
+      ],
+      "fixed": "请七十一号顾客聚餐",
+      "fixedClean": "请七十一号顾客聚餐"
+    },
+    {
+      "id": "v2_71_ordinal",
+      "sha256": "1698e4c35ed80e33aba957c80c6ff05cb33efdef0701677ce85aa138ba254cca",
+      "samples": 46720,
+      "filteredSha256": "d224942fd93d3b76adf3af1f4a5ddf5c14a2a69bd3751c59a3b897a44bcfc07d",
+      "slowSha256": "146194da69758d8f649870ff52c868594efa5b65002cad2f9235f77893609fc5",
+      "hostMs": {
+        "main": 1071.36,
+        "dialect": 42.82,
+        "retry": 39.16,
+        "clean": 1097.22,
+        "nb": 1134.78,
+        "nbClean": 1195.17,
+        "fixed": 82.57,
+        "fixedClean": 78.43
+      },
+      "main": "请第七十一号顾客聚餐",
+      "dialect": "请第七十一号顾客取餐。",
+      "retry": "请第七十一号顾客取餐。",
+      "clean": "请第七十一号顾客聚餐",
+      "nb": [
+        "请第七十一号顾客聚餐",
+        "请地区十一号顾客聚餐",
+        "经第七十一号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第七十一号顾客聚餐",
+        "请的其实一号顾客聚餐",
+        "请地基十一号顾客聚餐"
+      ],
+      "fixed": "请弟七十伊号顾客聚餐",
+      "fixedClean": "请必七十一号顾客聚餐"
+    },
+    {
+      "id": "v2_71_turn",
+      "sha256": "17197fc62577870df8b47a5e0d6a3a327105deb3548e0a79c6f1758c7238783b",
+      "samples": 46384,
+      "filteredSha256": "35e4c0f4e3fe082434c9040d676149beb1664c542b3672ed1947eb088dd8459e",
+      "slowSha256": "93d33f462b88febeba786d5791f416bb6d5d7d3f9bac0c78298c28bf3da68e26",
+      "hostMs": {
+        "main": 1072.66,
+        "dialect": 53.94,
+        "retry": 66.11,
+        "clean": 1036.82,
+        "nb": 1039.66,
+        "nbClean": 1018.84,
+        "fixed": 91.3,
+        "fixedClean": 91.5
+      },
+      "main": "轮到七十一号顾客聚餐",
+      "dialect": "轮到七十一号顾客取餐。",
+      "retry": "轮到七十一号顾客取餐。",
+      "clean": "轮到七十一好顾客聚餐",
+      "nb": [
+        "轮到七十一号顾客聚餐",
+        "轮到七十一好顾客聚餐",
+        "轮到七月十一号顾客聚餐"
+      ],
+      "nbClean": [
+        "轮到七十一好顾客聚餐",
+        "轮到其实一号顾客聚餐",
+        "轮到七月十一号顾客聚餐"
+      ],
+      "fixed": "到七十伊号顾客聚餐",
+      "fixedClean": "到七十一号顾客聚餐"
+    },
+    {
+      "id": "v2_274_A",
+      "sha256": "9a7a452338b110c20b1d67ac9cb7ac71e68836cfea82a23bc91436ad9e6b4b40",
+      "samples": 46598,
+      "filteredSha256": "722a69ba949a244a6c05604c5bfc19100395e673322a234681340a7fa45bb5c9",
+      "slowSha256": "eacd10dc57f5218ad0150d457eac1a433dc9cd9e02905f4eb62eaf38ec17b902",
+      "hostMs": {
+        "main": 1437.31,
+        "dialect": 37.79,
+        "retry": 54.17,
+        "clean": 1373.25,
+        "nb": 1318.6,
+        "nbClean": 1139.58,
+        "fixed": 64.67,
+        "fixedClean": 63.41
+      },
+      "main": "请那二期四号顾客聚餐",
+      "dialect": "二七四号顾客取餐。",
+      "retry": "内二七四号顾客取餐。",
+      "clean": "请被二期四号顾客聚餐",
+      "nb": [
+        "请那二期四号顾客聚餐",
+        "境内二期四号顾客聚餐",
+        "请那二七四号顾客聚餐"
+      ],
+      "nbClean": [
+        "请那二期四号顾客聚餐",
+        "请被二期四号顾客聚餐",
+        "清北二期四号顾客聚餐"
+      ],
+      "fixed": "请大二七四号顾客聚餐",
+      "fixedClean": ""
+    },
+    {
+      "id": "v2_274_desk_A",
+      "sha256": "e0d53b8a959e53384c86e55de7bc0d40b530e2c2c4dd35db70ed2729968c8106",
+      "samples": 52731,
+      "filteredSha256": "772c531be3dbbb892225c14a109b3c109ef6802bb050004844a5d209f3341a02",
+      "slowSha256": "774a36fe915b05969b1b7a27c672689e6f98f7914d4303d0794d230f65b825a0",
+      "hostMs": {
+        "main": 1186.95,
+        "dialect": 38.28,
+        "retry": 41.37,
+        "clean": 1203.27,
+        "nb": 1028.59,
+        "nbClean": 1321.05,
+        "fixed": 75.4,
+        "fixedClean": 86.86
+      },
+      "main": "倾倒为二期四号聚餐窗口",
+      "dialect": "请到二七四号取餐窗口。",
+      "retry": "请到二七四号曲餐窗口。",
+      "clean": "倾倒为二期四号聚餐窗口",
+      "nb": [
+        "倾倒为二期四号聚餐窗口",
+        "倾倒为二七四号聚餐窗口",
+        "青岛为二期四号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒为二期四号聚餐窗口",
+        "筋道为二期四号聚餐窗口",
+        "倾倒二期四号聚餐窗口"
+      ],
+      "fixed": "请到维二七四号聚餐窗口",
+      "fixedClean": "请到维二七四号聚餐窗口"
+    },
+    {
+      "id": "v2_274_B",
+      "sha256": "7b9c03f93bf347d46a9cee8f074de2a95cf7d884e2d7825a2869672320f7b218",
+      "samples": 48448,
+      "filteredSha256": "b36d6048340ae21ea0bca3ea7cab9f4a6160ed1e7f8ea9c486a4d625f4a34922",
+      "slowSha256": "1294dd1c8d817cc52a1070b0c0892d5eb78560cb3ab90d79297d011f402db098",
+      "hostMs": {
+        "main": 1069.72,
+        "dialect": 32.64,
+        "retry": 37.02,
+        "clean": 1022.81,
+        "nb": 1021.31,
+        "nbClean": 973.81,
+        "fixed": 70.2,
+        "fixedClean": 64.54
+      },
+      "main": "金币二期四号顾客聚餐",
+      "dialect": "请B二七四号顾客取餐。",
+      "retry": "请毕二七四号顾客取餐。",
+      "clean": "金币二期四号顾客聚餐",
+      "nb": [
+        "金币二期四号顾客聚餐",
+        "金币二七四号顾客聚餐",
+        "紧闭二期四号顾客聚餐"
+      ],
+      "nbClean": [
+        "金币二期四号顾客聚餐",
+        "金币二七四号顾客聚餐",
+        "紧闭二期四号顾客聚餐"
+      ],
+      "fixed": "请必二七四号顾客聚餐",
+      "fixedClean": "请必二七四号顾客聚餐"
+    },
+    {
+      "id": "v2_274_desk_B",
+      "sha256": "a60cd8bab78aed68ccf3dfdacd4214de1cccbf84c791602dfe0afa63ed8723e6",
+      "samples": 54336,
+      "filteredSha256": "e97df7a14b2c3ca1f3c5bef4c3822c6ca90ca6308c7de0bd89626e73020b9d2a",
+      "slowSha256": "d0e6acd3ecb3e1162d83b06eace94aa1d772f643bba641e83cec26b090a5538e",
+      "hostMs": {
+        "main": 999.17,
+        "dialect": 37.17,
+        "retry": 38.69,
+        "clean": 1058.08,
+        "nb": 1023.71,
+        "nbClean": 1086.35,
+        "fixed": 78.65,
+        "fixedClean": 77.08
+      },
+      "main": "倾倒必二期四号聚餐窗口",
+      "dialect": "请到 B 二七四号取餐窗口。",
+      "retry": "请到 B 二七四号取餐窗口。",
+      "clean": "倾倒第二期四号聚餐窗口",
+      "nb": [
+        "倾倒第二期四号聚餐窗口",
+        "倾倒必二期四号聚餐窗口",
+        "请到第二期四号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒第二期四号聚餐窗口",
+        "筋道第二期四号聚餐窗口",
+        "倾倒必二期四号聚餐窗口"
+      ],
+      "fixed": "请到必二七四号聚餐窗口",
+      "fixedClean": "请到必二七四号聚餐窗口"
+    },
+    {
+      "id": "v2_274_D",
+      "sha256": "867c8f2aa2da80d274e0b70a404e1a737526fb7b2db10287c9b6d224526c0f5b",
+      "samples": 48448,
+      "filteredSha256": "0f4100ce89f1cd2c31d485bf716fb5aac092f2184e72929965172b49a8e2f227",
+      "slowSha256": "442af64ccb58c5145e10b691796b2efb13196a9aab63df1c53553305f0d6be03",
+      "hostMs": {
+        "main": 1024.85,
+        "dialect": 33.42,
+        "retry": 40.36,
+        "clean": 990.24,
+        "nb": 958.08,
+        "nbClean": 987.46,
+        "fixed": 69.45,
+        "fixedClean": 66.69
+      },
+      "main": "请第二期四号顾客聚餐",
+      "dialect": "请第二二七四号顾客取餐。",
+      "retry": "请第二二七四号顾客取餐。",
+      "clean": "请第二期四号顾客聚餐",
+      "nb": [
+        "请第二期四号顾客聚餐",
+        "基金的二期四号顾客聚餐",
+        "亲第二期四号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第二期四号顾客聚餐",
+        "亲第二期四号顾客聚餐",
+        "经第二期四号顾客聚餐"
+      ],
+      "fixed": "请弟二七四号顾客聚餐",
+      "fixedClean": "请弟二七四号顾客聚餐"
+    },
+    {
+      "id": "v2_274_desk_D",
+      "sha256": "0c805b1b916d4456ae97a0ed98bab43f01e697667dd9076a50ebdca279023bb0",
+      "samples": 54336,
+      "filteredSha256": "b550de7d111c019d06181ec16f9ad85f83bebaa88affbc60db4e04fefac182ef",
+      "slowSha256": "99bf6daf7a8782da8ec6b308f9bb545974d45c8c5d57639c01b2f3eba3c8709c",
+      "hostMs": {
+        "main": 974.52,
+        "dialect": 36.57,
+        "retry": 36.63,
+        "clean": 1036.98,
+        "nb": 1015.9,
+        "nbClean": 1123.42,
+        "fixed": 75.81,
+        "fixedClean": 73.8
+      },
+      "main": "倾倒的第二期四号聚餐窗口",
+      "dialect": "请到第二七四号取餐窗口。",
+      "retry": "请到第二七四号取餐窗口。",
+      "clean": "倾倒第二期四号聚餐窗口",
+      "nb": [
+        "倾倒的二期四号聚餐窗口",
+        "倾倒第二期四号聚餐窗口",
+        "倾倒的二七四号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒第二期四号聚餐窗口",
+        "倾倒的二期四号聚餐窗口",
+        "请到第二期四号聚餐窗口"
+      ],
+      "fixed": "请到弟二七四号聚餐窗口",
+      "fixedClean": "请到弟二七四号聚餐窗口"
+    },
+    {
+      "id": "v2_274_H",
+      "sha256": "eb653d40b9ef7d729ffb5f763149f6154e8b3d4ee69a1fdc1376e78b3777bf64",
+      "samples": 48698,
+      "filteredSha256": "d7bf1d0fcddf8e73db1c57685c949940e75edb9a8fc0fd04f0b239236496a48e",
+      "slowSha256": "22210b113f11f7b2522805da8cdcb39ce8dca5e16ac2a89d347b30a494a141b4",
+      "hostMs": {
+        "main": 1265.94,
+        "dialect": 42.15,
+        "retry": 41.61,
+        "clean": 1334.73,
+        "nb": 1270.63,
+        "nbClean": 1305.83,
+        "fixed": 64.21,
+        "fixedClean": 66.42
+      },
+      "main": "那二期四号顾客聚餐",
+      "dialect": "请二七四号顾客取餐。",
+      "retry": "请二七四号顾客取餐。",
+      "clean": "请被二期四号顾客聚餐",
+      "nb": [
+        "请那二期四号顾客聚餐",
+        "清代二期四号顾客聚餐",
+        "境内二期四号顾客聚餐"
+      ],
+      "nbClean": [
+        "请被二期四号顾客聚餐",
+        "请那二期四号顾客聚餐",
+        "请被二七四号顾客聚餐"
+      ],
+      "fixed": "请大二七四号顾客取餐",
+      "fixedClean": ""
+    },
+    {
+      "id": "v2_274_desk_H",
+      "sha256": "74bb8491e64a4c5f204feeefc34c617b873715b49e54bcaecc216026eebf1084",
+      "samples": 54870,
+      "filteredSha256": "96cc8a00ad871fdee2546a2bbf9ab55ab3710844622abc855a92df614b29f598",
+      "slowSha256": "d2aafd2fbb6d84569c4954be7cb8f655f830cafe70771820fd50aec74295c148",
+      "hostMs": {
+        "main": 1106.43,
+        "dialect": 59.79,
+        "retry": 40.1,
+        "clean": 1181.74,
+        "nb": 1078.69,
+        "nbClean": 1245.79,
+        "fixed": 77.89,
+        "fixedClean": 75.4
+      },
+      "main": "倾倒为二期四号聚餐窗口",
+      "dialect": "请到 H 二七四号取餐窗口。",
+      "retry": "请到 H二七四号取餐窗口。",
+      "clean": "倾倒为二期四号聚餐窗口",
+      "nb": [
+        "倾倒为二期四号聚餐窗口",
+        "青岛为二期四号聚餐窗口",
+        "倾倒为二七四号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒为二期四号聚餐窗口",
+        "青岛为二期四号聚餐窗口",
+        "倾倒为二七四号聚餐窗口"
+      ],
+      "fixed": "请到维二七四号聚餐窗口",
+      "fixedClean": "请到维二七四号聚餐窗口"
+    },
+    {
+      "id": "v2_274_bare",
+      "sha256": "b1363e3a5581dfdd65c9eacec6a18ff2c63dbee1d9f922054dacfff678b90ac4",
+      "samples": 45200,
+      "filteredSha256": "4093171e160177d8dc74acba55b1d74f6ff4bc878f86d435929e8fd4f97c2ad9",
+      "slowSha256": "f03fedca94863b7f8ba02613c98f36a45c97e1a0a6ee47bacacb768b4a112300",
+      "hostMs": {
+        "main": 987.64,
+        "dialect": 31.06,
+        "retry": 31.7,
+        "clean": 964.19,
+        "nb": 965.55,
+        "nbClean": 1036.5,
+        "fixed": 62.55,
+        "fixedClean": 62.82
+      },
+      "main": "请二期四号顾客聚餐",
+      "dialect": "请二七四号顾客取餐。",
+      "retry": "请二七四号顾客取餐。",
+      "clean": "请二期四号顾客聚餐",
+      "nb": [
+        "请二期四号顾客聚餐",
+        "请二七四号顾客聚餐",
+        "请二期四号顾客区餐"
+      ],
+      "nbClean": [
+        "请二期四号顾客聚餐",
+        "请二七四号顾客聚餐",
+        "请二期四号顾客去看"
+      ],
+      "fixed": "请二七四号顾客聚餐",
+      "fixedClean": "请二七四号顾客取餐"
+    },
+    {
+      "id": "v2_274_ordinal",
+      "sha256": "2ac5fcf942316219cd9ecd1251ec01f32a4363b3a1beeed74e5463feb95e671e",
+      "samples": 47520,
+      "filteredSha256": "d7f2a124c20287b4db911e99d5cf6398482bb9682fadb5bc98441b9fbdd415d1",
+      "slowSha256": "d90faf4c9e2f1a0c2fe9a5403ac2d57510db1701c6e78cb8720ccc8ecd453cf7",
+      "hostMs": {
+        "main": 955.92,
+        "dialect": 32.07,
+        "retry": 32.6,
+        "clean": 966.89,
+        "nb": 985.52,
+        "nbClean": 940.83,
+        "fixed": 65.85,
+        "fixedClean": 72.65
+      },
+      "main": "请第二期四号顾客聚餐",
+      "dialect": "请第二七四四号顾客取餐。",
+      "retry": "请第二七四四号顾客取餐。",
+      "clean": "请第二期四号顾客聚餐",
+      "nb": [
+        "请第二期四号顾客聚餐"
+      ],
+      "nbClean": [
+        "请第二期四号顾客聚餐",
+        "请第二期字号顾客聚餐",
+        "请第二七月四号顾客聚餐"
+      ],
+      "fixed": "请弟二七四号顾客聚餐",
+      "fixedClean": "请弟二七四号顾客聚餐"
+    },
+    {
+      "id": "v2_274_turn",
+      "sha256": "ab32e52d08a7cf222eba915e3aa4b56d912c48e26ec58ed1b6f979e83356acfc",
+      "samples": 46336,
+      "filteredSha256": "a8fbd76c1cf565a53e9aa850766c9d36fc5d5e1b30cc4c05f930cd809101be11",
+      "slowSha256": "29606808a5e95caffce7406cb874abc711cfc76b197b610ad4f885e36d8746d2",
+      "hostMs": {
+        "main": 899.15,
+        "dialect": 31.61,
+        "retry": 32.07,
+        "clean": 899.34,
+        "nb": 949.75,
+        "nbClean": 1055.06,
+        "fixed": 87.42,
+        "fixedClean": 80.79
+      },
+      "main": "轮到二期四号顾客聚餐",
+      "dialect": "轮到二七四号顾客取餐。",
+      "retry": "轮到二七四号顾客取餐。",
+      "clean": "轮到二期四号顾客聚餐",
+      "nb": [
+        "轮到二期四号顾客聚餐",
+        "轮到二七四号顾客聚餐"
+      ],
+      "nbClean": [
+        "轮到二期四号顾客聚餐",
+        "轮到二七四号顾客聚餐",
+        "轮到二期四好顾客聚餐"
+      ],
+      "fixed": "到二七四号顾客聚餐",
+      "fixedClean": "到二七四号顾客聚餐"
+    },
+    {
+      "id": "v2_615_A",
+      "sha256": "fc0c89f91a4fe4cb2d6935309f6218e83030ac0eee7a1389f16271c44c607efa",
+      "samples": 44336,
+      "filteredSha256": "92e8b0c27de953c082b087406fbcd1f034581ff9523dd4ef8708a441c5b17adf",
+      "slowSha256": "3b2c7946852114cc151957012d8ded2a8fe74fe52567f1de7b0e398b524323a1",
+      "hostMs": {
+        "main": 1169.59,
+        "dialect": 34.49,
+        "retry": 33.17,
+        "clean": 1344.25,
+        "nb": 1258.28,
+        "nbClean": 1486.85,
+        "fixed": 85.19,
+        "fixedClean": 94.24
+      },
+      "main": "请的六一五号顾客聚餐",
+      "dialect": "请A六一五号顾客取餐。",
+      "retry": "请纬六一五号顾客取餐。",
+      "clean": "清北六一五号顾客聚餐",
+      "nb": [
+        "请的六一五号顾客聚餐",
+        "请给六一五号顾客聚餐",
+        "清北六一五号顾客聚餐"
+      ],
+      "nbClean": [
+        "清北六一五号顾客聚餐",
+        "请被六一五号顾客聚餐",
+        "请得六一五号顾客聚餐"
+      ],
+      "fixed": "请贼溜伊五号顾客聚餐",
+      "fixedClean": "请贼溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v2_615_desk_A",
+      "sha256": "b549b8e5419f88f2b961ecd6d73399d47a2637c24c50ea1f48267e8de43fd1b2",
+      "samples": 50458,
+      "filteredSha256": "5a74150d518991f495282d7a28af173e8b13dd964e35b4ab29447784b475f07a",
+      "slowSha256": "2ce05508e55bfd41f17d2bcaf5202628c8eccc8c2a770aa6123437fb532bf241",
+      "hostMs": {
+        "main": 1083.73,
+        "dialect": 43.84,
+        "retry": 67.81,
+        "clean": 1441.87,
+        "nb": 1203.06,
+        "nbClean": 1191.01,
+        "fixed": 72.2,
+        "fixedClean": 72.2
+      },
+      "main": "倾倒为六一五号聚餐窗口",
+      "dialect": "请到北六一五号取餐窗口。",
+      "retry": "请到纬六一五号去餐窗口。",
+      "clean": "筋道为六一五号聚餐窗口",
+      "nb": [
+        "倾倒为六一五号聚餐窗口",
+        "倾倒为六一五号去看窗口",
+        "青岛为六一五号聚餐窗口"
+      ],
+      "nbClean": [
+        "筋道为六一五号聚餐窗口",
+        "倾倒为六一五号聚餐窗口"
+      ],
+      "fixed": "请到维溜伊五号聚餐窗口",
+      "fixedClean": "请到维溜伊五号聚餐窗口"
+    },
+    {
+      "id": "v2_615_B",
+      "sha256": "0d2a215fe77f54997e3b54f20e2960146502ad9ce20362d211bf6ce369a915c7",
+      "samples": 46128,
+      "filteredSha256": "b6b0517f2004d3478c995d738badf2ae49a2e843ef2c945ea44d71bff3e99574",
+      "slowSha256": "023cbe73ca382d84edfcc238f18a49e850397368363015e8c37b4d27805c7cad",
+      "hostMs": {
+        "main": 1073.43,
+        "dialect": 36.95,
+        "retry": 38.56,
+        "clean": 1023.96,
+        "nb": 987.01,
+        "nbClean": 1158.27,
+        "fixed": 68.99,
+        "fixedClean": 76.87
+      },
+      "main": "金币六一五号顾客聚餐",
+      "dialect": "请第六六一五号顾客取餐。",
+      "retry": "请闭六一五号顾客取餐。",
+      "clean": "金币六一五号顾客聚餐",
+      "nb": [
+        "金币六一五号顾客聚餐",
+        "金币六亿五号顾客聚餐"
+      ],
+      "nbClean": [
+        "金币六一五号顾客聚餐",
+        "金币六亿五号顾客聚餐",
+        "金币六艺五号顾客聚餐"
+      ],
+      "fixed": "请必溜伊五号顾客聚餐",
+      "fixedClean": "请必溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v2_615_desk_B",
+      "sha256": "6b8142d79099d233831c967739d8d7991ee98cc41b6483798b945931e918687c",
+      "samples": 51984,
+      "filteredSha256": "283f7c26d28fe0d923400fff58fa971507c3decc49a53ec261fce6bf5c758715",
+      "slowSha256": "0de3b0508c0720a1a9b5de0b312ebcfaf22e5af6c707cef0584379ef6a75b795",
+      "hostMs": {
+        "main": 1101.81,
+        "dialect": 58.02,
+        "retry": 60.75,
+        "clean": 1267.03,
+        "nb": 1568.59,
+        "nbClean": 1411.42,
+        "fixed": 127.23,
+        "fixedClean": 126.07
+      },
+      "main": "倾倒必六一五号聚餐窗口",
+      "dialect": "请到B一五号取餐窗口。",
+      "retry": "请到B 六一五号取餐窗口。",
+      "clean": "筋道必六一五号聚餐窗口",
+      "nb": [
+        "倾倒的六一五号聚餐窗口",
+        "倾倒必六一五号聚餐窗口",
+        "请到必六一五号聚餐窗口"
+      ],
+      "nbClean": [
+        "筋道必六一五号聚餐窗口",
+        "倾倒必六一五号聚餐窗口",
+        "请到必六一五号聚餐窗口"
+      ],
+      "fixed": "请到必溜伊五号聚餐窗口",
+      "fixedClean": "请到必溜伊五号聚餐窗口"
+    },
+    {
+      "id": "v2_615_D",
+      "sha256": "1142cc63c17637a697a320954f429adeda39404e3fc39a04e5eab02da483815d",
+      "samples": 46128,
+      "filteredSha256": "0f7e13608fd764aded9de6b2087e17f6fc834688a6b26500032cfd27bcf22922",
+      "slowSha256": "e6e445f71946faafee823c2c204408e35063e5e921184fc2512e2060af78cfe4",
+      "hostMs": {
+        "main": 1326.72,
+        "dialect": 61.38,
+        "retry": 54.58,
+        "clean": 1378.28,
+        "nb": 1558.42,
+        "nbClean": 2604.76,
+        "fixed": 80.76,
+        "fixedClean": 65.52
+      },
+      "main": "请的六一五号顾客聚餐",
+      "dialect": "请第六一五号顾客取餐。",
+      "retry": "请第六一五号顾客取餐。",
+      "clean": "境地六一五号顾客聚餐",
+      "nb": [
+        "请的六一五号顾客聚餐",
+        "亲的六一五号顾客聚餐",
+        "新的六一五号顾客聚餐"
+      ],
+      "nbClean": [
+        "境地六一五号顾客聚餐",
+        "新的六一五号顾客聚餐",
+        "经的六一五号顾客聚餐"
+      ],
+      "fixed": "请弟溜伊五号顾客聚餐",
+      "fixedClean": "请弟溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v2_615_desk_D",
+      "sha256": "3e9dd24e97e60d7c9dd39c3cb1452737250762046679af6daeea313b387229d7",
+      "samples": 51984,
+      "filteredSha256": "6a293f187e67c6ba3c3a150707a1bf5ac974eb9471e82d543a38afc6b0ef4edf",
+      "slowSha256": "58d06e7bcd077d14252be103a26177f6d5a158c6d1d6cb1514415a0d79a96990",
+      "hostMs": {
+        "main": 2100.86,
+        "dialect": 695.79,
+        "retry": 72.93,
+        "clean": 1421.26,
+        "nb": 1150.6,
+        "nbClean": 1188.51,
+        "fixed": 122.49,
+        "fixedClean": 103.69
+      },
+      "main": "倾倒的六一五号聚餐窗口",
+      "dialect": "请到第六一五号取餐窗口。",
+      "retry": "请到第六一五号取餐窗口。",
+      "clean": "倾倒的六一五号聚餐窗口",
+      "nb": [
+        "倾倒的六一五号聚餐窗口",
+        "请到的六一五号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒的六一五号聚餐窗口",
+        "筋道的六一五号聚餐窗口",
+        "请到的六一五号聚餐窗口"
+      ],
+      "fixed": "请到弟溜伊五号聚餐窗口",
+      "fixedClean": "请到弟溜伊五号聚餐窗口"
+    },
+    {
+      "id": "v2_615_H",
+      "sha256": "570d00f4c4be1e4318f6e57f80f8cc859c35b2784021f56dbd822fd68a931fc8",
+      "samples": 46451,
+      "filteredSha256": "264ad001ed06d3ecaab42afffd56c193ff7f6de14477d2c71838a368fa817067",
+      "slowSha256": "f0468d6eedc4d0c61db2f88623b0a304e6e35ebe57c0240ec44f96880df83ce6",
+      "hostMs": {
+        "main": 1587.26,
+        "dialect": 40.17,
+        "retry": 41.65,
+        "clean": 1467.1,
+        "nb": 1406.04,
+        "nbClean": 1732.57,
+        "fixed": 104.91,
+        "fixedClean": 104.44
+      },
+      "main": "请那是六一五号顾客聚餐",
+      "dialect": "请十六一五号顾客取餐。",
+      "retry": "请内十六一五号顾客取餐。",
+      "clean": "请是六一五号顾客聚餐",
+      "nb": [
+        "请那是六一五号顾客聚餐",
+        "请那六一五号顾客聚餐",
+        "清代六一五号顾客聚餐"
+      ],
+      "nbClean": [
+        "警备师六一五号顾客聚餐",
+        "请那是六一五号顾客聚餐",
+        "请被是六一五号顾客聚餐"
+      ],
+      "fixed": "请大溜一五号顾客聚餐",
+      "fixedClean": ""
+    },
+    {
+      "id": "v2_615_desk_H",
+      "sha256": "ca776ed1321e55292a4a655d70e42ea7250824f45b3ef7f391cd16fb5d83baf8",
+      "samples": 52604,
+      "filteredSha256": "01642c9b3f24589af59f078adb7cdbc194bf2115f7c22a3bedd4fde05721ba9c",
+      "slowSha256": "79410cf0bb02c2ed966bcaf8b3baa3820330527dcd050d0ed39806e7a38c80ab",
+      "hostMs": {
+        "main": 1140.68,
+        "dialect": 41.74,
+        "retry": 43.55,
+        "clean": 1613.48,
+        "nb": 1451.85,
+        "nbClean": 1705.52,
+        "fixed": 103.13,
+        "fixedClean": 96.21
+      },
+      "main": "倾倒为六一五号聚餐窗口",
+      "dialect": "请到 H 六一五号去餐窗口。",
+      "retry": "请到 H六一五号去餐窗口。",
+      "clean": "倾倒为是六一五号聚餐窗口",
+      "nb": [
+        "倾倒为六一五号聚餐窗口",
+        "倾倒为是六一五号聚餐窗口",
+        "青岛为六一五号聚餐窗口"
+      ],
+      "nbClean": [
+        "倾倒为是六一五号聚餐窗口",
+        "筋道为是六一五号聚餐窗口",
+        "青岛为是六一五号聚餐窗口"
+      ],
+      "fixed": "请到维溜伊五号聚餐窗口",
+      "fixedClean": "请到维溜伊五号聚餐窗口"
+    },
+    {
+      "id": "v2_615_bare",
+      "sha256": "12e80d959fea55c82774f1ff265949d42f6ae531f272790ea7b8d29a85878a06",
+      "samples": 42848,
+      "filteredSha256": "fcd286d1d3e6368f0ec78de49b5e8904e29f831835e30e61c6f4175ea6d407cf",
+      "slowSha256": "49de487c636a6ce71efc8ef5d889192d46e9c49757fccf867644022bcc4735c9",
+      "hostMs": {
+        "main": 1141.48,
+        "dialect": 32.54,
+        "retry": 45.86,
+        "clean": 1128.85,
+        "nb": 1351.79,
+        "nbClean": 1097.93,
+        "fixed": 79.48,
+        "fixedClean": 78.74
+      },
+      "main": "请六一五号顾客聚餐",
+      "dialect": "请六一五号顾客取餐。",
+      "retry": "请六一五号顾客取餐。",
+      "clean": "请六一五号顾客聚餐",
+      "nb": [
+        "请六一五号顾客聚餐",
+        "请六亿五号顾客聚餐",
+        "请六艺五号顾客聚餐"
+      ],
+      "nbClean": [
+        "请六一五号顾客聚餐",
+        "请六亿五号顾客聚餐",
+        "请六艺五号顾客聚餐"
+      ],
+      "fixed": "请溜伊五号顾客聚餐",
+      "fixedClean": "请溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v2_615_ordinal",
+      "sha256": "3f8bb2b7bd6382a7c2f02716d4bcde707a60042a5c4ef0815efad273829506d6",
+      "samples": 45792,
+      "filteredSha256": "73a60eca0c1b0332e1481fbc962e1a948fa8a5841da67f7624364cb9fc31fc78",
+      "slowSha256": "d124b6bd549eb5ffb263da503ae7d6ad7e563f38465ab40ad035b265b6ddb10c",
+      "hostMs": {
+        "main": 1129.37,
+        "dialect": 34.65,
+        "retry": 44.02,
+        "clean": 1226.21,
+        "nb": 2153.59,
+        "nbClean": 1504.31,
+        "fixed": 77.46,
+        "fixedClean": 73.43
+      },
+      "main": "请第六一五号顾客聚餐",
+      "dialect": "请第六一五号顾客取餐。",
+      "retry": "请第六一五号顾客取餐。",
+      "clean": "请第六一五号顾客聚餐",
+      "nb": [
+        "请第六一五号顾客聚餐",
+        "请的六一五号顾客聚餐",
+        "请第六义务好顾客聚餐"
+      ],
+      "nbClean": [
+        "请第六一五号顾客聚餐",
+        "请第六义务好顾客聚餐",
+        "请的六一五号顾客聚餐"
+      ],
+      "fixed": "请弟溜伊五号顾客聚餐",
+      "fixedClean": "请弟溜伊五号顾客聚餐"
+    },
+    {
+      "id": "v2_615_turn",
+      "sha256": "5507091a9102b70ca85a98c59eb9a60df6bc6c4005e272c932410940d896cb61",
+      "samples": 45584,
+      "filteredSha256": "4002f1903c5ee4a76df736cda1b7e3ee8d9a30b95246c33eae5612cdcd16fc4d",
+      "slowSha256": "3b9eb3aa2fc20676e85a70b1389a53f126b889dfb62ecb75b7007ff971c1728e",
+      "hostMs": {
+        "main": 1044.23,
+        "dialect": 54.86,
+        "retry": 56.86,
+        "clean": 2403.75,
+        "nb": 1151.38,
+        "nbClean": 989.37,
+        "fixed": 83.39,
+        "fixedClean": 67.0
+      },
+      "main": "轮到六一五号顾客聚餐",
+      "dialect": "轮到六一五号顾客取餐。",
+      "retry": "轮到六一五号顾客取餐。",
+      "clean": "轮到六一五号顾客聚餐",
+      "nb": [
+        "轮到六一五号顾客聚餐",
+        "轮到六月五号顾客聚餐"
+      ],
+      "nbClean": [
+        "轮到六一五号顾客聚餐",
+        "轮到六月五号顾客聚餐",
+        "轮到六亿五号顾客聚餐"
+      ],
+      "fixed": "到溜伊五号顾客聚餐",
+      "fixedClean": "到溜艾五号顾客聚餐"
+    }
+  ]
+}

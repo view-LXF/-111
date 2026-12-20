@@ -1,0 +1,635 @@
+{
+  "followup": true,
+  "cases": [
+    {
+      "id": "v1_79_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请A七十九号顾客到窗口取餐",
+      "audioFile": "v1_79_A.wav",
+      "audioSha256": "fe5594a52abbf9e8f6a0a870bc7f4c5bb27cc312a5414d24776fdee1d77a9296"
+    },
+    {
+      "id": "v1_79_desk_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到A七十九号取餐窗口领取餐品",
+      "audioFile": "v1_79_desk_A.wav",
+      "audioSha256": "29fe1a6eb27762b35cb3e456f1d8bb6ef9594f3329b2e3f96c296ac80c4f425d"
+    },
+    {
+      "id": "v1_79_service_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到A七十九号人工服务窗口办理",
+      "audioFile": "v1_79_service_A.wav",
+      "audioSha256": "872d3694d5a9d90e0c924b69a9848fb00b9c861466c8fc58f6df66bb6a5b3542"
+    },
+    {
+      "id": "v1_79_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请B七十九号顾客到窗口取餐",
+      "audioFile": "v1_79_B.wav",
+      "audioSha256": "8f906d33f7faa206282cebef7521eedfc082dcf6194b6cc43c32b9231f1f2c26"
+    },
+    {
+      "id": "v1_79_desk_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到B七十九号取餐窗口领取餐品",
+      "audioFile": "v1_79_desk_B.wav",
+      "audioSha256": "978ba38ad56e938a302d0c1ca0092a04f09dcf5b7060076448183dbaaa3c9a48"
+    },
+    {
+      "id": "v1_79_service_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到B七十九号人工服务窗口办理",
+      "audioFile": "v1_79_service_B.wav",
+      "audioSha256": "29f003d43858c691f8f57c2c9d903a4001e2bb1239b1376858731c1d5f999286"
+    },
+    {
+      "id": "v1_79_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请D七十九号顾客到窗口取餐",
+      "audioFile": "v1_79_D.wav",
+      "audioSha256": "bbc2210354f644fa7caaea7d41bf02c7c03589a72e244f1941e4bb607c464d69"
+    },
+    {
+      "id": "v1_79_desk_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到D七十九号取餐窗口领取餐品",
+      "audioFile": "v1_79_desk_D.wav",
+      "audioSha256": "41564dba81354d812165e2953d72108d970586632a41efe5147db562b6c2c50f"
+    },
+    {
+      "id": "v1_79_service_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到D七十九号人工服务窗口办理",
+      "audioFile": "v1_79_service_D.wav",
+      "audioSha256": "a7b6a4dd1a76224be3b094dd3acba4d9f8beb963f52b4d56744358a171870495"
+    },
+    {
+      "id": "v1_79_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请H七十九号顾客到窗口取餐",
+      "audioFile": "v1_79_H.wav",
+      "audioSha256": "ad16dc1676bfdabe93a5099e99b917e70bf622015b9ccb7313ba4da1b6ac7ad3"
+    },
+    {
+      "id": "v1_79_desk_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到H七十九号取餐窗口领取餐品",
+      "audioFile": "v1_79_desk_H.wav",
+      "audioSha256": "2a32474a299d741bb9964950562e4dfca22e586a0d2ccd28140f97dddfa09483"
+    },
+    {
+      "id": "v1_79_service_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到H七十九号人工服务窗口办理",
+      "audioFile": "v1_79_service_H.wav",
+      "audioSha256": "c60dc61a85eb898f6e10900ac8a61ff45a96ae15775b32dd50eda074cfdff8cd"
+    },
+    {
+      "id": "v1_79_bare",
+      "voice": "Microsoft Yaoyao",
+      "line": "请七十九号顾客请到窗口办理",
+      "audioFile": "v1_79_bare.wav",
+      "audioSha256": "fb78f2384e4aabf19d2dc748765d1cc0851bb675674624c032134a9fc77b6691"
+    },
+    {
+      "id": "v1_79_ordinal",
+      "voice": "Microsoft Yaoyao",
+      "line": "请第七十九号顾客请到窗口办理",
+      "audioFile": "v1_79_ordinal.wav",
+      "audioSha256": "4613f67c1af262523aa6de6d3ed40f0aba6646835ea472e1a5ed021487d8aa04"
+    },
+    {
+      "id": "v1_79_turn",
+      "voice": "Microsoft Yaoyao",
+      "line": "轮到七十九号顾客请到窗口办理",
+      "audioFile": "v1_79_turn.wav",
+      "audioSha256": "72967e5382c9dd8ef64806f48137fdbe1deb50253dcf62be65549ca173a5cf92"
+    },
+    {
+      "id": "v1_356_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请A三五六号顾客到窗口取餐",
+      "audioFile": "v1_356_A.wav",
+      "audioSha256": "f8a64521f18d3b5ef2b93fb1c84341db1af2910f3762716c8b34f96fd20a8722"
+    },
+    {
+      "id": "v1_356_desk_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到A三五六号取餐窗口领取餐品",
+      "audioFile": "v1_356_desk_A.wav",
+      "audioSha256": "7f3f385f6668bf3219ce48c305414a2925f02b99a85ff9158771ba78e1eaee22"
+    },
+    {
+      "id": "v1_356_service_A",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到A三五六号人工服务窗口办理",
+      "audioFile": "v1_356_service_A.wav",
+      "audioSha256": "376ae3d84dd7fb82339dab1383898670ed9ec16f7f96ba0afe368de86a3aeef8"
+    },
+    {
+      "id": "v1_356_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请B三五六号顾客到窗口取餐",
+      "audioFile": "v1_356_B.wav",
+      "audioSha256": "d6682b660a2053dec77d38dabc11ce0754e7ade39c7d7fc84a5b0a2d39d4b4ba"
+    },
+    {
+      "id": "v1_356_desk_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到B三五六号取餐窗口领取餐品",
+      "audioFile": "v1_356_desk_B.wav",
+      "audioSha256": "4449426d0f8470a02ace543c5e33f45569dd317ef0c8d1e539e28bd35a10a4d7"
+    },
+    {
+      "id": "v1_356_service_B",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到B三五六号人工服务窗口办理",
+      "audioFile": "v1_356_service_B.wav",
+      "audioSha256": "2212e75b63038a0cb6dd333d4b91a70c5bf905d782f3601158acac215a9bbf48"
+    },
+    {
+      "id": "v1_356_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请D三五六号顾客到窗口取餐",
+      "audioFile": "v1_356_D.wav",
+      "audioSha256": "f927605604fdbef36afe5bb0f7356b3c9c0cd2f9302a2506ac538f1dec1811f4"
+    },
+    {
+      "id": "v1_356_desk_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到D三五六号取餐窗口领取餐品",
+      "audioFile": "v1_356_desk_D.wav",
+      "audioSha256": "8e99918b1a64ce7f4e4b003340f3ca55e985d87d4d721a959368f0d9f3835f53"
+    },
+    {
+      "id": "v1_356_service_D",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到D三五六号人工服务窗口办理",
+      "audioFile": "v1_356_service_D.wav",
+      "audioSha256": "8378fe9fb9807160fd275d2c9080b6df477fc91baebb33d0aeabea22a6612238"
+    },
+    {
+      "id": "v1_356_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请H三五六号顾客到窗口取餐",
+      "audioFile": "v1_356_H.wav",
+      "audioSha256": "4bdc26ea9e386389c78c67cf8c2523f5f329d0467464d3d9bb7aa94953843b29"
+    },
+    {
+      "id": "v1_356_desk_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到H三五六号取餐窗口领取餐品",
+      "audioFile": "v1_356_desk_H.wav",
+      "audioSha256": "7a13cb62c34618e3b69316960bb9768eb4a66dc889b67c75f8361b5ce0d7edd5"
+    },
+    {
+      "id": "v1_356_service_H",
+      "voice": "Microsoft Yaoyao",
+      "line": "请到H三五六号人工服务窗口办理",
+      "audioFile": "v1_356_service_H.wav",
+      "audioSha256": "611bf2ab7b7fdf6674cdd8ed1fe6e96c00e6ea4e89096bf8c3d63ee3f82e05b4"
+    },
+    {
+      "id": "v1_356_bare",
+      "voice": "Microsoft Yaoyao",
+      "line": "请三五六号顾客请到窗口办理",
+      "audioFile": "v1_356_bare.wav",
+      "audioSha256": "56754de617ea91212c8e4ece1ed0f57bf3ff5ed05307b87c187c69a27a6167c3"
+    },
+    {
+      "id": "v1_356_ordinal",
+      "voice": "Microsoft Yaoyao",
+      "line": "请第三五六号顾客请到窗口办理",
+      "audioFile": "v1_356_ordinal.wav",
+      "audioSha256": "cd0da99145fbe5697fc710e90bb58f8b9e2c5e76e59fbd38290988e9944707dd"
+    },
+    {
+      "id": "v1_356_turn",
+      "voice": "Microsoft Yaoyao",
+      "line": "轮到三五六号顾客请到窗口办理",
+      "audioFile": "v1_356_turn.wav",
+      "audioSha256": "f402f83b1ca653f844b77cadf12c38df71c0005dca9b61deac114448500c0df1"
+    },
+    {
+      "id": "v2_79_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请A七十九号顾客到窗口取餐",
+      "audioFile": "v2_79_A.wav",
+      "audioSha256": "9fdbe13829a8e201d0c19e02c85b8f1846b0f56a30466e9360eb3adbf23b438f"
+    },
+    {
+      "id": "v2_79_desk_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请到A七十九号取餐窗口领取餐品",
+      "audioFile": "v2_79_desk_A.wav",
+      "audioSha256": "b95e3c39bb671eb27d454474a9b693a254b95c7c6cfccf29c99f0ccbe4ed2d43"
+    },
+    {
+      "id": "v2_79_service_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请到A七十九号人工服务窗口办理",
+      "audioFile": "v2_79_service_A.wav",
+      "audioSha256": "416109f397eca606f87cf8da9b87c61d71f54f83edab92fd8b1d0a5f05cff302"
+    },
+    {
+      "id": "v2_79_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请B七十九号顾客到窗口取餐",
+      "audioFile": "v2_79_B.wav",
+      "audioSha256": "fe6a50dcab4e95a85da7369eac56b9126d3eb018ffc894cd38054d5e415629d3"
+    },
+    {
+      "id": "v2_79_desk_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请到B七十九号取餐窗口领取餐品",
+      "audioFile": "v2_79_desk_B.wav",
+      "audioSha256": "a525467fffcab310ec297d4fbb2cbbbbdcbd477fa7d03851284bf51552ad722b"
+    },
+    {
+      "id": "v2_79_service_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请到B七十九号人工服务窗口办理",
+      "audioFile": "v2_79_service_B.wav",
+      "audioSha256": "174b1fd5a2c49c3e739612e5dd3114c68ed2470780d0077c43a6b95139695645"
+    },
+    {
+      "id": "v2_79_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请D七十九号顾客到窗口取餐",
+      "audioFile": "v2_79_D.wav",
+      "audioSha256": "03d538a02d34d956e48982cc44543b2ab70f095829817e410c81ae0038806745"
+    },
+    {
+      "id": "v2_79_desk_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请到D七十九号取餐窗口领取餐品",
+      "audioFile": "v2_79_desk_D.wav",
+      "audioSha256": "99c0e70d356fc61a45eefed3eaa1c2f315eafecd0df17024211c318c3564886e"
+    },
+    {
+      "id": "v2_79_service_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请到D七十九号人工服务窗口办理",
+      "audioFile": "v2_79_service_D.wav",
+      "audioSha256": "8b693d7d89dbc0a657b791ac3634e038532855d6ffb22bfa56ce35611061ad80"
+    },
+    {
+      "id": "v2_79_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请H七十九号顾客到窗口取餐",
+      "audioFile": "v2_79_H.wav",
+      "audioSha256": "dca4e24381a7944359d4e84d9e884b9a14f7b07cba7eaa424f998e55f0debaae"
+    },
+    {
+      "id": "v2_79_desk_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请到H七十九号取餐窗口领取餐品",
+      "audioFile": "v2_79_desk_H.wav",
+      "audioSha256": "cd65b842fbcdcd25b73533f0ce089fdc42ed5e92785ffb6fb56d9758e44f2230"
+    },
+    {
+      "id": "v2_79_service_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请到H七十九号人工服务窗口办理",
+      "audioFile": "v2_79_service_H.wav",
+      "audioSha256": "26770fcab8499dac63925bc55a87c959cb4730b97bf516eb2d4f7cfe51b85a01"
+    },
+    {
+      "id": "v2_79_bare",
+      "voice": "Microsoft Kangkang",
+      "line": "请七十九号顾客请到窗口办理",
+      "audioFile": "v2_79_bare.wav",
+      "audioSha256": "1826626deb48c7cce02d6dbbaf86505674bbc3961563e53dfe421cf6052231fa"
+    },
+    {
+      "id": "v2_79_ordinal",
+      "voice": "Microsoft Kangkang",
+      "line": "请第七十九号顾客请到窗口办理",
+      "audioFile": "v2_79_ordinal.wav",
+      "audioSha256": "530156fc543a7da22838e77d4f9e36f37616321ef924dfe1d5884c311f7c7a4c"
+    },
+    {
+      "id": "v2_79_turn",
+      "voice": "Microsoft Kangkang",
+      "line": "轮到七十九号顾客请到窗口办理",
+      "audioFile": "v2_79_turn.wav",
+      "audioSha256": "20978f8d07da12eda9387763525f8686a0bf766664f688048a13b0e43e804e2c"
+    },
+    {
+      "id": "v2_356_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请A三五六号顾客到窗口取餐",
+      "audioFile": "v2_356_A.wav",
+      "audioSha256": "0f0bf40ee897cee317eeb54c2f53bd7a470269438c99b25d1146d80636dff957"
+    },
+    {
+      "id": "v2_356_desk_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请到A三五六号取餐窗口领取餐品",
+      "audioFile": "v2_356_desk_A.wav",
+      "audioSha256": "b62af82d62fb64aac2ed91a4fe05daf1dfedf7e18e28709196cefabdbcd9f510"
+    },
+    {
+      "id": "v2_356_service_A",
+      "voice": "Microsoft Kangkang",
+      "line": "请到A三五六号人工服务窗口办理",
+      "audioFile": "v2_356_service_A.wav",
+      "audioSha256": "5e861a5d97cf7e8331ff694c81f19926bbd0b576417d0336cc93d098d353be28"
+    },
+    {
+      "id": "v2_356_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请B三五六号顾客到窗口取餐",
+      "audioFile": "v2_356_B.wav",
+      "audioSha256": "a0fc7b5db4b5958f61f0348c134bac561fd6547f5c84feaab46479316f19a88b"
+    },
+    {
+      "id": "v2_356_desk_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请到B三五六号取餐窗口领取餐品",
+      "audioFile": "v2_356_desk_B.wav",
+      "audioSha256": "882e28ed9e0faa7ed14b5c24025119006e5b5736c75edd2d19c7141d434e9986"
+    },
+    {
+      "id": "v2_356_service_B",
+      "voice": "Microsoft Kangkang",
+      "line": "请到B三五六号人工服务窗口办理",
+      "audioFile": "v2_356_service_B.wav",
+      "audioSha256": "11f054ad4976885d27a5794cd8c37174e3e712eafd5ebad0a8c042200c8cf0e7"
+    },
+    {
+      "id": "v2_356_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请D三五六号顾客到窗口取餐",
+      "audioFile": "v2_356_D.wav",
+      "audioSha256": "66f1ff2097539fe3fed1efd72aeee0ff9d11425d8dfbf98a527b722d0b3c2dce"
+    },
+    {
+      "id": "v2_356_desk_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请到D三五六号取餐窗口领取餐品",
+      "audioFile": "v2_356_desk_D.wav",
+      "audioSha256": "a6b2ccaab756fee6118b6b61258edd7a2702469e8d0c38602982a4152c378143"
+    },
+    {
+      "id": "v2_356_service_D",
+      "voice": "Microsoft Kangkang",
+      "line": "请到D三五六号人工服务窗口办理",
+      "audioFile": "v2_356_service_D.wav",
+      "audioSha256": "a5572ccbaa6415944c8c573e5aa3aac9da334bdfe4d3ba9ab9b06c0ffa34dae5"
+    },
+    {
+      "id": "v2_356_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请H三五六号顾客到窗口取餐",
+      "audioFile": "v2_356_H.wav",
+      "audioSha256": "f3237fa40da2381eb54d33b31392673b6f2429ae565aaaceceb806d8b93b82cb"
+    },
+    {
+      "id": "v2_356_desk_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请到H三五六号取餐窗口领取餐品",
+      "audioFile": "v2_356_desk_H.wav",
+      "audioSha256": "76f7ab803f94faa8df6d3980c74a7f984133dc15f316597cd942c6c62ac3f012"
+    },
+    {
+      "id": "v2_356_service_H",
+      "voice": "Microsoft Kangkang",
+      "line": "请到H三五六号人工服务窗口办理",
+      "audioFile": "v2_356_service_H.wav",
+      "audioSha256": "3b48ac829a1bbdfaa4a8e1401744a03be3211d7381f02f14cf70df0dc215853f"
+    },
+    {
+      "id": "v2_356_bare",
+      "voice": "Microsoft Kangkang",
+      "line": "请三五六号顾客请到窗口办理",
+      "audioFile": "v2_356_bare.wav",
+      "audioSha256": "bef1879af341bcad50ba261f73778bb62301ac0ab755aadfa7bdfceb25ce7009"
+    },
+    {
+      "id": "v2_356_ordinal",
+      "voice": "Microsoft Kangkang",
+      "line": "请第三五六号顾客请到窗口办理",
+      "audioFile": "v2_356_ordinal.wav",
+      "audioSha256": "aa94000deac790e1e9f3688d43d8f2d669a27bc50774ede2676bcbfcdc58e551"
+    },
+    {
+      "id": "v2_356_turn",
+      "voice": "Microsoft Kangkang",
+      "line": "轮到三五六号顾客请到窗口办理",
+      "audioFile": "v2_356_turn.wav",
+      "audioSha256": "69e486260c393722f065bf837dfb9983b1d7d504e99e79c84831ffd45b6fce7c"
+    },
+    {
+      "id": "v3_79_A",
+      "voice": "Microsoft Huihui",
+      "line": "请A七十九号顾客到窗口取餐",
+      "audioFile": "v3_79_A.wav",
+      "audioSha256": "315ccc208673e65c941de6296fe26927c2d0d339a4904230ff1cfad699771472"
+    },
+    {
+      "id": "v3_79_desk_A",
+      "voice": "Microsoft Huihui",
+      "line": "请到A七十九号取餐窗口领取餐品",
+      "audioFile": "v3_79_desk_A.wav",
+      "audioSha256": "343c7ba0ae58b00324703d5591c957525e64253af77a1e7edb452ef47069f8ca"
+    },
+    {
+      "id": "v3_79_service_A",
+      "voice": "Microsoft Huihui",
+      "line": "请到A七十九号人工服务窗口办理",
+      "audioFile": "v3_79_service_A.wav",
+      "audioSha256": "892c61398baae8d357735ebe3bb7c2b22e30c6bb0a6c7d91d0ef8f584b157a87"
+    },
+    {
+      "id": "v3_79_B",
+      "voice": "Microsoft Huihui",
+      "line": "请B七十九号顾客到窗口取餐",
+      "audioFile": "v3_79_B.wav",
+      "audioSha256": "4fd7a5d1e2546d0438010cdd2a57775b0ad207899d23091c9c3330cf6a76fc5f"
+    },
+    {
+      "id": "v3_79_desk_B",
+      "voice": "Microsoft Huihui",
+      "line": "请到B七十九号取餐窗口领取餐品",
+      "audioFile": "v3_79_desk_B.wav",
+      "audioSha256": "26ce5bd0ddbbbb752fc76d4b1164549495858172112d2d601a90b654ced117e1"
+    },
+    {
+      "id": "v3_79_service_B",
+      "voice": "Microsoft Huihui",
+      "line": "请到B七十九号人工服务窗口办理",
+      "audioFile": "v3_79_service_B.wav",
+      "audioSha256": "15e327c4f4d54e1e54c32e6cf41e9566a691f3c6bc46591576bf7f5ff5abb999"
+    },
+    {
+      "id": "v3_79_D",
+      "voice": "Microsoft Huihui",
+      "line": "请D七十九号顾客到窗口取餐",
+      "audioFile": "v3_79_D.wav",
+      "audioSha256": "aa9446ffab2317c2dca11dc792b2ab37259c51dff1659c71b010a1a6fe0e0bf9"
+    },
+    {
+      "id": "v3_79_desk_D",
+      "voice": "Microsoft Huihui",
+      "line": "请到D七十九号取餐窗口领取餐品",
+      "audioFile": "v3_79_desk_D.wav",
+      "audioSha256": "e999f8380684dcdeaad7ee1b21f4d3e75b9113ee2a4f3d02ae8debcc5d7af495"
+    },
+    {
+      "id": "v3_79_service_D",
+      "voice": "Microsoft Huihui",
+      "line": "请到D七十九号人工服务窗口办理",
+      "audioFile": "v3_79_service_D.wav",
+      "audioSha256": "10ed4e410958a341e39040f8cac3952854c986df48b6692dc4877d911761aacf"
+    },
+    {
+      "id": "v3_79_H",
+      "voice": "Microsoft Huihui",
+      "line": "请H七十九号顾客到窗口取餐",
+      "audioFile": "v3_79_H.wav",
+      "audioSha256": "ad3b22df17158d632ec0312d379cf1d8e10042fca4bf1d9da58b5a3b02dd4a5f"
+    },
+    {
+      "id": "v3_79_desk_H",
+      "voice": "Microsoft Huihui",
+      "line": "请到H七十九号取餐窗口领取餐品",
+      "audioFile": "v3_79_desk_H.wav",
+      "audioSha256": "c6785d4c6f81721c379e92fefde2b2f14cca64d846c215b5154966a325163bc4"
+    },
+    {
+      "id": "v3_79_service_H",
+      "voice": "Microsoft Huihui",
+      "line": "请到H七十九号人工服务窗口办理",
+      "audioFile": "v3_79_service_H.wav",
+      "audioSha256": "a6b28d1eaad5604ecdd6be37f7a8f7ef552bc9d96966082e74525d6fab08d1c6"
+    },
+    {
+      "id": "v3_79_bare",
+      "voice": "Microsoft Huihui",
+      "line": "请七十九号顾客请到窗口办理",
+      "audioFile": "v3_79_bare.wav",
+      "audioSha256": "39f3de9239e1edf214583bff55bf0ec47b74005be25a805533a45234313e1327"
+    },
+    {
+      "id": "v3_79_ordinal",
+      "voice": "Microsoft Huihui",
+      "line": "请第七十九号顾客请到窗口办理",
+      "audioFile": "v3_79_ordinal.wav",
+      "audioSha256": "adeb839f084491c47635decec25e9fce4a2284b84c8700888215936a9ca166c2"
+    },
+    {
+      "id": "v3_79_turn",
+      "voice": "Microsoft Huihui",
+      "line": "轮到七十九号顾客请到窗口办理",
+      "audioFile": "v3_79_turn.wav",
+      "audioSha256": "decf4914aa26196ac09c22754d9bea17bf73a3acc507fb49e4c0216661c180ba"
+    },
+    {
+      "id": "v3_356_A",
+      "voice": "Microsoft Huihui",
+      "line": "请A三五六号顾客到窗口取餐",
+      "audioFile": "v3_356_A.wav",
+      "audioSha256": "e9e904269541ef8b9115e9bb5a66ec5df66e3c2434aa631d55a09a17cbce94c4"
+    },
+    {
+      "id": "v3_356_desk_A",
+      "voice": "Microsoft Huihui",
+      "line": "请到A三五六号取餐窗口领取餐品",
+      "audioFile": "v3_356_desk_A.wav",
+      "audioSha256": "fd57922dd989c066d41aee9433243795f10b95927aa3aeaa1ff5c53491548f2b"
+    },
+    {
+      "id": "v3_356_service_A",
+      "voice": "Microsoft Huihui",
+      "line": "请到A三五六号人工服务窗口办理",
+      "audioFile": "v3_356_service_A.wav",
+      "audioSha256": "1a89e01e0de917300fa3bf85bf51aced4a805fa915e024dc260faafe33353850"
+    },
+    {
+      "id": "v3_356_B",
+      "voice": "Microsoft Huihui",
+      "line": "请B三五六号顾客到窗口取餐",
+      "audioFile": "v3_356_B.wav",
+      "audioSha256": "4b5fb123aa5b1118033778e1061d64bda056d75601b60fa18103d3507a168995"
+    },
+    {
+      "id": "v3_356_desk_B",
+      "voice": "Microsoft Huihui",
+      "line": "请到B三五六号取餐窗口领取餐品",
+      "audioFile": "v3_356_desk_B.wav",
+      "audioSha256": "7bac44704960183fe5b8d06bc5c96e2ebb4d7e2bb365d3b829b9a3567aa090cd"
+    },
+    {
+      "id": "v3_356_service_B",
+      "voice": "Microsoft Huihui",
+      "line": "请到B三五六号人工服务窗口办理",
+      "audioFile": "v3_356_service_B.wav",
+      "audioSha256": "fb2d1f00ef1d726536d9d14359e6ffd6331e7aff1366c05a2c6779558d2a9778"
+    },
+    {
+      "id": "v3_356_D",
+      "voice": "Microsoft Huihui",
+      "line": "请D三五六号顾客到窗口取餐",
+      "audioFile": "v3_356_D.wav",
+      "audioSha256": "0167a59ff3319b9195a3bf3cd6cf18aeafbeddcedff9e3f9b6105c66faa1c0fd"
+    },
+    {
+      "id": "v3_356_desk_D",
+      "voice": "Microsoft Huihui",
+      "line": "请到D三五六号取餐窗口领取餐品",
+      "audioFile": "v3_356_desk_D.wav",
+      "audioSha256": "de214a470b62803493ca46ee4a14f70a12546d1089ac5bdc04644da0820ce02f"
+    },
+    {
+      "id": "v3_356_service_D",
+      "voice": "Microsoft Huihui",
+      "line": "请到D三五六号人工服务窗口办理",
+      "audioFile": "v3_356_service_D.wav",
+      "audioSha256": "69ecac28ea9b3c5adc10079dc78c69872a28006b6054cc108e4d9bf174818a70"
+    },
+    {
+      "id": "v3_356_H",
+      "voice": "Microsoft Huihui",
+      "line": "请H三五六号顾客到窗口取餐",
+      "audioFile": "v3_356_H.wav",
+      "audioSha256": "4b531b7ec932aa3e7a2e66afd7523def6f2e61dc78e3ac4410f612ae32b3e43e"
+    },
+    {
+      "id": "v3_356_desk_H",
+      "voice": "Microsoft Huihui",
+      "line": "请到H三五六号取餐窗口领取餐品",
+      "audioFile": "v3_356_desk_H.wav",
+      "audioSha256": "b79046b4dfdd532ffa26e3f2158978696a708c475da100cdd5443e2f9f4cf6fa"
+    },
+    {
+      "id": "v3_356_service_H",
+      "voice": "Microsoft Huihui",
+      "line": "请到H三五六号人工服务窗口办理",
+      "audioFile": "v3_356_service_H.wav",
+      "audioSha256": "ec568d1d439283b7d68510da9b812a35b553bd9f0d6ce1bfd848cf9838dcb029"
+    },
+    {
+      "id": "v3_356_bare",
+      "voice": "Microsoft Huihui",
+      "line": "请三五六号顾客请到窗口办理",
+      "audioFile": "v3_356_bare.wav",
+      "audioSha256": "e89177e8e723100eab42c73c26fd8ee7d1259fbd1a30d1f49121c0807006b5c7"
+    },
+    {
+      "id": "v3_356_ordinal",
+      "voice": "Microsoft Huihui",
+      "line": "请第三五六号顾客请到窗口办理",
+      "audioFile": "v3_356_ordinal.wav",
+      "audioSha256": "aa9494b96cb623c54d8c2f27bdf794b8351c3caa64f4e803b0d55b9ca5f33768"
+    },
+    {
+      "id": "v3_356_turn",
+      "voice": "Microsoft Huihui",
+      "line": "轮到三五六号顾客请到窗口办理",
+      "audioFile": "v3_356_turn.wav",
+      "audioSha256": "f61343bea6b155b8e597cc6559f4620329f3c38adcc7b95fe11282af0574b303"
+    }
+  ]
+}

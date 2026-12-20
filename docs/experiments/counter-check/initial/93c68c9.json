@@ -1,0 +1,2526 @@
+{
+  "manifestSha256Lf": "3a6fa3e302cdce5bea0040eba4d8ce5a5887cb3f1401ccf4381dbadb03874362",
+  "observationsSha256Lf": "141292e17fddc3d77cbeea622c22c8d1c1d42d39bc2a1f8be1b21beea5ee809f",
+  "rows": [
+    {
+      "id": "v1_32_A",
+      "target": "A32",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_32_desk_A",
+      "target": "A32",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_32_B",
+      "target": "A32",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_bare",
+      "target": "A32",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_ordinal",
+      "target": "A32",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_B",
+      "target": "B32",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_desk_B",
+      "target": "B32",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_A",
+      "target": "B32",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_32_bare",
+      "target": "B32",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_ordinal",
+      "target": "B32",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_D",
+      "target": "D32",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_desk_D",
+      "target": "D32",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_H",
+      "target": "D32",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_32_bare",
+      "target": "D32",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_ordinal",
+      "target": "D32",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_H",
+      "target": "H32",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_32_desk_H",
+      "target": "H32",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_D",
+      "target": "H32",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_bare",
+      "target": "H32",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_ordinal",
+      "target": "H32",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_32_turn",
+      "target": "32",
+      "kind": "turn",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_A",
+      "target": "A71",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_71_desk_A",
+      "target": "A71",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_71_B",
+      "target": "A71",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_bare",
+      "target": "A71",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_ordinal",
+      "target": "A71",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_B",
+      "target": "B71",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_desk_B",
+      "target": "B71",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_A",
+      "target": "B71",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_71_bare",
+      "target": "B71",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_ordinal",
+      "target": "B71",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_D",
+      "target": "D71",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "ambiguous",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_desk_D",
+      "target": "D71",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_H",
+      "target": "D71",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_71_bare",
+      "target": "D71",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_ordinal",
+      "target": "D71",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_H",
+      "target": "H71",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_71_desk_H",
+      "target": "H71",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_D",
+      "target": "H71",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_bare",
+      "target": "H71",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_ordinal",
+      "target": "H71",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_71_turn",
+      "target": "71",
+      "kind": "turn",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_A",
+      "target": "A274",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_274_desk_A",
+      "target": "A274",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_274_B",
+      "target": "A274",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_bare",
+      "target": "A274",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_ordinal",
+      "target": "A274",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_274_B",
+      "target": "B274",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_desk_B",
+      "target": "B274",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_A",
+      "target": "B274",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_274_bare",
+      "target": "B274",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_ordinal",
+      "target": "B274",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_274_D",
+      "target": "D274",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_desk_D",
+      "target": "D274",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_274_H",
+      "target": "D274",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_bare",
+      "target": "D274",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_ordinal",
+      "target": "D274",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_274_H",
+      "target": "H274",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_desk_H",
+      "target": "H274",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_D",
+      "target": "H274",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_bare",
+      "target": "H274",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_274_ordinal",
+      "target": "H274",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_274_turn",
+      "target": "274",
+      "kind": "turn",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_A",
+      "target": "A615",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_615_desk_A",
+      "target": "A615",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_615_B",
+      "target": "A615",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_bare",
+      "target": "A615",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_ordinal",
+      "target": "A615",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_B",
+      "target": "B615",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_desk_B",
+      "target": "B615",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_A",
+      "target": "B615",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v1_615_bare",
+      "target": "B615",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_ordinal",
+      "target": "B615",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_D",
+      "target": "D615",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_desk_D",
+      "target": "D615",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_H",
+      "target": "D615",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_bare",
+      "target": "D615",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_ordinal",
+      "target": "D615",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_H",
+      "target": "H615",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_desk_H",
+      "target": "H615",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_D",
+      "target": "H615",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_bare",
+      "target": "H615",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_ordinal",
+      "target": "H615",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v1_615_turn",
+      "target": "615",
+      "kind": "turn",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_A",
+      "target": "A32",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_32_desk_A",
+      "target": "A32",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_32_B",
+      "target": "A32",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_bare",
+      "target": "A32",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_ordinal",
+      "target": "A32",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_B",
+      "target": "B32",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_desk_B",
+      "target": "B32",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_32_A",
+      "target": "B32",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_32_bare",
+      "target": "B32",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_ordinal",
+      "target": "B32",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_D",
+      "target": "D32",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_desk_D",
+      "target": "D32",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_32_H",
+      "target": "D32",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_bare",
+      "target": "D32",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_ordinal",
+      "target": "D32",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_H",
+      "target": "H32",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_desk_H",
+      "target": "H32",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_D",
+      "target": "H32",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_bare",
+      "target": "H32",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_ordinal",
+      "target": "H32",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_32_turn",
+      "target": "32",
+      "kind": "turn",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_A",
+      "target": "A71",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_71_desk_A",
+      "target": "A71",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_71_B",
+      "target": "A71",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_bare",
+      "target": "A71",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_ordinal",
+      "target": "A71",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_B",
+      "target": "B71",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_desk_B",
+      "target": "B71",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_A",
+      "target": "B71",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_71_bare",
+      "target": "B71",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_ordinal",
+      "target": "B71",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_D",
+      "target": "D71",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_desk_D",
+      "target": "D71",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_71_H",
+      "target": "D71",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_bare",
+      "target": "D71",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_ordinal",
+      "target": "D71",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_H",
+      "target": "H71",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_desk_H",
+      "target": "H71",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_D",
+      "target": "H71",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_bare",
+      "target": "H71",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_ordinal",
+      "target": "H71",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_71_turn",
+      "target": "71",
+      "kind": "turn",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_A",
+      "target": "A274",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_desk_A",
+      "target": "A274",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_274_B",
+      "target": "A274",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_bare",
+      "target": "A274",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_ordinal",
+      "target": "A274",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_B",
+      "target": "B274",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_desk_B",
+      "target": "B274",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_A",
+      "target": "B274",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_bare",
+      "target": "B274",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_ordinal",
+      "target": "B274",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_D",
+      "target": "D274",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_desk_D",
+      "target": "D274",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_274_H",
+      "target": "D274",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_bare",
+      "target": "D274",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_ordinal",
+      "target": "D274",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_H",
+      "target": "H274",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_desk_H",
+      "target": "H274",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_D",
+      "target": "H274",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_bare",
+      "target": "H274",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_ordinal",
+      "target": "H274",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_274_turn",
+      "target": "274",
+      "kind": "turn",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_A",
+      "target": "A615",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_desk_A",
+      "target": "A615",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_615_B",
+      "target": "A615",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_bare",
+      "target": "A615",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_ordinal",
+      "target": "A615",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_B",
+      "target": "B615",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_desk_B",
+      "target": "B615",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_A",
+      "target": "B615",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_bare",
+      "target": "B615",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_ordinal",
+      "target": "B615",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_D",
+      "target": "D615",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "ambiguous",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_desk_D",
+      "target": "D615",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "none",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_615_H",
+      "target": "D615",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_615_bare",
+      "target": "D615",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_ordinal",
+      "target": "D615",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_H",
+      "target": "H615",
+      "kind": "call",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "incomplete",
+        "retried": true
+      }
+    },
+    {
+      "id": "v2_615_desk_H",
+      "target": "H615",
+      "kind": "counter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "REVIEW",
+        "path": "dialect",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_D",
+      "target": "H615",
+      "kind": "different_letter",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_bare",
+      "target": "H615",
+      "kind": "bare",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_ordinal",
+      "target": "H615",
+      "kind": "ordinal",
+      "text": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      },
+      "audio": {
+        "result": "MISS",
+        "path": "other",
+        "retried": false
+      }
+    },
+    {
+      "id": "v2_615_turn",
+      "target": "615",
+      "kind": "turn",
+      "text": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      },
+      "audio": {
+        "result": "AUTO",
+        "path": "main",
+        "retried": false
+      }
+    }
+  ]
+}
