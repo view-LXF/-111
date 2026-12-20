@@ -6,6 +6,10 @@ namespace EchoGuardDesktop
 {
     public sealed class SpeechEventTracker
     {
+        readonly bool _strictQueue;
+        public SpeechEventTracker() : this(false) { }
+        public SpeechEventTracker(bool strictQueue) { _strictQueue = strictQueue; }
+
         static readonly Regex CleanRegex = new Regex(@"[^\u4e00-\u9fa5\u3007A-Za-z0-9]", RegexOptions.Compiled);
         public sealed class Completed {
             public PinyinFuzzyMatcher.MatchResult Match;
@@ -39,7 +43,9 @@ namespace EchoGuardDesktop
                     if(QueueNumberMatcher.CanHandle(task)) {
                         var revised=QueueNumberMatcher.MatchNumber(text,task);
                         if (revised == null && (final || hasNumbers)) _pending.Remove(pair.Key);
-                        else if(revised!=null && Rank(revised.Level)<Rank(pair.Value.Match.Level))pair.Value.Match=revised;
+                        else if (revised != null && (Rank(revised.Level) < Rank(pair.Value.Match.Level) ||
+                            (_strictQueue && task.Category == TaskCategory.QUEUE_NUMBER && revised.Level == pair.Value.Match.Level)))
+                            pair.Value.Match = revised;
                     } else {
                         var revisedList=PinyinFuzzyMatcher.MatchAll(text,new List<WatchTask>{task});
                         var revised=revisedList.Count>0?revisedList[0]:null;
@@ -98,9 +104,9 @@ namespace EchoGuardDesktop
                 return woken;
             }
         }
-        static bool IsRightBoundaryLocked(PinyinFuzzyMatcher.MatchResult match)
+        bool IsRightBoundaryLocked(PinyinFuzzyMatcher.MatchResult match)
         {
-            return QueueNumberMatcher.HasClosedTargetBoundary(match.MatchedSnippet ?? "", match.Task);
+            return QueueNumberMatcher.HasClosedTargetBoundary(match.MatchedSnippet ?? "", match.Task, _strictQueue);
         }
         public List<Completed> Advance(long end, bool energetic, bool final)
         {
@@ -117,6 +123,13 @@ namespace EchoGuardDesktop
                 {
                     bool limit = end - pair.Value.Trigger >= 41600, quiet = end - _lastVoice >= 8800;
                     if (!final && !limit && !quiet) continue;
+                    var pending = pair.Value;
+                    if (!final && _strictQueue && pending.Match.Task.Category == TaskCategory.QUEUE_NUMBER &&
+                        QueueNumberMatcher.CanHandle(pending.Match.Task) && !IsRightBoundaryLocked(pending.Match)) {
+                        // 等待句尾确认。识别器未返回终句时，过了环形缓存时限就丢弃该候选。
+                        if (end - pending.Trigger >= CircularAudioBuffer.CapacitySamples) _pending.Remove(pair.Key);
+                        continue;
+                    }
                     result.Add(new Completed { Match = pair.Value.Match, StartSample = pair.Value.Start,
                         EndSample = Math.Max(pair.Value.Trigger, Math.Min(end, _lastVoice + 4000)),
                         ReachedTimeLimit = limit && !final && !quiet });

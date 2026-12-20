@@ -73,7 +73,10 @@ namespace EchoGuardDesktop
                                 var wm=wakeMatch; long wakeSession=frame.Session;
                                 Ui(delegate{
                                     if(!_isMonitoring || wakeSession!=Interlocked.Read(ref _session)) return;
-                                    lock(_tasks){var t=_tasks.Find(x=>x.Id==wm.Task.Id);if(t!=null && t.ManualReviewOnly)return;}
+                                    lock(_tasks){
+                                        var current=DesktopTasks.FindActive(_tasks,wm.Task.Id,wm.Task.Keyword,NowMs(),wm.Task.Category);
+                                        if(current==null || current.ManualReviewOnly)return;
+                                    }
                                     TriggerInstantWake(wm);
                                 });
                             }
@@ -203,7 +206,7 @@ namespace EchoGuardDesktop
         void DispatchAlert(PinyinFuzzyMatcher.MatchResult match,short[] raw,string provenance,string processing="",short[] preEnhanced=null,float preGain=0f)
         {
             if(provenance==LiveSource) lock(_tasks) {
-                var current=_tasks.Find(x=>x.Id==match.Task.Id && x.Keyword==match.Task.Keyword && x.IsActive && !x.IsExpired(NowMs()));
+                var current=DesktopTasks.FindActive(_tasks,match.Task.Id,match.Task.Keyword,NowMs(),match.Task.Category);
                 if(current==null){Array.Clear(raw,0,raw.Length);if(preEnhanced!=null)Array.Clear(preEnhanced,0,preEnhanced.Length);return;}
                 if(current.ManualReviewOnly)match=new PinyinFuzzyMatcher.MatchResult{Task=match.Task,MatchedSnippet=match.MatchedSnippet,Confidence=Math.Min(.89f,match.Confidence),Level=MatchLevel.FUZZY_SUSPECT};
             }

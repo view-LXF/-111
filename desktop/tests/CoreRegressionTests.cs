@@ -16,6 +16,11 @@ namespace EchoGuardDesktop
             catch(Exception error){Failures.Add(name+": "+error.Message);Console.WriteLine("FAIL "+name+": "+error.Message);}
         }
         static void Check(bool condition,string message) { if(!condition)throw new Exception(message); }
+        static void ExpectTaskConflict(Action edit) {
+            try { edit(); }
+            catch (InvalidOperationException) { return; }
+            throw new Exception("stale or conflicting edit accepted");
+        }
         public static int Main(string[] args)
         {
             Console.OutputEncoding=new UTF8Encoding(false);
@@ -33,6 +38,62 @@ namespace EchoGuardDesktop
                     Check((suggestion==null?"NONE":suggestion.Keyword)==fields[5],"suggestion="+(suggestion==null?"NONE":suggestion.Keyword)+" expected="+fields[5]);
                 });
             }
+            Test("missing or expired editor cannot recreate or reactivate a target",delegate {
+                var paused=Target;
+                paused.IsActive=false;
+                var source=new WatchTask{Id="old",Keyword="B24",ExpiresAtMs=1000};
+                var tasks=new List<WatchTask>{source,paused};
+                ExpectTaskConflict(delegate { DesktopTasks.Save(tasks,"gone","A38",TaskCategory.CUSTOM,5,1000); });
+                ExpectTaskConflict(delegate { DesktopTasks.Save(tasks,"old","B24",TaskCategory.QUEUE_NUMBER,5,1000); });
+                Check(tasks.Count==2 && source.IsExpired(1000) && !paused.IsActive && paused.ExpiresAtMs==null,"tasks changed");
+            });
+            Test("rename collisions preserve both tasks in either list order",delegate {
+                var a=Target;
+                var b=new WatchTask{Id="b",Keyword="B24",IsActive=false};
+                var tasks=new List<WatchTask>{a,b};
+                for (int i=0;i<2;i++) {
+                    ExpectTaskConflict(delegate { DesktopTasks.Save(tasks,a.Id," b24 ",TaskCategory.CUSTOM,5,1000); });
+                    Check(tasks.Count==2 && a.Keyword=="A38" && b.Keyword=="B24" && !b.IsActive,"collision modified a task");
+                    tasks.Reverse();
+                }
+            });
+            Test("renewing a paused target preserves calibration and renaming isolates old alerts",delegate {
+                var a=Target;
+                a.IsActive=false;
+                a.ManualReviewOnly=true;
+                a.HighThreshold=.97f;
+                var tasks=new List<WatchTask>{a};
+                DesktopTasks.Save(tasks,a.Id,"a38",TaskCategory.QUEUE_NUMBER,5,1000);
+                Check(tasks[0].Id=="a38" && !tasks[0].IsActive && tasks[0].ManualReviewOnly &&
+                    tasks[0].HighThreshold==.97f && tasks[0].ExpiresAtMs==301000,"renewal lost settings");
+                DesktopTasks.Save(tasks,a.Id,"B24",TaskCategory.QUEUE_NUMBER,5,1001);
+                var renamed=tasks[0];
+                Check(renamed.Id!="a38" && renamed.Keyword=="B24" && !renamed.IsActive &&
+                    !renamed.ManualReviewOnly && renamed.HighThreshold==.9f,"rename retained stale state");
+                renamed.IsActive=true;
+                DesktopTasks.Save(tasks,renamed.Id,"A38",TaskCategory.QUEUE_NUMBER,5,1002);
+                Check(DesktopTasks.FindActive(tasks,"a38","A38",1003)==null,"old feedback targeted a reused keyword");
+            });
+            Test("live alerts and feedback require a current matching task",delegate {
+                var a=Target;
+                var tasks=new List<WatchTask>{a};
+                Check(DesktopTasks.FindActive(tasks,a.Id,"a38",1000,a.Category)==a,"active target missing");
+                Check(DesktopTasks.FindActive(tasks,a.Id,"B24",1000)==null,"old keyword accepted");
+                Check(DesktopTasks.FindActive(tasks,a.Id,a.Keyword,1000,TaskCategory.CUSTOM)==null,"old category accepted");
+                a.IsActive=false;
+                Check(DesktopTasks.FindActive(tasks,a.Id,a.Keyword,1000)==null,"paused target accepted");
+                a.IsActive=true;
+                a.ExpiresAtMs=1000;
+                Check(DesktopTasks.FindActive(tasks,a.Id,a.Keyword,1000)==null,"expired target accepted");
+                DesktopTasks.Save(tasks,"","A38",TaskCategory.QUEUE_NUMBER,10,1001);
+                Check(tasks.Count==1 && tasks[0].Id!="a38" && tasks[0].IsActive,"expired task reused");
+                var renewed=tasks[0];
+                renewed.IsActive=false;
+                DesktopTasks.Save(tasks,"","a38",TaskCategory.QUEUE_NUMBER,10,1002);
+                Check(tasks.Count==1 && tasks[0].IsActive && tasks[0].Id==renewed.Id,"explicit add did not resume target");
+                DesktopTasks.Save(tasks,renewed.Id,"A38",TaskCategory.STATION_GATE,10,1003);
+                Check(tasks[0].Id!=renewed.Id,"category change reused a previous alert identity");
+            });
             Test("identifier boundaries",delegate{
                 foreach(string text in new[]{"请A380号取餐","请A381号取餐","请BA38号取餐","请爱三百八十号取餐","请B38号取餐"})
                     Check(Match(text)==null,text);
@@ -645,6 +706,104 @@ namespace EchoGuardDesktop
                         Check(tracker.PollInstantWake(24000).Count == 0, "destination partial interrupted: " + text);
                     }
                     Check(QueueNumberMatcher.HasClosedTargetBoundary("请"+keyword+"号顾客取餐", task), "unambiguous numeric queue cue lost");
+                }
+            });
+            Test("counter names are places even when they start with a service action", delegate {
+                var tasks=new List<WatchTask>{Target};
+                const string call="请A38号顾客取餐";
+                foreach (string text in new[]{"请到A38号取餐窗口","前往艾三十八号取药窗口","A38号取件柜",
+                    "请去A38号办理窗口","请至A38号取餐口","请到A38号 缴费 柜台","请到 A38 号，办理窗口",
+                    "请到 A38 号，窗口办理","请到 A38 号办理","请到A38号领取餐品","请到A38号抽血窗口",
+                    "请A38号取餐窗","请爱三十八号取餐窗口","到A38号号窗口",
+                    "请到 A38 号 取 餐 窗 口","请到A38号人工服务窗口","请A38号聚餐窗口","A38号咨询柜台"}) {
+                    Check(Match(text)==null,"window matched: "+text);
+                    Check(NoiseReviewPolicy.Choose(text,call,tasks,0)==null,"denoising overrode a window: "+text);
+                    Check(DialectReviewPolicy.Choose(text,call,tasks,0)==null,"dialect overrode a window: "+text);
+                    Check(NoiseReviewPolicy.Choose("没听清",text,tasks,0)==null,"window as second reading: "+text);
+                }
+            });
+            Test("the watched number only labels the counter, not a similar customer's ticket",delegate {
+                var tasks=new List<WatchTask>{Target};
+                foreach (string text in new[]{"请 A28 号顾客到 A38 号办理","请 38 号顾客到 A38 号柜台"}) {
+                    Check(Match(text)==null,"a near number became a customer: "+text);
+                    Check(DialectReviewPolicy.Choose(text,"请A38号顾客取餐",tasks,0)==null,"counter restored by dialect");
+                }
+                foreach (string text in new[]{"请A38号顾客到窗口取餐","请A38号请到窗口取餐","请A38号顾客去柜台办理"})
+                    Check(Match(text)!=null && Match(text).Level==MatchLevel.HIGH_CONFIDENCE,"customer missed: "+text);
+            });
+            Test("turn taking is not a direction to a counter",delegate {
+                var task=new WatchTask{Id="38",Keyword="38",Category=TaskCategory.QUEUE_NUMBER};
+                foreach (string text in new[]{"轮到38号顾客取餐","现在轮到三十八号顾客","轮到 38 号 顾客取餐","轮到 38 号，顾客取餐"}) {
+                    var match=QueueNumberMatcher.MatchNumber(text,task);
+                    Check(match!=null && match.Level==MatchLevel.HIGH_CONFIDENCE,text);
+                    Check(QueueNumberMatcher.HasClosedTargetBoundary(text,task),"missing customer boundary: "+text);
+                }
+                foreach (string text in new[]{"请到38号窗口","轮到38号窗口","请到38号餐台"})
+                    Check(QueueNumberMatcher.MatchNumber(text,task)==null,text);
+            });
+            Test("the location of one number cannot displace the customer being called", delegate {
+                const string both="请 B28 号顾客到 A38 号办理";
+                var caller=new WatchTask{Id="b28",Keyword="B28",Category=TaskCategory.QUEUE_NUMBER};
+                Check(Match(both)==null,"counter accepted as customer");
+                Check(QueueNumberMatcher.MatchNumber(both,caller).Level==MatchLevel.HIGH_CONFIDENCE,"lost B28");
+                Check(Match("请到 A38 号").Level==MatchLevel.FUZZY_SUSPECT,"direction alone should require review");
+                foreach (string text in new[]{"请A38号取餐","轮到A38号取药","请A38号顾客到A38号取餐窗口"}) {
+                    Check(Match(text).Level==MatchLevel.HIGH_CONFIDENCE,text);
+                    Check(!QueueNumberMatcher.HasConflictingIdentifier(text,Target),"valid caller blocked: "+text);
+                }
+            });
+            Test("live queue waits for the role before a cue or a timed completion", delegate {
+                foreach (string lead in new[]{"请到","请"}) {
+                    var tracker=new SpeechEventTracker(strictQueue:true);
+                    long end=16000;
+                    foreach (string tail in new[]{"号","号取餐","号取餐窗","号取餐窗口"}) {
+                        string text=lead+"A38"+tail;
+                        tracker.ReconcilePrimaryText(text,false);
+                        var match=Match(text);
+                        if(match!=null)tracker.Offer(match,end);
+                        Check(tracker.PollInstantWake(end).Count==0,"early cue: "+text);
+                        end+=48000;
+                        Check(tracker.Advance(end,false,false).Count==0,"timed window alert: "+text);
+                    }
+                    Check(tracker.Advance(end+800,false,true).Count==0 && !tracker.TakeUtteranceNotificationState(),"stale window event");
+                    tracker.Offer(Match("请A38号顾客取餐"),end+1600);
+                    Check(tracker.PollInstantWake(end+1600).Count==1,"explicit customer lost early wake");
+                }
+            });
+            Test("live queue releases the final call after VAD hangover and discards abandoned partials", delegate {
+                var tracker=new SpeechEventTracker(strictQueue:true);
+                var gate=new TwoStageVadGate();
+                var frame=new short[800];
+                frame[0]=16000;
+                bool spike;
+                Check(gate.Evaluate(frame,800,1000,out spike),"gate did not open");
+                frame[0]=0;
+                tracker.Offer(Match("请A38号取餐"),16000);
+                int count=0;
+                for(long end=16800;end<=36800;end+=800) {
+                    bool final=!gate.Evaluate(frame,800,end/16,out spike);
+                    if(final)tracker.ReconcilePrimaryText("请A38号取餐",true);
+                    var done=tracker.Advance(end,gate.IsEnergetic,final);
+                    if(done.Count>0)Check(final && done[0].Match.Level==MatchLevel.HIGH_CONFIDENCE,"premature VAD release");
+                    count+=done.Count;
+                }
+                Check(count==1 && tracker.PeekPendingKeyword()=="","final call stuck or duplicated");
+                tracker.Reset();
+                tracker.Offer(Match("请A38号"),16000);
+                tracker.ReconcilePrimaryText("",true);
+                Check(tracker.Advance(20000,false,true).Count==0 && tracker.PeekPendingKeyword()=="","blank final retained a call");
+                tracker.Offer(Match("请A38号"),32000);
+                Check(tracker.Advance(32000+CircularAudioBuffer.CapacitySamples,false,false).Count==0 &&
+                    tracker.PeekPendingKeyword()=="","abandoned partial emitted or retained");
+            });
+            Test("live queue role check leaves train and gate boundaries alone",delegate {
+                foreach (string keyword in new[]{"12B检票口","G7012"}) {
+                    var task=new WatchTask{Id=keyword,Keyword=keyword,Category=TaskCategory.STATION_GATE};
+                    var tracker=new SpeechEventTracker(strictQueue:true);
+                    string text=keyword=="G7012"?"G7012号列车":"请到12B检票口";
+                    tracker.Offer(QueueNumberMatcher.MatchNumber(text,task),16000);
+                    Check(tracker.PollInstantWake(16000).Count==1,"station cue lost: "+keyword);
+                    Check(tracker.Advance(32000,false,false).Count==1,"station completion delayed: "+keyword);
                 }
             });
             Test("measurements and discount numbers are not queue identifiers", delegate {

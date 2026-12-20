@@ -35,8 +35,8 @@ namespace EchoGuardDesktop
                         lock(_tasks){var task=_tasks.Find(x=>x.Id==Value(data,"id"));if(task!=null){task.ManualReviewOnly=false;task.HighThreshold=.9f;}}
                         SaveSettings();PushFullState(false);break;
                     case "confirm_cand": AddTask(Value(data,"kw"),Value(data,"cat"),data.ContainsKey("ttl")?Convert.ToInt32(data["ttl"]):60,""); _ocrCandidates.RemoveAll(x=>x.Keyword==Value(data,"kw")); PushFullState(false); break;
-                    case "clear_ocr": _ocrText=""; _ocrCandidates.Clear(); PushFullState(false); break;
-                    case "parse_text": ParseText(Value(data,"text")); break;
+                    case "clear_ocr": ReplaceTicketText(""); break;
+                    case "parse_text": ReplaceTicketText(Value(data,"text")); break;
                     case "open_ticket_image": OpenTicket(); break;
                     case "sample_ocr": RunSampleOcr(Value(data,"type")); break;
                     case "run_pitch_1": StartDemo(new[]{"control_a38.wav","control_a380.wav","control_b38.wav","control_38.wav","b24_noisy.wav","b25_noisy.wav","a38_noisy.wav"},"A38"); break;

@@ -24,7 +24,7 @@ namespace EchoGuardDesktop
         readonly NativeVoskEngine _vosk = new NativeVoskEngine();
         readonly DialectSpeechEngine _dialect = new DialectSpeechEngine();
         readonly WinMmMicCapture _mic = new WinMmMicCapture();
-        readonly SpeechEventTracker _tracker = new SpeechEventTracker();
+        readonly SpeechEventTracker _tracker = new SpeechEventTracker(strictQueue: true);
         readonly SystemAudioDucker _ducker = new SystemAudioDucker();
         readonly CrossDeviceSyncBus _syncBus;
         readonly System.Windows.Forms.Timer _telemetryTimer, _audioTimeout;

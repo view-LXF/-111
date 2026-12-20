@@ -8,6 +8,46 @@ using System.Windows.Forms;
 
 namespace EchoGuardDesktop
 {
+    internal static class DesktopTasks
+    {
+        internal static void Save(List<WatchTask> tasks, string id, string keyword, TaskCategory category, int ttl, long now)
+        {
+            keyword = (keyword ?? "").Trim();
+            if (keyword.Length == 0 || keyword.Length > 40) throw new ArgumentException("监听词应为1到40个字符");
+            if (category != TaskCategory.PERSONAL_NAME && (ttl < 1 || ttl > 1440))
+                throw new ArgumentException("结束时间应为1到1440分钟");
+
+            bool editing = !string.IsNullOrEmpty(id);
+            var edited = editing ? tasks.Find(t => t.Id == id && !t.IsExpired(now)) : null;
+            if (editing && edited == null) throw new InvalidOperationException("原任务已结束，请重新添加监听词");
+            var duplicate = tasks.Find(t => t != edited && !t.IsExpired(now) &&
+                string.Equals(t.Keyword, keyword, StringComparison.OrdinalIgnoreCase));
+            if (editing && duplicate != null) throw new InvalidOperationException("已有相同监听词，原任务未修改");
+
+            // 改号或换类别时隔离旧提醒、反馈与冷却。单纯续期保留已有校准。
+            var previous = edited ?? duplicate;
+            var task = previous;
+            if (previous == null || previous.Category != category ||
+                !string.Equals(previous.Keyword, keyword, StringComparison.OrdinalIgnoreCase)) {
+                task = new WatchTask { Id = Guid.NewGuid().ToString("N"), CreatedAtMs = now };
+                if (previous == null) tasks.Insert(0, task);
+                else tasks[tasks.IndexOf(previous)] = task;
+            }
+            task.Keyword = keyword;
+            task.Category = category;
+            task.IsActive = !editing || edited.IsActive;
+            task.ExpiresAtMs = category == TaskCategory.PERSONAL_NAME ? (long?)null : now + ttl * 60000L;
+            tasks.RemoveAll(t => t.IsExpired(now) && string.Equals(t.Keyword, keyword, StringComparison.OrdinalIgnoreCase));
+        }
+
+        internal static WatchTask FindActive(List<WatchTask> tasks, string id, string keyword, long now, TaskCategory? category = null)
+        {
+            return tasks.Find(t => t.Id == id && t.IsActive && !t.IsExpired(now) &&
+                string.Equals(t.Keyword, keyword, StringComparison.OrdinalIgnoreCase) &&
+                (!category.HasValue || t.Category == category.Value));
+        }
+    }
+
     internal sealed partial class MainForm
     {
         [DllImport("user32.dll")] static extern bool ReleaseCapture();
@@ -58,33 +98,39 @@ namespace EchoGuardDesktop
             if(_ocrBusy)return;
             _ocrBusy=true; long request=++_ocrRequest; PushFullState(false);
             ThreadPool.QueueUserWorkItem(delegate {
-                try { var result=WindowsTicketOcr.Recognize(path);
-                    Ui(delegate {if(request!=_ocrRequest)return;ParseText(result.Text);if(result.Text.Trim().Length==0)ShowError("图片中没有可识别的文字，请靠近重拍");}); }
-                catch(Exception error){ShowError("识票失败："+error.Message);}
-                finally{if(deleteAfter)try{File.Delete(path);}catch{} _ocrBusy=false;Ui(delegate{PushFullState(false);});}
+                string text=null, failure=null;
+                try { text=WindowsTicketOcr.Recognize(path).Text; }
+                catch(Exception error){failure="识票失败："+error.Message;}
+                finally{if(deleteAfter)try{File.Delete(path);}catch{}}
+                Ui(delegate {
+                    if(request!=_ocrRequest)return;
+                    if(failure!=null){_ocrBusy=false;ShowError(failure);return;}
+                    ReplaceTicketText(text);
+                    if(string.IsNullOrWhiteSpace(text))ShowError("图片中没有可识别的文字，请靠近重拍");
+                });
             });
         }
-        void ParseText(string text) {
+        void ReplaceTicketText(string text) {
+            // 完成核对或粘贴文字后，旧图片的识别结果和报错都应作废。
+            ++_ocrRequest;
+            _ocrBusy=false;
             string trimmed=(text??"").Trim();
             _ocrText=trimmed.Substring(0,Math.Min(trimmed.Length,8000));
             _ocrCandidates=HotwordSemanticParser.Parse(_ocrText);PushFullState(false);
         }
         void AddTask(string keyword,string category,int ttl,string id) {
-            keyword=(keyword??"").Trim();if(keyword.Length==0 || keyword.Length>40)throw new ArgumentException("监听词应为1到40个字符");
             TaskCategory cat;if(!Enum.TryParse(category,true,out cat))cat=TaskCategory.QUEUE_NUMBER;
-            if(cat!=TaskCategory.PERSONAL_NAME && (ttl<1 || ttl>1440))throw new ArgumentException("结束时间应为1到1440分钟");
-            lock(_tasks) {
-                var task=_tasks.Find(x=>(id.Length>0 && x.Id==id)||string.Equals(x.Keyword,keyword,StringComparison.OrdinalIgnoreCase));
-                if(task==null){task=new WatchTask{Id=Guid.NewGuid().ToString("N"),CreatedAtMs=NowMs()};_tasks.Insert(0,task);}
-                task.Keyword=keyword;task.Category=cat;task.IsActive=true;
-                task.ExpiresAtMs=cat==TaskCategory.PERSONAL_NAME?(long?)null:NowMs()+ttl*60000L;
-            }
+            lock(_tasks) DesktopTasks.Save(_tasks,id,keyword,cat,ttl,NowMs());
             SaveSettings();PushFullState(false);
         }
         void Feedback(string id,bool accurate) {
-            var alert=_events.Find(x=>x.Id==id);if(alert==null)return;
+            var alert=_events.Find(x=>x.Id==id);
+            if(alert==null || !string.IsNullOrEmpty(alert.FeedbackGiven))return;
             alert.FeedbackGiven=accurate?"已确认":"已标记误报";
-            if(!accurate)lock(_tasks){var task=_tasks.Find(x=>x.Id==alert.MatchedTaskId);if(task!=null){task.HighThreshold=Math.Min(.98f,task.HighThreshold+.05f);task.ManualReviewOnly=true;}}
+            if(!accurate)lock(_tasks){
+                var task=DesktopTasks.FindActive(_tasks,alert.MatchedTaskId,alert.Keyword,NowMs());
+                if(task!=null){task.HighThreshold=Math.Min(.98f,task.HighThreshold+.05f);task.ManualReviewOnly=true;}
+            }
             SaveSettings();PushFullState(false);
         }
         void ApplySuggestedChange(string id) {
@@ -92,13 +138,13 @@ namespace EchoGuardDesktop
             if(alert==null || !string.IsNullOrEmpty(alert.FeedbackGiven) || string.IsNullOrWhiteSpace(alert.SuggestedNextKeyword))return;
             string nextKw=alert.SuggestedNextKeyword.Trim();
             TaskCategory nextCat=alert.SuggestedNextCategory;
-            AddTask(nextKw,nextCat.ToString(),WatchTask.DefaultTtlMinutes(nextCat)??180,"");
             lock(_tasks) {
+                long now=NowMs();
+                var oldTask=DesktopTasks.FindActive(_tasks,alert.MatchedTaskId,alert.Keyword,now);
+                if(oldTask==null)throw new InvalidOperationException("原任务已暂停、变更或结束，无法改绑");
+                DesktopTasks.Save(_tasks,"",nextKw,nextCat,WatchTask.DefaultTtlMinutes(nextCat)??180,now);
                 bool samePlace=(alert.Keyword.EndsWith("检票口") && nextKw.EndsWith("检票口")) || (alert.Keyword.EndsWith("登机口") && nextKw.EndsWith("登机口"));
-                if(samePlace && !string.IsNullOrEmpty(alert.MatchedTaskId)) {
-                    var oldTask=_tasks.Find(x=>x.Id==alert.MatchedTaskId);
-                    if(oldTask!=null) oldTask.IsActive=false;
-                }
+                if(samePlace) oldTask.IsActive=false;
             }
             alert.FeedbackGiven="已切换监听【"+nextKw+"】";
             SaveSettings();PushFullState(false);
