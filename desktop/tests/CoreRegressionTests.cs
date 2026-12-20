@@ -382,6 +382,8 @@ namespace EchoGuardDesktop
                     engine.Initialize(Path.Combine(runtime,"bin"),Path.Combine(root,"app/src/main/assets/vosk-model-cn"));
                     foreach(string name in new[]{"control_a38.wav","control_a380.wav","control_b38.wav","control_38.wav"}) {
                         engine.ResetRealtimeSession();var tracker=new SpeechEventTracker();var gate=new TwoStageVadGate();
+                        var live=new SpeechEventTracker(strictQueue:true);
+                        int liveHigh=0,liveReview=0,liveWake=0;
                         short[] pcm=MainForm.LoadWav(Path.Combine(root,"app/src/main/assets/demo_clips",name));
                         Check(pcm!=null && pcm.Length>0,"invalid control WAV");
                         var tasks=new List<WatchTask>{Target};int high=0,fuzzy=0;string transcript="";
@@ -394,6 +396,11 @@ namespace EchoGuardDesktop
                             bool final;PinyinFuzzyMatcher.MatchResult match;
                             string text=engine.ProcessRealtimeFrame(frame,frame.Length,tasks,out final,out match);
                             if(!string.IsNullOrEmpty(text))transcript=text;
+                            live.ReconcilePrimaryText(engine.PrimaryText,final);
+                            live.Offer(match,end);
+                            liveWake+=live.PollInstantWake(end).Count;
+                            foreach(var completed in live.Advance(end,gate.IsEnergetic,final))
+                                if(completed.Match.Level==MatchLevel.HIGH_CONFIDENCE)liveHigh++;else liveReview++;
                             tracker.ReconcilePrimaryText(engine.PrimaryText,final);
                             if(match!=null)tracker.Offer(match,end);
                             foreach(var completed in tracker.Advance(end,gate.IsEnergetic,final))
@@ -405,7 +412,10 @@ namespace EchoGuardDesktop
                         Console.WriteLine("SPEECH_ACTUAL "+name+" high="+high+" fuzzy="+fuzzy+" transcript="+transcript);
                         if(name=="control_a38.wav")Check(high>0,"clear target was not detected");
                         else Check(high==0,"negative or incomplete identifier triggered automatic alert");
-                        if(name=="control_38.wav")Check(fuzzy>0,"missing-letter control should request review");
+                        if(name=="control_38.wav")Check(fuzzy>0,"missing-letter control should request review in legacy replay");
+                        Console.WriteLine("STRICT_ACTUAL "+name+" high="+liveHigh+" fuzzy="+liveReview+" instant="+liveWake);
+                        if(name=="control_a38.wav")Check(liveHigh>0,"strict tracker lost the clear call");
+                        else Check(liveHigh+liveReview+liveWake==0,"strict tracker accepted "+name);
                     }
                     foreach(string name in new[]{"a38_noisy.wav","a30_fuzzy.wav","b24_noisy.wav","b25_noisy.wav"}) {
                         var pcm=MainForm.LoadWav(Path.Combine(root,"app/src/main/assets/demo_clips",name));
@@ -413,8 +423,14 @@ namespace EchoGuardDesktop
                         string primary=engine.TranscribePrimaryPcm(padded);
                         var filtered=NoiseReviewFilter.Process(padded);
                         string reviewed=engine.TranscribePrimaryPcm(filtered);
-                        var result=NoiseReviewPolicy.Choose(primary,reviewed,new List<WatchTask>{Target},DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-                        Console.WriteLine("NOISE_ACTUAL "+name+" primary="+primary+" reviewed="+reviewed+" result="+(result==null?"NONE":result.Level.ToString()));
+                        var watch=new List<WatchTask>{Target};
+                        long now=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                        var result=NoiseReviewPolicy.Choose(primary,reviewed,watch,now,strictQueue:false);
+                        var strict=NoiseReviewPolicy.Choose(primary,reviewed,watch,now);
+                        Console.WriteLine("NOISE_ACTUAL "+name+" primary="+primary+" reviewed="+reviewed+" legacy="+
+                            (result==null?"NONE":result.Level.ToString())+" strict="+(strict==null?"NONE":strict.Level.ToString()));
+                        if(strict!=null)Check(name=="a38_noisy.wav" && strict.Level==MatchLevel.FUZZY_SUSPECT &&
+                            QueueNumberMatcher.HasClosedTargetBoundary(reviewed,Target),"strict review without an exact call: "+reviewed);
                         if(name=="a38_noisy.wav")Check(result!=null && result.Level==MatchLevel.FUZZY_SUSPECT,"original noisy A38 was not recovered for review");
                         else Check(result==null,"noise recovery created a wrong-number alert");
                         Array.Clear(padded,0,padded.Length);Array.Clear(filtered,0,filtered.Length);
@@ -820,6 +836,8 @@ namespace EchoGuardDesktop
                     Check(NoiseReviewPolicy.ChooseConsensus(complete,alternatives,tasks,0)==null,"clean accepted "+text);
                 }
                 Check(NoiseReviewPolicy.Choose("听不清","请A038号顾客取餐",tasks,0)!=null,"lost complete A038");
+                Check(NoiseReviewPolicy.Choose("但是好那潜台词啊","三十八好不热闹潜台词",new List<WatchTask>{Target},0)==null,
+                    "the noisy A38 clip cannot supply its missing letter");
             });
             Test("alternative consensus cannot override the primary window role", delegate {
                 var tasks=new List<WatchTask>{Target};
