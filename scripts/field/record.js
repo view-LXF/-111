@@ -30,7 +30,7 @@ main.innerHTML='<div class="line"><div class="hero"><h1>现场记录</h1><p>每�
   '<div class="note"><b>只改变「严格核对排号」</b><br>A 关闭，B 开启。两轮均关闭字母复核，保持其他设置一致。<br><br>停麦前看本轮目标的「提醒」卡。出现过「已听到」选自动，仅「请核对」选核对，完整观察后未提示选无。环境警报不计。</div></aside></div>'+
   '<details><summary>测试准备、键盘操作与数据保存</summary><p>先征得录音同意。用同一手机、同一任务、同一音量和距离。按资源包中编号取录音，每轮开启持续守护，等待模型就绪。先留 2 秒安静再播放，播完至少等 12 秒，停止监听再切换规则。两轮至少间隔 15 秒，可使用间隔计时。不要根据识别结果选择性重测。</p>'+
   '<p>可按 1、2、3 依次记录首轮的自动、核对、无。按 7、8、9 记录次轮。左右方向键切换组。延时指从录音中开始说话到首次可见提示，经同一时间基准测得的毫秒数。没有可靠测量就留空。空白结果会阻止评分。</p>'+
-  '<p>进度仅尝试保存在当前浏览器。文件换位置、使用无痕窗口或删除缓存都可能使记录丢失。分组结束后请导出 CSV 备份。换设备后可用导入进度继续。</p><button id="erase" class="danger">清除本地记录</button></details>'
+  '<p>进度仅尝试保存在当前浏览器。文件换位置、使用无痕窗口或删除缓存都可能使记录丢失。「备份 CSV」和「导出完整记录」含备注，限内部保管。获准交接时用「导出去备注 CSV」，此副本仍含说话人编号。换设备后可用导入进度继续。</p><button id="erase" class="danger">清除本地记录</button></details>'
 function storageStatus(){
   el('save').textContent=local?'保存在本机':'请导出备份'
   el('save').style.color=local?'':'#91420a'
@@ -191,7 +191,7 @@ el('erase').onclick=()=>{
   rows=META.map(()=>['','','','','']);index=0
   window.removeEventListener('beforeunload',unsaved)
   jump(0);storageStatus()
-  if(local)toast('已清空本机记录。')
+  if(local)toast('已清空当前套件的本机记录。')
 }
 el('gap').onclick=()=>{
   const b=el('gap'),until=Date.now()+15000
