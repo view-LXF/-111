@@ -85,7 +85,8 @@ def score(path):
                 len(positive)-len(hits), 100*len(hits)/len(positive),
                 sum(r[i]=='自动' for r in negative), sum(r[i]=='核对' for r in negative)))
             if times:
-                print('  正样本延迟 n=%d/%d 中位数 %g ms P95 %d ms' % (
+                # Eight integer digits and a possible half millisecond, as in the web scorer.
+                print('  正样本延迟 n=%d/%d 中位数 %.9g ms P95 %d ms' % (
                     len(times),len(hits),median(times),times[ceil(.95*len(times))-1]))
         for rows, label in [(positive,'正样本提示'),(negative,'负样本误提示')]:
             print('  %s | 仅 A %d 仅 B %d' % (

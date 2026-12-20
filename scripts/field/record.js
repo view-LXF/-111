@@ -58,6 +58,8 @@ function unsaved(e){
   e.returnValue=true
 }
 function save(edited=true){
+  // A delayed CSV read must not undo later edits, even when the last result was cleared.
+  if(edited)cancelImport()
   if(local){
     try {
       if(!unchanged())local=false
@@ -178,6 +180,7 @@ el('erase').onclick=()=>{
     toast('无法清除本机记录，已保留本页内容。请先导出 CSV，再检查浏览器存储设置。')
     return
   }
+  cancelImport()
   rows=META.map(()=>['','','','','']);index=0
   window.removeEventListener('beforeunload',unsaved)
   jump(0);storageStatus()
@@ -193,7 +196,7 @@ el('gap').onclick=()=>{
   }
   tick()
 }
-fileHandler(false,data=>{
+const cancelImport=fileHandler(false,data=>{
   if(rows.some(state)&&!confirm('用导入文件替换当前记录？未导出的进度将被覆盖。'))return
   rows=data
   window.removeEventListener('beforeunload',unsaved)

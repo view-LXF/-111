@@ -94,6 +94,7 @@ function fileHandler(complete,accept,onError) {
       toast(message)
     }
   }
+  return ()=>{latest++}
 }
 function keyFree(e){
   return !e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!e.target.closest('textarea,input,select,[contenteditable]')

@@ -146,9 +146,8 @@ test('record layout keeps trial labels and the full latency in view across width
   }
 })
 
-test('an older pending import cannot restore scores after a rejected import', async () => {
-  await page.goto(score)
-  const valid = await page.evaluate(() => {
+async function beginDelayedImport() {
+  const csv = await page.evaluate(() => {
     const read = File.prototype.arrayBuffer
     File.prototype.arrayBuffer = function() {
       File.prototype.arrayBuffer = read
@@ -161,13 +160,33 @@ test('an older pending import cannot restore scores after a rejected import', as
     }
     return writeCsv(tableFor(DATA.meta.map(() => ['无','','无','','test-only'])))
   })
-  await page.setInputFiles('#pick', sample(valid))
+  await page.setInputFiles('#pick', sample(csv))
+}
+
+test('an older pending import cannot restore scores after a rejected import', async () => {
+  await page.goto(score)
+  await beginDelayedImport()
   await page.setInputFiles('#pick', sample('bad header'))
   await page.waitForFunction(() => el('toast').textContent.includes('表头'))
   await page.evaluate(() => window.resumeRead())
   assert(await page.isHidden('#results'))
   assert.equal(await page.locator('#out').count(), 0)
 })
+
+for (const control of ['#erase', '#clear', '[data-block=A] .undo']) {
+  test('a pending import cannot restore notes or results after ' + control, async () => {
+    await page.goto(record)
+    await page.click('[data-block=A] .choices button:first-child')
+    if (control === '#erase') await page.locator('summary').click()
+    await beginDelayedImport()
+    page.once('dialog', d => d.accept())
+    await page.click(control)
+    await page.evaluate(() => window.resumeRead())
+    assert.equal(await page.innerText('#count'), '已完成 0 / 144 组')
+    await page.reload()
+    assert(await page.evaluate(() => rows.every(row => row.every(value => !value))))
+  })
+}
 
 test('AB and BA keyboard entry, storage and CSV preserve literal notes and columns', async () => {
   await page.goto(record)
@@ -273,7 +292,7 @@ test('shuffled pairs, measured zero and missing times match the Python scorer by
   // Synthetic validation fixture in a temporary directory. Never bundled with the study.
   const csv = await page.evaluate(() => {
     const input = DATA.meta.map((_, i) => [
-      i % 3 === 0 ? '无' : '自动', i % 3 === 0 || i % 7 === 0 ? '' : String(10 + i),
+      i % 3 === 0 ? '无' : '自动', i % 3 === 0 || i % 7 === 0 ? '' : String((i < 48 ? 10 : 10000000) + i),
       i % 5 === 0 ? '自动' : '核对', i < 48 && DATA.labels[i] === '正' ? '0' : '', 'test-only'
     ])
     const [header, ...pairs] = tableFor(input)
@@ -282,7 +301,10 @@ test('shuffled pairs, measured zero and missing times match the Python scorer by
   const cli = cliScore(csv)
   await page.setInputFiles('#pick', sample(csv))
   await page.waitForSelector('#summary table')
-  const out = await page.evaluate(text => parse(text), await download('#out'))
+  assert(!(await page.textContent('#results')).includes('test-only'), 'scores must omit private notes')
+  const summary = await download('#out')
+  assert(!summary.includes('test-only'), 'the score export must omit private notes')
+  const out = await page.evaluate(text => parse(text), summary)
   const byRange = cli.trim().split('\n\n')
   assert.equal(byRange.length, 4)
   const times = out.filter(r => r.length === 5 && ['A','B'].includes(r[1]))

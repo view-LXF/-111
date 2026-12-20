@@ -1,4 +1,5 @@
 """Portable verification receipts, APK checks and packaging for EchoGuard 2.6.0."""
+from fnmatch import fnmatchcase
 from pathlib import Path
 import argparse
 import datetime as dt
@@ -13,6 +14,14 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP = {'.gradle', 'build', 'release', '.git', '.idea', 'artifacts', '__pycache__'}
+# Match the local study directories in .gitignore without excluding source packages named "data".
+LOCAL_ROOTS = {'field-data', 'data', 'benchmark-audio', 'benchmark-runtime'}
+# Trial tools can also save exports outside those directories. Public tables are reviewed separately.
+LOCAL_PATTERNS = (
+    'local.properties', '.env*', '*.jks', '*.keystore', '*.pyc', 'echoguard-offline-models-*.zip',
+    '*.jsonl', '听界-内部试用备份*.json', '听界-匿名试用汇总*.md', '听界记录-*.csv',
+    '听界配对评分*.csv', '现场记录*.csv', 's[0-9]*-p[0-9]*-*.wav',
+)
 APKS = {
     'EchoGuard-v2.6.0-arm64-v8a.apk': 'app/build/outputs/apk/release/app-arm64-v8a-release.apk',
     'EchoGuard-v2.6.0-universal.apk': 'app/build/outputs/apk/release/app-universal-release.apk',
@@ -36,12 +45,20 @@ def read(path):
 def save(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
 
+def local_only(path):
+    name = path.name.casefold()
+    return (name in SKIP or (path.parent == ROOT and name in LOCAL_ROOTS)
+            or any(fnmatchcase(name, pattern) for pattern in LOCAL_PATTERNS)
+            or path.is_symlink())
+
+def ignore_local(directory, names):
+    return {name for name in names if local_only(Path(directory) / name)}
+
 def source_files():
     for base, dirs, files in os.walk(ROOT):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP)
-        for name in sorted(files):
-            if name == 'local.properties' or name.startswith('.env') or name.endswith(('.jks', '.keystore', '.pyc')):
-                continue
+        ignored = ignore_local(base, dirs + files)
+        dirs[:] = sorted(set(dirs) - ignored)
+        for name in sorted(set(files) - ignored):
             yield Path(base) / name
 
 def build_sources():
@@ -148,25 +165,25 @@ def package(args):
     for item in receipt['apks']:
         shutil.copy2(ROOT / item['path'], output / item['name'])
     shutil.copy2(verification / 'desktop' / EXE, output / EXE)
-    shutil.copytree(ROOT / 'docs', output / 'docs')
-    shutil.copytree(ROOT / 'licenses', output / 'licenses')
+    shutil.copytree(ROOT / 'docs', output / 'docs', ignore=ignore_local)
+    shutil.copytree(ROOT / 'licenses', output / 'licenses', ignore=ignore_local)
     for name in ['README.md', 'THIRD_PARTY.md']:
         shutil.copy2(ROOT / name, output / 'docs' / name)
     evidence = output / 'evidence'
     evidence.mkdir()
     for p in verification.iterdir():
-        if p.is_file() and p.suffix in {'.json', '.log'}:
+        if p.is_file() and p.suffix in {'.json', '.log'} and not local_only(p):
             shutil.copy2(p, evidence / p.name)
-    shutil.copytree(verification / 'reports', evidence / 'reports')
+    shutil.copytree(verification / 'reports', evidence / 'reports', ignore=ignore_local)
     audio = verification / 'desktop/evaluation-audio'
     if audio.is_dir():
-        shutil.copytree(audio, evidence / 'evaluation-audio')
+        shutil.copytree(audio, evidence / 'evaluation-audio', ignore=ignore_local)
     shutil.copy2(verification / 'desktop/matching-performance.json', evidence / 'matching-performance.json')
     for ui in verification.glob('ui-*'):
         dest = evidence / 'ui'
         dest.mkdir(exist_ok=True)
         for p in ui.iterdir():
-            if p.is_file() and p.suffix in {'.png', '.json', '.log'}:
+            if p.is_file() and p.suffix in {'.png', '.json', '.log'} and not local_only(p):
                 shutil.copy2(p, dest / p.name)
     save(output / 'build-info.json', {'version': '2.6.0', 'build_id': args.build_id, 'verification': receipt['verified_at'],
         'boundaries': receipt['boundaries'], 'source_policy': 'Binaries and build sources bound by SHA256 verification receipt'})

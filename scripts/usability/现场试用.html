@@ -265,10 +265,14 @@ function showStore(view){
  $('store').hidden=!view
  $('new').setAttribute('aria-pressed',!view)
  $('view').setAttribute('aria-pressed',view)
- $('new').textContent=formDirty||retest?'继续填写':'访谈与试用'
  if(view){render();$('recordsHeading').focus({preventScroll:true})}
  else move(idx)
  window.scrollTo(0,0)
+}
+function refreshDraftControls(){
+ const active=formDirty||!!retest
+ $('new').textContent=active?'继续填写':'访谈与试用'
+ $('erase').disabled=!rows.length&&!active
 }
 function fresh(prev){
  $('form').reset()
@@ -282,10 +286,11 @@ function fresh(prev){
  $('until').min=new Date(new Date(today()).getTime()+86400000).toISOString().slice(0,10)
  $('until').max=prev?prev.until:''
  $('round').textContent=prev?'同人复测 '+prev.code:'初次试用'
- $('heading').textContent=''
+ $('heading').textContent=$('eyebrow').textContent=''
  beforeSource=''
  formDirty=false
  idx=0
+ refreshDraftControls()
  updateSource()
 }
 // The earliest promised deletion date applies to both rounds of one code.
@@ -409,7 +414,7 @@ function render(){
  const valid=rows.filter(r=>r.publish&&dateOk(r.until))
  $('counter').textContent=rows.length
  $('export').disabled=rows.length===0
- $('erase').disabled=rows.length===0
+ refreshDraftControls()
  $('print').disabled=$('report').disabled=!valid.length
  $('summary').innerHTML=summary().map(s=>{
   if(s.startsWith('# '))return '<h2>'+esc(s.slice(2))+'</h2>'
