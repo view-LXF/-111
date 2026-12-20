@@ -133,6 +133,24 @@ footer { margin:34px auto; padding:19px 0; border-top:1px solid var(--line) }
   nav { gap:15px } #exports { grid-template-columns:1fr 1fr }
   .pair { display:flex; flex-direction:column-reverse }
 }
+@media screen and (max-width:650px) {
+  /* Keep both settings visible together on a narrow phone. */
+  #lateCases thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  #lateCases tbody, #lateCases table { display:block }
+  #lateCases tr {
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px 10px;
+    padding:12px 0; border-top:1px solid var(--line); align-items:baseline
+  }
+  #lateCases td { font-size:13px; padding:0; white-space:normal; overflow-wrap:anywhere; border:0 }
+  #lateCases td:nth-child(1) { grid-area:1 / 4; text-align:right; color:var(--muted) }
+  #lateCases td:nth-child(2) { grid-area:2 / 1 / auto / -1; color:var(--muted) }
+  #lateCases td:nth-child(3) { grid-area:1 / 1; font-weight:700; font-size:16px }
+  #lateCases td:nth-child(4) { grid-area:1 / 2 / auto / 4 }
+  #lateCases td:nth-child(n+5) { grid-column:span 2; font-variant-numeric:tabular-nums }
+  #lateCases td:nth-child(n+5)::before { display:block; color:var(--muted); font-size:12px; margin-top:3px }
+  #lateCases td:nth-child(5)::before { content:"关闭 · 复核 ms" }
+  #lateCases td:nth-child(6)::before { content:"开启 · 复核 ms" }
+}
 @media (max-width:570px) {
   body { width:93%; font-size:14px } header { padding:15px 3px }
   nav { font-size:13px; justify-content:space-between; gap:10px; width:100% }
@@ -194,11 +212,12 @@ footer { margin:34px auto; padding:19px 0; border-top:1px solid var(--line) }
     <h2>哪些叫号补回了，哪些又漏掉了？</h2>
     <div class="box">
       <div class="flex" style="margin-bottom:17px">
-        <b>看四个例子</b>
+        <b>主测 324 对</b>
         <button data-example="v1_13_window_pstation">42 号窗口</button>
         <button data-example="v2_04_positive_quiet">漏掉 D74</button>
         <button data-example="v2_09_positive_pstation">A406 提醒降级</button>
         <button data-example="v2_14_positive_pcafe">96 号的版本差异</button>
+        <a id="jumpLate" href="#devTimeouts">另查开发集超时明细 ↓</a>
       </div>
       <div class="filters">
         <label>查找号码、合成原句或编号<input type="search" id="query" placeholder="例如 A73、窗口" autocomplete="off"></label>
@@ -208,7 +227,8 @@ footer { margin:34px auto; padding:19px 0; border-top:1px solid var(--line) }
           <option value="removed">拦下的误提示</option><option value="false">开启时误提示</option>
           <option value="changed">两版判定变化</option><option value="path">两版仅路径变化</option>
           <option value="strictChanged">两版开时判定变化</option><option value="offChanged">两版关时判定变化</option>
-          <option value="timeout">本轮任一超时</option><option value="cue">仅先导唤醒</option>
+          <option value="timeout">本轮主测任一超时</option><option value="cue">本轮主测仅先导唤醒</option>
+          <option value="previousCue">上轮主测仅先导唤醒</option>
           <option value="reverse">另有反向复验</option>
         </select></label>
         <label>声音条件<select id="scene"><option value="">全部条件</option></select></label>
@@ -272,6 +292,24 @@ footer { margin:34px auto; padding:19px 0; border-top:1px solid var(--line) }
     <div class="box">
       <h3>开发集 169 对，按来源分开看</h3><div id="dev"></div>
       <p id="duplicates" class="note"></p>
+      <details id="devTimeouts">
+        <summary id="lateTitle">查开发集超时明细</summary>
+        <p class="note">任一设置的补充复核超过 6 秒就列出该文件。两边都超时只列一行，旧清单保留重复记录。表内用时只计补充复核。</p>
+        <div class="filters top">
+          <label>来源<select id="lateSource"><option value="">全部来源</option>
+            <option value="legacy">旧清单</option><option value="extra">扩展清单</option>
+          </select></label>
+          <label>超时设置<select id="latePolicy"><option value="">任一超时</option>
+            <option value="baseline">仅关闭时</option><option value="guard">仅开启时</option>
+            <option value="both">两边都超时</option>
+          </select></label>
+          <label>类型<select id="lateKind"><option value="">全部类型</option>
+            <option value="positive">真叫号</option><option value="negative">干扰</option>
+          </select></label>
+        </div>
+        <b id="lateCount" role="status"></b>
+        <div id="lateCases"></div>
+      </details>
       <details><summary>查看相同 WAV 对应的清单编号</summary>
         <div id="sameAudio"></div>
         <p class="note">比较对象是本轮加载的 WAV 文件。相同文件上的不同清单标签不能证明两种信噪条件，也不能据此反推早年实验是否在运行时混音。</p>
@@ -376,11 +414,12 @@ const rules = {
   offChanged:r=>r.baseline_previous_decision!==r.baseline_decision,
   path:r=>!rules.changed(r) && arms.some(a=>r[a+'_previous_path']!==r[a+'_path']),
   timeout:r=>arms.some(a=>r[a+'_path']==='timeout'),
-  cue:r=>arms.some(a=>cueOnly(r,a)),
+  cue:r=>arms.some(a=>cueOnly(r,a+'_')),
+  previousCue:r=>arms.some(a=>cueOnly(r,a+'_previous_')),
   reverse:r=>reversed.has(r.id)
 };
-function cueOnly(r,a) {
-  return r[a+'_cues']>0 && r[a+'_high']===0 && r[a+'_review']===0;
+function cueOnly(r,key) {
+  return r[key+'cues']>0 && r[key+'high']===0 && r[key+'review']===0;
 }
 function format(r) {
   return /^\d+$/.test(r.target)?'digits':(r.target.length===3?'letter2':'letter3');
@@ -396,11 +435,14 @@ function showDetail(r) {
   }
   for(const button of $('hits').children) button.setAttribute('aria-current',String(+button.dataset.i===r.i));
   const results=[];
+  let hasCueOnly=false;
   function add(row,name,previous) {
     arms.forEach((a,index)=>{
       const key = a+(previous?'_previous_':'_');
+      const cue = cueOnly(row,key);
+      if(cue) hasCueOnly=true;
       results.push([name+' · '+(index?'开':'关'),decisions[row[key+'decision']],
-                    route(row,key),row[key+'total_ms']+' ms']);
+                    cue?'仅先导唤醒':route(row,key),row[key+'total_ms']+' ms']);
     });
   }
   add(r,'上轮',true);
@@ -408,7 +450,7 @@ function showDetail(r) {
   if(reversed.has(r.id)) add(reversed.get(r.id),'反向',false);
   const note = [];
   if(rules.timeout(r)) note.push('本轮有补充复核超过预算，仍按未提示计。');
-  if(rules.cue(r)) note.push('本轮存在仅先导唤醒，按方案记作自动，不能据此确认已发出完整通知。');
+  if(hasCueOnly) note.push('仅先导唤醒按方案记作自动，不能据此确认已发出完整通知。');
   if(rules.path(r)) note.push('两版判定相同，复核路径发生变化。');
   $('detail').innerHTML = '<div class="label"><b>'+esc(r.target)+' · '+kinds[r.kind]+'</b>'+
     '<small>'+scenes[r.scene]+'</small></div><h3>“'+esc(r.line)+'”</h3><small>合成输入 · '+
@@ -526,6 +568,28 @@ const roff=diff(order.changed.baseline),ron=diff(order.changed.guard);
 $('orderNote').textContent='反向后最终判定改变的，关时有 '+roff.verdict+' 条，开时有 '+ron.verdict+
   ' 条。每组由 81 条缩至 9 条，且运行时间不同。重复播放只用来检查稳定性。';
 $('dev').innerHTML=summarize([['旧清单 113 条',s.legacy],['旧清单按音频去重 94 条',s.legacyUnique],['扩展 56 条',s.extra]]);
+const lateDev=rows.development.filter(rules.timeout);
+$('lateTitle').textContent='查开发集超时明细 · '+lateDev.length+' 对';
+$('jumpLate').onclick=()=>{ $('devTimeouts').open=true; };
+function showLateDev() {
+  const source=$('lateSource').value, policy=$('latePolicy').value, kind=$('lateKind').value;
+  const selected=lateDev.filter(r=>{
+    const sides=arms.filter(a=>r[a+'_path']==='timeout');
+    const side=sides.length===2?'both':sides[0];
+    return (!source || source===r.suite) && (!policy || policy===side)
+      && (!kind || r.positive===(kind==='positive'));
+  });
+  function result(r,a) {
+    const label=r[a+'_path']==='timeout'?'<b class="rust">超时</b>':decisions[r[a+'_decision']];
+    return label+' · '+r[a+'_review_ms'];
+  }
+  $('lateCount').textContent='匹配 '+selected.length+' / '+lateDev.length+' 对超时文件';
+  $('lateCases').innerHTML=table(['来源','编号','目标号','类型','关 · 复核 ms','开 · 复核 ms'],
+    selected.map(r=>[r.suite==='legacy'?'旧清单':'扩展',esc(r.id),esc(r.target),r.positive?'真叫号':'干扰',
+      ...arms.map(a=>result(r,a))]));
+}
+for(const id of ['lateSource','latePolicy','lateKind']) $(id).onchange=showLateDev;
+showLateDev();
 const discord=s.repeats.filter(x=>x.changed.length).length;
 $('duplicates').textContent='旧清单含 '+s.repeats.length+' 条相同任务、相同 WAV 的重复记录，其中 '+discord+
   ' 条在至少一种设置下判定不同。去重保留首次出现的记录。开发集不计入主测，表中前两行不能相加。';

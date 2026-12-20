@@ -78,14 +78,16 @@ class Decoder:
             self.free(rec)
 
 
-def kotlin():
+def kotlin(classes=None):
     cache = Path(os.environ.get('GRADLE_USER_HOME', Path.home() / '.gradle')) / 'caches/modules-2/files-2.1'
-    classes = ROOT / 'app/build/tmp/kotlin-classes'
+    classes = classes or ROOT / 'app/build/tmp/kotlin-classes'
     cp = [classes / 'debug', classes / 'debugUnitTest',
           next(cache.glob('org.jetbrains.kotlin/kotlin-stdlib/1.9.24/*/kotlin-stdlib-1.9.24.jar')),
           next(cache.glob('com.belerweb/pinyin4j/2.5.1/*/pinyin4j-2.5.1.jar'))]
     java = Path(os.environ['JAVA_HOME']) / ('bin/java.exe' if os.name=='nt' else 'bin/java') if 'JAVA_HOME' in os.environ else 'java'
-    return subprocess.Popen([java, '-Dfile.encoding=UTF-8', '-cp', os.pathsep.join(map(str, cp)),
+    # Newer Windows JVMs can still select the system code page for redirected stdout.
+    return subprocess.Popen([java, '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8',
+                             '-cp', os.pathsep.join(map(str, cp)),
                              'com.echoguard.app.ReviewReplay'], stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, text=True, encoding='utf8')
 

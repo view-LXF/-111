@@ -11,7 +11,7 @@ import paired_robustness
 from android_score import ARMS
 from paired_phone import schedule, STAGES
 from phone_measurement import unsigned
-from report import DATA, check, read
+from report import DATA, RUNS, check, read
 
 OUT = DATA.parent / 'android-repeat'
 PREVIOUS = DATA.parent / 'android-pairs/holdout.json'
@@ -139,12 +139,32 @@ def check_windows(table, blocks):
         check(run['init_ms'] + busy <= block['wall_duration_ms'], 'Timing exceeds process window')
 
 
-def analyze(main, dev, reverse, resources):
-    old = read(PREVIOUS)
+def check_source_lengths(rows):
+    """Use exact WAV sample counts to disambiguate partial frames lost by rounding to ms."""
+    samples = {}
+    for path in dict.fromkeys(path for _, path, _ in RUNS.values()):
+        for source in read(path)['rows']:
+            n = source['samples']
+            check(unsigned(n) and n > 0 and samples.setdefault(source['sha256'], n) == n,
+                  'Inconsistent WAV sample count')
+    for row in rows:
+        n = samples.get(row['wavSha256'])
+        # 16 kHz input, 2 s leading and 2.2 s trailing silence, 800 samples per frame.
+        check(n is not None and row['input_ms'] == n // 16
+              and all(row[a]['frames'] == (n + 67_200 + 799) // 800 for a in ARMS),
+              'WAV duration or frame count mismatch: ' + row['id'])
+
+
+def analyze(main, dev, reverse, resources, *, old=None, manifest=None):
+    if old is None:
+        old = read(PREVIOUS)
+    if manifest is None:
+        manifest = read(DATA/'holdout.json')
     for table, stage in ((main, 'holdout'), (old, 'holdout'), (dev, 'development'), (reverse, 'reverse')):
         android_score.audit(table)
         check(table['complete'] and table['stage'] == stage and table['device']['device'] == 'phone',
               'Expected complete phone runs')
+    check_source_lengths(main['rows'] + old['rows'] + dev['rows'] + reverse['rows'])
     check(main['device'] == dev['device'] == reverse['device']
           and main['device']['apkSha256'] in (OUT/'PROTOCOL.md').read_text('utf8'),
           'Different APK or device between studies')
@@ -162,15 +182,14 @@ def analyze(main, dev, reverse, resources):
     order = dict(original=profile(corresponding), reversed=profile(probe),
                  changed=compare_versions(corresponding, probe))
     runs = main['runs'] + dev['runs'] + reverse['runs']
-    usage = resource_summary(resources, runs)
-    start_dev = len(main['runs'])
-    start_probe = start_dev + len(dev['runs'])
-    check_windows(main, resources[:start_dev])
-    check_windows(dev, resources[start_dev:start_probe])
-    check_windows(reverse, resources[start_probe:])
-    totals = dict(all=usage, primary=resource_summary(resources[:start_dev], main['runs']),
-                  development=resource_summary(resources[start_dev:start_probe], dev['runs']),
-                  reverse=resource_summary(resources[start_probe:], reverse['runs']))
+    totals = dict(all=resource_summary(resources, runs))
+    offset = 0
+    for name, table in (('primary', main), ('development', dev), ('reverse', reverse)):
+        end = offset + len(table['runs'])
+        blocks = resources[offset:end]
+        check_windows(table, blocks)
+        totals[name] = resource_summary(blocks, table['runs'])
+        offset = end
     return dict(revision=REVISION, previousRevision='9d5f64d', apkSha256=main['device']['apkSha256'],
                 primary=profile(rows), previous=profile(old['rows']),
                 changed=compare_versions(old['rows'], rows),
@@ -181,13 +200,18 @@ def analyze(main, dev, reverse, resources):
                               [('primary', rows), ('legacy', legacy), ('legacyUnique', unique),
                                ('extra', extra), ('reverse', probe)]},
                 orderCheck=order, resources=totals,
-                sensitivity=paired_robustness.analyze(main, read(DATA/'holdout.json')))
+                sensitivity=paired_robustness.analyze(main, manifest))
 
 
 def verify(folder=OUT):
-    expected = analyze(*(read(folder / (name + '.json')) for name in (*STAGES, 'resources')))
-    check(expected == read(folder/'summary.json'), 'Phone repeat summary mismatch')
+    # Export the very same objects we validated, even if a file is replaced during rendering.
+    tables = {key: read(folder/(key+'.json')) for key in (*STAGES, 'resources', 'summary')}
+    old = read(PREVIOUS)
+    manifest = read(DATA/'holdout.json')
+    expected = analyze(*(tables[k] for k in (*STAGES, 'resources')), old=old, manifest=manifest)
+    check(expected == tables['summary'], 'Phone repeat summary mismatch')
     print('PASS  phone repeat, 324 primary and 113 + 56 development pairs, 54 reversed pairs, 474 distinct WAVs')
+    return tables, old, manifest
 
 
 def main():

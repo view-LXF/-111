@@ -12,6 +12,8 @@ import sys
 import tempfile
 import time
 import wave
+from collections.abc import Iterator
+from contextlib import suppress
 from pathlib import Path
 
 try:
@@ -31,6 +33,7 @@ DEFAULT_NEARFIELD_CLIPS = [
     "control_38",
     "control_a380",
 ]
+PLAYBACK_MODES = ("nearfield", "locked_service")
 
 
 def iso_now() -> str:
@@ -108,6 +111,39 @@ def query_wakefulness(adb: str, transport: str | None) -> str:
     return adb_check(adb, transport, "shell", "dumpsys power | grep mWakefulness=").strip()
 
 
+def playback_steps(inst_args: dict[str, str]) -> Iterator[tuple[str, int | None]]:
+    """The two microphone probes emit one result before requesting the next clip."""
+    yield "ready", None
+    request, result = "play", "result"
+    if inst_args["mode"] == "locked_service":
+        yield "ready_for_lock", None
+        request, result = "lock_play", "lock_trial_result"
+    for trial in range(int(inst_args["count"])):
+        yield request, trial
+        yield result, trial
+
+
+def check_playback_step(steps: Iterator[tuple[str, int | None]], row: dict) -> None:
+    event = row.get("event")
+    if event not in ("ready", "ready_for_lock", "play", "result", "lock_play", "lock_trial_result"):
+        return  # Health ticks and host log entries may occur between trials.
+    expected, trial = next(steps, (None, None))
+    index = row.get("trial" if event in ("lock_play", "lock_trial_result") else "i")
+    if event != expected or (trial is not None and (type(index) is not int or index != trial)):
+        raise RuntimeError("Unexpected playback sequence. Do not replay without checking the log.")
+
+
+def check_lock_schedule(inst_args: dict[str, str]) -> None:
+    # The phone skips malformed integers and waits for every scheduled trial, even past durationSec.
+    times = inst_args.get("schedule", "").split(",")
+    if len(times) != int(inst_args["count"]) or any(not t.isascii() or not t.isdecimal() for t in times):
+        raise ValueError("Expected one integer schedule time per clip")
+    seconds = list(map(int, times))
+    duration = int(inst_args.get("durationSec", "180"))
+    if not seconds[-1] < duration <= 2**31 - 1 or any(a >= b for a, b in zip(seconds, seconds[1:])):
+        raise ValueError("Expected an increasing schedule within the lock duration")
+
+
 def validate_result(inst_args: dict[str, str], events: list[dict], status: str, code: int) -> None:
     """The adb client can exit 0 even if the Android instrumentation itself failed."""
     if code or status != "INSTRUMENTATION_CODE: -1":
@@ -122,11 +158,13 @@ def validate_result(inst_args: dict[str, str], events: list[dict], status: str, 
         res = [e for e in events if e.get("event") == "quiet_wait_result"]
         if len(res)!=1 or [v["reason"] for v in res[0]["runs"]]!=["pause","remove","disable","expire","notification"]:
             raise RuntimeError("Missing quiet-wait checks")
+    if inst_args["mode"] in PLAYBACK_MODES:
+        steps = playback_steps(inst_args)
+        for row in events:
+            check_playback_step(steps, row)
+        if next(steps, None) is not None:
+            raise RuntimeError("Incomplete playback sequence")
     if inst_args["mode"] == "nearfield":
-        n = int(inst_args["count"])
-        for name in ("play", "result"):
-            if [r.get("i") for r in events if r["event"] == name] != list(range(n)):
-                raise RuntimeError("Incomplete nearfield "+name)
         for row in events:
             if row["event"] == "result" and (row.get("decision") not in {"AUTO","REVIEW","MISS"} or
                     row.get("strictQueue") != (inst_args["strictQueue"]=="true") or row.get("primary") is not None):
@@ -163,10 +201,11 @@ def run_instrument(
     lock_screen: bool = False,
 ) -> None:
     require_capture_consent(package, inst_args)
-    playback = {'nearfield': 'play', 'locked_service': 'lock_play'}.get(inst_args['mode'])
-    if playback and (not clips or len(clips) != int(inst_args['count']) or not 0 < scale <= 1):
+    steps = playback_steps(inst_args) if inst_args["mode"] in PLAYBACK_MODES else None
+    if steps is not None and (not clips or len(clips) != int(inst_args['count']) or not 0 < scale <= 1):
         raise ValueError('Expected one playback clip per trial and a volume scale in (0, 1]')
-    played = 0
+    if inst_args["mode"] == "locked_service":
+        check_lock_schedule(inst_args)
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
         prior = output.with_name(output.name + "." + str(time.time_ns()) + ".bak")
@@ -187,17 +226,8 @@ def run_instrument(
         cmd += ["-e", k, str(v)]
     cmd.append(f"{package}/com.echoguard.app.testing.PhoneExperimentInstrumentation")
 
-    proc = subprocess.Popen(
-        cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        encoding="utf-8",
-        errors="replace",
-        bufsize=1,
-    )
-
-    assert proc.stdout is not None
-    for line in proc.stdout:
+    def handle_line(line: str) -> None:
+        nonlocal status
         if "INSTRUMENTATION_STATUS: data=" in line:
             data = json.loads(line.split("data=", 1)[1])
             if data.get("event") == "health_tick" and lock_screen:
@@ -207,6 +237,9 @@ def run_instrument(
             record(data)
 
             ev = data.get("event")
+            if steps is not None:
+                # Checking only at the end would allow an unplanned replay.
+                check_playback_step(steps, data)
             if ev == "ready":
                 st = adb_check(
                     adb,
@@ -226,12 +259,10 @@ def run_instrument(
                 adb_check(adb, transport, "shell", "input", "keyevent", "223")
                 time.sleep(1.0)
                 record({"event": "screen_locked", "wakefulness": query_wakefulness(adb, transport)})
-            elif ev in ("play", "lock_play") and clips is not None:
-                # Validation after the run is too late to prevent an unplanned replay.
-                idx = data.get("i" if ev == "play" else "trial")
-                if ev != playback or type(idx) is not int or idx != played or idx >= len(clips):
+            elif ev in ("play", "lock_play"):
+                if steps is None or clips is None or status:
                     raise RuntimeError("Unexpected playback request. Do not replay without checking the log.")
-                played += 1
+                idx = data["i" if ev == "play" else "trial"]
                 wav_path = clips[idx]
                 time.sleep(0.84)
                 sha = hashlib.sha256(wav_path.read_bytes()).hexdigest().upper()
@@ -243,9 +274,33 @@ def run_instrument(
                 status = line.strip()
             record({"event": "instrument", "text": line.strip()})
 
-    code = proc.wait()
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+        errors="replace",
+        bufsize=1,
+    )
+    assert proc.stdout is not None
+    code = None
+    try:
+        for line in proc.stdout:
+            handle_line(line)
+        code = proc.wait()
+        validate_result(inst_args, events, status, code)
+    except BaseException as exc:
+        # Also reap the host client on Ctrl+C. Android may still be recording.
+        if code is None:
+            proc.kill()
+            proc.wait()
+        with suppress(OSError, ValueError):  # Logging itself may have failed.
+            record({"event": "aborted", "error": type(exc).__name__, "device_state": "unconfirmed"})
+        raise
+    finally:
+        proc.stdout.close()
+
     record({"event": "end", "battery": query_battery(adb, transport)})
-    validate_result(inst_args, events, status, code)
 
 
 def main() -> None:

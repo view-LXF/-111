@@ -1,4 +1,5 @@
 """Synthetic validation fixtures only. No device observations."""
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -187,34 +188,110 @@ class PairValidation(unittest.TestCase):
             seen.add((sample['voice'], 'digits' if name.isdigit() else len(name)))
         self.assertEqual(len(seen), 6)
 
-    def test_repeated_play_signals_cannot_trigger_extra_audio(self):
+    def simulate_playback(self, messages, proc, speaker, *, locked=False):
         phone = runner.phone
-        plan = air.config(False)
+        plan = (dict(mode='locked_service', micConsent='true', schedule='10,31', durationSec='60')
+                if locked else air.config(False))
         plan['count'] = '2'
         clips = [air.SAMPLES/(key+'.wav') for key in air.CLIPS[:2]]
-        def simulate(messages, mock_audio):
-            proc = Mock()
-            proc.stdout = ['INSTRUMENTATION_STATUS: data='+json.dumps(item)+'\n' for item in messages]
-            proc.stdout.append('INSTRUMENTATION_CODE: -1\n')
-            proc.wait.return_value = 0
-            with patch.object(phone.subprocess, 'Popen', return_value=proc), \
-                    patch.object(phone, 'adb_check', return_value=''), patch.object(phone.time, 'sleep'), \
-                    patch.object(phone, 'play_wav', mock_audio), patch('builtins.print'):
-                phone.run_instrument('never-called', None, runner.PACKAGE,
-                                     self.folder/'fixture.jsonl', plan, clips)
+        lines = ['INSTRUMENTATION_STATUS: data='+json.dumps(item)+'\n' for item in messages]
+        proc.stdout = StringIO(''.join(lines)+'INSTRUMENTATION_CODE: -1\n')
+        proc.wait.return_value = 0
+        with patch.object(phone.subprocess, 'Popen', return_value=proc), \
+                patch.object(phone, 'adb_check', return_value=''), patch.object(phone.time, 'sleep'), \
+                patch.object(phone, 'play_wav', speaker), patch('builtins.print'):
+            phone.run_instrument('never-called', None, runner.PACKAGE,
+                                 self.folder/'fixture.jsonl', plan, clips, lock_screen=locked)
+        return clips
+
+    def test_repeated_play_signals_cannot_trigger_extra_audio(self):
         ready = dict(event='ready')
         play = dict(event='play', i=0)
         result = dict(event='result', i=0, strictQueue=False, decision='MISS')
         for invalid in (play, dict(play, i=True), dict(play, i=-1), dict(play, i='1'),
                         dict(event='lock_play', trial=1), dict(play, i=2)):
             with self.subTest(invalid=invalid):
+                proc = Mock()
                 speaker = Mock(return_value=(123, ''))
                 with self.assertRaisesRegex(RuntimeError, 'playback'):
-                    simulate([ready, play, result, invalid], speaker)
+                    self.simulate_playback([ready, play, result, invalid], proc, speaker)
                 self.assertEqual(speaker.call_count, 1)
+                proc.kill.assert_called_once_with()
+                proc.wait.assert_called_once_with()
+                self.assertTrue(proc.stdout.closed)
+        proc = Mock()
         speaker = Mock(return_value=(123, ''))
-        simulate([ready, play, result, dict(play, i=1), dict(result, i=1)], speaker)
+        clips = self.simulate_playback([ready, play, result, dict(play, i=1), dict(result, i=1)], proc, speaker)
         self.assertEqual([args.args[0] for args in speaker.call_args_list], clips)
+        proc.kill.assert_not_called()
+        proc.wait.assert_called_once_with()
+        self.assertTrue(proc.stdout.closed)
+
+    def test_playback_requires_ready_then_alternating_requests_and_results(self):
+        ready = dict(event='ready')
+        lock = dict(event='ready_for_lock', duration_s=60)
+        for locked in (False, True):
+            prefix = [ready, lock] if locked else [ready]
+            if locked:
+                plays = [dict(event='lock_play', trial=i) for i in range(2)]
+                results = [dict(event='lock_trial_result', trial=i) for i in range(2)]
+            else:
+                plays = [dict(event='play', i=i) for i in range(2)]
+                results = [dict(event='result', i=i, strictQueue=False, decision='MISS') for i in range(2)]
+            invalid = [
+                (prefix[:-1] + [plays[0]], 0),
+                (prefix + [ready, plays[0]], 0),
+                (prefix + [results[0], plays[0]], 0),
+                (prefix + plays, 1),
+                (prefix + [plays[0], results[1], plays[1]], 1),
+                (prefix + [plays[0], results[0], results[0], plays[1]], 1),
+                (prefix + [plays[0], results[0], plays[1]], 2),
+            ]
+            for messages, count in invalid:
+                with self.subTest(locked=locked, messages=messages):
+                    proc, speaker = Mock(), Mock(return_value=(123, ''))
+                    with self.assertRaises(RuntimeError):
+                        self.simulate_playback(messages, proc, speaker, locked=locked)
+                    self.assertEqual(speaker.call_count, count)
+                    proc.wait.assert_called_once_with()
+                    self.assertTrue(proc.stdout.closed)
+            if locked:
+                # The phone may emit unrelated health ticks between lock trials.
+                messages = [ready, lock, dict(event='health_tick'), plays[0], results[0],
+                            dict(event='health_tick'), plays[1], results[1]]
+                speaker = Mock(return_value=(123, ''))
+                self.simulate_playback(messages, Mock(), speaker, locked=True)
+                self.assertEqual(speaker.call_count, 2)
+
+    def test_locked_schedule_rejected_before_adb_and_log_creation(self):
+        phone = runner.phone
+        output = self.folder/'never-created.jsonl'
+        clips = [air.SAMPLES/(key+'.wav') for key in air.CLIPS[:2]]
+        for schedule in ('', '10', '10,20,30', '10,', '10,bad', '10,10', '20,10', '-1,10', '10,99'):
+            with self.subTest(schedule=schedule), patch.object(phone, 'adb_check', return_value='') as adb, \
+                    patch.object(phone.subprocess, 'Popen') as launch:
+                plan = dict(mode='locked_service', micConsent='true', count='2', durationSec='60', schedule=schedule)
+                with self.assertRaisesRegex(ValueError, 'schedule'):
+                    phone.run_instrument('never-called', None, runner.PACKAGE, output, plan, clips, lock_screen=True)
+                adb.assert_not_called()
+                launch.assert_not_called()
+                self.assertFalse(output.exists())
+
+    def test_playback_interruption_reaps_adb_and_preserves_error(self):
+        messages = [dict(event='ready'), dict(event='play', i=0), dict(event='play', i=1)]
+        for error in (OSError('speaker unavailable'), KeyboardInterrupt()):
+            with self.subTest(error=type(error).__name__):
+                proc, speaker = Mock(), Mock(side_effect=error)
+                with self.assertRaises(type(error)) as caught:
+                    self.simulate_playback(messages, proc, speaker)
+                self.assertIs(caught.exception, error)
+                self.assertEqual(speaker.call_count, 1)
+                proc.kill.assert_called_once_with()
+                proc.wait.assert_called_once_with()
+                self.assertTrue(proc.stdout.closed)
+                events = [json.loads(line)['event'] for line in (self.folder/'fixture.jsonl').read_text('utf8').splitlines()]
+                self.assertEqual(events[-1], 'aborted')
+                self.assertNotIn('end', events)
 
     def test_live_commands_fail_before_writing_or_touching_adb(self):
         for mode in ('nearfield', 'quiet_wait', 'locked_service'):

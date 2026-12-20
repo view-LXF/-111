@@ -55,6 +55,23 @@ class PhoneReplication(unittest.TestCase):
         with self.assertRaises(ValueError):
             repeat.deduplicate([a, dict(b, target='X32')])
 
+    def test_file_duration_and_frames_must_match_recorded_wav_samples(self):
+        tables = [repeat.read(repeat.OUT / (key + '.json')) for key in (*repeat.STAGES, 'resources')]
+        dev = {r['id']: r for r in tables[1]['rows']}
+        # This duplicate would still satisfy the 4200 ms padding and rounded frame bounds.
+        duplicate = dev['hn_k_d05']
+        duplicate['input_ms'] += 1
+        duplicate['audio_ms'] += 1
+        with self.assertRaisesRegex(ValueError, 'hn_k_d05'):
+            repeat.analyze(*tables)
+        duplicate['input_ms'] -= 1
+        duplicate['audio_ms'] -= 1
+        # Exactly 8000 ms including padding. There is no sub-millisecond tail.
+        for arm in repeat.ARMS:
+            dev['diag_b26'][arm]['frames'] += 1
+        with self.assertRaisesRegex(ValueError, 'diag_b26'):
+            repeat.analyze(*tables)
+
     def test_reverse_is_first_of_every_format_for_both_voices(self):
         groups = {}
         for i, case in enumerate(paired_phone.manifest('holdout')):

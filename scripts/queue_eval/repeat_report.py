@@ -6,7 +6,7 @@ import json
 import nearfield
 from paired_phone import STAGES
 import phone_repeat as repeat
-from report import DATA, read, check, dump_csv
+from report import read, check, dump_csv
 from android_score import ARMS, KEEP
 
 HERE = Path(__file__).resolve().parent
@@ -24,7 +24,7 @@ def pairs(table, previous=None):
             if previous:
                 prior = old[r['wavSha256']]
                 check(prior['id'] == r['id'] and prior['target'] == r['target'], 'Comparison mismatch')
-                for k in ('decision', 'stream', 'path', 'total_ms'):
+                for k in ('decision', 'stream', 'path', 'total_ms', 'cues', 'high', 'review'):
                     item[arm + '_previous_' + k] = prior[arm][k]
         yield item
 
@@ -38,9 +38,7 @@ def resource_rows(studies, blocks):
 
 
 def gather(folder):
-    repeat.verify(folder)
-    tables = {k: read(folder/(k+'.json')) for k in STAGES}
-    previous = read(repeat.PREVIOUS)
+    tables, previous, manifest = repeat.verify(folder)
     main = tables['holdout']
     prior_air = read(repeat.PREVIOUS.with_name('air.json'))
     nearfield.audit(prior_air)
@@ -49,14 +47,14 @@ def gather(folder):
         'holdout': list(pairs(main, previous)),
         'reverse': list(pairs(tables['reverse'], main)),
         'development': list(pairs(tables['development'])),
-        'resources': list(resource_rows(tables, read(folder/'resources.json'))),
+        'resources': list(resource_rows(tables, tables['resources'])),
     }
     check([len(items[k]) for k in FILES] == [324,169,54,24], 'Unexpected number of export rows')
-    for r, c in zip(items['holdout'], read(DATA/'holdout.json')['cases'], strict=True):
+    for r, c in zip(items['holdout'], manifest['cases'], strict=True):
         check(r['id'] == c['id'], 'Reference sentence order changed')
         r['line'] = c['line']
         r['voice'] = c['voice']
-    return dict(rows=items, summary=read(folder/'summary.json'), metrics=main['performance'],
+    return dict(rows=items, summary=tables['summary'], metrics=main['performance'],
                 device=main['device'], oldAir=prior_air['rows'], files=FILES)
 
 
