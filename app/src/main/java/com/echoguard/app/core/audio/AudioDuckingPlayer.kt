@@ -63,8 +63,9 @@ internal class PlaybackRequests(private val dispatcher: CoroutineDispatcher = Di
     }
 
     @Synchronized
-    fun startTrack(request: Long, interrupt: () -> Unit, start: () -> Unit): Boolean {
-        if (!isCurrent(request)) return false
+    fun startTrack(request: Long, interrupt: () -> Unit, canPlay: () -> Boolean = { true }, start: () -> Unit): Boolean {
+        // Focus, spectral enhancement and track creation can outlast a snapshot.
+        if (!isCurrent(request) || !canPlay()) return false
         interruptTrack = interrupt
         start()
         return true
@@ -122,7 +123,7 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
                 if (!granted) { onError("其他应用正在占用音频，暂时无法播放提醒"); return@play }
                 val voice = if (useSpectralEnhance) SpectralVoiceEnhancer.enhance(pcm16k, sampleRateHz) else pcm16k
                 delay(25)
-                playPcm(applySmartAgcAndFade(voice, sampleRateHz), sampleRateHz, false, request)
+                playPcm(applySmartAgcAndFade(voice, sampleRateHz), sampleRateHz, false, request, canPlay)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -147,7 +148,7 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
                     HazardDirection.RIGHT -> 0.14f to 1f
                     HazardDirection.CENTER -> 0.95f to 0.95f
                 }
-                playPcm(synthesizeDirectionalSirenPulse(gains.first, gains.second, 16000), 16000, true, request)
+                playPcm(synthesizeDirectionalSirenPulse(gains.first, gains.second, 16000), 16000, true, request, canPlay)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -173,7 +174,7 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
             try {
                 granted = audioManager.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
                 if (!granted || !requests.isCurrent(request)) return@play
-                playPcm(synthesizeWakeChime(16_000), 16_000, false, request)
+                playPcm(synthesizeWakeChime(16_000), 16_000, false, request, canPlay)
                 val waitEnd = android.os.SystemClock.elapsedRealtime() + 1400L
                 while (requests.isCurrent(request) && android.os.SystemClock.elapsedRealtime() < waitEnd) {
                     delay(40)
@@ -281,7 +282,7 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
         return stereo
     }
 
-    private suspend fun playPcm(samples: ShortArray, rate: Int, stereo: Boolean, request: Long) {
+    private suspend fun playPcm(samples: ShortArray, rate: Int, stereo: Boolean, request: Long, canPlay: () -> Boolean) {
         if (!requests.isCurrent(request)) return
         val channels = if (stereo) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO
         val minBytes = AudioTrack.getMinBufferSize(rate, channels, AudioFormat.ENCODING_PCM_16BIT)
@@ -293,7 +294,7 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
             .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(maxOf(minBytes, rate / 5 * if (stereo) 4 else 2)).build()
         try {
-            val started = requests.startTrack(request, interrupt = {
+            val started = requests.startTrack(request, canPlay = canPlay, interrupt = {
                 runCatching { track.pause() }
                 runCatching { track.flush() }
                 runCatching { track.stop() }

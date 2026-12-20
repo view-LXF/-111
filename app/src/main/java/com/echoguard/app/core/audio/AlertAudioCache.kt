@@ -23,11 +23,21 @@ internal class AlertAudioCache(private val now: () -> Long) {
         if (clips.size > 5) clips.remove(clips.keys.first())?.wipe()
     }
 
+    class Playback(val samples: ShortArray, val isCurrent: () -> Boolean)
+
+    fun copy(id: String, enhanced: Boolean): ShortArray? = forPlayback(id, enhanced)?.samples
+
     @Synchronized
-    fun copy(id: String, enhanced: Boolean): ShortArray? {
+    fun forPlayback(id: String, enhanced: Boolean): Playback? {
         prune(now())
         val clip = clips[id] ?: return null
-        return (if (enhanced && clip.enhanced.isNotEmpty()) clip.enhanced else clip.raw).copyOf()
+        val samples = if (enhanced && clip.enhanced.isNotEmpty()) clip.enhanced else clip.raw
+        return Playback(samples.copyOf()) {
+            synchronized(this) {
+                prune(now())
+                clips[id] === clip
+            }
+        }
     }
 
     @Synchronized

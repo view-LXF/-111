@@ -1,5 +1,6 @@
 package com.echoguard.app
 
+import com.echoguard.app.core.audio.AlertAudioCache
 import com.echoguard.app.core.audio.PlaybackRequests
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
@@ -11,6 +12,37 @@ import org.junit.Test
 import kotlin.coroutines.CoroutineContext
 
 class PlaybackRequestsTest {
+    @Test fun aClipThatExpiresDuringFocusAcquisitionCannotStart() = runBlocking {
+        var now = 0L
+        val cache = AlertAudioCache { now }
+        val raw = shortArrayOf(7)
+        cache.put("e", raw, shortArrayOf(8))
+        now = 14_999
+        val clip = cache.forPlayback("e", true)!!
+        val requests = PlaybackRequests(Dispatchers.Unconfined)
+        var entered = false
+        requests.play(clip.isCurrent) { request ->
+            entered = true
+            now = 15_000
+            assertFalse(requests.startTrack(request, { fail() }, clip.isCurrent) { fail("Expired playback") })
+        }
+        assertTrue(entered)
+        assertEquals(0, raw.single().toInt())
+        clip.samples.fill(0)
+    }
+
+    @Test fun replacingOrClearingAnEventRevokesItsPlaybackCopy() {
+        val cache = AlertAudioCache { 0L }
+        cache.put("e", shortArrayOf(1), shortArrayOf())
+        val first = cache.forPlayback("e", true)!!
+        cache.put("e", shortArrayOf(2), shortArrayOf())
+        val next = cache.forPlayback("e", false)!!
+        assertFalse(first.isCurrent())
+        assertTrue(next.isCurrent())
+        cache.clear()
+        assertFalse(next.isCurrent())
+    }
+
     private class QueuedIo : CoroutineDispatcher() {
         private val waiting = ArrayDeque<Runnable>()
 

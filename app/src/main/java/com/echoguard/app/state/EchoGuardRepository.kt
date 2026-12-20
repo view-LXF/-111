@@ -960,13 +960,14 @@ class EchoGuardRepository(context: Context) {
                 canPlay = canPlay,
                 play = {
                     if (dispatchLevel == MatchLevel.HIGH_CONFIDENCE && !event.silentByChoice) {
-                        val playCopy = eventAudioSnapshots.copy(event.id, enhanced = true) ?: ShortArray(0)
-                        try {
-                            if (playCopy.isNotEmpty()) {
-                                duckingPlayer.playRetroactiveVoiceClip(playCopy, useSpectralEnhance = false, canPlay = canPlay)
+                        eventAudioSnapshots.forPlayback(event.id, enhanced = true)?.let { playback ->
+                            try {
+                                duckingPlayer.playRetroactiveVoiceClip(playback.samples, useSpectralEnhance = false) {
+                                    canPlay() && playback.isCurrent()
+                                }
+                            } finally {
+                                playback.samples.fill(0)
                             }
-                        } finally {
-                            playCopy.fill(0)
                         }
                     } else {
                         duckingPlayer.vibrateGentleReminder()
@@ -1050,14 +1051,15 @@ class EchoGuardRepository(context: Context) {
         tag: String,
         clip: ShortArray,
         useSpectralEnhance: Boolean,
-        zeroAfterPlay: Boolean = false
+        zeroAfterPlay: Boolean = false,
+        stillAvailable: () -> Boolean = { true }
     ) {
         val token = playbackUiToken.incrementAndGet()
         _uiState.update { it.copy(activePlaybackTag = tag) }
         scope.launch {
             try {
                 duckingPlayer.playRetroactiveVoiceClip(clip, useSpectralEnhance = useSpectralEnhance) {
-                    playbackUiToken.get() == token
+                    playbackUiToken.get() == token && stillAvailable()
                 }
             } finally {
                 if (zeroAfterPlay) clip.fill(0)
@@ -1078,10 +1080,10 @@ class EchoGuardRepository(context: Context) {
             stopAudioPlayback()
             return
         }
-        val clip = eventAudioSnapshots.copy(eventId, useEnhanced)
-        if (clip != null && clip.isNotEmpty()) {
-            // 快照中 second 已经经过增强，因此传 useSpectralEnhance = false 避免二次处理
-            playClipWithTag(tag, clip, useSpectralEnhance = false, zeroAfterPlay = true)
+        val playback = eventAudioSnapshots.forPlayback(eventId, useEnhanced)
+        if (playback != null) {
+            playClipWithTag(tag, playback.samples, useSpectralEnhance = false, zeroAfterPlay = true,
+                stillAvailable = playback.isCurrent)
         } else {
             reportError("这条提醒的音频已过期，请重听当前缓存或重新监听")
         }
