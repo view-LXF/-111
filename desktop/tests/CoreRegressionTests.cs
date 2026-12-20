@@ -770,6 +770,57 @@ namespace EchoGuardDesktop
                 var match=QueueNumberMatcher.MatchNumber("轮到 38 号，顾客请到 38 号窗口",task);
                 Check(match!=null && match.Level==MatchLevel.HIGH_CONFIDENCE,"lost the first caller");
             });
+            Test("ordinal and missing letters cannot reach a live queue review", delegate {
+                var task=new WatchTask {Id="d38",Keyword="D38",Category=TaskCategory.QUEUE_NUMBER};
+                var tasks=new List<WatchTask>{task};
+                const string ordinal="请第三十八号顾客到前采取餐";
+                var tracker=new SpeechEventTracker(strictQueue:true);
+                tracker.Offer(QueueNumberMatcher.MatchNumber(ordinal,task),16000);
+                Check(tracker.PollInstantWake(16000).Count==0 && tracker.Advance(16800,false,true).Count==0,
+                    "ordinal reached primary queue dispatch");
+                foreach(string text in new[]{ordinal,"请三十八号顾客取餐","第 38 号","请 38 号","下一位，38号顾客请取件"}) {
+                    Check(DialectReviewPolicy.Choose(text,text,tasks,0)==null,"dialect accepted missing D: "+text);
+                    Check(NoiseReviewPolicy.Choose("没听清",text,tasks,0)==null,"denoising accepted missing D: "+text);
+                }
+            });
+            Test("supplementary readings cannot replace another customer or an ordinal", delegate {
+                var tasks=new List<WatchTask>{new WatchTask{Id="d",Keyword="D38",Category=TaskCategory.QUEUE_NUMBER}};
+                const string call="请D38号顾客取餐";
+                foreach(string text in new[]{"请第三十八号顾客到前采取餐","请 38 号","轮到38号顾客取餐",
+                    "下一位，38号顾客请取件","请B38号顾客取餐","请D380号","请到D38号取餐窗口"}) {
+                    Check(DialectReviewPolicy.Choose(text,call,tasks,0)==null,"dialect replaced "+text);
+                    Check(NoiseReviewPolicy.Choose(text,call,tasks,0)==null,"denoising replaced "+text);
+                    var result=NoiseReviewPipeline.Run(text,new short[800],tasks,0,pcm=>"",
+                        pcm=>new List<string>{call});
+                    Check(result.Match==null && result.Path=="","alternatives overrode "+text);
+                }
+            });
+            Test("clear separate calls survive queue review without enabling automatic playback", delegate {
+                var tasks=new List<WatchTask>{new WatchTask{Id="d",Keyword="D38",Category=TaskCategory.QUEUE_NUMBER}};
+                const string call="请D38号顾客取餐";
+                foreach(string primary in new[]{"听不清","请到二号窗口","请第三十八号顾客取餐。"+call,"请D38号去窗口办理"}) {
+                    var dialect=DialectReviewPolicy.Choose(primary,call,tasks,0);
+                    var noise=NoiseReviewPolicy.Choose(primary,call,tasks,0);
+                    var consensus=NoiseReviewPipeline.Run(primary,new short[800],tasks,0,pcm=>"",
+                        pcm=>new List<string>{call});
+                    foreach(var match in new[]{dialect,noise,consensus.Match})
+                        Check(match!=null && match.Level==MatchLevel.FUZZY_SUSPECT,"lost or escalated "+primary);
+                }
+                var numeric=new List<WatchTask>{new WatchTask{Id="38",Keyword="38",Category=TaskCategory.QUEUE_NUMBER}};
+                Check(DialectReviewPolicy.Choose("听不清","轮到38号顾客取餐",numeric,0)!=null,"lost explicit numeric call");
+            });
+            Test("strict queue reviews preserve leading zeros and require a closed call", delegate {
+                var tasks=new List<WatchTask>{new WatchTask{Id="a",Keyword="A038",Category=TaskCategory.QUEUE_NUMBER}};
+                foreach(string text in new[]{"请A38号顾客取餐","请到A038号","A038","请A038号取件窗口"}) {
+                    Check(DialectReviewPolicy.Choose("没听清",text,tasks,0)==null,"dialect accepted "+text);
+                    Check(NoiseReviewPolicy.Choose("没听清",text,tasks,0)==null,"denoising accepted "+text);
+                    var alternatives=new List<string>{text};
+                    var complete=new List<string>{"请A038号顾客取餐"};
+                    Check(NoiseReviewPolicy.ChooseConsensus(alternatives,complete,tasks,0)==null,"raw accepted "+text);
+                    Check(NoiseReviewPolicy.ChooseConsensus(complete,alternatives,tasks,0)==null,"clean accepted "+text);
+                }
+                Check(NoiseReviewPolicy.Choose("听不清","请A038号顾客取餐",tasks,0)!=null,"lost complete A038");
+            });
             Test("alternative consensus cannot override the primary window role", delegate {
                 var tasks=new List<WatchTask>{Target};
                 foreach (var text in new[]{"请到A38号取餐窗口","请到A38号自助取号窗口","请到A38号报到窗口","请到A38号去餐窗口"}) {
