@@ -53,6 +53,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -75,8 +76,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
-import com.echoguard.app.core.domain.AlertEvent
+import com.echoguard.app.core.domain.currentTask
 import com.echoguard.app.service.SystemAlertNotifier
 import com.echoguard.app.ui.MainViewModel
 import com.echoguard.app.ui.components.DynamicCapsuleBanner
@@ -269,7 +271,10 @@ private fun EchoGuardRootScreen(
     }
     var pendingCaptureUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var microphoneDenied by rememberSaveable { mutableStateOf(false) }
-    var pendingChange by remember { mutableStateOf<AlertEvent?>(null) }
+    var pendingChangeId by remember { mutableStateOf<String?>(null) }
+    LifecycleResumeEffect(Unit) {
+        onPauseOrDispose { pendingChangeId = null }
+    }
     var askedOptionalMonitorPerms by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(uiState.lastOcrRawText, uiState.pendingOcrCandidates) {
         if (uiState.lastOcrRawText.isNotBlank() || uiState.pendingOcrCandidates.isNotEmpty()) selectedTab = NavTab.HOME.ordinal
@@ -383,16 +388,21 @@ private fun EchoGuardRootScreen(
         }
     }
 
-    val requestChange: (String) -> Unit = { id ->
-        pendingChange = uiState.recentEvents.firstOrNull { it.id == id }
-            ?: uiState.activeCapsuleEvent?.takeIf { it.id == id }
-    }
-    pendingChange?.let { event ->
+    val requestChange: (String) -> Unit = { id -> pendingChangeId = id }
+    pendingChangeId?.let { id ->
+        // 清空缓存、处理提醒或变更原任务后，确认框不能继续保留旧转写。
+        val event = uiState.recentEvents.firstOrNull { it.id == id }
+        if (!uiState.isMonitoring || event == null || event.feedbackGiven != null ||
+            event.suggestedNextKeyword.isNullOrBlank() ||
+            event.currentTask(uiState.tasks, System.currentTimeMillis()) == null) {
+            SideEffect { if (pendingChangeId == id) pendingChangeId = null }
+            return@let
+        }
         val destination = event.suggestedNextKeyword.orEmpty()
         val replacesGate = (event.keyword.endsWith("检票口") && destination.endsWith("检票口")) ||
             (event.keyword.endsWith("登机口") && destination.endsWith("登机口"))
         AlertDialog(
-            onDismissRequest = { pendingChange = null },
+            onDismissRequest = { pendingChangeId = null },
             title = { Text("确认广播变更") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -402,9 +412,9 @@ private fun EchoGuardRootScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.applySuggestedChange(event.id); pendingChange = null }) { Text("确认变更") }
+                TextButton(onClick = { viewModel.applySuggestedChange(id); pendingChangeId = null }) { Text("确认变更") }
             },
-            dismissButton = { TextButton(onClick = { pendingChange = null }) { Text("暂不变更") } }
+            dismissButton = { TextButton(onClick = { pendingChangeId = null }) { Text("暂不变更") } }
         )
     }
 

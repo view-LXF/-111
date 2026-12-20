@@ -2,12 +2,7 @@ package com.echoguard.app.ui
 
 import android.app.Application
 import android.net.Uri
-import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import com.echoguard.app.EchoGuardApplication
 import com.echoguard.app.core.ai.SampleTicketBitmapGenerator
 import com.echoguard.app.core.domain.ExtractedTaskCandidate
@@ -85,17 +80,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun processImageUriForOcr(uri: Uri) {
         val ctx = getApplication<Application>()
-        viewModelScope.launch {
-            val bitmap = try {
-                withContext(Dispatchers.IO) { ctx.contentResolver.decodeImage(uri, 2048) }
-            } catch (error: Exception) {
-                discardCapture(uri)
-                if (error is CancellationException) throw error
-                repo.reportError("无法读取票据图片：" + error.message)
-                return@launch
-            }
-            repo.runOfflineTicketOcr(bitmap).invokeOnCompletion { discardCapture(uri) }
-        }
+        repo.runOfflineTicketOcr { ctx.contentResolver.decodeImage(uri, 2048) }
+            .invokeOnCompletion { discardCapture(uri) }
     }
 
     fun discardCapture(uri: Uri) {

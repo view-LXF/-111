@@ -11,19 +11,70 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import com.echoguard.app.core.domain.HazardDirection
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.tanh
+
+/** 在切到 IO 之前登记请求。停止、接管、启动声轨共用同一把锁，阻塞写入不占用它。 */
+internal class PlaybackRequests(private val dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+    private val playbackMutex = Mutex()
+    @Volatile private var generation = 0L
+    private var interruptTrack: (() -> Unit)? = null
+
+    suspend fun play(canPlay: () -> Boolean, action: suspend (Long) -> Unit) {
+        currentCoroutineContext().ensureActive()
+        val request = synchronized(this) {
+            if (!canPlay()) return
+            advance()
+        }
+        withContext(dispatcher) {
+            playbackMutex.withLock {
+                if (canPlay() && isCurrent(request)) action(request)
+            }
+        }
+    }
+
+    fun isCurrent(request: Long): Boolean = generation == request
+
+    @Synchronized
+    fun stop(request: Long? = null) {
+        // 已释放的旧焦点仍可能送来回调，只停止它所属的请求。
+        if (request == null || isCurrent(request)) advance()
+    }
+
+    private fun advance(): Long {
+        val next = ++generation
+        val interrupt = interruptTrack
+        interruptTrack = null
+        interrupt?.invoke()
+        return next
+    }
+
+    @Synchronized
+    fun startTrack(request: Long, interrupt: () -> Unit, start: () -> Unit): Boolean {
+        if (!isCurrent(request)) return false
+        interruptTrack = interrupt
+        start()
+        return true
+    }
+
+    @Synchronized
+    fun finishTrack(request: Long) {
+        if (isCurrent(request)) interruptTrack = null
+    }
+}
 
 /**
  * 音频闪避与声学回放控制器。
@@ -35,18 +86,11 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
 
     private val appContext = context.applicationContext
     private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-    private val playbackMutex = Mutex()
-    private val generation = AtomicLong()
-    @Volatile private var activeTrack: AudioTrack? = null
+    private val requests = PlaybackRequests()
 
     fun stopPlayback() {
-        generation.incrementAndGet()
-        runCatching { activeTrack?.pause() }
-        runCatching { activeTrack?.flush() }
-        runCatching { activeTrack?.stop() }
+        requests.stop()
     }
-    private fun beginRequest(): Long { stopPlayback(); return generation.get() }
-
 
     private val vibrator: Vibrator? by lazy {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -65,46 +109,49 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
     suspend fun playRetroactiveVoiceClip(
         pcm16k: ShortArray,
         sampleRateHz: Int = 16_000,
-        useSpectralEnhance: Boolean = true
-    ) = withContext(Dispatchers.IO) {
-        if (pcm16k.isEmpty()) return@withContext
-        val request = beginRequest()
-        playbackMutex.withLock {
-            if (request != generation.get()) return@withLock
-            val focus = buildDuckFocusRequest()
+        useSpectralEnhance: Boolean = true,
+        canPlay: () -> Boolean = { true }
+    ) {
+        if (pcm16k.isEmpty()) return
+        requests.play(canPlay) { request ->
+            val focus = buildDuckFocusRequest(request)
             var granted = false
             try {
                 granted = audioManager.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-                if (!granted) { onError("其他应用正在占用音频，暂时无法播放提醒"); return@withLock }
+                if (!requests.isCurrent(request)) return@play
+                if (!granted) { onError("其他应用正在占用音频，暂时无法播放提醒"); return@play }
                 val voice = if (useSpectralEnhance) SpectralVoiceEnhancer.enhance(pcm16k, sampleRateHz) else pcm16k
                 delay(25)
                 playPcm(applySmartAgcAndFade(voice, sampleRateHz), sampleRateHz, false, request)
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
-                if (request == generation.get()) onError("声音播放失败：" + error.message)
+                if (requests.isCurrent(request)) onError("声音播放失败：" + error.message)
             } finally {
                 if (granted) audioManager.abandonAudioFocusRequest(focus)
             }
         }
     }
 
-    suspend fun playDirectionalHazardAlert(direction: HazardDirection) = withContext(Dispatchers.IO) {
-        val request = beginRequest()
-        playbackMutex.withLock {
-            if (request != generation.get()) return@withLock
+    suspend fun playDirectionalHazardAlert(direction: HazardDirection, canPlay: () -> Boolean = { true }) {
+        requests.play(canPlay) { request ->
             vibratePattern(longArrayOf(0, 120, 70, 180))
-            val focus = buildDuckFocusRequest()
+            val focus = buildDuckFocusRequest(request)
             var granted = false
             try {
                 granted = audioManager.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-                if (!granted) { onError("声音通道忙，已使用震动提醒"); return@withLock }
+                if (!requests.isCurrent(request)) return@play
+                if (!granted) { onError("声音通道忙，已使用震动提醒"); return@play }
                 val gains = when (direction) {
                     HazardDirection.LEFT -> 1f to 0.14f
                     HazardDirection.RIGHT -> 0.14f to 1f
                     HazardDirection.CENTER -> 0.95f to 0.95f
                 }
                 playPcm(synthesizeDirectionalSirenPulse(gains.first, gains.second, 16000), 16000, true, request)
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
-                if (request == generation.get()) onError("警报播放失败：" + error.message)
+                if (requests.isCurrent(request)) onError("警报播放失败：" + error.message)
             } finally { if (granted) audioManager.abandonAudioFocusRequest(focus) }
         }
     }
@@ -118,21 +165,21 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
      * 先导提示：调用方确认目标号码结束边界后，轻震 + 压低音乐 + 播放 135ms 双频水滴唤醒音，
      * 并短暂保持闪避焦点最多 1400ms 等待随后整句原声无缝接管。
      */
-    suspend fun playInstantWakeCue() = withContext(Dispatchers.IO) {
-        val request = beginRequest()
-        playbackMutex.withLock {
-            if (request != generation.get()) return@withLock
+    suspend fun playInstantWakeCue(canPlay: () -> Boolean = { true }) {
+        requests.play(canPlay) { request ->
             vibratePattern(longArrayOf(0, 55))
-            val focus = buildDuckFocusRequest()
+            val focus = buildDuckFocusRequest(request)
             var granted = false
             try {
                 granted = audioManager.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-                if (!granted) return@withLock
+                if (!granted || !requests.isCurrent(request)) return@play
                 playPcm(synthesizeWakeChime(16_000), 16_000, false, request)
                 val waitEnd = android.os.SystemClock.elapsedRealtime() + 1400L
-                while (request == generation.get() && android.os.SystemClock.elapsedRealtime() < waitEnd) {
+                while (requests.isCurrent(request) && android.os.SystemClock.elapsedRealtime() < waitEnd) {
                     delay(40)
                 }
+            } catch (error: CancellationException) {
+                throw error
             } catch (_: Exception) {
             } finally {
                 if (granted) audioManager.abandonAudioFocusRequest(focus)
@@ -160,7 +207,7 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
         return out
     }
 
-    private fun buildDuckFocusRequest(): AudioFocusRequest {
+    private fun buildDuckFocusRequest(request: Long): AudioFocusRequest {
         val attrs = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -170,7 +217,9 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
             .setWillPauseWhenDucked(false)
             .setAcceptsDelayedFocusGain(false)
             .setOnAudioFocusChangeListener { change ->
-                if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stopPlayback()
+                if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                    requests.stop(request)
+                }
             }
             .build()
     }
@@ -233,7 +282,7 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
     }
 
     private suspend fun playPcm(samples: ShortArray, rate: Int, stereo: Boolean, request: Long) {
-        if (request != generation.get()) return
+        if (!requests.isCurrent(request)) return
         val channels = if (stereo) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO
         val minBytes = AudioTrack.getMinBufferSize(rate, channels, AudioFormat.ENCODING_PCM_16BIT)
         require(minBytes > 0) { "设备不支持此音频格式" }
@@ -243,22 +292,25 @@ class AudioDuckingPlayer(context: Context, private val onError: (String) -> Unit
             .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setChannelMask(channels)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
             .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(maxOf(minBytes, rate / 5 * if (stereo) 4 else 2)).build()
-        activeTrack = track
         try {
-            if (request != generation.get()) return
-            track.play()
+            val started = requests.startTrack(request, interrupt = {
+                runCatching { track.pause() }
+                runCatching { track.flush() }
+                runCatching { track.stop() }
+            }) { track.play() }
+            if (!started) return
             var offset = 0
-            while (offset < samples.size && request == generation.get()) {
+            while (offset < samples.size && requests.isCurrent(request)) {
                 val n = track.write(samples, offset, minOf(3200, samples.size - offset))
                 check(n > 0) { "音频设备已断开" }
                 offset += n
             }
             val expectedFrames = offset / if (stereo) 2 else 1
             val deadline = android.os.SystemClock.elapsedRealtime() + expectedFrames * 1000L / rate + 1500
-            while (request == generation.get() && track.playbackHeadPosition < expectedFrames &&
+            while (requests.isCurrent(request) && track.playbackHeadPosition < expectedFrames &&
                 android.os.SystemClock.elapsedRealtime() < deadline) delay(20)
         } finally {
-            if (activeTrack === track) activeTrack = null
+            requests.finishTrack(request)
             runCatching { track.stop() }; runCatching { track.release() }
         }
     }

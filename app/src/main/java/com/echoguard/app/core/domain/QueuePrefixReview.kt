@@ -32,6 +32,7 @@ object QueuePrefixReview {
         val match = pattern.find(compact) ?: return null
         val prefix = match.groupValues[1]
         val number = match.groupValues[2]
+        if (QueueNumberMatcher.hasPlaceSuffix(compact.substringAfter(number))) return null
         val digits = QueueNumberMatcher.parseChineseNumber(number)?.takeIf { it.length in 2..5 } ?: return null
         // "第" is a natural ordinal and is never evidence for D by itself.
         if (prefix == "第") return Call(null, digits, true)

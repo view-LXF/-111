@@ -22,6 +22,26 @@ class QueueCluesTest {
         }
     }
 
+    @Test fun destinationsAreNotCallsEvenWithALetterOrAnAction() {
+        for (text in listOf("请到A38号取餐窗口", "请到A38号取药窗口", "请到A38号取件柜", "请到爱三十八号取餐")) {
+            assertEquals(text, emptyList<String>(), QueueClues.extract(text))
+        }
+        assertEquals(listOf("38"), QueueClues.extract("轮到38号顾客取餐"))
+        assertEquals(listOf("A38"), QueueClues.extract("请A38号顾客到A38号取餐窗口"))
+        assertEquals(listOf("B28"), QueueClues.extract("请B28号顾客到A38号办理"))
+    }
+
+    @Test fun aSecondShortCallPreventsFalseAgreementOnThePreviousCall() {
+        val reading = QueueClues.read(ShortArray(8_000) { 120 }, 0L, {},
+            { "请A38号顾客。请B38号" }, { "请A38号顾客" })
+        assertEquals(listOf("A38", "B38"), reading.primary)
+        assertNull(reading.shared)
+        assertTrue(reading.hasUnresolved)
+        assertEquals(listOf("A38", "B38"), QueueClues.extract("请A38号。请B38号顾客"))
+        assertEquals(emptyList<String>(), QueueClues.extract("请A38号。窗口取餐"))
+        assertEquals(emptyList<String>(), QueueClues.extract("请到。A38号"))
+    }
+
     @Test fun surfaceAtMostThreeDistinctNumbersAndKeepDisagreementVisible() {
         val clip = ShortArray(80_000) { 320 }
         val result = QueueClues.read(clip, 1200L, {}, { "请A38号顾客，A38号顾客，B38号取餐，C98号请来，D90号取件" },

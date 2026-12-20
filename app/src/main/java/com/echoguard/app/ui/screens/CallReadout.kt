@@ -56,6 +56,7 @@ internal fun CallReadout(ready: Boolean, onRead: suspend () -> QueueClues) {
             if (job == null) {
                 TextButton(
                     onClick = {
+                        if (job != null) return@TextButton
                         job = scope.launch {
                             try {
                                 val value = onRead()

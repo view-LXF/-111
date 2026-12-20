@@ -10,18 +10,56 @@ import android.service.quicksettings.TileService
 import androidx.core.content.ContextCompat
 import com.echoguard.app.EchoGuardApplication
 import com.echoguard.app.MainActivity
+import com.echoguard.app.state.endWaitIfEmpty
+import com.echoguard.app.ui.screens.listeningTargets
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * Android 系统下拉控制中心「听界守护」原生快捷磁贴（TileService）。
  *
  * 无需打开主界面，用户在任意应用内下拉通知栏点击磁贴即可直接启停后台拾音守护；
- * 若尚未授权麦克风权限或系统限制后台启动前台服务，则折叠控制栏并直达主界面引导处理（兼容 Android 14+ PendingIntent 规范）。
+ * 若安静等候没有有效任务、尚未授权麦克风或系统限制后台启动，则折叠控制栏并打开应用引导处理。
  */
 class EchoGuardTileService : TileService() {
+    private val scope = CoroutineScope(Dispatchers.Main.immediate)
+    private var observation: Job? = null
 
     override fun onStartListening() {
         super.onStartListening()
-        syncTileVisualState()
+        val repo = (application as? EchoGuardApplication)?.repository ?: return
+        observation?.cancel()
+        // 服务启停是异步的。只在系统面板可见时跟随实际监听状态，忽略波形刷新。
+        observation = scope.launch {
+            repo.uiState
+                .map { Triple(it.isMonitoring, it.tasks, it.scenarioControl) }
+                .distinctUntilChanged()
+                .collect { (active, tasks, control) ->
+                    val count = if (active) listeningTargets(tasks, control, System.currentTimeMillis()).active.size else 0
+                    val subtitle = when {
+                        !active -> "已暂停"
+                        count > 0 -> "监听 ${count} 项"
+                        else -> "正在监听"
+                    }
+                    updateTile(active, subtitle)
+                }
+        }
+    }
+
+    override fun onStopListening() {
+        observation?.cancel()
+        observation = null
+        super.onStopListening()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
     }
 
     override fun onClick() {
@@ -31,7 +69,6 @@ class EchoGuardTileService : TileService() {
 
         if (state.isMonitoring) {
             EchoGuardAudioService.stopService(this)
-            updateTile(active = false, subtitle = "已暂停")
             return
         }
 
@@ -40,14 +77,14 @@ class EchoGuardTileService : TileService() {
             Manifest.permission.RECORD_AUDIO
         ) == PackageManager.PERMISSION_GRANTED
 
-        if (hasMicPerm) {
-            val started = runCatching {
+        when {
+            state.endWaitIfEmpty() -> repo.reportError("安静等候需要有效任务，请在「监听」页添加并启用监听词")
+            !hasMicPerm -> repo.reportError("请在「监听」页点击开启并允许使用麦克风")
+            else -> try {
                 EchoGuardAudioService.startService(this)
-            }.isSuccess
-            if (started) {
-                val count = state.tasks.count { it.isActive && !it.isExpired() }
-                updateTile(active = true, subtitle = if (count > 0) "监听 ${count} 项" else "正在监听")
                 return
+            } catch (_: RuntimeException) {
+                repo.reportError("无法从快捷磁贴开启监听，请在「监听」页重试")
             }
         }
 
@@ -73,18 +110,6 @@ class EchoGuardTileService : TileService() {
     @Suppress("DEPRECATION")
     private fun openOnLegacyAndroid(intent: Intent) {
         startActivityAndCollapse(intent)
-    }
-
-    private fun syncTileVisualState() {
-        val repo = (application as? EchoGuardApplication)?.repository
-        val active = repo?.uiState?.value?.isMonitoring == true
-        val count = repo?.uiState?.value?.tasks?.count { it.isActive && !it.isExpired() } ?: 0
-        val sub = when {
-            active && count > 0 -> "监听 ${count} 项"
-            active -> "正在监听"
-            else -> "已暂停"
-        }
-        updateTile(active, sub)
     }
 
     private fun updateTile(active: Boolean, subtitle: String) {

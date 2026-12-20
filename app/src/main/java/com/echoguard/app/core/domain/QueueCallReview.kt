@@ -25,6 +25,8 @@ object QueueCallReview {
     /** 不允许跨未知词、跨句拼号，也不把窗口号或两个号码当成一次呼叫。 */
     fun identifier(text: String): String? {
         val slot = call.find(text)?.groupValues?.get(1) ?: return null
+        // Check the original role before replacing the tail with a synthetic “号顾客”.
+        if (QueueNumberMatcher.hasPlaceSuffix(text.substringAfter("号"))) return null
         // 固定词表里的“溜”和“伊”也可读作六、一。只在已经进入数字段后消歧。
         val body = slot.mapIndexed { index, ch ->
             if (index == 0 || slot[index - 1] !in "零幺一二两三四五六七八九十百千伊溜") ch

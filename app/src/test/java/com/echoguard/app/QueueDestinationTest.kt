@@ -1,0 +1,94 @@
+package com.echoguard.app
+
+import com.echoguard.app.core.domain.*
+import org.junit.Assert.*
+import org.junit.Test
+
+class QueueDestinationTest {
+    private val task = WatchTask("ticket", "A38", TaskCategory.QUEUE_NUMBER, expiresAtMs = null)
+    private val call = "请A38号顾客取餐"
+
+    private fun decide(primary: String, secondary: String = primary, target: String = task.keyword) =
+        QueueComparison.decide(QueueObservation(primary, secondary, secondary, secondary,
+            listOf(secondary), listOf(secondary), secondary, secondary), target, strict = true).decision
+
+    @Test fun serviceCountersArePlacesEvenWhenTheirNamesBeginWithAnAction() {
+        for (text in listOf("请到A38号取餐窗口", "前往艾三十八号取药窗口", "A38号取件柜",
+            "请去A38号办理窗口", "请至A38号取餐口", "请到A38号 缴费 柜台",
+            "请到 A38 号，办理窗口", "请到 A38 号，窗口办理", "请到 A38 号办理",
+            "请到A38号领取餐品", "请到A38号抽血窗口", "请A38号取餐窗")) {
+            assertEquals(text, QueueDecision.MISS, decide(text))
+            assertEquals(text, QueueDecision.MISS, decide(text, call))
+            assertEquals(text, QueueDecision.MISS, decide("没听清号顾客", text))
+        }
+        for (text in listOf("请A38号取餐", "轮到A38号取药", "请A38号顾客到A38号取餐窗口")) {
+            assertEquals(text, QueueDecision.AUTO, decide(text))
+        }
+    }
+
+    @Test fun onlyTheCustomerIsCalledWhenBothTicketsAppear() {
+        val text = "请 B28 号顾客到 A38 号办理"
+        assertEquals(QueueDecision.MISS, decide(text))
+        assertEquals(QueueDecision.AUTO, decide(text, target = "B28"))
+        assertEquals(QueueDecision.REVIEW, decide("请到 A38 号"))
+    }
+
+    @Test fun aPartialDestinationCannotWakeBeforeWindowIsDecoded() {
+        val tracker = SpeechEventTracker(strictQueue = { true })
+        for (text in listOf("请到A38号", "请到A38号取餐", "请到A38号取餐窗", "请到A38号取餐窗口")) {
+            tracker.reconcilePrimaryText(text)
+            QueueNumberMatcher.match(text, task)?.let { tracker.offer(it, 16_000) }
+            assertTrue(text, tracker.pollInstantWake(16_000).isEmpty())
+        }
+        assertTrue(tracker.advance(20_000, false, true).isEmpty())
+    }
+
+    @Test fun aServiceActionCanStillBeACounterUntilTheUtteranceEnds() {
+        val tracker = SpeechEventTracker(strictQueue = { true })
+        for (text in listOf("请A38号取餐", "请A38号取餐窗")) {
+            tracker.offer(QueueNumberMatcher.match(text, task)!!, 16_000)
+            assertTrue(text, tracker.pollInstantWake(16_000).isEmpty())
+            assertTrue(text, tracker.advance(80_000, false).isEmpty())
+        }
+        tracker.reconcilePrimaryText("请A38号取餐窗口", true)
+        assertTrue(tracker.advance(82_000, false, true).isEmpty())
+        tracker.offer(QueueNumberMatcher.match("请A38号取餐", task)!!, 90_000)
+        assertEquals(MatchLevel.HIGH_CONFIDENCE, tracker.advance(94_000, false, true).single().match.level)
+    }
+
+    @Test fun constrainedDecodersCannotTurnACounterIntoACustomer() {
+        val place = "请爱三十八号取餐窗口"
+        assertNull(QueueCallReview.identifier(place))
+        assertNull(QueueCallReview.choose("没听清号顾客", place, place, listOf(task), 0))
+        assertEquals("A38", QueueCallReview.identifier("请爱三十八号取餐"))
+    }
+
+    @Test fun letterRecoveryDoesNotUseAPlaceAsCorroboratingEvidence() {
+        val place = "请A38号取餐窗口"
+        assertNull(QueuePrefixReview.parse(place))
+        assertNull(QueuePrefixReview.choose("没听清号顾客", place, listOf(task), 0, { place }, null))
+        val h = task.copy(keyword = "H71")
+        assertFalse(QueueGuard.corroboratesPrefix("请爱去七十一号取餐窗口", "请艾吃七十一号顾客", h))
+    }
+
+    @Test fun turnTakingIsNotADirectionToAWindow() {
+        for (text in listOf("轮到38号顾客取餐", "现在轮到三十八号顾客",
+            "轮到 38 号 顾客取餐", "轮到 38 号，顾客取餐")) {
+            assertEquals(text, QueueDecision.AUTO, decide(text, target = "38"))
+        }
+        for (text in listOf("请到38号窗口", "轮到38号窗口", "请到38号餐台")) {
+            assertEquals(text, QueueDecision.MISS, decide(text, target = "38"))
+        }
+    }
+
+    @Test fun anExplicitNextCustomerCannotBeReplacedByASecondaryReading() {
+        for (text in listOf("下一位，B38号顾客取餐", "下一位，38号顾客取餐", "下一个比三十八号顾客",
+            "现在A380号顾客取餐", "下一位：A37号取药")) {
+            assertTrue(text, QueueGuard.conflict(text, task))
+            assertEquals(text, QueueDecision.MISS, decide(text, call))
+        }
+        assertFalse(QueueGuard.conflict("下一位，没听清三十八号顾客", task))
+        assertFalse(QueueGuard.conflict("现在去二号窗口", task))
+        assertEquals(QueueDecision.AUTO, decide("下一位，B38号顾客和A38号顾客取餐"))
+    }
+}

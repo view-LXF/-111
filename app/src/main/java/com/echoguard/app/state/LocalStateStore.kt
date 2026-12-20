@@ -36,6 +36,7 @@ class LocalStateStore(context: Context) {
         val raw = prefs.getString(KEY_TASKS, null) ?: return null
         return runCatching {
             val arr = JSONArray(raw)
+            val retained = JSONArray()
             val list = mutableListOf<WatchTask>()
             for (i in 0 until arr.length()) {
                 val obj = arr.getJSONObject(i)
@@ -59,7 +60,13 @@ class LocalStateStore(context: Context) {
                 )
                 if (!task.isExpired(nowMs)) {
                     list.add(task)
+                    retained.put(obj)
                 }
+            }
+            // 全部解析成功后再清理，保留其余任务的原始字段，避免时钟回拨后旧号码重新出现。
+            if (retained.length() != arr.length()) {
+                // 清理失败时仍返回本次读到的有效任务。
+                runCatching { prefs.edit().putString(KEY_TASKS, retained.toString()).apply() }
             }
             list
         }.getOrNull()

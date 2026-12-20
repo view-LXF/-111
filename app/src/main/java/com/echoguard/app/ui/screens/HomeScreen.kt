@@ -23,11 +23,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -52,6 +54,7 @@ import com.echoguard.app.core.domain.QueueGuard
 import com.echoguard.app.core.domain.HotwordSemanticParser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -76,6 +79,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -720,10 +728,12 @@ fun HomeScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        Icon(Icons.Rounded.NotificationsActive, null, Modifier.size(18.dp), tint = c.accent)
+                                        val (label, accent) = ev.level.alertLabel(c)
+                                        val subject = ev.keyword.ifBlank { ev.title }
+                                        Icon(Icons.Rounded.NotificationsActive, null, Modifier.size(18.dp), tint = accent)
                                         Column(Modifier.weight(1f)) {
                                             Text(
-                                                text = ev.keyword.ifBlank { ev.title },
+                                                text = "$label · $subject",
                                                 fontSize = if (elder) 16.sp else 13.5.sp,
                                                 fontWeight = FontWeight.Black,
                                                 color = c.textPrimary
@@ -742,6 +752,10 @@ fun HomeScreen(
                                         if (ev.playbackRemainingMs(now) > 0 || playingEvent) {
                                             Surface(
                                                 onClick = { onReplayEvent(ev.id) },
+                                                modifier = Modifier.semantics {
+                                                    role = Role.Button
+                                                    contentDescription = if (playingEvent) "停止回放 $subject" else "回放 $subject"
+                                                },
                                                 shape = echoControlShape(),
                                                 color = c.brand
                                             ) {
@@ -767,9 +781,17 @@ fun HomeScreen(
     ambiguousCode?.let { code ->
         AlertDialog(
             onDismissRequest = { ambiguousCode = null },
-            title = { Text("你在等 $code 的什么提醒？") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "你在等 $code 的什么提醒？",
+                        modifier = Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                     Text("同一串字母和数字既可能是排号，也可能是车次。")
                     HotwordSemanticParser.prefixCaution(code)?.let { Text(it, color = c.textSecondary) }
                     TextButton(onClick = { addConfirmedCode(code, TaskCategory.QUEUE_NUMBER) },
@@ -965,7 +987,10 @@ private fun HeroMonitorCard(
                             shape = echoControlShape(),
                             color = c.cardBgSoft,
                             border = BorderStroke(1.dp, c.cardBorder),
-                            modifier = Modifier.heightIn(min = 48.dp)
+                            modifier = Modifier.heightIn(min = 48.dp).semantics {
+                                role = Role.Button
+                                contentDescription = if (playing) "停止重听" else "重听刚才 5 秒原声"
+                            }
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 10.dp),
@@ -983,7 +1008,10 @@ private fun HeroMonitorCard(
                         shape = echoControlShape(),
                         color = if (listening) c.rose else c.emerald,
                         border = BorderStroke(echoBorderWidth(), c.cardBorder),
-                        modifier = Modifier.heightIn(min = 48.dp).echoArcadeShadow(6.dp)
+                        modifier = Modifier.heightIn(min = 48.dp).echoArcadeShadow(6.dp).semantics {
+                            role = Role.Button
+                            contentDescription = if (listening) "停止监听" else "开启监听"
+                        }
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 14.dp),

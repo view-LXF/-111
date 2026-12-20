@@ -136,6 +136,7 @@ dependencies {
 
     // 端侧离线中文票据 OCR 识别（Bundled 离线模型，断网可用）
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    implementation("androidx.exifinterface:exifinterface:1.4.1")
 
     // 汉字转拼音库，用于口语谐音归一化与模糊匹配
     implementation("com.belerweb:pinyin4j:2.5.1")

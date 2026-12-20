@@ -25,13 +25,33 @@ class SpeechEventTracker(
         val startSample: Long,
         var instantNotified: Boolean = false
     )
-    private data class Previous(val sample: Long, val rank: Int)
+    private data class Previous(val sample: Long, val rank: Int, val task: WatchTask?)
     private val pending = LinkedHashMap<String, Pending>()
     private val completed = HashMap<String, Previous>()
     private var lastVoiceEnd = 0L
     private var utteranceStartSample = -1L
-    private val utteranceNotifiedTasks = LinkedHashSet<String>()
+    private val utteranceNotifiedTasks = LinkedHashMap<String, WatchTask>()
     private val cleanRegex = Regex("[^\\u4e00-\\u9fa5\\u3007A-Za-z0-9]")
+
+    /** An edited, paused or removed task can disappear without another match arriving. */
+    @Synchronized
+    fun reconcileTasks(active: List<WatchTask>) {
+        if (pending.isNotEmpty()) pending.values.removeAll { item -> active.none { it === item.match.task } }
+        if (utteranceNotifiedTasks.isNotEmpty()) {
+            utteranceNotifiedTasks.values.removeAll { task -> active.none { it === task } }
+        }
+    }
+
+    /** Pending audio belongs to a specific immutable task. A duration edit alone keeps cooldown. */
+    private fun discardReplacedTask(task: WatchTask) {
+        val id = task.id
+        if (pending[id]?.match?.task !== task) pending.remove(id)
+        if (utteranceNotifiedTasks[id] !== task) utteranceNotifiedTasks.remove(id)
+        val previous = completed[id]?.task ?: return
+        if (previous.category != task.category || !previous.keyword.equals(task.keyword, ignoreCase = true)) {
+            completed.remove(id)
+        }
+    }
 
     /** A later hypothesis may retract a tentative identifier/name or lower its certainty. */
     @Synchronized
@@ -73,6 +93,7 @@ class SpeechEventTracker(
 
     @Synchronized
     fun offer(match: PinyinFuzzyMatcher.MatchEvaluation, endSample: Long) {
+        discardReplacedTask(match.task)
         val accepted = if (strictQueue()) QueueDelivery.primary(match) ?: return else match
         enqueue(accepted, endSample)
     }
@@ -111,7 +132,7 @@ class SpeechEventTracker(
             val locked = isRightBoundaryLocked(item.match)
             if (locked) {
                 item.instantNotified = true
-                utteranceNotifiedTasks.add(item.match.task.id)
+                utteranceNotifiedTasks[item.match.task.id] = item.match.task
                 woken.add(item.match)
             }
         }
@@ -139,8 +160,8 @@ class SpeechEventTracker(
                 val clipEnd = minOf(endSample, lastVoiceEnd + samples(250))
                     .coerceAtLeast(item.triggerSample)
                 ready.add(Completed(item.match, item.startSample, clipEnd, timedOut && !isFinal && !quietTail))
-                utteranceNotifiedTasks.add(entry.key)
-                completed[entry.key] = Previous(endSample, rank(item.match.level))
+                utteranceNotifiedTasks[entry.key] = item.match.task
+                completed[entry.key] = Previous(endSample, rank(item.match.level), item.match.task)
                 iterator.remove()
             }
         }
@@ -158,7 +179,7 @@ class SpeechEventTracker(
 
     @Synchronized
     fun takeUtteranceNotificationTaskIds(): Set<String> {
-        val notified = utteranceNotifiedTasks.toSet()
+        val notified = utteranceNotifiedTasks.keys.toSet()
         utteranceNotifiedTasks.clear()
         return notified
     }
@@ -168,11 +189,20 @@ class SpeechEventTracker(
 
     /** Share the same per-task cooldown between streaming and supplementary reviews. */
     @Synchronized
-    fun claimSupplementary(taskId: String, endSample: Long): Boolean {
+    fun claimSupplementary(task: WatchTask, endSample: Long): Boolean {
+        discardReplacedTask(task)
+        return claimSupplementary(task.id, endSample, task)
+    }
+
+    @Synchronized
+    fun claimSupplementary(taskId: String, endSample: Long): Boolean =
+        claimSupplementary(taskId, endSample, completed[taskId]?.task)
+
+    private fun claimSupplementary(taskId: String, endSample: Long, task: WatchTask?): Boolean {
         if (pending.containsKey(taskId)) return false
         val previous = completed[taskId]
         if (previous != null && (endSample <= previous.sample || endSample - previous.sample < samples(cooldownMs))) return false
-        completed[taskId] = Previous(endSample, rank(MatchLevel.FUZZY_SUSPECT))
+        completed[taskId] = Previous(endSample, rank(MatchLevel.FUZZY_SUSPECT), task)
         return true
     }
 

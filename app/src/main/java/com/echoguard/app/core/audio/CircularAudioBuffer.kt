@@ -46,6 +46,13 @@ class CircularAudioBuffer(
         return result
     }
 
+    /** 按环境声分类所用帧的结束位置截取前 1.5 秒。手动演示没有对应帧，不附带现场录音。 */
+    @Synchronized
+    internal fun readHazardClip(endSample: Long?): ShortArray {
+        if (endSample == null || endSample <= 0L || endSample > totalWrittenSamples) return ShortArray(0)
+        return readRange(endSample - sampleRateHz * 1_500L / 1_000L, endSample)
+    }
+
     /**
      * 将一段最新采集到的 PCM 音频写入环形缓存，超期旧数据自动被覆盖。
      */

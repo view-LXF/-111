@@ -1,5 +1,6 @@
 package com.echoguard.app.ui.screens
 
+import android.os.SystemClock
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -18,8 +19,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.echoguard.app.core.ai.ProbeResult
 import com.echoguard.app.core.ai.QueueSource
+import com.echoguard.app.core.domain.QueueClues
 import com.echoguard.app.core.domain.QueueComparison
 import com.echoguard.app.core.domain.QueueVerdict
 import com.echoguard.app.state.EchoGuardRepository
@@ -28,10 +33,71 @@ import com.echoguard.app.ui.components.EchoPrimaryButton
 import com.echoguard.app.ui.components.echoControlShape
 import com.echoguard.app.ui.theme.EchoTheme
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 private val probeTarget = Regex("[A-Z]?[0-9]{2,5}")
+
+/** One card and one source. Live transcripts never enter saved state or the ViewModel. */
+internal class QueueProbeSession(private val source: QueueSource, private val nowMs: () -> Long) {
+    private val live = source == QueueSource.BUFFER
+    private var job: Job? = null
+    private var expiresAtMs = 0L
+    private var measured by mutableStateOf<ProbeResult?>(null)
+    val result: ProbeResult?
+        get() = measured?.takeIf { !live || nowMs() < expiresAtMs }
+    var busy by mutableStateOf(false)
+        private set
+    var message by mutableStateOf<String?>(null)
+        private set
+
+    fun clear() {
+        job?.cancel()
+        job = null
+        measured = null
+        message = null
+        busy = false
+    }
+
+    fun start(scope: CoroutineScope, onProbe: suspend (QueueSource) -> ProbeResult) {
+        if (busy || !scope.isActive) return
+        clear()
+        busy = true
+        if (live) expiresAtMs = nowMs() + QueueClues.LIFETIME_MS
+        // Take the repository snapshot in the tap callback before dispatching native work.
+        job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                val value = onProbe(source)
+                ensureActive()
+                busy = false
+                if (!live) {
+                    measured = value
+                    return@launch
+                }
+                val remaining = expiresAtMs - nowMs()
+                if (remaining > 0) {
+                    measured = value
+                    delay(remaining)
+                }
+                measured = null
+                message = "刚才的对照文字已清除"
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (err: Exception) {
+                ensureActive()
+                message = err.message ?: "实验未完成，请重试"
+            } finally {
+                // A cancelled decoder may return after a new request has started.
+                if (isActive) busy = false
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -42,26 +108,25 @@ internal fun QueueProbeCard(
 ) {
     val colors = EchoTheme.colors
     val focus = LocalFocusManager.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     var source by remember { mutableStateOf(QueueSource.NEIGHBOR) }
     var keyword by remember(source) { mutableStateOf(source.suggested) }
-    var busy by remember { mutableStateOf(false) }
-    // No saveable state or ViewModel persistence for recognized microphone text.
-    var result by remember(source, state.probeEpoch) { mutableStateOf<ProbeResult?>(null) }
-    var message by remember(source, state.probeEpoch) { mutableStateOf<String?>(null) }
     val live = source == QueueSource.BUFFER
+    val session = remember(source, state.probeEpoch, live && state.isMonitoring) {
+        QueueProbeSession(source, SystemClock::elapsedRealtime)
+    }
+    if (live) {
+        LifecycleResumeEffect(session) { onPauseOrDispose { session.clear() } }
+    } else {
+        DisposableEffect(session) { onDispose { session.clear() } }
+    }
+    val busy = session.busy
+    val result = session.result
     val valid = probeTarget.matches(keyword)
     val previewing = state.activePlaybackTag == "preview:" + source.asset
     val ready = state.areModelsReady && !state.isDemoRunning && !busy && (!live || state.isMonitoring)
 
-    LaunchedEffect(result) {
-        val measured = result
-        if (live && measured != null) {
-            delay((15_000L - measured.elapsedMs).coerceAtLeast(0L))
-            result = null
-            message = "刚才的对照文字已清除"
-        }
-    }
     EchoCard(contentPadding = PaddingValues(17.dp)) {
         Text("同一句话，换个号码试试", color = colors.textPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(5.dp))
@@ -82,7 +147,7 @@ internal fun QueueProbeCard(
             }
         }
         if (live) {
-            Text(if (state.isMonitoring) "说一句叫号，再点对照。仅取已有缓存，文字最长保留 15 秒。正常监听仍在运行。"
+            Text(if (state.isMonitoring) "说一句叫号，再点对照。仅取已有缓存，点击后 15 秒内或切到后台时清除文字。正常监听仍在运行。"
                 else "请先在首页开始监听。这里不会另开麦克风。",
                 color = colors.textSecondary, fontSize = 13.sp, lineHeight = 20.sp)
         } else {
@@ -117,7 +182,9 @@ internal fun QueueProbeCard(
                     TextButton(onClick = { focus.clearFocus(); keyword = code }) { Text(code) }
                 }
             }
-        } else Spacer(Modifier.height(10.dp))
+        } else {
+            Spacer(Modifier.height(10.dp))
+        }
         EchoPrimaryButton(
             text = when {
                 busy -> "正在本机识别…"
@@ -128,24 +195,14 @@ internal fun QueueProbeCard(
             },
             enabled = ready && valid, modifier = Modifier.fillMaxWidth(),
             onClick = {
+                if (live && lifecycle.currentState != Lifecycle.State.RESUMED) return@EchoPrimaryButton
                 focus.clearFocus()
                 if (previewing) onPreview(source)
-                busy = true
-                result = null
-                message = null
-                scope.launch {
-                    try {
-                        result = onProbe(source)
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (err: Exception) {
-                        message = err.message ?: "实验未完成，请重试"
-                    } finally { busy = false }
-                }
+                session.start(scope, onProbe)
             }
         )
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp), color = colors.brand)
-        message?.let { Text(it, color = colors.textSecondary, fontSize = 13.sp) }
+        session.message?.let { Text(it, color = colors.textSecondary, fontSize = 13.sp) }
         result?.let { measured ->
             val obs = measured.observation
             val letters = state.scenarioControl.useLetterReview && measured.usedDialect

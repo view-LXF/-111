@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,8 +54,15 @@ import com.echoguard.app.ui.components.EchoCard
 import com.echoguard.app.ui.components.EchoPageHeader
 import com.echoguard.app.ui.components.EchoSectionHeader
 import com.echoguard.app.ui.components.echoControlShape
+import com.echoguard.app.ui.theme.EchoPalette
 import com.echoguard.app.ui.theme.EchoTheme
 import kotlinx.coroutines.delay
+
+internal fun MatchLevel.alertLabel(colors: EchoPalette): Pair<String, Color> = when (this) {
+    MatchLevel.HIGH_CONFIDENCE -> "已听到" to colors.accent
+    MatchLevel.FUZZY_SUSPECT -> "请核对" to colors.amber
+    MatchLevel.HAZARD_SIREN -> "环境警报" to colors.rose
+}
 
 @Composable
 fun AlertsScreen(
@@ -159,11 +167,7 @@ private fun RecentAlertCard(
     finish: (() -> Unit)?
 ) {
     val c = EchoTheme.colors
-    val (label, accent) = when (event.level) {
-        MatchLevel.HIGH_CONFIDENCE -> "已听到" to c.accent
-        MatchLevel.FUZZY_SUSPECT -> "请核对" to c.amber
-        MatchLevel.HAZARD_SIREN -> "环境警报" to c.rose
-    }
+    val (label, accent) = event.level.alertLabel(c)
     val remaining = event.playbackRemainingMs(nowMs)
     val available = remaining > 0L
     var showFeedback by rememberSaveable(event.id) { mutableStateOf(false) }

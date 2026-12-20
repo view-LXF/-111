@@ -69,9 +69,14 @@ data class QueueClues internal constructor(
                 minOf(n, WINDOW_MS.toInt() * 16) else SHORT_SAMPLES
         }
 
+        // A new call after a Vosk segment boundary can be as short as “请B38号”.
+        // A boundary alone can also interrupt a destination such as “A38号。窗口”.
+        private val nextCall = Regex("""[。！？]\s*(?=请|有请|现在请|轮到|叫号|排号)""")
+
         /** Do not paste the prefix of a saved task onto a bare digit sequence. */
         internal fun extract(text: String): List<String> =
-            QueueNumberMatcher.extract(text).asSequence()
+            nextCall.splitToSequence(text)
+                .flatMap { QueueNumberMatcher.extract(it) }
                 .filter { it.digits.length in 2..5 && it.suffix.isEmpty() && it.prefix.length <= 1 &&
                     it.isRightBoundaryClosed && it.hasCallEvidence && !it.isDestinationContext &&
                     !it.hasPlaceSuffix && !it.repeatedPlaceMarker && !it.isCasualContext }

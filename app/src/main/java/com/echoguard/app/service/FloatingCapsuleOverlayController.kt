@@ -1,9 +1,9 @@
 package com.echoguard.app.service
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
@@ -13,6 +13,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -137,30 +138,35 @@ class FloatingCapsuleOverlayController(context: Context) {
         }
         topRow.addView(titleView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
 
-        val replayBtn = TextView(appContext).apply {
-            text = appContext.getString(com.echoguard.app.R.string.overlay_replay)
-            setTextColor(0xFFFFFFFF.toInt())
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
-            paint.isFakeBoldText = true
-            background = GradientDrawable().apply {
-                setColor(0xFF0E7490.toInt())
-                cornerRadius = dp(10).toFloat()
+        if (event.hasCachedAudio) {
+            val replayBtn = TextView(appContext).apply {
+                text = appContext.getString(com.echoguard.app.R.string.overlay_replay)
+                setTextColor(0xFFFFFFFF.toInt())
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                paint.isFakeBoldText = true
+                background = GradientDrawable().apply {
+                    setColor(0xFF0E7490.toInt())
+                    cornerRadius = dp(10).toFloat()
+                }
+                gravity = Gravity.CENTER
+                minimumHeight = dp(48)
+                setPadding(dp(11), dp(5), dp(11), dp(5))
+                setOnClickListener { onReplayClick() }
             }
-            setPadding(dp(11), dp(5), dp(11), dp(5))
-            setOnClickListener {
-                onReplayClick()
-            }
+            topRow.addView(replayBtn, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = dp(8) })
         }
-        topRow.addView(replayBtn, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { leftMargin = dp(8) })
 
         val closeBtn = TextView(appContext).apply {
             text = "✕"
+            contentDescription = "收起提醒"
             setTextColor(0xFF9EA8B5.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            setPadding(dp(10), dp(2), dp(4), dp(2))
+            gravity = Gravity.CENTER
+            minimumHeight = dp(48)
+            minimumWidth = dp(48)
             setOnClickListener { dismiss() }
         }
         topRow.addView(closeBtn)
@@ -182,36 +188,46 @@ class FloatingCapsuleOverlayController(context: Context) {
         return container
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     private fun attachDragListener(view: View, params: WindowManager.LayoutParams) {
+        val touchSlop = ViewConfiguration.get(appContext).scaledTouchSlop
+        val frame = Rect()
+        val origin = IntArray(2)
+        var dragging = false
         var initialX = 0
         var initialY = 0
         var touchX = 0f
         var touchY = 0f
 
-        view.setOnTouchListener { _, motion ->
-            when (motion.action) {
+        view.setOnTouchListener { target, motion ->
+            when (motion.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    dragging = false
+                    target.getWindowVisibleDisplayFrame(frame)
+                    target.getLocationOnScreen(origin)
                     initialX = params.x
                     initialY = params.y
                     touchX = motion.rawX
                     touchY = motion.rawY
                     mainHandler.removeCallbacks(autoDismissRunnable)
                     mainHandler.postDelayed(autoDismissRunnable, 10_000L)
-                    false
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = (motion.rawX - touchX).toInt()
                     val dy = (motion.rawY - touchY).toInt()
-                    if (abs(dx) > 6 || abs(dy) > 6) {
-                        params.x = initialX + dx
-                        params.y = (initialY + dy).coerceAtLeast(dp(16))
-                        runCatching { windowManager.updateViewLayout(view, params) }
+                    if (dragging || abs(dx) > touchSlop || abs(dy) > touchSlop) {
+                        dragging = true
+                        // x 以屏幕中心为基准，用按下时的实际屏幕位置限定可移动距离。
+                        val left = frame.left - origin[0]
+                        val top = frame.top - origin[1]
+                        params.x = initialX + dx.coerceIn(left, maxOf(left, frame.right - origin[0] - target.width))
+                        params.y = initialY + dy.coerceIn(top, maxOf(top, frame.bottom - origin[1] - target.height))
+                        runCatching { windowManager.updateViewLayout(target, params) }
                     }
-                    true
                 }
-                else -> false
+                MotionEvent.ACTION_UP -> if (!dragging) target.performClick()
+                MotionEvent.ACTION_CANCEL -> dragging = false
             }
+            true
         }
     }
 

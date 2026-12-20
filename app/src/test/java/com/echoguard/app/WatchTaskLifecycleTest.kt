@@ -5,6 +5,7 @@ import com.echoguard.app.core.domain.WatchTask
 import com.echoguard.app.core.domain.applyTaskEdit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -78,11 +79,35 @@ class WatchTaskLifecycleTest {
     }
 
     @Test
+    fun removedTaskEditCannotActivateAnotherTask() {
+        val now = 3_000_000L
+        val tasks = listOf(
+            WatchTask("t1", "A38", TaskCategory.QUEUE_NUMBER, createdAtMs = now, expiresAtMs = null, isActive = false)
+        )
+
+        val edited = applyTaskEdit(tasks, "removed", "a38", TaskCategory.CUSTOM, 30, now)
+
+        assertSame(tasks, edited)
+    }
+
+    @Test
+    fun taskExpiringAtEditTimeCannotMergeOrBeRenewed() {
+        val now = 3_000_000L
+        val tasks = listOf(
+            WatchTask("t1", "A38", TaskCategory.QUEUE_NUMBER, createdAtMs = now, expiresAtMs = null, isActive = false),
+            WatchTask("t2", "B24", TaskCategory.QUEUE_NUMBER, createdAtMs = now - 60_000, expiresAtMs = now)
+        )
+
+        assertSame(tasks, applyTaskEdit(tasks, "t2", "a38", TaskCategory.CUSTOM, 30, now))
+        assertSame(tasks, applyTaskEdit(tasks, "t2", "B24", TaskCategory.QUEUE_NUMBER, 30, now))
+    }
+
+    @Test
     fun editKeywordToExistingOtherTaskDeduplicatesAndActivatesTarget() {
         val now = 3_000_000L
         val tasks = listOf(
             WatchTask(id = "t1", keyword = "A38", category = TaskCategory.QUEUE_NUMBER, isActive = false, createdAtMs = now),
-            WatchTask(id = "t2", keyword = "B24", category = TaskCategory.QUEUE_NUMBER, isActive = true, createdAtMs = now)
+            WatchTask(id = "t2", keyword = "B24", category = TaskCategory.QUEUE_NUMBER, createdAtMs = now, expiresAtMs = now + 1)
         )
 
         val edited = applyTaskEdit(

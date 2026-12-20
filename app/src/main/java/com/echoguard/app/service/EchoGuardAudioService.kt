@@ -26,7 +26,7 @@ import androidx.core.content.ContextCompat
 import com.echoguard.app.EchoGuardApplication
 import com.echoguard.app.MainActivity
 import com.echoguard.app.R
-import com.echoguard.app.core.domain.HazardDirection
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +37,7 @@ import com.echoguard.app.state.EchoGuardRepository
 import com.echoguard.app.state.endWaitIfEmpty
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
@@ -54,7 +55,7 @@ class EchoGuardAudioService : Service() {
     private var processingJob: Job? = null
     @Volatile private var captureEpoch = 0L
     private var frames: Channel<EchoGuardRepository.CapturedFrame>? = null
-    @Volatile private var activeRecorder: AudioRecord? = null
+    private var currentRecorder: AtomicReference<AudioRecord?>? = null
     private var notificationObserveJob: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -84,58 +85,47 @@ class EchoGuardAudioService : Service() {
             return START_NOT_STICKY
         }
         createNotificationChannel()
-        val notification = buildNotification("15秒内存循环已就绪")
+        val notification = buildNotification(repo.uiState.value.monitoringSummary())
         try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-            )
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                )
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
         } catch (error: RuntimeException) {
-            (application as EchoGuardApplication).repository.reportError("无法开启后台监听，请从应用首页重新启动：" + error.message)
+            repo.reportError("无法开启后台监听，请从应用首页重新启动：" + error.message)
             stopSelf()
             return START_NOT_STICKY
         }
 
         startAudioCaptureLoop()
-        startNotificationSyncLoop()
         // 限时会话被系统回收后不能按默认的持续监听模式重启。
-        val mode = (application as EchoGuardApplication).repository.uiState.value.monitoringMode
+        val mode = repo.uiState.value.monitoringMode
         return if (mode == MonitoringMode.CONTINUOUS) START_STICKY else START_NOT_STICKY
     }
 
-    private fun startNotificationSyncLoop() {
-        if (notificationObserveJob?.isActive == true) return
+    private fun startNotificationSyncLoop(epoch: Long) {
         val repo = (application as EchoGuardApplication).repository
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        val epoch = captureEpoch
         notificationObserveJob = serviceScope.launch(Dispatchers.Main) {
             repo.uiState
-                .map { it.tasks to it.scenarioControl }
-                .distinctUntilChanged()
-                .map { (tasks, control) ->
-                    tasks.filter { it.isActive && !it.isExpired() && control.allows(it.category) }.map { it.keyword }
+                .distinctUntilChanged { old, new ->
+                    old.tasks == new.tasks && old.scenarioControl == new.scenarioControl &&
+                        old.monitoringMode == new.monitoringMode
                 }
+                .map { it.monitoringSummary() }
                 .distinctUntilChanged()
-                .collect { activeKeywords ->
+                .collect { summary ->
                     if (!isActive || epoch != captureEpoch) return@collect
-                    val state = repo.uiState.value
-                    if (state.endWaitIfEmpty()) {
+                    if (repo.uiState.value.endWaitIfEmpty()) {
                         stopMonitoringInternal()
                         stopSelf()
                         return@collect
-                    }
-                    val summary = if (state.monitoringMode == MonitoringMode.QUIET_WAIT) {
-                        "安静等候中，关注 " + activeKeywords.size + " 项。全部结束后自动停麦"
-                    } else if (activeKeywords.isEmpty()) {
-                        "15秒内存循环已就绪"
-                    } else {
-                        "关注：${activeKeywords.joinToString("、")} · 15秒内存循环"
                     }
                     nm.notify(NOTIFICATION_ID, buildNotification(summary))
                 }
@@ -144,12 +134,13 @@ class EchoGuardAudioService : Service() {
 
     private fun startAudioCaptureLoop() {
         if (captureJob?.isActive == true) return
+        // A failed capture can finish before its main-thread cleanup runs. Retire its observer too.
+        clearCaptureSession()
         val repo = (application as EchoGuardApplication).repository
         val epoch = ++captureEpoch
         repo.setMonitoringActive(true)
         val monitorToken = repo.captureSessionToken()
         val deadline = repo.uiState.value.monitoringMode.deadline(SystemClock.elapsedRealtime())
-        timerJob?.cancel()
         if (deadline != null) {
             timerJob = serviceScope.launch(Dispatchers.Main) {
                 // elapsedRealtime 包含息屏休眠时间，切换页面或重复启动不会重置计时。
@@ -174,38 +165,58 @@ class EchoGuardAudioService : Service() {
                 serviceScope.launch(Dispatchers.Main.immediate) {
                     if (epoch == captureEpoch) {
                         repo.reportError("声音处理失败，请重新开启监听：" + error.message)
+                        stopMonitoringInternal()
                         stopSelf()
                     }
                 }
             }
         }
+        // A previous IO job can still be returning from AudioRecord construction after cancellation.
+        val activeRecorder = AtomicReference<AudioRecord?>()
+        currentRecorder = activeRecorder
         captureJob = serviceScope.launch(Dispatchers.IO) {
+            var failure: String? = null
+            val buffer = ShortArray(800)
             try {
                 while (isActive) {
                     val requestHeadset = repo.uiState.value.isScoFallbackActive
                     val recorder = createAudioRecord(requestHeadset) ?: error("找不到可用的麦克风")
-                    activeRecorder = recorder
-                    val agc = if (!requestHeadset && AutomaticGainControl.isAvailable()) {
-                        runCatching { AutomaticGainControl.create(recorder.audioSessionId)?.apply { enabled = true } }.getOrNull()
-                    } else null
-                    val buffer = ShortArray(800)
+                    var agc: AutomaticGainControl? = null
                     try {
+                        ensureActive()
+                        activeRecorder.set(recorder)
+                        if (!requestHeadset) runCatching {
+                            if (AutomaticGainControl.isAvailable()) {
+                                agc = AutomaticGainControl.create(recorder.audioSessionId)
+                                agc?.enabled = true
+                            }
+                        }
+                        ensureActive()
                         recorder.startRecording()
+                        ensureActive()
+                        check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "麦克风未能启动" }
                         val input = recorder.routedDevice
                         val headset = input?.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
                             (Build.VERSION.SDK_INT >= 31 && input?.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
-                        repo.setInputRoute(if (headset) "耳机麦克风（近讲降噪会削弱远处声音）" else
-                            if (requestHeadset) "手机机身麦克风（耳机输入未生效）" else "手机机身麦克风（远场拾音中）")
+                        val label = if (headset) "耳机麦克风（近讲降噪会削弱远处声音）" else
+                            if (requestHeadset) "手机机身麦克风（耳机输入未生效）" else "手机机身麦克风（远场拾音中）"
+                        repo.setInputRoute(label, monitorToken)
+                        var emptyReads = 0
                         while (isActive && requestHeadset == repo.uiState.value.isScoFallbackActive) {
                             val count = recorder.read(buffer, 0, buffer.size)
-                            if (count < 0) error("麦克风读取失败，错误码 " + count)
-                            if (count > 0) repo.captureAudioFrame(buffer, count, monitorToken)?.let { frame ->
+                            ensureActive()
+                            emptyReads = checkedEmptyReads(count, emptyReads)
+                            if (emptyReads > 0) {
+                                delay(50)
+                                continue
+                            }
+                            repo.captureAudioFrame(buffer, count, monitorToken)?.let { frame ->
                                 if (queue.trySend(frame).isFailure) frame.samples.fill(0)
                             }
                         }
                     } finally {
                         buffer.fill(0)
-                        if (activeRecorder === recorder) activeRecorder = null
+                        activeRecorder.set(null)
                         runCatching { agc?.release() }
                         runCatching { recorder.stop() }
                         runCatching { recorder.release() }
@@ -214,17 +225,19 @@ class EchoGuardAudioService : Service() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                if (isActive && epoch == captureEpoch) repo.reportError("麦克风已停止：" + error.message)
+                failure = "麦克风已停止：" + error.message
             } finally {
                 queue.close()
                 serviceScope.launch(Dispatchers.Main.immediate) {
                     if (epoch == captureEpoch) {
-                        repo.setMonitoringActive(false)
+                        failure?.let(repo::reportError)
+                        stopMonitoringInternal()
                         stopSelf()
                     }
                 }
             }
         }
+        startNotificationSyncLoop(epoch)
     }
 
     private fun createAudioRecord(headset: Boolean): AudioRecord? {
@@ -245,7 +258,7 @@ class EchoGuardAudioService : Service() {
                 AudioRecord(source, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min * 4, 12800))
             }.getOrNull() ?: continue
             if (record.state == AudioRecord.STATE_INITIALIZED) {
-                preferred?.let { record.setPreferredDevice(it) }
+                preferred?.let { runCatching { record.setPreferredDevice(it) } }
                 return record
             }
             record.release()
@@ -253,12 +266,14 @@ class EchoGuardAudioService : Service() {
         return null
     }
 
-    private fun stopMonitoringInternal() {
+    private fun clearCaptureSession() {
+        if (captureJob == null) return
         captureEpoch++
         timerJob?.cancel()
         timerJob = null
         captureJob?.cancel()
-        runCatching { activeRecorder?.stop() }
+        runCatching { currentRecorder?.getAndSet(null)?.stop() }
+        currentRecorder = null
         captureJob = null
         processingJob?.cancel()
         processingJob = null
@@ -267,6 +282,10 @@ class EchoGuardAudioService : Service() {
         notificationObserveJob?.cancel()
         notificationObserveJob = null
         (application as? EchoGuardApplication)?.repository?.setMonitoringActive(false)
+    }
+
+    private fun stopMonitoringInternal() {
+        clearCaptureSession()
         stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
@@ -343,4 +362,22 @@ class EchoGuardAudioService : Service() {
             runCatching { context.stopService(intent) }
         }
     }
+}
+
+/** Both the first foreground notification and later updates describe the same active tasks. */
+internal fun EchoGuardRepository.UiState.monitoringSummary(nowMs: Long = System.currentTimeMillis()): String {
+    val active = tasks.filter { it.isActive && !it.isExpired(nowMs) && scenarioControl.allows(it.category) }
+    return when {
+        monitoringMode == MonitoringMode.QUIET_WAIT -> "安静等候中，关注 ${active.size} 项。全部结束后自动停麦"
+        active.isEmpty() -> "15秒内存循环已就绪"
+        else -> "关注：${active.joinToString("、") { it.keyword }} · 15秒内存循环"
+    }
+}
+
+/** A blocking read can briefly yield no samples. Silence still has a positive sample count. */
+internal fun checkedEmptyReads(count: Int, previous: Int): Int {
+    check(count >= 0) { "麦克风读取失败，错误码 $count" }
+    if (count > 0) return 0
+    check(previous < 20) { "麦克风持续未返回音频数据" }
+    return previous + 1
 }

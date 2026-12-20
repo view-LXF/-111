@@ -11,13 +11,49 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.net.*
 
+private const val TIMEOUT_MS = 15_000L
+
 data class WearStatus(
     val running: Boolean = false, val connected: Boolean = false,
     val title: String = "听界", val transcript: String = "连接手机后，提醒会显示在这里。",
     val provenance: String = "", val level: String = "", val eventTime: Long = 0,
     val eventId: String = "", val eventReplaySupported: Boolean = false,
-    val message: String = ""
-)
+    val message: String = "", val eventExpiresAtElapsedMs: Long = 0, val lastSeenElapsedMs: Long = 0
+) {
+    internal fun receive(fields: Map<String, String>, receivedAt: Long, elapsedMs: Long): WearStatus? {
+        if (!running) return null
+        val online = copy(connected = true, message = "主端已连接", lastSeenElapsedMs = elapsedMs)
+        if (fields["type"] == "HEARTBEAT_ACK") return online.copy(eventReplaySupported = fields["eventReplay"] == "true")
+        if (fields["type"] != "ALERT") return null
+        val level = fields["level"].orEmpty()
+        if (level !in listOf("HIGH_CONFIDENCE", "FUZZY_SUSPECT", "HAZARD_SIREN")) return null
+        val sentAt = fields["timestampMs"]?.toLongOrNull() ?: receivedAt
+        // 乱序或过期的叫号不能替换屏幕上的新提醒，更不能先振动再清除。
+        if (sentAt <= receivedAt - TIMEOUT_MS || (elapsedMs < eventExpiresAtElapsedMs && sentAt < eventTime)) return null
+        // 只在收包时比较两端时钟。主端时钟略快也不能延长本机 15 秒的显示期限。
+        val ageMs = (receivedAt - sentAt).coerceAtLeast(0L)
+        return online.copy(title = fields["title"].orEmpty().take(200), transcript = fields["transcript"].orEmpty().take(2000),
+            provenance = fields["provenance"].orEmpty(), level = level, eventTime = sentAt,
+            eventId = fields["id"].orEmpty().take(128), eventExpiresAtElapsedMs = elapsedMs + TIMEOUT_MS - ageMs)
+    }
+
+    internal fun expire(elapsedMs: Long): WearStatus {
+        val status = if (connected && elapsedMs - lastSeenElapsedMs >= TIMEOUT_MS) {
+            copy(connected = false, eventReplaySupported = false, message = "连接中断，正在重试")
+        } else this
+        if (eventExpiresAtElapsedMs == 0L || elapsedMs < eventExpiresAtElapsedMs) return status
+        return status.copy(title = "等待下一条提醒", transcript = "", provenance = "", level = "",
+            eventTime = 0, eventId = "", eventExpiresAtElapsedMs = 0)
+    }
+
+    internal fun canReplay(requestedId: String, notificationTime: Long, elapsedMs: Long): Boolean {
+        if (!running || !connected || elapsedMs - lastSeenElapsedMs >= TIMEOUT_MS) return false
+        if (notificationTime == 0L && requestedId.isBlank()) return true // 主界面“重听最近 5 秒”
+        if (elapsedMs >= eventExpiresAtElapsedMs || (notificationTime != 0L && notificationTime != eventTime)) return false
+        return requestedId.isBlank() || (eventReplaySupported && requestedId == eventId)
+    }
+}
+
 object WearRuntime {
     val mutable = MutableStateFlow(WearStatus())
     val state = mutable.asStateFlow()
@@ -29,22 +65,23 @@ class WearSyncService : Service() {
     @Volatile private var socket: DatagramSocket? = null
     private var codec: AuthenticatedSyncCodec? = null
     private var host: InetAddress? = null
-    private var lastSeen = 0L
     private var terminalError: String? = null
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == STOP) { stopSelf(); return START_NOT_STICKY }
         if (intent?.action == REPLAY) {
-            if (host == null || codec == null) {
-                val prefs = getSharedPreferences("connection_v2", MODE_PRIVATE)
-                host = privateAddress(prefs.getString("host", "").orEmpty())
-                codec = runCatching { AuthenticatedSyncCodec(prefs.getString("code", "").orEmpty()) }.getOrNull()
+            if (listener?.isActive != true) {
+                stopSelf(startId)
+                return START_NOT_STICKY
             }
             val eventId = intent.getStringExtra(EXTRA_EVENT_ID).orEmpty()
+            val notificationTime = intent.getLongExtra(EXTRA_ALERT_TIME, 0L)
             scope.launch {
-                sendCommand("CMD_REPLAY_5S", eventId)
-                if (listener?.isActive != true) stopSelf(startId)
+                val now = SystemClock.elapsedRealtime()
+                if (WearRuntime.state.value.canReplay(eventId, notificationTime, now)) {
+                    sendCommand("CMD_REPLAY_5S", eventId)
+                }
             }
             return START_NOT_STICKY
         }
@@ -84,65 +121,57 @@ class WearSyncService : Service() {
             sock.soTimeout = 500
             socket = sock
             val buffer = ByteArray(16384)
-            var heartbeatAt = 0L
+            var nextHeartbeat = 0L
             while (currentCoroutineContext().isActive) {
-                val now = System.currentTimeMillis()
-                if (now - heartbeatAt >= 4000) { heartbeatAt = now; sendCommand("CMD_HEARTBEAT") }
+                val now = SystemClock.elapsedRealtime()
+                if (now >= nextHeartbeat) { nextHeartbeat = now + 4000; sendCommand("CMD_HEARTBEAT") }
                 val state = WearRuntime.mutable.value
-                if (state.connected && now - lastSeen > 15000)
-                    WearRuntime.mutable.value = state.copy(connected = false, eventReplaySupported = false, message = "连接中断，正在重试")
-                if (state.eventTime != 0L && now - state.eventTime > 15000) {
-                    WearRuntime.mutable.value = WearRuntime.mutable.value.copy(title = "等待下一条提醒", transcript = "",
-                        provenance = "", level = "", eventTime = 0, eventId = "")
-                    (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(2)
+                val expired = state.expire(now)
+                if (expired !== state) withContext(Dispatchers.Main.immediate) {
+                    WearRuntime.mutable.value = expired
+                    if (expired.eventExpiresAtElapsedMs != state.eventExpiresAtElapsedMs) {
+                        (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(2)
+                    }
                 }
                 val packet = DatagramPacket(buffer, buffer.size)
                 try { sock.receive(packet) } catch (_: SocketTimeoutException) { continue }
                 if (packet.address != host) continue
                 val plain = codec?.decode(String(packet.data, packet.offset, packet.length, Charsets.UTF_8)) ?: continue
                 val fields = WireJson.decode(plain)
-                if (fields["type"] != "ALERT" && fields["type"] != "HEARTBEAT_ACK") continue
-                lastSeen = System.currentTimeMillis()
-                WearRuntime.mutable.value = WearRuntime.mutable.value.copy(
-                    connected = true,
-                    message = "主端已连接",
-                    eventReplaySupported = if (fields["type"] == "HEARTBEAT_ACK") fields["eventReplay"] == "true"
-                        else WearRuntime.mutable.value.eventReplaySupported
-                )
-                if (fields["type"] == "ALERT") showAlert(fields)
+                // 与 onDestroy 串行发布。服务断开后，仍在解码的旧包不能恢复提醒或触发振动。
+                withContext(Dispatchers.Main.immediate) {
+                    val updated = WearRuntime.state.value.receive(fields, System.currentTimeMillis(), SystemClock.elapsedRealtime())
+                        ?: return@withContext
+                    WearRuntime.mutable.value = updated
+                    if (fields["type"] == "ALERT") showAlert(updated)
+                }
             }
         } catch (error: Exception) {
-            if (currentCoroutineContext().isActive) {
+            if (currentCoroutineContext().isActive) withContext(Dispatchers.Main.immediate) {
                 terminalError = "连接失败：" + error.message
                 WearRuntime.mutable.value = WearRuntime.mutable.value.copy(message = terminalError.orEmpty(), connected = false)
             }
         } finally { sock.close(); socket = null; stopSelf() }
     }
 
-    private fun showAlert(fields: Map<String, String>) {
-        val title = fields["title"].orEmpty().take(200)
-        val text = fields["transcript"].orEmpty().take(2000)
-        val level = fields["level"].orEmpty()
-        if (level !in listOf("HIGH_CONFIDENCE", "FUZZY_SUSPECT", "HAZARD_SIREN")) return
-        val receivedAt = System.currentTimeMillis()
-        val sentAt = fields["timestampMs"]?.toLongOrNull()?.coerceAtMost(receivedAt) ?: receivedAt
-        val eventId = fields["id"].orEmpty().take(128)
-        WearRuntime.mutable.value = WearRuntime.mutable.value.copy(title = title, transcript = text,
-            provenance = fields["provenance"].orEmpty(), level = level, eventTime = sentAt, eventId = eventId)
-        val eventReplay = WearRuntime.mutable.value.eventReplaySupported && eventId.isNotEmpty()
+    private fun showAlert(state: WearStatus) {
+        val remainingMs = state.eventExpiresAtElapsedMs - SystemClock.elapsedRealtime()
+        if (remainingMs <= 0) return
+        val eventReplay = state.eventReplaySupported && state.eventId.isNotBlank()
         val replayIntent = Intent(this, WearSyncService::class.java).setAction(REPLAY)
-        if (eventReplay) replayIntent.putExtra(EXTRA_EVENT_ID, eventId)
+            .putExtra(EXTRA_ALERT_TIME, state.eventTime)
+        if (eventReplay) replayIntent.putExtra(EXTRA_EVENT_ID, state.eventId)
         val notification = NotificationCompat.Builder(this, "alerts").setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(title).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(openPending()).setTimeoutAfter(15000).setAutoCancel(true)
+            .setContentTitle(state.title).setContentText(state.transcript).setStyle(NotificationCompat.BigTextStyle().bigText(state.transcript))
+            .setContentIntent(openPending()).setTimeoutAfter(remainingMs).setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .addAction(0, if (eventReplay) "重听这条" else "重听最近5秒", PendingIntent.getService(this, 2, replayIntent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build()
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT)).build()
         runCatching { (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).notify(2, notification) }
         val vibrator = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator
             else @Suppress("DEPRECATION") (getSystemService(VIBRATOR_SERVICE) as Vibrator)
         runCatching { vibrator.vibrate(VibrationEffect.createWaveform(
-            if (level == "HAZARD_SIREN") longArrayOf(0,150,70,200) else longArrayOf(0,70), -1)) }
+            if (state.level == "HAZARD_SIREN") longArrayOf(0,150,70,200) else longArrayOf(0,70), -1)) }
     }
 
     private fun sendCommand(type: String, eventId: String = "") {
@@ -151,7 +180,11 @@ class WearSyncService : Service() {
         val data = (codec?.encode(WireJson.encode(fields)) ?: return).toByteArray(Charsets.UTF_8)
         runCatching {
             DatagramSocket().use { it.send(DatagramPacket(data, data.size, target, 45820)) }
-        }.onFailure { WearRuntime.mutable.value = WearRuntime.mutable.value.copy(message = "网络不可达，正在重试") }
+        }.onFailure {
+            scope.launch(Dispatchers.Main.immediate) {
+                WearRuntime.mutable.value = WearRuntime.mutable.value.copy(message = "网络不可达，正在重试")
+            }
+        }
     }
     private fun openPending() = PendingIntent.getActivity(this, 0, Intent(this, WearMainActivity::class.java),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -168,6 +201,7 @@ class WearSyncService : Service() {
         const val STOP = "com.echoguard.wear.STOP"
         const val REPLAY = "com.echoguard.wear.REPLAY"
         const val EXTRA_EVENT_ID = "eventId"
+        private const val EXTRA_ALERT_TIME = "alertTime"
         fun privateAddress(text: String): InetAddress? = runCatching {
             require(Regex("[0-9]{1,3}(\\.[0-9]{1,3}){3}").matches(text))
             val parts = text.split('.').map { it.toInt().also { value -> require(value in 0..255) } }

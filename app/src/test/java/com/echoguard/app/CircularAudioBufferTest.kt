@@ -48,6 +48,34 @@ class CircularAudioBufferTest {
         assertEquals(0, ring.readLastMillis(5_000L).size)
     }
 
+    @Test fun hazardReplayEndsAtClassifiedFrameEvenAfterWrapAndDelayedDispatch() {
+        val ring = CircularAudioBuffer()
+        ring.write(ShortArray(ring.capacitySamples - 8_000))
+        val hazard = ShortArray(24_000) { (it + 1).toShort() }
+        ring.write(hazard)
+        val end = ring.samplePosition()
+        ring.write(ShortArray(32_000) { -1 })
+        assertArrayEquals(hazard, ring.readHazardClip(end))
+
+        ring.write(ShortArray(ring.capacitySamples) { -2 })
+        assertEquals(0, ring.readHazardClip(end).size)
+    }
+
+    @Test fun hazardReplayUsesOnlyAvailableAudioAndNeverAttachesLiveAudioToDemo() {
+        val ring = CircularAudioBuffer(sampleRateHz = 1_000, capacitySeconds = 2)
+        val first = ShortArray(800) { (it + 1).toShort() }
+        ring.write(first)
+        val end = ring.samplePosition()
+        assertArrayEquals(first, ring.readHazardClip(end))
+        assertEquals(0, ring.readHazardClip(null).size)
+
+        ring.write(ShortArray(1_500) { -1 })
+        assertArrayEquals(first.copyOfRange(300, 800), ring.readHazardClip(end))
+        ring.clear()
+        ring.write(shortArrayOf(42))
+        assertEquals(0, ring.readHazardClip(end).size)
+    }
+
     @Test fun cachedWaveformEqualsFullScanAcrossWrapOverwriteAndClear() {
         val ring = CircularAudioBuffer(997, 3)
         val random = kotlin.random.Random(42)
