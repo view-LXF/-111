@@ -708,6 +708,63 @@ namespace EchoGuardDesktop
                     Check(QueueNumberMatcher.HasClosedTargetBoundary("请"+keyword+"号顾客取餐", task), "unambiguous numeric queue cue lost");
                 }
             });
+            Test("biased decoder cannot supply a missing queue prefix", delegate {
+                const string primary="请三十八号顾客取餐";
+                var found=NativeVoskEngine.PickAllMatches(primary,"请爱三十八号顾客取餐",new List<WatchTask>{Target});
+                Check(found.Count==1 && found[0].Level==MatchLevel.FUZZY_SUSPECT && found[0].MatchedSnippet==primary,
+                    "biased prefix replaced the primary transcript");
+                var tracker=new SpeechEventTracker(strictQueue:true);
+                tracker.Offer(Match("请A38号"),8000);
+                tracker.ReconcilePrimaryText(primary,true);
+                tracker.Offer(found[0],16000);
+                Check(tracker.PollInstantWake(16000).Count==0 && tracker.Advance(17000,false,true).Count==0,
+                    "missing prefix created a queue alert");
+            });
+            Test("live queue requires a complete ticket and evidence for an automatic alert", delegate {
+                foreach (var pair in new[]{new[]{"D76","请的七十六号顾客取餐"},new[]{"B93","B93号咨询处"}}) {
+                    var tracker=new SpeechEventTracker(strictQueue:true);
+                    var task=new WatchTask{Id=pair[0],Keyword=pair[0],Category=TaskCategory.QUEUE_NUMBER};
+                    tracker.Offer(QueueNumberMatcher.MatchNumber(pair[1],task),16000);
+                    Check(tracker.PollInstantWake(16000).Count==0,"unexpected automatic cue: "+pair[1]);
+                    var completed=tracker.Advance(17000,false,true);
+                    Check(completed.Count==1 && completed[0].Match.Level==MatchLevel.FUZZY_SUSPECT, pair[1]);
+                }
+                foreach (string text in new[]{"下一位，38号顾客取餐","下一位：A37号取药"}) {
+                    var tracker=new SpeechEventTracker(strictQueue:true);
+                    tracker.Offer(Match(text),16000);
+                    Check(tracker.Advance(17000,false,true).Count==0,"different customer notified: "+text);
+                }
+            });
+            Test("a corrected hypothesis may complete once without a second instant cue", delegate {
+                var tracker=new SpeechEventTracker(strictQueue:true);
+                tracker.Offer(Match("请A38号顾客"),16000);
+                Check(tracker.PollInstantWake(16000).Count==1,"first cue missing");
+                tracker.ReconcilePrimaryText("请A380号顾客",false);
+                tracker.Offer(Match("请A38号顾客取餐"),22400);
+                Check(tracker.PollInstantWake(22400).Count==0,"repeated cue");
+                Check(tracker.Advance(23500,false,true).Count==1,"lost final alert");
+            });
+            Test("a service name can continue beyond the verb and never override a customer",delegate {
+                var tracker=new SpeechEventTracker(strictQueue:true);
+                foreach(string text in new[]{"请A38号取餐服","请A38号取餐服务","请A38号取餐服务窗"}) {
+                    tracker.Offer(Match(text),16000);
+                    Check(tracker.PollInstantWake(16000).Count==0,text);
+                }
+                tracker.ReconcilePrimaryText("请A38号取餐服务窗口",true);
+                Check(tracker.Advance(18000,false,true).Count==0,"location survived correction");
+                var task=new WatchTask{Id="38",Keyword="38",Category=TaskCategory.QUEUE_NUMBER};
+                var match=QueueNumberMatcher.MatchNumber("轮到 38 号，顾客请到 38 号窗口",task);
+                Check(match!=null && match.Level==MatchLevel.HIGH_CONFIDENCE,"lost the first caller");
+            });
+            Test("alternative consensus cannot override the primary window role", delegate {
+                var tasks=new List<WatchTask>{Target};
+                foreach (var text in new[]{"请到A38号取餐窗口","请到A38号自助取号窗口","请到A38号报到窗口","请到A38号去餐窗口"}) {
+                    Check(Match(text)==null,text);
+                    var result=NoiseReviewPipeline.Run(text,new short[800],tasks,0,pcm=>"",
+                        pcm=>new List<string>{"请A38号顾客取餐"});
+                    Check(result.Match==null,"secondary review revived "+text);
+                }
+            });
             Test("counter names are places even when they start with a service action", delegate {
                 var tasks=new List<WatchTask>{Target};
                 const string call="请A38号顾客取餐";
