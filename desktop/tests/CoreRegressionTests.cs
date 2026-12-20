@@ -839,6 +839,27 @@ namespace EchoGuardDesktop
                 Check(NoiseReviewPolicy.Choose("但是好那潜台词啊","三十八好不热闹潜台词",new List<WatchTask>{Target},0)==null,
                     "the noisy A38 clip cannot supply its missing letter");
             });
+            Test("patient titles close numeric calls for manual review", delegate {
+                const string patient="请二洞八号患者取药";
+                var tasks=new List<WatchTask>{new WatchTask{Id="p",Keyword="208",Category=TaskCategory.QUEUE_NUMBER}};
+                var readings=new List<string>{patient};
+                var dialect=DialectReviewPolicy.Choose("听不清",patient,tasks,0);
+                var denoised=NoiseReviewPolicy.Choose("听不清",patient,tasks,0);
+                var consensus=NoiseReviewPolicy.ChooseConsensus(readings,readings,tasks,0);
+                foreach(var match in new[]{dialect,denoised,consensus})
+                    Check(match!=null && match.Level==MatchLevel.FUZZY_SUSPECT,"lost or promoted the patient call");
+                Check(NoiseReviewPolicy.Choose("听不清","请到二洞八号取药窗口",tasks,0)==null,"pharmacy location became patient");
+            });
+            Test("an ordinal remains a competing number before a title or unfamiliar action", delegate {
+                var tasks=new List<WatchTask>{new WatchTask{Id="d",Keyword="D38",Category=TaskCategory.QUEUE_NUMBER}};
+                foreach(var tail in new[]{"患者取药","女士请进","排队等候","请注意"}) {
+                    string primary="请第三十八号"+tail, secondary="请弟三十八号"+tail;
+                    Check(DialectReviewPolicy.Choose(primary,secondary,tasks,0)==null,"dialect replaced "+primary);
+                    Check(NoiseReviewPolicy.Choose(primary,secondary,tasks,0)==null,"denoising replaced "+primary);
+                    Check(NoiseReviewPipeline.Run(primary,new short[800],tasks,0,pcm=>"",
+                        pcm=>new List<string>{secondary}).Match==null,"alternatives replaced "+primary);
+                }
+            });
             Test("alternative consensus cannot override the primary window role", delegate {
                 var tasks=new List<WatchTask>{Target};
                 foreach (var text in new[]{"请到A38号取餐窗口","请到A38号自助取号窗口","请到A38号报到窗口","请到A38号去餐窗口"}) {
