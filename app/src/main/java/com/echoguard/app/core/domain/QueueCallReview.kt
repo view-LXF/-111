@@ -16,6 +16,10 @@ object QueueCallReview {
     private val target = Regex("[A-Z]?[0-9]{2,5}")
     private val call = Regex("^请([^号]{2,12})号(?:顾客|先生|女士|请|到|取|就诊)")
     private val anchor = Regex("号|好(?:顾客|先生|女士|请到)")
+    // “第…号” is not evidence for a letter supplied only by the fixed vocabulary,
+    // even if a syllable inside the number was transcribed as a word.
+    private const val NUM = "0-9零〇幺一二两三四五六七八九十百千万"
+    private val brokenOrdinal = Regex("(?:^|请|轮到|排号|叫号)第[$NUM]+[^${NUM}号请，。！？、,.!?A-Za-z]{1,2}[$NUM]+号")
     private val explicitNumber = Regex("(?:^|请|叫号|排号|取餐号)(?:[A-Za-z]{0,2})[0-9零〇幺一二两三四五六七八九十百千万]+(?:号|好顾客)")
 
     fun eligible(task: WatchTask, now: Long): Boolean =
@@ -26,7 +30,7 @@ object QueueCallReview {
     fun identifier(text: String): String? {
         val slot = call.find(text)?.groupValues?.get(1) ?: return null
         // Check the original role before replacing the tail with a synthetic “号顾客”.
-        if (QueueNumberMatcher.hasPlaceSuffix(text.substringAfter("号"))) return null
+        if (QueueNumberMatcher.hasPlaceSuffix(text.substring(text.indexOf('号')))) return null
         // 固定词表里的“溜”和“伊”也可读作六、一。只在已经进入数字段后消歧。
         val body = slot.mapIndexed { index, ch ->
             if (index == 0 || slot[index - 1] !in "零幺一二两三四五六七八九十百千伊溜") ch
@@ -60,6 +64,7 @@ object QueueCallReview {
         if (!canCheck(primary, tasks, now)) return null
         val code = identifier(rawText) ?: return null
         if (identifier(filteredText) != code) return null
+        if (code.first().isLetter() && brokenOrdinal.containsMatchIn(primary.filterNot(Char::isWhitespace))) return null
         val task = tasks.filter { eligible(it, now) && it.keyword.trim().uppercase() == code }.singleOrNull() ?: return null
         // 保护主识别中的完整号码。无前缀的残片（如杂词后的一段数字）不单独视为完整号码。
         val digits = code.filter(Char::isDigit)

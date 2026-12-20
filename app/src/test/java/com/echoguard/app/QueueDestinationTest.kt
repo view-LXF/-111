@@ -33,6 +33,28 @@ class QueueDestinationTest {
         assertEquals(QueueDecision.REVIEW, decide("请到 A38 号"))
     }
 
+    @Test fun aShortBusinessNameCanQualifyAWindowButNotOverrideACustomerRole() {
+        for (text in listOf("请到A38号人工服务窗口", "A38号咨询柜台", "请爱三十八号聚餐窗口",
+            "请到 A38 号，自助办理窗口")) {
+            assertEquals(text, QueueDecision.MISS, decide(text))
+            assertEquals(text, QueueDecision.MISS, decide(text, call))
+            assertTrue(text, QueueClues.extract(text).isEmpty())
+        }
+        for (text in listOf("请A38号顾客到窗口取餐", "请A38号请到窗口取餐", "请A38号顾客到人工服务窗口",
+            "请A38号顾客去窗口办理", "请A38号到柜台办理")) {
+            assertEquals(text, QueueDecision.AUTO, decide(text))
+        }
+    }
+
+    @Test fun anOrdinalBrokenByAnUnknownSyllableCannotSupplyAnAlphabeticPrefix() {
+        val fixed = "请弟三七八号顾客取餐"
+        val partial = "请第三期八号顾客取餐"
+        val inputs = QueueObservation(partial, partial, "", "", emptyList(), emptyList(), fixed, fixed)
+        assertEquals(QueueDecision.MISS, QueueComparison.decide(inputs, "D378", strict = true).decision)
+        assertNull(QueueCallReview.choose(partial, fixed, fixed, listOf(task.copy(keyword = "D378")), 0))
+        assertEquals(QueueDecision.AUTO, decide("请第三期八号顾客，另请A38号顾客取餐"))
+    }
+
     @Test fun aPartialDestinationCannotWakeBeforeWindowIsDecoded() {
         val tracker = SpeechEventTracker(strictQueue = { true })
         for (text in listOf("请到A38号", "请到A38号取餐", "请到A38号取餐窗", "请到A38号取餐窗口")) {

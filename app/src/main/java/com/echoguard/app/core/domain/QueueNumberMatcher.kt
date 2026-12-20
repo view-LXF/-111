@@ -39,6 +39,10 @@ object QueueNumberMatcher {
     )
     private val destinationBefore = Regex("(?:(?<!轮)到|去|至|前往)$")
     private val counterAction = Regex("""^(?:号|好)?\s*$COUNTER_ACTION""")
+    // A short service label can be misheard. A customer or a direction after the
+    // number instead describes someone being sent to a window.
+    private val namedCounter = Regex("""^[号好]\s*((?:[\u4e00-\u9fff]\s*){0,4}?)(?:窗\s*口|柜\s*台)""")
+    private val customerOrDirection = Regex("顾客|客人|旅客|乘客|患者|先生|女士|移步|[请到来去往至在号]")
     private val casualAfter = Regex("^(?:会儿|会|下|点钟|点|起|般|直|定|样|边|旁|同|共|次|个|位|名|人|碗|份|杯|分钟|秒|小时|天|岁|元|块|毛|角|斤|米|公里|千米|年|月|日|钱)")
     private val metricUnitAfter = Regex("^(?:岁|元|块|毛|角|斤|米|公里|千米|年|月|日|点钟|分钟|秒|小时|度|摄氏度|华氏度|折|倍|分贝|升|毫升|瓦|千瓦|伏|安|公斤|克|厘米|毫米|%)")
     // 单位在转写中丢失时，仍可从紧邻数字的测量语境排除误报。
@@ -68,7 +72,11 @@ object QueueNumberMatcher {
     private val shortCallEnding = Regex("""^号[\s，。！？、,.!?]*$""")
     private val shortCallLeads = setOf("", "请", "有请", "轮到", "现在请", "叫号", "排号", "取餐号", "就诊号")
 
-    internal fun hasPlaceSuffix(tail: String): Boolean = destinationAfter.containsMatchIn(tail)
+    internal fun hasPlaceSuffix(tail: String): Boolean {
+        if (destinationAfter.containsMatchIn(tail)) return true
+        val label = namedCounter.find(tail)?.groupValues?.get(1) ?: return false
+        return !customerOrDirection.containsMatchIn(label.filterNot(Char::isWhitespace))
+    }
 
     private fun normalizedTail(tail: String): String =
         callMarker.replaceFirst(spokenGoodAsNumberRegex.replace(tail, "号"), "号")
