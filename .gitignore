@@ -39,3 +39,12 @@ EchoGuard-Offline-Models-*.zip
 /benchmark-runtime/
 /field-data/
 /data/
+
+# Private field exports may also be saved beside the offline HTML pages.
+[Ss][0-9]*-[Pp][0-9]*-*.[Ww][Aa][Vv]
+听界记录-*.csv
+现场记录*.csv
+听界配对评分*.csv
+听界-内部试用备份*.json
+听界-匿名试用汇总*.md
+*.jsonl

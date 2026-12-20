@@ -13,7 +13,40 @@ OUTCOMES = ('自动', '核对', '无')
 SEED = 20261219
 
 
-def plan():
+SPEAKERS = ('P1', 'P2', 'P3', 'P4')
+LETTER_SCENES = ('两位排号', '三位排号')
+
+
+def letter_plan(speaker):
+    """Separate diagnostic. One speaker, eight customer calls and eight confusers."""
+    if speaker not in SPEAKERS:
+        raise ValueError('Unknown speaker')
+    index = SPEAKERS.index(speaker)
+    rng = Random(SEED + 1 + index)
+    for block, (scene, number) in enumerate(zip(LETTER_SCENES, ('63', '428'))):
+        gated, other = ('H', 'A') if block == 0 else ('A', 'H')
+        base = '号顾客取餐'
+        cases = [
+            (other, base, '请' + gated + number + base),
+            (gated, '号顾客到窗口取餐', '请到' + gated + number + '号取餐窗口'),
+            ('D', base, '请第' + number + base),
+            ('B', base, '请' + number + base if block == 0 else '请到B' + number + '号人工服务窗口办理'),
+        ]
+        trials = []
+        for i, (letter, tail, negative) in enumerate(cases):
+            target = letter + number
+            orders = ('AB', 'BA') if (i + index + block) % 2 == 0 else ('BA', 'AB')
+            trials.append((target, '请' + target + tail, '正', orders[0]))
+            trials.append((target, negative, '负', orders[1]))
+        rng.shuffle(trials)
+        for i, (target, script, truth, order) in enumerate(trials, 1):
+            yield [f'S{block+4}-{speaker}-{i:02d}', scene, speaker, target, order], script, truth
+
+
+def plan(letters=None):
+    if letters is not None:
+        yield from letter_plan(letters)
+        return
     rng = Random(SEED)
     # Six target calls and six confusers per speaker in each scene. One speaker per recording.
     ids = iter(rng.sample(range(100, 900), 72))
@@ -37,9 +70,9 @@ def plan():
                 yield [code, scene, 'P%d'%s, target, order], script, truth
 
 
-def prepare(folder):
+def prepare(folder, letters=None):
     folder.mkdir(parents=True, exist_ok=True)
-    trials = list(plan())
+    trials = list(plan(letters))
     sheets = {
         '播报稿.csv': [['编号', '场景', '说话人', '念稿内容']] + [meta[:3]+[text] for meta,text,_ in trials],
         '现场记录.csv': [COLUMNS] + [meta+['']*5 for meta,_,_ in trials],
@@ -52,8 +85,8 @@ def prepare(folder):
             csv.writer(f).writerows(rows)
 
 
-def score(path):
-    expected = {meta[0]:(meta, truth) for meta,_,truth in plan()}
+def score(path, letters=None):
+    expected = {meta[0]:(meta, truth) for meta,_,truth in plan(letters)}
     records = []
     with path.open(encoding='utf-8-sig', newline='') as f:
         reader = csv.reader(f)
@@ -73,8 +106,11 @@ def score(path):
             records.append((truth, row))
     if expected:
         raise SystemExit('仍缺 %d 条记录。' % len(expected))
-    for scene in ('全部', *SCENES):
-        subset = [(t,r) for t,r in records if scene == '全部' or r[1] == scene]
+    scenes = LETTER_SCENES if letters else SCENES
+    groups = [('全部', records)] + [(s, [(t,r) for t,r in records if r[1] == s]) for s in scenes]
+    if letters:
+        groups.extend((c + ' 开头', [(t,r) for t,r in records if r[3].startswith(c)]) for c in 'AHDB')
+    for scene, subset in groups:
         positive, negative = [[r for t,r in subset if t == label] for label in ('正','负')]
         print('\n%s | 正 %d 负 %d' % (scene, len(positive), len(negative)))
         for version, i in [('A',5), ('B',7)]:
@@ -96,11 +132,12 @@ def score(path):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--letters', choices=SPEAKERS, help='Score or prepare the separate 16-clip letter check')
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--prepare', type=Path)
     group.add_argument('--score', type=Path)
     args = parser.parse_args()
     if args.prepare:
-        prepare(args.prepare)
+        prepare(args.prepare, args.letters)
     else:
-        score(args.score)
+        score(args.score, args.letters)
