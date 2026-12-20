@@ -154,15 +154,15 @@ flowchart LR
 ## 四、安装使用与从源码构建
 
 ### 方式 1：直接下载安装包（开箱即用）
-当前仓库尚未发布 Release。以下是计划提供的成品文件名；发布后可在仓库 Releases 中下载：
+安装包已发布在 [Releases · v2.6.0](https://github.com/view-LXF/-111/releases/tag/v2.6.0)（对应源码提交 `bd7644a`）。手表端与伴侣屏端的安装包小于 GitHub 单文件 100 MB 的限制，另有一份放在 [`release/`](release/)；其余文件请到 Release 页面下载：
 - Windows 10/11 (x64)：`EchoGuard-Desktop-v2.6.0.exe`（双击运行，自动部署离线引擎）
 - Android 手机（首选）：`EchoGuard-v2.6.0-arm64-v8a.apk`
 - WearOS 手表 / 安卓第二屏：`EchoGuard-WearOS-v2.6.0.apk` / `EchoGuard-Companion-v2.6.0.apk`
 
 ### 方式 2：从源码完整还原模型与编译
-> 为遵守 GitHub 单文件上传规范，离线语音模型与原生运行库单独打包为 `EchoGuard-Offline-Models-v2.6.0.zip`，目前尚未作为 Release 附件发布。
+> 离线语音模型与原生运行库单独打包为 `EchoGuard-Offline-Models-v2.6.0.zip`，作为 [Release v2.6.0](https://github.com/view-LXF/-111/releases/tag/v2.6.0) 的附件发布。
 
-1. 克隆或下载本仓库源码后，向项目维护者取得 **`EchoGuard-Offline-Models-v2.6.0.zip`**（或待 Release 发布后下载），放到仓库根目录（或上级目录）。
+1. 克隆或下载本仓库源码后，从 [Release v2.6.0](https://github.com/view-LXF/-111/releases/tag/v2.6.0) 下载 **`EchoGuard-Offline-Models-v2.6.0.zip`**，放到仓库根目录（或上级目录）。
 2. 运行离线模型一键还原脚本（PowerShell）：
    ```powershell
    .\scripts\restore-models.ps1

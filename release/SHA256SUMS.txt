@@ -1,0 +1,9 @@
+66a04f4c3c68a0ea1a60a019ae39a4d5fa9c5883f9a22ee590f41d9ba8aedce3 *EchoGuard-v2.6.0-arm64-v8a.apk
+1acaf68b13a0ef71bc4ce98aa373e5b6a687ea074bcd6c4c81f61509636ff5f3 *EchoGuard-v2.6.0-universal.apk
+9ee589630e53ac325e7d3c2840d27bbd4a10b3f6a5a085b3d5705f7aaf641168 *EchoGuard-v2.6.0-x86_64.apk
+2b4073ccf42249379633da17fc8290eda928308422739535d0c2a60c9ae3136d *EchoGuard-WearOS-v2.6.0.apk
+3f1057b756b6793a8d3eb0365aa740951b937f674f568001dfe2c96a5d6d212f *EchoGuard-Companion-v2.6.0.apk
+17fba3dfae40022d5ac6ec23dfa3977823bebbbe9b93b666d1c8e5d6cc3bbc62 *EchoGuard-Desktop-v2.6.0.exe
+b666a5ab52c5d5db609e013f2b1c98f51502902ffbe221e2ac3fdb9ee43cd7fb *EchoGuard-Offline-Models-v2.6.0.zip
+233a558646e1c1486465923e27a1750ee33d84f10b7547ab89db66131ba81f0a *EchoGuard-v2.6.0-national-arm64-v8a-debug.apk
+47d1eb4907af44309dffdf8cc8e816102e9408aa3b45ab84d6dfc2ee3ab32863 *EchoGuard-v2.6.0-verification.zip
