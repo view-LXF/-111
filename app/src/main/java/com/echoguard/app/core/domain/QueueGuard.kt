@@ -94,7 +94,7 @@ object QueueGuard {
             if (prefix.isEmpty() || QueueNumberMatcher.parseChineseNumber(call.groupValues[2]) != code.drop(1))
                 return null
             val suffix = compact.substring(call.range.last + 1)
-            if (QueueNumberMatcher.hasPlaceSuffix(suffix)) return null
+            if (QueueNumberMatcher.hasPlaceSuffix("号$suffix")) return null
             if (!suffix.startsWith("顾客") && !suffix.startsWith("请") && !suffix.startsWith("到") &&
                 !suffix.startsWith("取餐") && !suffix.startsWith("就诊")) return null
             val syllables = PinyinFuzzyMatcher.sentenceToSyllables(prefix)

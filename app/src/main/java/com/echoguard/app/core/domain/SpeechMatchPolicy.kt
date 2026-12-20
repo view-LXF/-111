@@ -16,7 +16,8 @@ object SpeechMatchPolicy {
             if (main == null || main.task.id != biased.task.id) return main
             val bounded = minOf(biased.confidence, biased.task.highConfidenceThreshold - 0.01f, 0.89f)
             return if (bounded > main.confidence && bounded >= biased.task.fuzzyAlertThreshold)
-                biased.copy(confidence = bounded, level = MatchLevel.FUZZY_SUSPECT) else main
+                // Preserve the unprompted transcript for the later strict identifier check.
+                main.copy(confidence = bounded, level = MatchLevel.FUZZY_SUSPECT) else main
         }
         val cleanKwLen = cleanRegex.replace(biased.task.keyword, "").length
         val bounded = minOf(biased.confidence, biased.task.highConfidenceThreshold - 0.01f, 0.89f)
