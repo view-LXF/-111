@@ -42,6 +42,18 @@ class QueueCluesTest {
         assertEquals(emptyList<String>(), QueueClues.extract("请到。A38号"))
     }
 
+    @Test fun aShortCallAfterACompletedRoleIsNotLostAtAComma() {
+        for (mark in listOf("，", ",", "；", ";", "、", "：", ":")) {
+            val reading = QueueClues.read(ShortArray(8_000) { 120 }, 0L, {},
+                { "请A38号顾客" + mark + "请B38号" }, { "请A38号顾客" })
+            assertEquals(listOf("A38", "B38"), reading.primary)
+            assertNull(reading.shared)
+            assertEquals(listOf("B38"), QueueClues.extract("请到A38号人工服务窗口" + mark + "请B38号"))
+        }
+        assertEquals(listOf("38"), QueueClues.extract("请38号，请到窗口"))
+        assertTrue(QueueClues.extract("请A38号，窗口取餐").isEmpty())
+    }
+
     @Test fun surfaceAtMostThreeDistinctNumbersAndKeepDisagreementVisible() {
         val clip = ShortArray(80_000) { 320 }
         val result = QueueClues.read(clip, 1200L, {}, { "请A38号顾客，A38号顾客，B38号取餐，C98号请来，D90号取件" },

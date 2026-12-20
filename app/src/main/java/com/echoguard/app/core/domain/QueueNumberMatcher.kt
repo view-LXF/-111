@@ -71,6 +71,7 @@ object QueueNumberMatcher {
     private val closedNumberTail = Regex("^(?:号|检票|登机|顾客|旅客|$SERVICE_ACTION|请到|到|开始|候车)")
     private val closedBareNumberTail = Regex("^(?:号(?:顾客|旅客|请|到|$SERVICE_ACTION)|顾客|旅客|$SERVICE_ACTION)")
     private val callMarker = Regex("""^号[\s，,、：:]*""")
+    private val customerDestination = Regex("""^号(?:去|前往)\s*(?:窗\s*口|柜\s*台)""")
     private val shortCallEnding = Regex("""^号[\s，。！？、,.!?]*$""")
     private val shortCallLeads = setOf("", "请", "有请", "轮到", "现在请", "叫号", "排号", "取餐号", "就诊号")
 
@@ -80,7 +81,8 @@ object QueueNumberMatcher {
             ?: return false
         // A single unknown syllable after the homophone 好 is too weak to infer a place.
         if (tail.startsWith("好") && label.length == 1) return false
-        if (customerRole.containsMatchIn(label)) return false
+        // Repeated markers have their own delivery veto; do not bypass that comparison.
+        if (repeatedMarker.containsMatchIn(tail) || customerRole.containsMatchIn(label)) return false
         // In “请到 A38 号 ... 窗口” the direction precedes the number. In a
         // customer call like “请 A38 号去窗口” it follows it.
         return directed || !directionAfter.containsMatchIn(label.replace(serviceNoun, ""))
@@ -103,8 +105,7 @@ object QueueNumberMatcher {
         if (shortCallEnding.matches(tail)) return leadBeforePrefix(before, prefix) in shortCallLeads
         val after = callMarker.replaceFirst(tail.replaceFirst(repeatedMarker, "号"), "")
         return closedBareNumberTail.containsMatchIn("号$after") ||
-            after.startsWith("领取") || after.startsWith("前往") ||
-            after.startsWith("去窗口") || after.startsWith("去柜台")
+            after.startsWith("领取") || after.startsWith("前往") || customerDestination.containsMatchIn(tail)
     }
 
     data class SpokenNumber(
@@ -216,7 +217,7 @@ object QueueNumberMatcher {
             val tail = if (suffixLength == 0) afterUnitView
                 else normalizedTail(after.substring(suffixLength).trimStart(' ', '\t'))
             val closedTail = if (prefix.isEmpty() && suffix.isEmpty()) closedBareNumberTail else closedNumberTail
-            val closed = closedTail.containsMatchIn(tail)
+            val closed = closedTail.containsMatchIn(tail) || customerDestination.containsMatchIn(tail)
             val action = closedBareNumberTail.containsMatchIn(tail)
             // “请到A38号取餐” points to a place. Without a direction, wait for a final
             // hypothesis or more words to distinguish “请A38号取餐” from “A38号取餐窗口”.

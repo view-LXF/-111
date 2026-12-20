@@ -71,7 +71,9 @@ data class QueueClues internal constructor(
 
         // A new call after a Vosk segment boundary can be as short as “请B38号”.
         // A boundary alone can also interrupt a destination such as “A38号。窗口”.
-        private val nextCall = Regex("""[。！？]\s*(?=请|有请|现在请|轮到|叫号|排号)""")
+        private val nextCall = Regex(
+            """(?:[。！？]|(?<=顾客|旅客|窗口|柜台)[，,、；;：:])\s*(?=请|有请|现在请|轮到|叫号|排号)"""
+        )
 
         /** Do not paste the prefix of a saved task onto a bare digit sequence. */
         internal fun extract(text: String): List<String> =

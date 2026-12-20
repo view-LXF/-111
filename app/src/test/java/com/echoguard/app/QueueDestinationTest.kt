@@ -49,6 +49,8 @@ class QueueDestinationTest {
         assertEquals(QueueDecision.REVIEW, decide("请A38号去看窗口"))
         assertEquals(QueueDecision.MISS, decide("请到A38号去看窗口"))
         assertFalse(QueueGuard.canWakeEarly(QueueNumberMatcher.match("请A38号去窗口", task)!!))
+        assertEquals(QueueDecision.AUTO, decide("请38号去窗口取餐", target = "38"))
+        assertEquals(QueueDecision.AUTO, decide("请38号前往柜台", target = "38"))
         assertFalse(QueueNumberMatcher.hasPlaceSuffix("好啊窗口"))
         assertTrue(QueueNumberMatcher.hasPlaceSuffix("好聚餐窗口"))
         assertTrue(QueueNumberMatcher.hasPlaceSuffix("号东窗口"))
@@ -66,6 +68,17 @@ class QueueDestinationTest {
         for (text in listOf("请A38号取餐", "轮到A38号取药", "请A38号顾客到A38号取餐窗口")) {
             assertEquals(text, QueueDecision.AUTO, decide(text))
         }
+    }
+
+    @Test fun aCorrectedPartialDoesNotRepeatTheCueOrLoseTheFinalAlert() {
+        val tracker = SpeechEventTracker(strictQueue = { true })
+        val first = QueueNumberMatcher.match(call, task)!!
+        tracker.offer(first, 16000)
+        assertEquals(1, tracker.pollInstantWake(16000).size)
+        tracker.reconcilePrimaryText("请A380号顾客")
+        tracker.offer(first, 22400)
+        assertTrue(tracker.pollInstantWake(22400).isEmpty())
+        assertEquals(1, tracker.advance(23000, false, true).size)
     }
 
     @Test fun onlyTheCustomerIsCalledWhenBothTicketsAppear() {

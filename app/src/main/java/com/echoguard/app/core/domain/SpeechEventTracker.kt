@@ -132,8 +132,9 @@ class SpeechEventTracker(
             val locked = isRightBoundaryLocked(item.match)
             if (locked) {
                 item.instantNotified = true
-                utteranceNotifiedTasks[item.match.task.id] = item.match.task
-                woken.add(item.match)
+                val task = item.match.task
+                // A corrected partial can remove and recreate a pending entry mid-utterance.
+                if (utteranceNotifiedTasks.put(task.id, task) !== task) woken.add(item.match)
             }
         }
         return woken
