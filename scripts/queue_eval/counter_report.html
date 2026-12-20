@@ -17,7 +17,7 @@ nav{gap:4px;background:#deebe9;padding:4px;border-radius:12px}nav button{border:
 .ticket{padding:32px 22px;display:grid;align-content:center;justify-items:center;color:var(--ink);background:var(--mint);border-right:3px dashed var(--ink);position:relative}
 .ticket:before,.ticket:after{content:"";position:absolute;right:-15px;width:27px;height:27px;border-radius:50%;background:var(--paper)}
 .ticket:before{top:-14px}.ticket:after{bottom:-14px}.ticket strong{font:700 clamp(50px,5.6vw,72px)/1.35 Bahnschrift,"Segoe UI",sans-serif;letter-spacing:-.04em}
-.ticket span{font-size:14px}.reading{padding:28px clamp(23px,4vw,50px);display:grid;gap:13px}.reading h2{font-size:clamp(23px,2.6vw,33px);line-height:1.45}
+.ticket span{font-size:14px}.reading{padding:28px clamp(23px,4vw,50px);display:grid;gap:13px}.reading h2{text-wrap:balance;font-size:clamp(23px,2.6vw,33px);line-height:1.45}
 .reading .muted{color:#b7dfda}.reading mark{color:var(--mint);background:none;font-weight:700}
 .reading p{font-size:16px;overflow-wrap:anywhere}.reading b{margin-right:12px}.decision{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
 .summary{padding:24px 0 12px}.summary h2,h2{font-size:23px}.muted,small,dt,.legend,footer{font-size:14px;color:#49676c}
@@ -35,7 +35,7 @@ button:disabled{cursor:default;opacity:.48}
 #count{margin:0 0 10px}#rows{border-radius:15px;background:white;overflow:hidden}
 summary{padding:15px 19px}summary:hover{background:#f4faf9}details[open]>summary{background:#e1efec}details+details{border-top:1px solid var(--line)}
 .row{display:grid;align-items:center;grid-template-columns:80px minmax(0,1fr) 174px 22px;gap:14px;list-style:none}
-.row::-webkit-details-marker{display:none}.row:after{content:"＋";font-size:20px;color:var(--teal);justify-self:end}
+.row:focus-visible{outline-offset:-4px}.row::-webkit-details-marker{display:none}.row:after{content:"＋";font-size:20px;color:var(--teal);justify-self:end}
 details[open]>.row:after{content:"−"}.code{font:650 23px Bahnschrift,"Segoe UI",sans-serif}.sentence{line-height:1.48;overflow-wrap:anywhere}.sentence small{display:block;margin-top:4px}.outcome{display:flex;justify-content:flex-end;gap:12px;font-weight:600;font-size:15px}.outcome span{font-weight:400;color:#486365}.bad{color:var(--berry)}.ok{color:var(--teal)}.review{color:var(--amber)}
 dl{display:grid;grid-template-columns:130px 1fr;gap:8px 15px;padding:20px 24px}dd{word-break:break-word}dt{line-height:1.8}
 .pages{margin:16px 0 28px}.pages>span{margin:auto}#method{padding:4px 0 8px;border-top:1px solid var(--line)}#method p{max-width:48em;line-height:1.8;margin:14px 0}
@@ -73,7 +73,7 @@ dl{grid-template-columns:77px minmax(0,1fr);padding:14px;font-size:14px}.pages{g
   <div class="filters">
     <label>目标号<input id="search" type="search" placeholder="如 A 或 53" autocomplete="off"></label>
     <label>句式<select id="kind"></select></label>
-    <label>当前判定<select id="out"><option value="">全部判定</option><option value="lost">漏掉的叫号</option><option value="mistake">干扰误提示</option><option value="auto">自动提醒</option><option value="review">人工核对</option><option value="silence">未提示</option><option value="change">两版有变化</option></select></label>
+    <label>判定筛选<select id="out"><option value="">全部判定</option><option value="lost">漏掉的叫号</option><option value="mistake">干扰误提示</option><option value="auto">自动提醒</option><option value="review">人工核对</option><option value="silence">未提示</option><option value="change">两版判定不同</option></select></label>
     <label>合成音色<select id="voice"></select></label><button id="reset">重置筛选</button>
   </div>
   <p class="muted" id="count" role="status"></p>
@@ -192,7 +192,8 @@ function detailsFor(r){
 }
 function renderRows(){
   const n=filtered.length,list=$('rows'),pages=Math.ceil(n/size)
-  $('count').textContent=n+' 个目标配对，涉及 '+new Set(filtered.map(r=>r.id)).size+(mode()==='audio'?' 份音频':' 个合成样本')+'。展开可看判定路径。'
+  const audio=mode()==='audio',distinct=new Set(filtered.map(r=>audio?r.id:clip(r).line)).size
+  $('count').textContent=n+' 个目标配对，涉及 '+distinct+(audio?' 份音频':' 句不同原文')+'。筛选只影响明细和导出，上方统计保留全组结果。'
   $('download').disabled=!n
   list.replaceChildren()
   if(!n)list.append(el('p','没有符合条件的记录。可更换目标号或重置筛选。','empty'))
