@@ -1697,7 +1697,7 @@ namespace EchoGuardDesktop
                 if (QueueNumberMatcher.HasConflictingNumber(mainText, bias.Task) || main == null || main.Task.Id != bias.Task.Id) return main;
                 float score = Math.Min(.89f, Math.Min(bias.Confidence, bias.Task.HighThreshold - .01f));
                 return score > main.Confidence && score >= bias.Task.FuzzyThreshold ?
-                    new PinyinFuzzyMatcher.MatchResult { Task = bias.Task, Confidence = score, Level = MatchLevel.FUZZY_SUSPECT, MatchedSnippet = bias.MatchedSnippet } : main;
+                    new PinyinFuzzyMatcher.MatchResult { Task = main.Task, Confidence = score, Level = MatchLevel.FUZZY_SUSPECT, MatchedSnippet = main.MatchedSnippet } : main;
             }
             int cleanKwLen = PinyinFuzzyMatcher.CleanLength(bias.Task.Keyword);
             float bounded = Math.Min(.89f, Math.Min(bias.Confidence, bias.Task.HighThreshold - .01f));

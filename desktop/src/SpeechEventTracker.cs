@@ -42,6 +42,7 @@ namespace EchoGuardDesktop
                     var task = pair.Value.Match.Task;
                     if(QueueNumberMatcher.CanHandle(task)) {
                         var revised=QueueNumberMatcher.MatchNumber(text,task);
+                        if (_strictQueue) revised = QueueNumberMatcher.LiveQueue(revised);
                         if (revised == null && (final || hasNumbers)) _pending.Remove(pair.Key);
                         else if (revised != null && (Rank(revised.Level) < Rank(pair.Value.Match.Level) ||
                             (_strictQueue && task.Category == TaskCategory.QUEUE_NUMBER && revised.Level == pair.Value.Match.Level)))
@@ -68,6 +69,8 @@ namespace EchoGuardDesktop
         }
         public void Offer(PinyinFuzzyMatcher.MatchResult match, long end)
         {
+            if (_strictQueue) match = QueueNumberMatcher.LiveQueue(match);
+            if (match == null) return;
             lock (this)
             {
                 Pending item;
@@ -97,8 +100,7 @@ namespace EchoGuardDesktop
                     if (locked)
                     {
                         item.InstantNotified = true;
-                        _utteranceNotifiedTasks.Add(item.Match.Task.Id);
-                        woken.Add(item.Match);
+                        if (_utteranceNotifiedTasks.Add(item.Match.Task.Id)) woken.Add(item.Match);
                     }
                 }
                 return woken;

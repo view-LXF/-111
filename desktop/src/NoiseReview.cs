@@ -100,6 +100,8 @@ namespace EchoGuardDesktop
                 if(!NoiseReviewPolicy.HasConsensusCandidate(result.RawAlternatives,tasks,now))return result;
                 result.FilteredAlternatives=alternatives(filtered);
                 result.Match=NoiseReviewPolicy.ChooseConsensus(result.RawAlternatives,result.FilteredAlternatives,tasks,now);
+                if (result.Match!=null && QueueNumberMatcher.OnlyNamesPlace(primary,result.Match.Task))
+                    result.Match=null;
                 if(result.Match!=null){result.Path="consensus";result.ReviewedText=result.Match.MatchedSnippet;}
                 return result;
             } finally {if(filtered!=null)Array.Clear(filtered,0,filtered.Length);}
