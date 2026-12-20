@@ -13,3 +13,6 @@
 *.docx binary
 *.pptx binary
 *.jar binary
+
+# Keep the committed checksum list byte-identical to the Release asset
+release/SHA256SUMS.txt text eol=lf
