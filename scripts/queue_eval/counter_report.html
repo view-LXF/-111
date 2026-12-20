@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>听界 · 叫号对照</title>
+<style>
+:root{--ink:#103941;--teal:#006c65;--mint:#d6f3e8;--amber:#995200;--paper:#eff5f4;--berry:#a33145;--line:#c9dbd9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd{margin:0}button,select,input{font:inherit;color:inherit}button,select,summary{cursor:pointer}button,select{min-height:44px;border:1px solid #a9c3bf;border-radius:9px;background:white;padding:7px 14px;font-weight:600}
+button:hover,select:hover{border-color:var(--teal)}:focus-visible{outline:3px solid #bc6200;outline-offset:3px}
+.wrap{width:min(1088px,92%);margin:auto}.flex,nav,.bar,.navset,.group,.filters,.pages,header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.bar,.pages{justify-content:space-between}header{min-height:82px}h1{font-size:20px;display:flex;align-items:center;gap:12px;letter-spacing:.02em}
+svg{width:36px;height:36px}header a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+nav{gap:4px;background:#deebe9;padding:4px;border-radius:12px}nav button{border:0;background:transparent;font-size:15px;padding:7px 16px}nav button[aria-pressed=true]{background:var(--teal);color:white}
+.hero{display:grid;grid-template-columns:228px 1fr;background:var(--ink);margin-top:20px;color:white;border-radius:22px;overflow:hidden;position:relative}
+.ticket{padding:32px 22px;display:grid;align-content:center;justify-items:center;color:var(--ink);background:var(--mint);border-right:3px dashed var(--ink);position:relative}
+.ticket:before,.ticket:after{content:"";position:absolute;right:-15px;width:27px;height:27px;border-radius:50%;background:var(--paper)}
+.ticket:before{top:-14px}.ticket:after{bottom:-14px}.ticket strong{font:700 clamp(50px,5.6vw,72px)/1.35 Bahnschrift,"Segoe UI",sans-serif;letter-spacing:-.04em}
+.ticket span{font-size:14px}.reading{padding:28px clamp(23px,4vw,50px);display:grid;gap:13px}.reading h2{font-size:clamp(23px,2.6vw,33px);line-height:1.45}
+.reading .muted{color:#b7dfda}.reading mark{color:var(--mint);background:none;font-weight:700}
+.reading p{font-size:16px;overflow-wrap:anywhere}.reading b{margin-right:12px}.decision{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+.summary{padding:24px 0 12px}.summary h2,h2{font-size:23px}.muted,small,dt,.legend,footer{font-size:14px;color:#49676c}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:36px;padding:20px 0}.compare h3{font-size:17px;font-weight:650;margin-bottom:13px}
+.compare h3 strong{font:650 26px/1.3 Bahnschrift,"Segoe UI",sans-serif;display:inline-block;margin-left:10px}
+.series{display:grid;grid-template-columns:46px 1fr;gap:3px 12px;align-items:center;margin-top:10px}.series small{grid-column:2}
+.track{display:flex;gap:0;height:15px;overflow:hidden;background:#d2e1e0;border-radius:5px}
+.track i{background:var(--teal)}.track i:nth-child(2){background:repeating-linear-gradient(-50deg,#cd8a37 0 4px,#f5c683 4px 7px)}
+.negative .track i:first-child{background:var(--berry)}.negative .track i:nth-child(2){background:repeating-linear-gradient(-50deg,#b04664 0 4px,#e99cab 4px 7px)}
+.note{padding:13px 18px;border-left:4px solid var(--teal);background:#fff;font-size:15px;line-height:1.75}
+.list{margin-top:24px}.filters{margin:18px 0;align-items:end;gap:12px}.filters label{font-size:14px;font-weight:600;display:grid;gap:4px;flex:1;min-width:130px}.filters select,.filters input{font-weight:400;width:100%;font-size:16px}
+input{height:44px;padding:8px 12px;border:1px solid #a9c3bf;border-radius:9px;background:white;min-width:0}
+.strong{background:var(--teal);color:white;border-color:var(--teal)}
+button:disabled{cursor:default;opacity:.48}
+#count{margin:0 0 10px}#rows{border-radius:15px;background:white;overflow:hidden}
+summary{padding:15px 19px}summary:hover{background:#f4faf9}details[open]>summary{background:#e1efec}details+details{border-top:1px solid var(--line)}
+.row{display:grid;align-items:center;grid-template-columns:80px minmax(0,1fr) 174px 22px;gap:14px;list-style:none}
+.row::-webkit-details-marker{display:none}.row:after{content:"＋";font-size:20px;color:var(--teal);justify-self:end}
+details[open]>.row:after{content:"−"}.code{font:650 23px Bahnschrift,"Segoe UI",sans-serif}.sentence{line-height:1.48;overflow-wrap:anywhere}.sentence small{display:block;margin-top:4px}.outcome{display:flex;justify-content:flex-end;gap:12px;font-weight:600;font-size:15px}.outcome span{font-weight:400;color:#486365}.bad{color:var(--berry)}.ok{color:var(--teal)}.review{color:var(--amber)}
+dl{display:grid;grid-template-columns:130px 1fr;gap:8px 15px;padding:20px 24px}dd{word-break:break-word}dt{line-height:1.8}
+.pages{margin:16px 0 28px}.pages>span{margin:auto}#method{padding:4px 0 8px;border-top:1px solid var(--line)}#method p{max-width:48em;line-height:1.8;margin:14px 0}
+#method summary{padding:12px 0;font-weight:700}footer{padding:12px 0 34px}.empty{padding:24px}
+@media(max-width:750px){.wrap{width:92%}header{min-height:66px}h1{font-size:18px}header a{font-size:14px}.hero{grid-template-columns:1fr;border-radius:16px;margin-top:12px}
+.ticket{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px;border-right:0;border-bottom:3px dashed var(--ink)}
+.ticket strong{font-size:36px}.ticket:before,.ticket:after{top:auto;bottom:-15px}.ticket:before{left:-14px}.ticket:after{right:-14px}
+.reading{padding:20px;gap:10px}.reading h2{font-size:21px}.reading p{font-size:15px}.decision{gap:6px 14px}
+.compare{grid-template-columns:1fr;gap:20px;padding:14px 0}.summary h2,h2{font-size:20px}.compare h3{margin:0}.series{margin-top:6px}
+.bar,.group{gap:9px}nav{width:100%}nav button{flex:1;padding:5px 3px;font-size:14px}.group select{flex:1;font-size:15px;padding:5px 8px}
+.filters{display:grid;grid-template-columns:1fr 1fr}.filters label{min-width:0}.filters button{grid-column:1/-1}
+.row{grid-template-columns:minmax(52px,auto) 1fr 20px;gap:7px 10px;padding:13px}.code{font-size:20px}.sentence{grid-column:1/-1;grid-row:2;font-size:15px}.outcome{gap:8px;font-size:14px}
+dl{grid-template-columns:77px minmax(0,1fr);padding:14px;font-size:14px}.pages{gap:6px}.pages button{padding:5px 12px}
+}
+@media(max-width:345px){.filters{grid-template-columns:1fr}.ticket span{font-size:12px}.ticket strong{font-size:30px}header a{font-size:13px}.series small{font-size:13px}}
+@media print{body{background:white}.wrap{width:100%}button,.pages,.filters,nav,#mode,header a{display:none}.hero{print-color-adjust:exact}.track{print-color-adjust:exact}details{break-inside:avoid}}
+</style></head>
+<body>
+<header class="wrap"><h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#006c65"/><path stroke="#d6f3e8" stroke-width="2.8" stroke-linecap="round" d="M7 16v5m5-10v14m6-18v22m6-17v12m5-9v5"/></svg>听界 · 叫号对照</h1><a href="#method" id="learn">如何读这份报告</a></header>
+<main class="wrap">
+<div class="bar">
+  <nav aria-label="实验组"><button data-group="challenge" aria-pressed="true">第三组验证</button><button data-group="initial" aria-pressed="false">首轮调试</button><button data-group="followup" aria-pressed="false">补充调试</button></nav>
+  <div class="group"><label for="mode">判定输入</label><select id="mode"><option value="audio">合成音频转写</option><option value="text">理想原句</option></select></div>
+</div>
+<section class="hero" aria-label="代表样例">
+  <div class="ticket"><span>正在等候</span><strong id="target"></strong><span id="role"></span></div>
+  <div class="reading"><span class="muted" id="intro"></span><h2 id="spoken"></h2><p id="transcript"></p><div class="decision" id="decision"></div></div>
+</section>
+<section class="summary" aria-live="polite">
+  <div class="bar"><h2 id="headline"></h2><p class="muted" id="scope"></p></div>
+  <div class="compare" id="stats"></div><p class="note" id="finding"></p>
+</section>
+<section class="list" id="entries" aria-labelledby="title">
+  <div class="bar"><h2 id="title" tabindex="-1">逐条复核</h2><button id="download" class="strong">导出筛选结果</button></div>
+  <div class="filters">
+    <label>目标号<input id="search" type="search" placeholder="如 A 或 53" autocomplete="off"></label>
+    <label>句式<select id="kind"></select></label>
+    <label>当前判定<select id="out"><option value="">全部判定</option><option value="lost">漏掉的叫号</option><option value="mistake">干扰误提示</option><option value="auto">自动提醒</option><option value="review">人工核对</option><option value="silence">未提示</option><option value="change">两版有变化</option></select></label>
+    <label>合成音色<select id="voice"></select></label><button id="reset">重置筛选</button>
+  </div>
+  <p class="muted" id="count" role="status"></p>
+  <div id="rows"></div>
+  <div class="pages"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+</section>
+<details id="method"><summary>样本、版本与计分方法</summary>
+<p>这份报告复用了 292 份干净的合成语音，共 492 个录音与监听目标的组合。每段音频先在 Windows 上用离线模型解码，再交给 Android 的整句规则。两个版本用同一份转写。没有手机收音、真人朗读、噪声和流式先导提醒测量。</p>
+<p>原版对应 bd7644a，本版的叫号规则对应 5e4f0c5。均开启严格排号、关闭额外字母复核。自动和核对都算有提示。干扰出现任一种提示都算误提示。核对只表示需要本人确认。详情中的慢读与候选是预先保存的解码结果，实际判定未必用到了每一路。</p>
+<p>第三组在解码前固定方案，用了新的叫号、取件窗口、取号窗口和字母互换。另两组参与了修改。三组使用相同模型，音色与句式会重复，不能按 492 次独立现场测试理解。理想原句模式直接使用脚本，不经过语音识别。筛选仅影响明细和 CSV，本组比较始终使用全部目标配对。</p>
+</details>
+</main><footer class="wrap">听界离线实验 · 重要叫号请同时核对现场显示屏。</footer>
+<script>
+'use strict'
+const DATA=@@STUDIES@@
+
+const $=id=>document.getElementById(id)
+const titles={initial:'首轮调试',followup:'补充调试',challenge:'第三组验证'}
+const samples={initial:'v1_274_D',followup:'v1_79_desk_H',challenge:'v2_53_desk_B'}
+const kinds={call:'顾客叫号',go:'叫号后去窗口',turn:'轮到数字号',counter:'取餐或取件窗口',service:'服务或取号窗口',different_letter:'同尾异字母',bare:'缺少字母',ordinal:'序数“第”'}
+const verdict={AUTO:'自动',REVIEW:'核对',MISS:'未提示'}
+const paths={main:'主识别',none:'未找到充分证据',other:'号码或角色冲突',incomplete:'号码不完整',ambiguous:'角色待确认',dialect:'方言辅助',queue_pair:'固定词表复核',queue_retry:'慢读复核',consensus:'候选一致',location:'地点'}
+let group='challenge',page=0,filtered=[]
+const size=10
+const mode=()=>$('mode').value,study=()=>DATA[group]
+const clip=r=>study().clips[r.id],pair=r=>r[mode()]
+function el(tag,text,css){
+  const node=document.createElement(tag)
+  if(text!==undefined)node.textContent=text
+  if(css)node.className=css
+  return node
+}
+function result(r,i){return pair(r)[i].result}
+function caption(r,i){
+  const v=result(r,i)
+  if(r.positive)return v==='MISS'?'漏报':verdict[v]
+  return v==='MISS'?'未提示':'误'+verdict[v]
+}
+function style(r){
+  const v=result(r,1)
+  if(r.positive===(v==='MISS'))return 'bad'
+  return v==='REVIEW'?'review':'ok'
+}
+function summary(rows,pos){
+  const card=el('section',undefined,pos?'positive':'negative')
+  const numbers=[0,1].map(i=>{
+    const auto=rows.filter(r=>result(r,i)==='AUTO').length
+    const review=rows.filter(r=>result(r,i)==='REVIEW').length
+    return {auto,review,total:auto+review}
+  })
+  const heading=el('h3',pos?'真叫号有提示':'干扰误提示')
+  heading.append(el('strong',numbers[0].total+' / '+rows.length+' → '+numbers[1].total+' / '+rows.length))
+  card.append(heading)
+  numbers.forEach(({auto,review,total},i)=>{
+    const row=el('div',undefined,'series'),track=el('div',undefined,'track')
+    track.setAttribute('aria-hidden','true')
+    for(const n of [auto,review]){
+      const block=el('i')
+      block.style.width=100*n/rows.length+'%'
+      track.append(block)
+    }
+    const words=pos?['自动','核对','漏报']:['误自动','误核对','未提示']
+    row.append(el('b',i?'本版':'原版'),track,el('small',words[0]+' '+auto+'　'+words[1]+' '+review+'　'+words[2]+' '+(rows.length-total)))
+    card.append(row)
+  })
+  return card
+}
+function renderStudy(){
+  const {rows,n}=study(),audio=mode()==='audio'
+  const example=rows.find(r=>r.id===samples[group])
+  const s=clip(example)
+  $('target').textContent=example.code
+  $('role').textContent=example.positive?'真叫号':'窗口指引'
+  $('intro').textContent=(audio?'合成播报':'理想原句')+'　'+s.voice+'　'+example.id
+  $('spoken').textContent='“'+s.line+'”'
+  $('transcript').textContent=audio?'主识别　'+(s.main||'未读清'):'直接输入完整原句，不经过识别模型。'
+  $('decision').replaceChildren(el('span','原版　'+caption(example,0)),el('mark','本版　'+caption(example,1)))
+  $('headline').textContent=titles[group]+'的全部结果'
+  $('scope').textContent=(audio?n+' 份合成音频':new Set(Object.values(study().clips).map(c=>c.line)).size+' 句不同原文')+'，'+rows.length+' 个目标配对'
+  $('stats').replaceChildren(...[true,false].map(p=>summary(rows.filter(r=>r.positive===p),p)))
+  const notes={
+    initial:'这组参与过调试。两种音色的 D274 和“第 274 号”给出相同主转写和固定词表读法。本版挡住两次序数误提示，也少了两次真正 D274 的核对。',
+    followup:'这组参与了后续修改。新增提示都来自“轮到”句式。24 个带字母的真叫号，两版各提示 9 个。不能从窗口误提示减少推断字母识别提高。',
+    challenge:'第三组先固定规则和句子，再生成音频。新增 6 次核对都来自“轮到”。48 个字母真叫号，两版各提示 18 个。A、H 各 12 次中，本版分别提示 1 次和 2 次。此结果只描述这批合成整句。'
+  }
+  $('finding').textContent=audio?notes[group]:'同一句在不同音色下被重复计入。只检查文本规则，无法说明麦克风或语音识别效果。切回“合成音频转写”可看模型听到的内容。'
+  $('kind').replaceChildren(new Option('全部句式',''))
+  for(const [id,label] of Object.entries(kinds))if(rows.some(r=>r.kind===id))$('kind').add(new Option(label,id))
+  $('voice').replaceChildren(new Option('全部音色',''))
+  for(const v of new Set(Object.values(study().clips).map(c=>c.voice)))$('voice').add(new Option(v,v))
+  reset()
+}
+function reset(){for(const k of ['kind','voice','out','search'])$(k).value='';filter()}
+function filter(){
+  const keyword=$('search').value.trim().toUpperCase(),choice=$('out').value
+  filtered=study().rows.filter(r=>{
+    if(!r.code.includes(keyword)||$('kind').value&&$('kind').value!==r.kind||$('voice').value&&$('voice').value!==clip(r).voice)return false
+    const now=result(r,1),none=now==='MISS'
+    return !choice||({lost:r.positive&&none,mistake:!r.positive&&!none,auto:now==='AUTO',review:now==='REVIEW',silence:none,change:now!==result(r,0)})[choice]
+  })
+  page=0
+  renderRows()
+}
+function detailsFor(r){
+  const dl=el('dl'),s=clip(r)
+  function add(title,value){dl.append(el('dt',title),el('dd',value||'未读清'))}
+  add('样本编号',r.id)
+  add('预期',r.positive?'应提示':'不应提示')
+  if(mode()==='audio'){
+    add('主识别',s.main);add('方言辅助',s.dialect);add('慢读',s.retry);add('降噪',s.clean)
+    add('固定词表',s.fixed);add('降噪后词表',s.fixedClean)
+    add('主路候选',s.nb.join(' / '));add('降噪候选',s.nbClean.join(' / '))
+  }else add('判定输入',s.line)
+  pair(r).forEach((v,i)=>add(i?'本版路径':'原版路径',caption(r,i)+' · '+(paths[v.path]||v.path)+(v.retried?' · 已尝试慢读':'')))
+  return dl
+}
+function renderRows(){
+  const n=filtered.length,list=$('rows'),pages=Math.ceil(n/size)
+  $('count').textContent=n+' 个目标配对，涉及 '+new Set(filtered.map(r=>r.id)).size+(mode()==='audio'?' 份音频':' 个合成样本')+'。展开可看判定路径。'
+  $('download').disabled=!n
+  list.replaceChildren()
+  if(!n)list.append(el('p','没有符合条件的记录。可更换目标号或重置筛选。','empty'))
+  for(const r of filtered.slice(page*size,(page+1)*size)){
+    const row=el('details'),summary=el('summary',undefined,'row')
+    const title=el('span',clip(r).line,'sentence'),outcome=el('span',undefined,'outcome')
+    title.append(el('small',kinds[r.kind]+' · '+clip(r).voice))
+    outcome.append(el('span','原 '+caption(r,0)),el('b','现 '+caption(r,1),style(r)))
+    summary.append(el('span',r.code,'code'),title,outcome)
+    row.append(summary,detailsFor(r))
+    list.append(row)
+  }
+  $('page').textContent=n?'第 '+(page+1)+' / '+pages+' 页':'没有记录'
+  $('prev').disabled=page===0
+  $('next').disabled=page+1>=pages
+}
+function download(){
+  if(!filtered.length)return
+  function cell(value){
+    let s=String(value)
+    if(/^\s*[=+\-@＝＋－＠]/u.test(s))s="'"+s
+    return '"'+s.replaceAll('"','""')+'"'
+  }
+  const csv=[['组别','判定输入','编号','音色','目标','句式','预期','原句','主路输入','辅助读法','原版','本版','原版路径','本版路径'],
+    ...filtered.map(r=>[titles[group],mode()==='audio'?'合成音频转写':'理想原句',r.id,clip(r).voice,r.code,kinds[r.kind],r.positive?'应提示':'不提示',
+      clip(r).line,mode()==='audio'?clip(r).main:clip(r).line,mode()==='audio'?clip(r).dialect:'',caption(r,0),caption(r,1),pair(r)[0].path,pair(r)[1].path])]
+  const blob=new Blob(['\uFEFF',csv.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'})
+  const link=el('a')
+  link.href=URL.createObjectURL(blob);link.download='听界-'+titles[group]+'-'+mode()+'-'+filtered.length+'.csv'
+  document.body.append(link);link.click();link.remove()
+  setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+for(const button of document.querySelectorAll('nav button'))button.onclick=()=>{
+  if(group===button.dataset.group)return
+  group=button.dataset.group
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(button===b))
+  renderStudy()
+}
+$('mode').onchange=renderStudy
+$('search').oninput=filter
+for(const k of ['kind','out','voice'])$(k).onchange=filter
+$('reset').onclick=reset
+$('download').onclick=download
+$('learn').onclick=()=>{$('method').open=true}
+for(const id of ['prev','next'])$(id).onclick=()=>{
+  page+=id==='prev'?-1:1;renderRows();$('title').focus();$('entries').scrollIntoView()
+}
+renderStudy()
+</script></body></html>
