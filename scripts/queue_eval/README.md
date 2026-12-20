@@ -2,6 +2,10 @@
 
 从工程根目录运行。最快的核验只依赖 Python 3.10 或更新版本和仓库中的文件，不访问手机、扬声器、麦克风或网络。请选择与需求对应的层次。表格校验能发现缺项、错位及汇总错误，无法独立重建已经过去的现场。
 
+新增的[顾客与窗口对照](../../docs/experiments/counter-check/README.md)单独保留三个批次。运行 `python -X utf8 scripts/queue_eval/counter_report.py --folder build/mobile` 后打开 `build/mobile/叫号对照.html`。它先校验数据，再生成可筛选的单文件页面。无需音频文件和浏览器插件。
+
+若要回归测试离线页面，可按[浏览器测试说明](../field/tests/README.md)设置 `FIELD_CHROME` 和 Node.js 依赖，然后运行 `node --test scripts/queue_eval/counter_report.test.cjs`。页面不在默认位置时，用 `COUNTER_REPORT` 指向生成的 HTML 文件。
+
 ## 一、校验公开记录
 
 ~~~powershell
@@ -36,6 +40,7 @@ python -X utf8 scripts/queue_eval/verify_all.py --kotlin
 
 | 要核实的问题 | 先看哪份材料 | 对应的复算程序 |
 |---|---|---|
+| 顾客号与同号服务窗口会混淆吗 | [三组 492 个目标配对](../../docs/experiments/counter-check/README.md) | counter_check.py、counter_report.py |
 | 换号码能否消除近号干扰 | [324 条独立号码](../../docs/experiments/queue-guard/README.md) | score.py、verify_baseline.py |
 | 相同语音换字母，结果是否随任务变化 | [读音诊断](../../docs/experiments/pronunciation/README.md) | cross_score.py、letter_check.py |
 | 增加字母识别是否值得默认开启 | [672 条餐厅组](../../docs/experiments/restaurant/README.md) | letter_check.py |
